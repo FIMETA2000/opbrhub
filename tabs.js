@@ -14,7 +14,7 @@ const LiveTabs=(()=>{
     const entries=await fetch('data/news.json').then(r=>{if(!r.ok)throw Error();return r.json()});if(!root.isConnected)return;
     root.innerHTML='<div class="news-timeline">'+entries.map((item,i)=>'<article class="news-entry"><time datetime="'+esc(item.date)+'">'+esc(item.date.split('-').reverse().join('.'))+'</time><details'+(i===0?' open':'')+'><summary><h2>'+esc(item.title)+'</h2></summary><div class="news-contents">'+(item.body?'<p>'+esc(item.body)+'</p>':'')+(item.sections||[]).map(s=>'<section><h3>'+esc(s.title)+'</h3><ul>'+s.lines.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul></section>').join('')+'</div></details></article>').join('')+'</div><p class="news-archive"><a class="crumb" href="news.html?classic=1">Архив новостей →</a></p>';
    }else if(key==='medals'){
-    const {mountMedals}=await import('./medals-view.js?v=6');
+    const {mountMedals}=await import('./medals-view.js?v=7');
     if(root.isConnected)await mountMedals(root);
    }else{
     const views=await fetch('tool-views.json').then(r=>{if(!r.ok)throw Error();return r.json()});if(!root.isConnected)return;

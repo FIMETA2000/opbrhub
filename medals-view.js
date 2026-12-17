@@ -3,6 +3,8 @@ import {parseSlots,placeMedal,slotQuery,SLOT_COUNT} from './medal-slots.js?v=1';
 import {blankFilters,effectGroups,tagGroups,medalTraits,matchMedalFilters} from './medal-filters.js?v=2';
 import {filterLocale,englishEffects,englishGroups,filterConditionLabel,filterTagLabel} from './medal-filter-language.js?v=1';
 
+import {medalEffectRussian,medalTagCounts} from './medal-effect-text.js?v=1';
+
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const keyFor={fav:'opbr.medals',owned:'opbr.medals.owned',saved:'opbr.sets'};
@@ -24,7 +26,7 @@ export async function mountMedals(root){
  const usedEffects=effectGroups;
  const usedTags=Object.entries(tags).filter(([id])=>items.some(m=>m.tags.includes(+id)));
  const isEvent=m=>String(m.id).startsWith('3102');
- let filters=blankFilters(),modalDraft=blankFilters(),filterLanguage='en';
+ let filters=blankFilters(),modalDraft=blankFilters(),filterLanguage='en',effectLanguage='en';
  let advancedOpen=false,activeGroup='conditions',optionQuery='';
  const quickOptions=[
   ['effects','cooldown-skill1','Skill 1 cooldown','Откат навыка 1'],
@@ -38,7 +40,10 @@ export async function mountMedals(root){
   en:{quick:'Quick filters',advanced:'Advanced filters',search:'Search this group…',empty:'No matching filters.',selected:'Selected filters',choose:'Choose a group to see its options.'},
   ru:{quick:'Быстрые фильтры',advanced:'Все фильтры',search:'Поиск по группе…',empty:'В этой группе ничего не найдено.',selected:'Выбранные фильтры',choose:'Выбери группу, чтобы увидеть её параметры.'}
  };
- try{if(localStorage.getItem('opbr.medals.filter-language')==='ru')filterLanguage='ru';}catch{}
+ try{
+  if(localStorage.getItem('opbr.medals.filter-language')==='ru')filterLanguage='ru';
+  if(localStorage.getItem('opbr.medals.effect-language')==='ru')effectLanguage='ru';
+ }catch{}
  const words=()=>filterLocale[filterLanguage];
  const nextLanguage=()=>filterLanguage==='en'?'ru':'en';
  const fav=new Set(restore(keyFor.fav).map(Number).filter(id=>byId.has(id)));
@@ -220,17 +225,27 @@ export async function mountMedals(root){
   return change(next,from===null?'Слот '+(index+1)+': '+name(id):'Медали переставлены.');
  }
  function stats(){
-  const equipped=slots.filter(Boolean).map(id=>byId.get(id));
-  if(!equipped.length){$('#medal-breakdown').innerHTML='';return;}
-  const tagsCount=new Map();
-  for(const m of equipped)for(const t of new Set(m.tags))if(tags[t])tagsCount.set(t,(tagsCount.get(t)||0)+1);
-  const bonuses=[...tagsCount].filter(([,qty])=>qty>=2).sort((a,b)=>b[1]-a[1]);
-  const view=info==='tags'
-    ?'<div class="gear-tag-list">'+[...tagsCount].map(([t,n])=>'<span class="'+(n>=2?'has-bonus':'')+'">'+esc(tags[t].name)+' <b>×'+n+'</b></span>').join('')+'</div>'
-    :'<div class="gear-effects">'+equipped.map(m=>'<p><strong>'+esc(m.name)+'</strong><span>'+esc(m.trait)+'</span></p>').join('')+'</div>';
-  $('#medal-breakdown').innerHTML='<div class="gear-foot"><div class="gear-breakdown"><div class="medal-info-tabs" role="group" aria-label="Свойства набора">'+
-   ['effects','tags'].map(k=>'<button type="button" data-info="'+k+'" aria-pressed="'+(info===k)+'">'+(k==='effects'?'Эффекты':'Теги · '+tagsCount.size)+'</button>').join('')+'</div>'+view+'</div>'+
-   '<aside class="gear-bonuses"><h3>Бонусы набора <span>'+bonuses.length+'</span></h3>'+(bonuses.length?bonuses.map(([t,n])=>'<p><b>'+esc(tags[t].name)+' ×'+n+'</b><span>'+esc(n>=3?tags[t].trio:tags[t].pair)+'</span></p>').join(''):'<p class="meta">Добавь медали с общими тегами.</p>')+'</aside></div>';
+  const equipped=slots.flatMap((id,i)=>id?[{medal:byId.get(id),slot:i+1}]:[]);
+  const counts=medalTagCounts(equipped.map(x=>x.medal),tags);
+  const tally=qty=>counts.filter(([,n])=>n===qty);
+  const trio=tally(3),pair=tally(2),solo=tally(1);
+  const russian=effectLanguage==='ru';
+  const copy=s=>{
+   const t=russian?medalEffectRussian(s,tags).text:String(s||'');
+   return esc(t).replace(/([+−-]?\d+(?:[.,]\d+)?\s*%|\d+(?:[.,]\d+)?\s*сек\.|\d+(?:[.,]\d+)?\s+second\(s\))/giu,'<mark>$1</mark>');
+  };
+  const tagTitle=t=>esc(filterTagLabel(t,tags[t].name,effectLanguage));
+  const chips=()=>'<div class="gear-tiers" aria-label="Активные уровни бонусов"><div class="gear-level" data-level="3" data-active="'+!!trio.length+'"><strong>×3</strong><span>Тройные</span><b>'+trio.length+'</b></div><div class="gear-level" data-level="2" data-active="'+!!pair.length+'"><strong>×2</strong><span>Парные</span><b>'+pair.length+'</b></div></div>';
+  const tier=(entries,n,label)=>entries.length?'<section class="gear-bonus-group" data-bonus-tier="'+n+'"><h4><span aria-hidden="true">×'+n+'</span> '+label+'</h4><ul lang="'+effectLanguage+'">'+entries.map(([t])=>'<li><b>'+tagTitle(t)+'</b><span>'+copy(n===3?tags[t].trio:tags[t].pair)+'</span></li>').join('')+'</ul></section>':'';
+  const none='<div class="gear-no-bonus" data-bonus-tier="0"><b>0</b><div><strong>Активных бонусов нет</strong><p>'+(equipped.length?'Для бонуса нужен общий тег хотя бы у двух медалей.':'Добавь медали с общими тегами, чтобы увидеть бонусы.')+'</p></div></div>';
+  const effects=equipped.length?'<ul class="gear-effect-list">'+equipped.map(({medal,slot})=>'<li><span class="gear-effect-number" aria-label="Слот '+slot+'">0'+slot+'</span>'+icon(medal.id,false)+'<div><h4>'+esc(medal.name.replace(/ Medal$/,''))+'</h4><p>'+copy(medal.trait)+'</p></div></li>').join('')+'</ul>':'<p class="gear-detail-empty">Добавь медаль, и её эффект появится здесь.</p>';
+  const tagTiles=(rows,n)=>rows.length?'<div class="gear-tag-list" data-tag-tier="'+n+'">'+rows.map(([id])=>'<span class="'+(n>1?'has-bonus':'')+'">'+tagTitle(id)+' <b>×'+n+'</b></span>').join('')+'</div>':'';
+  const tagView=counts.length?'<div class="gear-tag-groups">'+tagTiles(trio,3)+tagTiles(pair,2)+tagTiles(solo,1)+'</div>':'<p class="gear-detail-empty">У выбранных медалей пока нет тегов.</p>';
+  $('#medal-breakdown').innerHTML='<div class="gear-foot gear-results"><section class="gear-bonuses"><div class="gear-result-head"><h3>Бонусы набора</h3><button type="button" class="gear-lang" data-action="effect-language" aria-label="'+(russian?'Показать эффекты на английском':'Показать эффекты на русском')+'" title="'+(russian?'Показать эффекты на английском':'Показать эффекты на русском')+'">'+(russian?'EN':'RU')+'</button></div>'+
+    ((trio.length||pair.length)?chips()+tier(trio,3,'Тройной бонус')+tier(pair,2,'Парный бонус'):none)+'</section>'+
+    '<section class="gear-breakdown"><div class="medal-info-tabs" role="group" aria-label="Свойства набора">'+
+    ['effects','tags'].map(k=>'<button type="button" data-info="'+k+'" aria-pressed="'+(info===k)+'">'+(k==='effects'?'Эффекты · '+equipped.length:'Теги · '+counts.length)+'</button>').join('')+
+    '</div><div lang="'+effectLanguage+'">'+(info==='tags'?tagView:effects)+'</div></section></div>';
  }
  function renderSlots(){
   const used=slots.filter(Boolean).length;
@@ -324,6 +339,11 @@ export async function mountMedals(root){
   if(d.action==='filter-reset'){modalDraft=blankFilters();drawFilterDialog();return;}
   if(d.action==='filter-apply'){filters=structuredClone(modalDraft);visible=30;dialog.close();cards();return;}
   if(d.info){info=d.info;stats();focus('data-info',info);return;}
+  if(d.action==='effect-language'){
+   effectLanguage=effectLanguage==='ru'?'en':'ru';
+   try{localStorage.setItem('opbr.medals.effect-language',effectLanguage);}catch{}
+   stats();focus('data-action','effect-language');return;
+  }
   if(d.pick!=null){
    target=target===+d.pick?null:+d.pick;
    if(panel==='saved')panel='catalog';visible=30;render();
