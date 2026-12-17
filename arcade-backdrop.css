@@ -47,35 +47,6 @@
 @media(max-width:470px){.home-dock-head{align-items:flex-start;gap:5px;flex-direction:column}.home-tool p{font-size:.79rem}}
 @media(prefers-reduced-motion:reduce){.home-tool{transition:none}}
 
-/* Every row belongs to a fixed decorative layer below all site controls. */
+/* Keep the decorative lines behind the portrait strip. */
 .arcade-speedfield,.arcade-speckles,.arcade-rings{z-index:0}
 .arcade-ambient-parade{z-index:1}
-.arcade-ambient-parade[data-wall=characters],.arcade-ambient-parade[data-wall=medals]{
- position:absolute;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));left:-10vw;right:-10vw;top:-12vh;bottom:-12vh;height:auto;
- transform:rotate(-7deg);gap:clamp(3px,.6vw,10px);
- mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 79%,transparent 100%);
-}
-.arcade-ambient-parade[data-wall=characters]{opacity:.24}
-.arcade-ambient-parade[data-wall=medals]{opacity:.19}
-.arcade-backdrop-row{min-height:0;min-width:0;overflow:hidden}
-.arcade-backdrop-row:nth-child(even) .arcade-portrait-track{animation-direction:reverse}
-.arcade-backdrop-row:nth-child(2) .arcade-portrait-track{animation-delay:-19s}
-.arcade-backdrop-row:nth-child(3) .arcade-portrait-track{animation-delay:-38s}
-.arcade-backdrop-row:nth-child(4) .arcade-portrait-track{animation-delay:-56s}
-[data-wall=characters] .arcade-portrait{flex-basis:max(125px,12.5vw);width:max(125px,12.5vw);background:linear-gradient(135deg,#2b2f38,#12151b 85%);border-inline-end:1px solid #d9e4f229}
-[data-wall=characters] .arcade-portrait img{object-position:center 25%;filter:grayscale(1) contrast(1.16) brightness(.92)}
-[data-wall=medals] .arcade-portrait{
- display:grid;place-items:center;flex-basis:max(90px,10.5vw);width:max(90px,10.5vw);border:0;background:none;
-}
-[data-wall=medals] .arcade-portrait img{
- width:72%;height:72%;max-width:clamp(84px,12vw,160px);object-fit:contain;object-position:center;
- filter:saturate(.52) brightness(.79);transform:rotate(7deg);
-}
-@media(max-width:700px){
- .arcade-ambient-parade[data-wall=characters],.arcade-ambient-parade[data-wall=medals]{gap:4px;grid-template-rows:repeat(4,minmax(0,1fr));left:-23vw;right:-23vw}
- .arcade-ambient-parade[data-wall=characters]{opacity:.18}
- .arcade-ambient-parade[data-wall=medals]{opacity:.16}
- [data-wall=characters] .arcade-portrait{flex-basis:115px;width:115px}
-}
-
-.arcade-ambient-parade[data-wall=ambient] .arcade-backdrop-row{height:100%}
