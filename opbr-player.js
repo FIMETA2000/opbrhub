@@ -71,12 +71,14 @@
   const name=esc(p.name||'Мой профиль');
   const portrait=avatar?image(avatar.img,avatar.name,'player-avatar'):'<span class="player-avatar player-initial" aria-hidden="true">'+esc((p.name||'П').slice(0,1).toUpperCase())+'</span>';
   const contact=p.telegram?'<a class="chip" href="https://t.me/'+p.telegram+'" target="_blank" rel="noopener noreferrer">Telegram · @'+esc(p.telegram)+'</a>':'';
-  return '<article class="player-showcase'+(preview?' player-compact':'')+'" data-cover="'+p.cover+'" data-frame="'+p.frame+'" data-player-effect="'+p.effect+'"><div class="player-hero">'+playerFx(p.effect)+(background?'<div class="player-art-veiled" aria-hidden="true">'+image(background.img,'','player-cover-art')+'</div>':'')+'<div class="player-hero-copy"><p class="player-kicker">OPBRBase / Карточка игрока</p><div class="player-identity"><div class="player-ring">'+portrait+'</div><div class="player-name">'+(preview?'<h3>'+name+'</h3>':'<h1>'+name+'</h1>')+(p.tagline?'<p class="player-tagline">'+esc(p.tagline)+'</p>':'')+'</div></div>'+(p.game?'<div class="player-game">ID игрока: <strong>'+esc(p.game)+'</strong></div>':'')+'</div></div><div class="player-info"><div><p class="player-bio">'+esc(p.bio||'Расскажи немного о себе.')+'</p>'+(!preview?contact:'')+'</div>'+(!preview?'<div class="player-links"><button class="btn" type="button" data-edit>Редактировать профиль</button><button class="chip" type="button" data-logout>Выйти</button></div>':'')+'</div><section class="player-collection">'+favoriteSection('characters',p,people,true)+favoriteSection('medals',p,medals,true)+ '</section></article>';
+  const menu=preview?'':'<nav class="player-community-nav" aria-label="Почта и чат"><a class="chip" href="#player/mail">Почта</a><button class="chip" type="button" data-player-chat>Чат</button></nav>';
+  return '<article class="player-showcase'+(preview?' player-compact':'')+'" data-cover="'+p.cover+'" data-frame="'+p.frame+'" data-player-effect="'+p.effect+'"><div class="player-hero">'+playerFx(p.effect)+(background?'<div class="player-art-veiled" aria-hidden="true">'+image(background.img,'','player-cover-art')+'</div>':'')+'<div class="player-hero-copy"><p class="player-kicker">OPBRBase / Карточка игрока</p><div class="player-identity"><div class="player-ring">'+portrait+'</div><div class="player-name">'+(preview?'<h3>'+name+'</h3>':'<h1>'+name+'</h1>')+(p.tagline?'<p class="player-tagline">'+esc(p.tagline)+'</p>':'')+'</div></div>'+(p.game?'<div class="player-game">ID игрока: <strong>'+esc(p.game)+'</strong></div>':'')+'</div></div><div class="player-info"><div><p class="player-bio">'+esc(p.bio||'Расскажи немного о себе.')+'</p>'+(!preview?contact:'')+'</div>'+(!preview?'<div class="player-links"><button class="btn" type="button" data-edit>Редактировать профиль</button><button class="chip" type="button" data-logout>Выйти</button></div>':'')+'</div>'+menu+'<section class="player-collection">'+favoriteSection('characters',p,people,true)+favoriteSection('medals',p,medals,true)+ '</section></article>';
  }
  function view(root,p,medals){
   root.innerHTML=playerCard(p,medals);
   const page=$('.player-showcase',root);
   $('[data-edit]',root).onclick=()=>edit(root,p,medals);
+  $('[data-player-chat]',root).onclick=()=>globalThis.OPBRCommunityOpen?.();
   $('[data-logout]',root).onclick=()=>{api.signedOut();api.skip();auth(root,'login')};
   page.addEventListener('click',e=>{
    const slot=e.target.closest('button[data-fav-slot]');if(!slot)return;
@@ -222,6 +224,18 @@
    return;
   }
   if(!api.session()){auth(root,mode==='register'?'register':'login');return;}
+  const [pageMode='',search='']=String(mode||'').split('?');
+  if(pageMode==='mail'){
+   root.innerHTML='<p class="player-auth" role="status">Загружаем почту…</p>';
+   try{
+    const owner=await globalThis.OPBRMailAPI?.owner().catch(()=>false);
+    if(turn===epoch&&/^#player\/mail(?:\?|$)/.test(location.hash)){
+     if(!globalThis.OPBRMailView)throw Error('Почта пока недоступна.');
+     globalThis.OPBRMailView.mount(root,{owner:owner===true,to:new URLSearchParams(search).get('to')||''});
+    }
+   }catch(e){if(turn===epoch&&/^#player\/mail(?:\?|$)/.test(location.hash))root.innerHTML='<section class="player-auth"><h1>Почта</h1><p role="status">'+esc(e.message)+'</p><a class="btn alt" href="#player">Вернуться в профиль</a></section>'}
+   return;
+  }
   root.innerHTML='<p class="player-auth" role="status">Загружаю профиль…</p>';
   try{const [p,ms]=await Promise.all([api.profile(),getMedals()]);if(turn===epoch&&location.hash.startsWith('#player')){const profile=clean(p);if(profile.name)view(root,profile,ms);else edit(root,profile,ms,'about')}}
   catch(e){if(turn!==epoch||!location.hash.startsWith('#player'))return;if(!api.session()){auth(root,'login');return}root.innerHTML='<section class="player-auth"><h1>Профиль игрока</h1><p role="status">'+esc(e.message)+'</p><button class="btn" type="button">Повторить</button></section>';$('button',root).onclick=()=>mount(root,mode)}

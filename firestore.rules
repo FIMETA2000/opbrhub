@@ -30,7 +30,7 @@ service cloud.firestore {
    allow delete: if owner() && (resource.data.get('nickname','') == '' || !existsAfter(claimPath(key(resource.data.nickname))));
   }
   match /player_nicknames/{nickKey} {
-   allow get: if signedIn() && (!exists(claimPath(nickKey)) || resource.data.uid == request.auth.uid);
+   allow get: if signedIn() && (!exists(claimPath(nickKey)) || resource.data.uid == request.auth.uid || namedMember());
    allow create: if signedIn() && request.resource.data.keys().hasOnly(['uid'])
     && request.resource.data.uid == request.auth.uid
     && key(getAfter(profilePath(request.auth.uid)).data.nickname) == nickKey;
@@ -70,6 +70,8 @@ service cloud.firestore {
    allow update: if cooled(15) && validRate('community_chat',uid);
   }
   match /community_feedback/{postId} {
+   allow get: if siteOwner();
+   allow list: if siteOwner() && request.query.limit <= 25;
    allow create: if postId.matches('[0-9a-f-]{36}')
     && request.resource.data.keys().hasOnly(['uid','nick','kind','text','createdAt'])
     && request.resource.data.uid == request.auth.uid
@@ -92,6 +94,65 @@ service cloud.firestore {
    allow create: if heartbeat();
    allow update: if heartbeat() && request.time >= resource.data.seenAt + duration.value(60,'s');
    allow delete: if ticket();
+  }
+
+  function namedMember() {
+   return member() && validNick(get(profilePath(request.auth.uid)).data.nickname);
+  }
+  function siteOwner() {
+   return namedMember() && get(/databases/$(db)/documents/site_roles/$(request.auth.uid)).data.owner == true;
+  }
+  match /site_roles/{uid} {
+   allow get: if member() && request.auth.uid == uid;
+  }
+  function mailPath(uid,box,id) {
+   return /databases/$(db)/documents/community_mailboxes/$(uid)/$(box)/$(id);
+  }
+  function mailBody() {
+   let d = request.resource.data;
+   return namedMember() && d.keys().hasOnly(['fromUid','toUid','fromNick','toNick','text','createdAt'])
+    && d.fromUid == request.auth.uid && d.toUid is string && d.toUid != d.fromUid
+    && d.fromNick == get(profilePath(d.fromUid)).data.nickname && validNick(d.toNick)
+    && get(claimPath(key(d.toNick))).data.uid == d.toUid
+    && d.text is string && d.text == d.text.trim() && d.text.size() >= 1 && d.text.size() <= 800
+    && d.createdAt == request.time;
+  }
+  function mailRate(id) {
+   let d = request.resource.data;
+   let rate = getAfter(ratePath('community_mail_rate',request.auth.uid)).data;
+   return rate.messageId == id && rate.toUid == d.toUid && rate.lastAt == request.time;
+  }
+  match /community_mailboxes/{uid}/{box}/{id} {
+   allow get: if member() && request.auth.uid == uid && box in ['inbox','sent'];
+   allow list: if member() && request.auth.uid == uid && box in ['inbox','sent'] && request.query.limit <= 25;
+   allow create: if id.matches('[0-9a-f-]{36}') && mailBody() && mailRate(id)
+    && ((box == 'inbox' && request.resource.data.toUid == uid
+          && getAfter(mailPath(request.auth.uid,'sent',id)).data == request.resource.data)
+       || (box == 'sent' && uid == request.auth.uid
+          && getAfter(mailPath(request.resource.data.toUid,'inbox',id)).data == request.resource.data));
+  }
+  function validMailRate(uid) {
+   let d = request.resource.data;
+   let mail = getAfter(mailPath(uid,'sent',d.messageId)).data;
+   return namedMember() && request.auth.uid == uid
+    && d.keys().hasOnly(['messageId','toUid','lastAt'])
+    && d.messageId is string && d.messageId.matches('[0-9a-f-]{36}')
+    && d.lastAt == request.time && mail.createdAt == request.time && mail.toUid == d.toUid && mail.fromUid == uid;
+  }
+  match /community_mail_rate/{uid} {
+   allow create: if validMailRate(uid);
+   allow update: if cooled(30) && validMailRate(uid);
+  }
+  match /community_bulletins/{id} {
+   allow get: if namedMember();
+   allow list: if namedMember() && request.query.limit <= 25;
+   allow create: if siteOwner() && id.matches('[0-9a-f-]{36}')
+    && request.resource.data.keys().hasOnly(['title','text','createdAt'])
+    && request.resource.data.title is string && request.resource.data.title == request.resource.data.title.trim()
+    && request.resource.data.title.size() >= 1 && request.resource.data.title.size() <= 100
+    && request.resource.data.text is string && request.resource.data.text == request.resource.data.text.trim()
+    && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 1000
+    && request.resource.data.createdAt == request.time;
   }
 
  }

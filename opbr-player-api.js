@@ -80,7 +80,9 @@
    if(res.status===403)throw taken();
    if(res.status===404)return null;
    if(!res.ok)throw Error('Не удалось проверить ник. Попробуй ещё раз.');
-   return res.json();
+   const claim=await res.json();
+   if(claim.fields?.uid?.stringValue!==s.id)throw taken();
+   return claim;
   };
   const next={...p,name};
   const writes=[{update:{name:db+'/'+docPath,fields:{nickname:{stringValue:name},payload:{stringValue:JSON.stringify(next)}}},currentDocument:current?{updateTime:current.updateTime}:{exists:false}}];
