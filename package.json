@@ -1,1 +1,1 @@
-{"name":"opbrbase","private":true,"scripts":{"import":"node tools/import.mjs"},"devDependencies":{"csv-parse":"^7.0.3"}}
+{"name":"opbrbase","private":true,"type":"module","scripts":{"import":"node tools/import.mjs"},"devDependencies":{"csv-parse":"^7.0.3"}}

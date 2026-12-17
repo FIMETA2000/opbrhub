@@ -29,7 +29,7 @@ function skillDialog(s,i,profile,tr){
 }
 
 async function start(){
- const [[{characters:all},guides,{profiles,traits}],art,medals,ru]=await Promise.all([roster(),read('art'),read('medal-images'),read('translations')]);
+ const [[{characters:all},guides,{profiles,traits}],art,medals,ru,relations]=await Promise.all([roster(),read('art'),read('medal-images'),read('translations'),read('related')]);
  const c=all.find(x=>x.id===id),g=guides[id]||{},profile=profiles[id],a=art[id]||{},tr=ru[id]||{};
  if(g.guide){location.replace(g.guide);return}
  if(!c)throw Error('Версия не найдена');
@@ -37,10 +37,11 @@ async function start(){
  const role=label(c.role),color=label(c.color),cat=c.category==='Extreme'?'EX':c.category.includes('Bounty Festival')?'BF':esc(c.category);
  const faction=mainTag(c)||'—';
  const date=c.date?c.date.split('-').reverse().join('.'):c.source==='sheet'?'Старт игры':'Уточняется';
- const fields=[['calendar-days','Дата релиза',date],['star','Редкость',cat+' · '+c.stars+'★'],['hand-fist','Тип',role],['circle','Цвет',color],['skull-crossbones','Тег',faction]];
+ const fields=[['calendar-days','Дата релиза',date],['star','Редкость',cat+' · '+c.stars+'★'],['hand-fist','Тип',role],['circle','Цвет',color]];
  const details=fields.map(([ic,k,v])=>'<div><span>'+icon(ic)+k+'</span><b>'+esc(v)+'</b></div>').join('');
  const badges=[cat,color,role,esc(faction)].map((v,i)=>'<span>'+icon(['star','circle','hand-fist','skull-crossbones'][i])+v+'</span>').join('');
- const menu=[['#about','user','О персонаже'],['#medals','medal','Медали'],['#related','users','Связанные персонажи'],['support.html','heart','Поддержать проект']].map(([url,ic,title])=>'<a href="'+url+'">'+icon(ic)+title+'</a>').join('');
+ const peers=(relations[id]||[]).map(n=>all.find(x=>x.id===n)).filter(Boolean);
+ const menu=[['#about','user','О персонаже'],['#medals','medal','Медали'],['#related','users','Связанные персонажи'],['support.html','heart','Поддержать проект']].filter(([url])=>url!=='#related'||peers.length).map(([url,ic,title])=>'<a href="'+url+'">'+icon(ic)+title+'</a>').join('');
  const skills=c.skills.map((s,i)=>'<section tabindex="0" role="button" class="skill-card" onclick="openModal(\'s'+i+'\')">'+pic(a['skill'+(i+1)],'skill-icon')+'<div><h2>Skill '+(i+1)+'</h2><h3>'+esc(s.name)+'</h3></div></section>').join('');
  const modals=c.skills.map((s,i)=>skillDialog(s,i,profile,tr)).join('');
  const groups=[...profile.groups.slice(0,3),profile.groups.slice(3).flat()];
@@ -53,12 +54,11 @@ async function start(){
  const attack=c.role.startsWith('Attacker');
  const set=tr.set||(attack?[310100061,310100082,310100148]:[310100100,310200132,310200210]);
  const items=set.map(n=>'<div class="medal-item">'+pic(medals[n])+p(medals[n].split('/').pop().replace(' Medal.png',''))+'</div>').join('');
- const score=x=>100*(x.name===c.name)+x.tags.filter(t=>c.tags.includes(t)&&!t.endsWith('(s)')).length;
- const related=all.filter(x=>x.id!==id&&score(x)>0).sort((x,y)=>score(y)-score(x)).slice(0,3).map(x=>'<a class="related-card" href="'+(guides[x.id]?.guide||'profile.html?id='+x.id)+'">'+pic(guides[x.id]?.img||art[x.id]?.art,'related-image')+'<div>'+esc(x.name)+'<br> [ '+esc(x.version)+' ]</div></a>').join('');
- $('#page').innerHTML='<section class="hero"><div class="character-art-frame rarity-'+rank(c)[0]+'">'+pic(g.img?.startsWith('data:')?g.img:a.art||g.img)+'</div><div><p class="title-name">'+esc(c.version)+'</p><h1>'+esc(c.name)+'</h1><h2>'+esc(tr.ru||g.ru||'')+'</h2><div class="badges">'+badges+'</div>'+p(tr.bio||c.tags.join(' · '))+'<div class="details-card">'+details+'</div><p><a href="catalog.html?id='+id+'&info=1">Теги, избранное и сравнение →</a></p></div></section>'+
+ const related=peers.map(x=>'<a class="related-card" href="'+(guides[x.id]?.guide||'profile.html?id='+x.id)+'">'+pic(guides[x.id]?.img||art[x.id]?.art,'related-image')+'<div>'+esc(x.name)+'<br> [ '+esc(x.version)+' ]</div></a>').join('');
+ $('#page').innerHTML='<section class="hero"><div class="character-art-frame rarity-'+rank(c)[0]+'">'+pic(g.img?.startsWith('data:')?g.img:a.art||g.img)+'</div><div><p class="title-name">'+esc(c.version)+'</p><h1>'+esc(c.name)+'</h1><h2>'+esc(tr.ru||g.ru||'')+'</h2><div class="badges">'+badges+'</div>'+(tr.bio?p(tr.bio):'')+'<div class="details-card">'+details+'</div></div></section>'+
  '<div class="character-layout"><aside class="side-menu">'+menu+'</aside><main class="character-content"><section id="about" class="info-card"><h2>О персонаже</h2>'+(c.stats?p(c.stats):'')+'<h3>Навыки</h3><div class="skills-grid">'+skills+'</div><h3>Трейты</h3>'+blocks+'</section>'+
  '<section id="medals" class="info-card"><h2>Медали</h2><div class="trait-card"><h3>🏅 '+esc(tr.title||'Вариант набора по классу')+'</h3><div class="medal-set">'+items+'</div><div class="medal-info">'+p(tr.reason||(attack?'Три Луффи. Первый и третий трейты повышают урон в зоне вражеского сокровища. Второй даёт бонус, если рядом с зоной нет союзников.':'Два Кайдо и Wildfire. Первые две медали сокращают перезарядку первого навыка при получении атак, третья — после нокаута врага.'))+'<a href="medals.html?set='+set.join(',')+'">Проверить бонусы в конструкторе →</a></div></div></section>'+
- '<section id="related" class="info-card"><h2>Связанные персонажи</h2><div class="related-grid">'+related+'</div></section></main></div><a class="back" href="catalog.html">← К персонажам</a>'+modals;
+ (related?'<section id="related" class="info-card"><h2>Связанные персонажи</h2><div class="related-grid">'+related+'</div></section>':'')+'</main></div><a class="back" href="catalog.html">← К персонажам</a>'+modals;
  document.addEventListener('keydown',e=>{
  if(e.key==='Escape')document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'));
  if(['Enter',' '].includes(e.key)&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}

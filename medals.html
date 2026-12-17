@@ -5,30 +5,42 @@
 <title>Медали · OPBRBase</title>
 <link rel="icon" href="images/opbrbase-logo.png">
 <link rel="stylesheet" href="catalog.css">
-<header><nav><a class="brand" href="index.html">OPBR<b>Base</b></a><a href="catalog.html">Персонажи</a><a href="characters.html">Гайды</a><a href="medals.html">Новый набор</a><a href="tier.html">Тир-лист</a></nav></header>
+<style>
+#toolbar,.slots,.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#toolbar>*{max-width:100%}.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.slot{display:flex;align-items:center;flex-direction:column;text-align:center;padding:12px;border:1px solid #405471;background:#081325;min-width:0;overflow-wrap:anywhere;gap:7px;border-radius:10px}
+.slot img{height:88px;width:88px;object-fit:contain;background:none}.slot div{margin-top:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.slot button{padding:5px 9px;font-size:14px}.slot.empty{justify-content:center;min-height:130px;border-style:dashed;color:#95a6bd}
+#notice{color:#ffb24d}.tabs button{flex:1}#build p{margin:6px 0}#results img{background:transparent}
+@media(max-width:550px){.slot{padding:6px 3px;font-size:12px}.slot img{width:64px;height:64px}.slot button{font-size:12px;padding:4px}.slots{gap:4px}#build{padding:8px}#toolbar button{font-size:13px}}
+</style><header><nav><a class="brand" href="index.html">OPBR<b>Base</b></a><a href="catalog.html">Персонажи</a><a href="medals.html">Новый набор</a><a href="tier.html">Тир-лист</a></nav></header>
 <main>
 <h1>Конструктор <b>медалей</b></h1>
-<p>Выберите до трёх медалей. Ссылка в адресной строке сохранит состав набора.</p>
+
+<div id="toolbar">
+<button id="save">Сохранить набор</button><button id="share">Скопировать ссылку</button><button id="clear">Очистить</button>
+<select id="saved" aria-label="Сохранённые наборы"></select><button id="forget">Удалить сохранённый набор</button>
+</div><p role="status" id="notice"></p>
 <section id="build" aria-live="polite"></section>
 <form>
 <input type="search" name="q" aria-label="Поиск" placeholder="Медаль, тег или эффект на английском">
 <select name="tag" aria-label="Тег"><option value="">Все теги</option></select>
 <select name="effect" aria-label="Эффект">
 <option value="">Все эффекты</option>
-<option value="cooldown.*skill 1">Откат навыка 1</option>
-<option value="cooldown.*skill 2">Откат навыка 2</option>
-<option value="damage dealt">Наносимый урон</option>
+<option value="(?:reduce the cooldown time|boost the cooldown reduction speed) of skill 1">Откат навыка 1</option>
+<option value="(?:reduce the cooldown time|boost the cooldown reduction speed) of skill 2">Откат навыка 2</option>
+<option value="increase (?:normal attack )?damage dealt">Наносимый урон</option>
 <option value="reduce damage received">Защита от урона</option>
 <option value="recover.*hp">Лечение</option>
 <option value="capture speed">Скорость захвата</option>
-<option value="inflict|stun|shock|freeze|tremor|aflame">Статусные эффекты</option>
+<option value="^(?!when attacked by).*inflict (?:an enemy with |enemies with )?(?:stun|shock|freeze|tremor|aflame|incinerate|entrance|recovery blocked|confuse|poison)">Наложение статуса</option>
 </select>
 <label><input type="checkbox" name="fav"> ★ Избранное</label>
 <button type="reset">Сбросить</button>
 </form>
 <h2 id="total">Загрузка…</h2>
 <div id="results"></div>
-<footer>Источник · <a href="https://www.pickmeup.pro/database/medals">PickMeUp</a>. Медали с одинаковыми названием, трейтом и тегами объединены. Условия приведены на английском. Фильтр эффектов ищет по тексту уникального трейта.</footer>
+
 </main>
-<script type="module" src="medals.js"></script>
+<script type="module" src="medals.js?v=slots"></script>
 </html>

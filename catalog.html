@@ -9,6 +9,8 @@
 <section id="filters">
 <h1>Хронология <b>релизов</b></h1>
 <div id="years"></div>
+<div id="quick"><button data-color="">Все</button><button data-color="Red">Красный</button><button data-color="Green">Зелёный</button><button data-color="Blue">Синий</button><button data-color="Light">Светлый</button><button data-color="Dark">Тёмный</button><button id="fold">Скрыть фильтры</button></div>
+<style>#quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}#quick button{font-size:14px;padding:7px 12px}#quick [data-color]:not([data-color=""])::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--dot);margin-right:7px}#fold{margin-left:auto}[data-color=Red]{--dot:#ff6262}[data-color=Blue]{--dot:#60afff}[data-color=Green]{--dot:#56d398}[data-color=Light]{--dot:white}[data-color=Dark]{--dot:#b096f6}form[hidden]{display:none}</style>
 <form>
 <input type="search" name="q" placeholder="Имя, версия или тег" aria-label="Поиск">
 <select name="group" aria-label="Категория"><option value="">Все категории</option><option value="EX">EX</option><option value="BF">BF + Limited BF</option><option value="Step">SP · Step-Up</option><option value="Low">2–3 ★</option><option value="Free">Бесплатные</option><option>Cola</option></select>
@@ -16,14 +18,14 @@
 <select name="color" aria-label="Цвет"><option value="">Все цвета</option><option value="Red">Красный</option><option value="Green">Зелёный</option><option value="Blue">Синий</option><option value="Light">Светлый</option><option value="Dark">Тёмный</option></select>
 <select name="month" aria-label="Месяц"><option value="">Все месяцы</option></select>
 <select name="tag" aria-label="Тег"><option value="">Все теги</option></select>
-<select name="mechanic" aria-label="Упоминание механики"><option value="">Все механики</option></select>
+<select name="mechanic" aria-label="Механика персонажа"><option value="">Все механики</option></select>
 <select name="order" aria-label="Сортировка"><option value="">Сначала новые</option><option value="asc">Сначала старые</option></select>
 <a href="catalog.html">Сбросить</a>
-</form><small>Фильтр механик ищет упоминания в навыках и трейтах, включая защиту от эффекта. Нажмите на год для отбора релизов.</small>
+</form>
 </section>
 <h2 id="total" aria-live="polite">Загрузка…</h2>
 <div id="results"></div>
-<footer></footer>
+
 </main>
-<script type="module" src="catalog.js?v=cards2"></script>
+<script type="module" src="catalog.js?v=actions"></script>
 </html>
