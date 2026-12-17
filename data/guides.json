@@ -1,0 +1,195 @@
+{
+  "48": {
+    "img": "images/characters/bf-ace-related.png",
+    "ru": "Портас Д. Эйс",
+    "aliases": "ace portgas d ace эйс портгас д эйс",
+    "guide": "characters/bf/ace-whitebeard-pirates.html"
+  },
+  "103": {
+    "img": "images/characters/ex-v1-teach-related.png",
+    "ru": "Маршал Д. Тич",
+    "aliases": "teach blackbeard тич",
+    "guide": "characters/ex/ex-v1-marshall-d-teach.html"
+  },
+  "104": {
+    "img": "images/characters/ex-v1-shanks-related.png",
+    "ru": "Шанкс",
+    "aliases": "shanks blue shanks шанкс",
+    "guide": "characters/ex/ex-v1-shanks-four-emperors.html"
+  },
+  "134": {
+    "img": "images/characters/ex-v1-bigmom.related.png",
+    "ru": "Биг Мам",
+    "aliases": "big mom биг мам",
+    "guide": "characters/ex/ex-v1-bigmom-hunger-pangs.html"
+  },
+  "150": {
+    "img": "images/characters/ex-oden-related.png",
+    "ru": "Оден",
+    "aliases": "oden kozuki оден",
+    "guide": "characters/ex/ex-oden-daimyo-of-kuri.html"
+  },
+  "154": {
+    "img": "images/characters/ex-v1-roger-related.png",
+    "ru": "Гол Д. Роджер",
+    "aliases": "roger gol d roger роджер",
+    "guide": "characters/ex/ex-v1-roger-king-of-the-pirates.html"
+  },
+  "178": {
+    "img": "images/characters/ex-akainu-related.png",
+    "ru": "Акаину",
+    "aliases": "akainu sakazuki акаину саказуки",
+    "guide": "characters/ex/akainu-fleet-admiral.html"
+  },
+  "194": {
+    "img": "images/characters/ex-v1-yamato-related.png",
+    "ru": "Ямато",
+    "aliases": "yamato ямато",
+    "guide": "characters/ex/yamato-kaidos-son.html"
+  },
+  "197": {
+    "img": "images/characters/ex-v1-kaido-related.png",
+    "ru": "Кайдо",
+    "aliases": "kaido кайдо",
+    "guide": "characters/ex/kaido-strongest-creature.html"
+  },
+  "198": {
+    "img": "images/characters/ex-kingpiratesluffy-related.png",
+    "ru": "Монки Д. Луффи",
+    "aliases": "luffy monkey d luffy луффи",
+    "guide": "characters/ex/luffy-future-pirate-king.html"
+  },
+  "215": {
+    "img": "images/characters/ex-v1-zephyr-related.png",
+    "ru": "Зефир",
+    "aliases": "zephyr зефир"
+  },
+  "218": {
+    "img": "images/characters/ex-red-shanks-related.png",
+    "ru": "Шанкс",
+    "aliases": "shanks red shanks шанкс красный шанкс",
+    "guide": "characters/ex/red-haired-shanks.html"
+  },
+  "233": {
+    "img": "images/characters/ex-olin-related.png",
+    "ru": "Биг Мам",
+    "aliases": "big mom olin биг мам олин"
+  },
+  "234": {
+    "img": "images/characters/ex-v2-kaido-related.png",
+    "ru": "Кайдо",
+    "aliases": "kaido кайдо"
+  },
+  "235": {
+    "img": "images/characters/ex-v1-zoro-related.png",
+    "ru": "Ророноа Зоро",
+    "aliases": "zoro roronoa zoro ророноа зорро зоро"
+  },
+  "250": {
+    "img": "images/characters/ex-v2-yamato-related.png",
+    "ru": "Ямато",
+    "aliases": "yamato ямато"
+  },
+  "257": {
+    "img": "images/characters/ex-kidlaw-related.png",
+    "ru": "Кид/Ло",
+    "aliases": "kid law eustass kid trafalgar law кид ло"
+  },
+  "260": {
+    "img": "images/characters/ex-v2-luffy-related.png",
+    "ru": "Монки Д. Луффи",
+    "aliases": "luffy monkey d luffy луффи монки д луффи"
+  },
+  "275": {
+    "img": "images/characters/ex-aceyamato-related.png",
+    "ru": "Эйс/Ямато",
+    "aliases": "ace yamato эйс ямато"
+  },
+  "276": {
+    "img": "images/characters/whitebeard-related.png",
+    "ru": "Эдвард Ньюгейт",
+    "aliases": "whitebeard edward newgate белоус эдвард ньюгейт",
+    "guide": "characters/ex/whitebeard-great-pirate.html"
+  },
+  "279": {
+    "img": "images/characters/roger-v2-related.png",
+    "ru": "Гол Д. Роджер",
+    "aliases": "gol d. roger гол д. роджер roger роджер",
+    "guide": "characters/ex/roger-v2.html"
+  },
+  "280": {
+    "img": "images/characters/rayleigh-related.png",
+    "ru": "Сильверс Рейли",
+    "aliases": "rayleigh рейли dark king silvers rayleigh",
+    "guide": "characters/bf/rayleigh-first-mate.html"
+  },
+  "288": {
+    "img": "images/characters/ex-snake-related.png",
+    "ru": "С-Снейк",
+    "aliases": "s-snake snake снейк с снейк"
+  },
+  "293": {
+    "img": "images/characters/ex-lucci-related.png",
+    "ru": "Роб Луччи",
+    "aliases": "rob lucci lucci роб луччи луччи"
+  },
+  "296": {
+    "img": "images/characters/shanks-related.png",
+    "ru": "Шанкс",
+    "aliases": "shanks шанкс divine departure",
+    "guide": "characters/ex/shanks-divine-departure.html"
+  },
+  "308": {
+    "img": "images/characters/ex-garp-related.png",
+    "ru": "Монки Д. Гарп",
+    "aliases": "garp monkey d garp гарп монки д гарп"
+  },
+  "310": {
+    "img": "images/characters/ex-kuzan-related.png",
+    "ru": "Аокидзи",
+    "aliases": "aokiji kuzan аокидзи кузан",
+    "guide": "characters/ex/kuzan-former-admiral.html"
+  },
+  "312": {
+    "img": "images/characters/ex-sabo-related.png",
+    "ru": "Сабо",
+    "aliases": "sabo сабо"
+  },
+  "324": {
+    "img": "images/characters/ex-kizaru-related.png",
+    "ru": "Кизару",
+    "aliases": "kizaru borsalino кизару борсалино"
+  },
+  "329": {
+    "img": "images/characters/ex-v3-luffy-related.png",
+    "ru": "Монки Д. Луффи",
+    "aliases": "luffy monkey d luffy луффи монки д луффи"
+  },
+  "333": {
+    "img": "images/characters/ex-saturn-related.png",
+    "ru": "Сатурн",
+    "aliases": "saturn jaygarcia saturn сатурн"
+  },
+  "339": {
+    "img": "images/characters/ex-law-related.png",
+    "ru": "Ло",
+    "aliases": "law trafalgar law ло трафальгар"
+  },
+  "341": {
+    "img": "images/characters/ex-v2-teach-related.png",
+    "ru": "Маршал Д. Тич",
+    "aliases": "teach marshall d teach blackbeard тич маршал д тич чёрная борода",
+    "guide": "characters/ex/marshall-d-teach-four-emperors.html"
+  },
+  "346": {
+    "img": "images/characters/ex-nosjuro-related.png",
+    "ru": "Насдзюро",
+    "aliases": "nusjuro nusjuro насдзюро нусдзюро",
+    "guide": "characters/ex/nusjuro-five-elders.html"
+  },
+  "352": {
+    "img": "images/characters/ex-zorosanji-related.png",
+    "ru": "Зоро/Санджи",
+    "aliases": "zoro sanji зорро санджи зоро"
+  }
+}

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Медали · OPBRBase</title>
+<link rel="icon" href="images/opbrbase-logo.png">
+<link rel="stylesheet" href="catalog.css">
+<header><nav><a class="brand" href="index.html">OPBR<b>Base</b></a><a href="catalog.html">Персонажи</a><a href="characters.html">Гайды</a><a href="medals.html">Новый набор</a></nav></header>
+<main>
+<h1>Конструктор <b>медалей</b></h1>
+<p>Выберите до трёх медалей. Ссылка в адресной строке сохранит состав набора.</p>
+<section id="build" aria-live="polite"></section>
+<form>
+<input type="search" name="q" aria-label="Поиск" placeholder="Медаль, тег или эффект на английском">
+<select name="tag" aria-label="Тег"><option value="">Все теги</option></select>
+<select name="effect" aria-label="Эффект">
+<option value="">Все эффекты</option>
+<option value="cooldown.*skill 1">Откат навыка 1</option>
+<option value="cooldown.*skill 2">Откат навыка 2</option>
+<option value="damage dealt">Наносимый урон</option>
+<option value="reduce damage received">Защита от урона</option>
+<option value="recover.*hp">Лечение</option>
+<option value="capture speed">Скорость захвата</option>
+<option value="inflict|stun|shock|freeze|tremor|aflame">Статусные эффекты</option>
+</select>
+<label><input type="checkbox" name="fav"> ★ Избранное</label>
+<button type="reset">Сбросить</button>
+</form>
+<h2 id="total">Загрузка…</h2>
+<div id="results"></div>
+<footer>Источник · <a href="https://www.pickmeup.pro/database/medals">PickMeUp</a>. Медали с одинаковыми названием, трейтом и тегами объединены. Условия приведены на английском. Фильтр эффектов ищет по тексту уникального трейта.</footer>
+</main>
+<script type="module" src="medals.js"></script>
+</html>

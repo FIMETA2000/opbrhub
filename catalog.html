@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="images/opbrbase-logo.png"><title>Каталог персонажей · OPBRBase</title>
+<link rel="stylesheet" href="catalog.css">
+<header><nav><a class="brand" href="index.html">OPBR<b>Base</b></a><a href="characters.html">Гайды</a><a href="catalog.html">Все версии</a><a href="?group=EX">EX</a><a href="?group=BF">BF</a><a href="?fav=1">★ Избранное</a><a href="medals.html">Медали</a><a id="compare" href="?mode=compare">Сравнение</a></nav></header>
+<main>
+<section id="filters">
+<h1>Хронология <b>релизов</b></h1>
+<div id="years"></div>
+<form>
+<input type="search" name="q" placeholder="Имя, версия или тег" aria-label="Поиск">
+<select name="group" aria-label="Категория"><option value="">Все категории</option><option value="EX">EX</option><option value="BF">BF + Limited BF</option><option value="Step">Step-Up + Limited</option><option value="Low">2–3 ★</option><option value="Free">Бесплатные</option><option>Cola</option></select>
+<select name="role" aria-label="Класс"><option value="">Все классы</option><option>Runner</option><option>Defender</option><option>Attacker</option></select>
+<select name="color" aria-label="Цвет"><option value="">Все цвета</option><option value="Red">Красный</option><option value="Green">Зелёный</option><option value="Blue">Синий</option><option value="Light">Светлый</option><option value="Dark">Тёмный</option></select>
+<select name="month" aria-label="Месяц"><option value="">Все месяцы</option></select>
+<select name="tag" aria-label="Тег"><option value="">Все теги</option></select>
+<select name="order" aria-label="Сортировка"><option value="">Сначала новые</option><option value="asc">Сначала старые</option></select>
+<a href="catalog.html">Сбросить</a>
+</form>
+</section>
+<h2 id="total" aria-live="polite">Загрузка…</h2>
+<div id="results"></div>
+<footer></footer>
+</main>
+<script type="module" src="catalog.js"></script>
+</html>

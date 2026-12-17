@@ -1,0 +1,17 @@
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 Arial,sans-serif;background:#0f172a;color:#f8fafc}header{background:#111c32;border-bottom:2px solid #ff941b}
+nav,main{width:min(1220px,94%);margin:auto}nav,form,#years,.line,.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+nav{padding:16px 0;gap:12px 24px;font-weight:bold}.brand{font-size:28px;letter-spacing:-1px;margin-right:auto}
+a{color:inherit;text-decoration:none}a:hover,b,footer a,.more,form a{color:#ffad42}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-1px;margin:28px 0 16px}
+button,input,select,.more{font:inherit;color:white;background:#1c2a42;border:1px solid #394965;border-radius:6px;padding:10px;cursor:pointer;min-width:0}
+button:hover,button[aria-pressed=true],.more{border-color:#ff9d26;color:#ffb24d}#years button{flex:auto;text-align:left;background:linear-gradient(#ff961c,#ff961c) bottom left/var(--size) 4px no-repeat,#1b273e}
+#years button[aria-pressed=true]{background:#783913;color:white}
+#years span{float:right;margin-left:10px;color:#cbd5e1}form{margin:18px 0;gap:8px}input{flex:2 1 230px;cursor:text}select{flex:1 1 132px;max-width:100%}
+#results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));gap:15px}
+article{border-left:4px solid var(--tone);padding:17px;background:#1c293e;display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere;border-radius:5px}
+article:hover{background:#22324b}.line{flex-wrap:nowrap;align-items:center}.line>div{flex:1;min-width:0}
+img,.number{width:78px;height:86px;object-fit:contain;background:#111d33;border-radius:5px}.number{display:grid;place-content:center;color:var(--tone);font-weight:900;font-size:21px}
+small,footer,p{color:#b9c8df;margin:0}h3{font-size:20px;line-height:1.16;margin:5px 0}.actions{margin-top:auto;gap:7px}.actions>*{font-size:14px;padding:7px;background:#131f34}
+footer{padding:30px 0}.profile img{width:min(28vw,170px);height:auto}.profile h3{font-size:clamp(22px,4vw,35px)}.profile p{max-width:750px}
+@media(max-width:600px){nav{font-size:14px;gap:10px 16px}.brand{width:100%}#years{gap:6px}#years button{padding:7px 8px;font-size:14px}article{padding:12px}select{width:45%}}
+#build{background:#152137;padding:15px;margin-top:20px;border-top:2px solid #ff9a30}
+#build h2{margin:0 0 10px}#build h3{margin:15px 0 5px}button:disabled{opacity:.4;cursor:default}
