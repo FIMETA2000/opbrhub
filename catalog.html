@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="ocean" data-style="arcade">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="images/opbrbase-logo.png"><title>Каталог персонажей · OPBRBase</title>
-<link rel="stylesheet" href="catalog.css">
-<link rel="stylesheet" href="rank.css"><header><nav><a class="brand" href="index.html">OPBR<b>Base</b></a><a href="characters.html">Персонажи</a><a href="catalog.html">Все версии</a><a href="?group=EX">EX</a><a href="?group=BF">BF</a><a href="?group=Step">SP</a><a href="?group=Low">2–3★</a><a href="?fav=1">★ Избранное</a><a href="medals.html">Медали</a><a href="tier.html">Тир-лист</a><a id="compare" href="?mode=compare">Сравнение</a></nav></header>
+<link rel="stylesheet" href="style.css?release=1"><link rel="stylesheet" href="catalog.css">
+<link rel="stylesheet" href="rank.css"><link rel="stylesheet" href="catalog-redesign.css?release=1"><header><nav><a class="brand" href="index.html"><img src="assets/opbr-flag.svg" alt="">OPBR<b>Base</b></a><a href="characters.html">Персонажи</a><a href="catalog.html">Все версии</a><a href="?group=EX">EX</a><a href="?group=BF">BF</a><a href="?group=Step">SP</a><a href="?group=Low">2–3★</a><a href="?fav=1">★ Избранное</a><a href="medals.html">Медали</a><a href="tier.html">Тир-лист</a><a id="compare" href="?mode=compare">Сравнение</a></nav></header>
 <main>
-<section id="filters">
+<section id="filters"><p class="catalog-eyebrow">Расширенный каталог OPBRBase</p>
 <h1>Хронология <b>релизов</b></h1>
 <div id="years"></div>
 <div id="quick"><button data-color="">Все</button><button data-color="Red">Красный</button><button data-color="Green">Зелёный</button><button data-color="Blue">Синий</button><button data-color="Light">Светлый</button><button data-color="Dark">Тёмный</button><button id="fold">Скрыть фильтры</button></div>
@@ -27,5 +27,6 @@
 <div id="results"></div>
 
 </main>
+<script>try{const theme=localStorage.getItem('opbr.theme.palette'),layout=localStorage.getItem('opbr.theme.layout');if(['ocean','violet','red'].includes(theme))document.documentElement.dataset.theme=theme;if(['arcade','clean'].includes(layout))document.documentElement.dataset.style=layout}catch{}</script>
 <script type="module" src="catalog.js?v=actions"></script>
 </html>

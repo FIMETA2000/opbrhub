@@ -1,0 +1,17 @@
+:root,[data-theme]{--logo-primary:var(--accent);--logo-secondary:var(--accent2);--logo-dark:var(--on);--mark-surface:var(--panel)}
+.opbr-mark{display:block;flex:none;width:96px;height:96px;overflow:visible}.brand-mark{width:43px;height:43px}
+.logo-jump{display:inline-flex;margin-top:6px;text-decoration:underline;text-underline-offset:3px;color:#fff;font-size:.87rem}
+.hero-logo{position:absolute;right:3%;top:0;bottom:0;width:44%;display:flex;gap:13px;align-items:center;justify-content:center;flex-direction:column;text-align:center;z-index:0;filter:drop-shadow(0 9px 18px #0004);pointer-events:none}
+.hero-logo-symbol .opbr-mark{width:clamp(115px,16vw,245px);height:auto}
+.hero-logo-word,.concept-word{font-size:clamp(1.75rem,4.2vw,4rem);color:var(--ink);font-weight:950;letter-spacing:-.075em;line-height:1}.hero-logo-word span,.concept-word span{color:var(--accent)}
+.logo-lab{margin-top:28px;scroll-margin-top:12px}.lab-title{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:14px}.logo-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.logo-concept{background:var(--panel);border:1px solid var(--border);border-radius:15px;overflow:hidden;display:flex;flex-direction:column}
+.logo-lockup{display:flex;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at center,var(--pop),transparent 72%),var(--hi);padding:20px 12px;min-height:135px}
+.logo-lockup .opbr-mark{width:73px;height:73px}.concept-word{font-size:clamp(1.2rem,3vw,2.15rem)}.logo-text{padding:15px;display:flex;flex-direction:column;flex:1;gap:8px}
+.logo-text h3{font-size:1.15rem}.logo-text p{margin-bottom:auto}.logo-text .btn{align-self:flex-start}.logo-text .selected{outline:2px solid var(--accent);outline-offset:-2px}
+.logo-minis{display:flex;gap:8px;margin-bottom:3px}.logo-mini{background:var(--mini-bg);border:1px solid #fff3;padding:6px;border-radius:8px}.logo-mini .opbr-mark{width:30px;height:30px}
+[data-logo-palette=ocean]{--mini-bg:#0c1829;--mark-surface:#14263b;--logo-primary:#62eadf;--logo-secondary:#81a9ff;--logo-dark:#08202a}
+[data-logo-palette=violet]{--mini-bg:#1b152d;--mark-surface:#281e40;--logo-primary:#d3abff;--logo-secondary:#83eaff;--logo-dark:#261538}
+[data-logo-palette=red]{--mini-bg:#222832;--mark-surface:#2b3543;--logo-primary:#ff929b;--logo-secondary:#f4db9e;--logo-dark:#35151f}
+#logo-cue{margin-top:7px}
+@media(max-width:700px){.hero-logo{right:2%;width:36%;gap:6px}.hero-logo-symbol .opbr-mark{width:clamp(58px,18vw,115px)}.hero-logo-word{font-size:1.1rem}.hero:has(.hero-logo)>div:first-child{max-width:64%}.hero:has(.hero-logo) .sub{max-width:97%}.logo-options{grid-template-columns:1fr}.lab-title{align-items:start;flex-direction:column;gap:5px}.logo-lockup{min-height:105px;padding:13px}.logo-lockup .opbr-mark{width:64px;height:64px}.concept-word{font-size:2.2rem}}
