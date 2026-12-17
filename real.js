@@ -168,8 +168,8 @@ const OPBRPreview=(()=>{
   const traits=p.traits.map(t=>'<details class="profile-detail"><summary><h3>'+esc(detailTitle(t.title))+'</h3></summary><div class="detail-body">'+(t.ru.length?listParas(t.ru)+originals(t.en):'<div lang="en">'+listParas(t.en)+'</div>')+'</div></details>').join('');
   const set=p.medalSet, ids=set.items.map(x=>x.id).filter(Number.isInteger), medalLink=ids.length&&ids.length===set.items.length?'?set='+ids.join(',')+'#medals':'#medals';
   const medals='<div class="box"><h3>'+esc(set.title)+'</h3><div class="profile-medals">'+set.items.map(m=>'<div>'+(m.img?'<img src="'+esc(m.img)+'" width="75" height="75" alt="" loading="lazy">':'')+'<span>'+esc(m.name)+'</span></div>').join('')+'</div><div class="medal-notes">'+listParas(set.notes)+'<a class="btn alt" href="'+medalLink+'">'+(ids.length&&ids.length===set.items.length?'Открыть этот набор':'Открыть конструктор')+'</a></div></div>';
-  const guideBuild=kg?.builds(guide)||'',meta=kg?.meta(guide,profileLink)||'';
-  const sections=[['skills','Навыки',skills?'<div class="profile-stack">'+skills+'</div>':''],['traits','Трейты',traits?'<div class="profile-stack">'+traits+'</div>':''],['build','Медали',([364,365].includes(c.id)&&set.items.length?medals:guideBuild||(set.items.length?medals:''))],['matchups','Оценка и матчапы',meta],['unit-media','Видео',p.media.filter(x=>{try{const u=new URL(x.url);return u.protocol==='https:'&&u.hostname!=='fimeta2000.github.io';}catch{return false;}}).map(x=>'<a class="btn alt" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a>').join('')]].filter(x=>x[2]);
+  const guideBuild=kg?.builds(guide)||'',meta=kg?.meta(guide,profileLink)||'',support=globalThis.OPBRSupportSection?.render(guide,profileLink)||'';
+  const sections=[['skills','Навыки',skills?'<div class="profile-stack">'+skills+'</div>':''],['traits','Трейты',traits?'<div class="profile-stack">'+traits+'</div>':''],['build','Медали',([364,365].includes(c.id)&&set.items.length?medals:guideBuild||(set.items.length?medals:''))],['support','Рекомендуемый саппорт',support],['matchups','Оценка и матчапы',meta],['unit-media','Видео',p.media.filter(x=>{try{const u=new URL(x.url);return u.protocol==='https:'&&u.hostname!=='fimeta2000.github.io';}catch{return false;}}).map(x=>'<a class="btn alt" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a>').join('')]].filter(x=>x[2]);
   return profileHeader(c,p)+'<nav class="profile-tabs" aria-label="В этом профиле">'+sections.map(([id,title])=>'<button type="button" data-section="'+id+'">'+title+'</button>').join('')+'</nav>'+sections.map(([id,title,body])=>section(id,title,body)).join('');
  }
  async function mountProfile(id){
@@ -242,12 +242,17 @@ const OPBRPreview=(()=>{
   const builds=kg.builds(guide);
   const place=medals.querySelector('[data-legacy-build]');
   if(place){if(builds)place.outerHTML=builds;else place.innerHTML='<p>Комплект не загрузился.</p><a class="btn alt" href="#medals">Открыть конструктор</a>';}
+  const support=globalThis.OPBRSupportSection?.render(guide,profileLink)||'';
+  if(support){
+   nav.insertAdjacentHTML('beforeend','<button type="button" data-section="support">Саппорт</button>');
+   medals.insertAdjacentHTML('afterend',section('support','Рекомендуемый саппорт',support));
+  }
   const meta=kg.meta(guide,profileLink);
   if(meta){
    nav.insertAdjacentHTML('beforeend','<button type="button" data-section="matchups">Оценка и матчапы</button>');
-   medals.insertAdjacentHTML('afterend',section('matchups','Оценка и матчапы',meta));
+   (document.getElementById('support')||medals).insertAdjacentHTML('afterend',section('matchups','Оценка и матчапы',meta));
   }
-  if(builds||meta)bootProfile();
+  if(builds||meta||support)bootProfile();
  }
  function bootProfile(){
   fitProfileHeading();

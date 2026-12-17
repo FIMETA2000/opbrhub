@@ -15,6 +15,7 @@ for(const [id,data] of Object.entries(guides)){
  for(const key of ['source','rosterSource','ratingSource','medalSource'])if(origin[key])assert(validUrl(origin[key]),key+' '+id);
  assert(!JSON.stringify(data).toLowerCase().includes('kamigame'),id+' leaked a source label');
  const profile=json('data/profiles/'+id+'.json');
+ for(const b of data.support||[]){assert(validUrl(origin.supportSource),id+' missing support source');assert((b.ids.length===10&&new Set(b.ids).size===10&&b.ids.every(x=>chars.has(x)))||(b.ids.length===0&&b.tags?.length),id+' invalid support selection');}
  for(const [index,stats] of Object.entries(data.skills||{})){
   assert(profile.skills[Number(index)],id+' wrong skill slot '+index);
   assert((stats.damageUnspecified&&origin.skills?.[index]==='local:profile/'+id)||validUrl(origin.skills?.[index])||origin.skills?.[index]==='https://www.youtube.com/watch?v=yPX-csmruuI'||/^https:\/\/opbr\.space\/en\/characters\/[a-z0-9_-]+\/$/.test(origin.skills?.[index]||''),id+' unverified skills source');

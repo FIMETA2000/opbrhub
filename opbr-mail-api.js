@@ -94,17 +94,20 @@
  }
  async function bulletins(){
   const s=await identify();
-  const [remote,local]=await Promise.allSettled([
+  const [remote,site,game]=await Promise.allSettled([
    rows(s,'','community_bulletins',{fields:['title','text','createdAt']}),
-   fetch('data/news.json',{signal:AbortSignal.timeout(6500)}).then(r=>{if(!r.ok)throw Error('updates');return r.json()})
+   globalThis.OPBRUpdatesAPI?.list()||Promise.resolve([]),
+   fetch('opbr-editorial-posts.json',{signal:AbortSignal.timeout(6500)}).then(r=>{if(!r.ok)throw Error('news');return r.json()})
   ]);
-  const updates=local.status==='fulfilled'&&Array.isArray(local.value)?local.value.slice(0,8).flatMap(e=>{
+  const updates=site.status==='fulfilled'&&Array.isArray(site.value)?site.value.slice(0,8).flatMap(e=>{
    const createdAt=typeof e.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)?e.date+'T00:00:00Z':'';
-   const text=(e.sections||[]).flatMap(group=>group.lines||[]).filter(t=>typeof t==='string').join('\n').slice(0,1000);
-   return createdAt&&text&&typeof e.title==='string'?[{title:e.title,text,createdAt,kind:'site-update'}]:[];
+   return createdAt&&e.body&&typeof e.title==='string'?[{title:e.title,text:e.body.slice(0,1000),createdAt,kind:'site-update',href:'#updates'}]:[];
   }):[];
-  if(remote.status!=='fulfilled'&&!updates.length)throw remote.reason;
-  return [...(remote.status==='fulfilled'?remote.value:[]),...updates].sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt)).slice(0,25);
+  const games=game.status==='fulfilled'&&Array.isArray(game.value?.posts)?game.value.posts.map(e=>({
+   title:e.title,text:e.summary,createdAt:e.created_at,kind:'game-news',href:'#news'
+  })).filter(e=>typeof e.title==='string'&&typeof e.text==='string'&&Number.isFinite(Date.parse(e.createdAt))).sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt)).slice(0,8):[];
+  if(remote.status!=='fulfilled'&&!updates.length&&!games.length)throw remote.reason;
+  return [...(remote.status==='fulfilled'?remote.value:[]),...updates,...games].sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt)).slice(0,25);
  }
  async function feedback(){
   const s=await identify();

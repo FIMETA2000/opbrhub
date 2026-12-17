@@ -124,6 +124,7 @@
      if(date){const time=node('time','opbr-mail-time',dateFormatter.format(date));time.dateTime=date.toISOString();cardHead.append(time);}
      card.append(cardHead);
      if(typeof x.text==='string'&&x.text.trim())card.append(node('p','opbr-mail-text',x.text));
+      if(key==='bulletins'&&['#updates','#news'].includes(x.href)){const jump=node('a','chip','Открыть раздел');jump.href=x.href;card.append(jump);}
      if(key==='inbox'&&nick){
       const reply=node('button','btn alt opbr-mail-reply','Ответить');reply.type='button';
       reply.onclick=()=>{composeState.to=nick;select('compose');panel.querySelector('textarea')?.focus();};

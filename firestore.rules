@@ -284,5 +284,20 @@ service cloud.firestore {
    allow update: if cooled(120) && validReportRate();
   }
 
+  match /community_site_updates/{id} {
+   function validUpdate() {
+    let d = request.resource.data;
+    return siteOwner() && (uuid(id) || id.matches('[0-9]{1,12}'))
+     && d.keys().hasOnly(['title','date','body','updatedAt'])
+     && d.title is string && d.title == d.title.trim() && d.title.size() >= 1 && d.title.size() <= 100
+     && d.date is string && d.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+     && d.body is string && d.body == d.body.trim() && d.body.size() >= 1 && d.body.size() <= 4000
+     && d.updatedAt == request.time;
+   }
+   allow get: if true;
+   allow list: if request.query.limit <= 35;
+   allow create, update: if validUpdate();
+  }
+
  }
 }
