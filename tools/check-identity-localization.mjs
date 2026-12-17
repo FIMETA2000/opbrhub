@@ -11,7 +11,7 @@ const featured=vm.runInContext('OPBRPreview.featured()',context);
 assert.match(featured,/Акаину/u);
 assert.match(featured,/Адмирал флота/u);
 const keep=new Set(['ASL','CP0','CP9','FILM GOLD','FILM RED','FILM STRONG WORLD','FILM Z','ODYSSEY','STAMPEDE']);
-assert.equal(characters.length,366);
+assert.equal(characters.length,371);
 assert.equal(new Set(characters.map(c=>c.id)).size,characters.length);
 for(const c of characters){
  assert.match(locale.name(c),/\p{Script=Cyrillic}/u,'Russian display name: '+c.id);
@@ -28,4 +28,4 @@ for(const id of [329,364]){
 }
 const law=JSON.parse(read('data/profiles/146.json'));
 assert(law.skills[1].ru.some(x=>x.includes('Ло поменялся местами')));
-console.log('Verified 366 localized cards, unique IDs, labels, skills, traits, and corrected conditions');
+console.log('Verified '+characters.length+' localized cards, unique IDs, labels, skills, traits, and corrected conditions');

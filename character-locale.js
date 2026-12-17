@@ -1,6 +1,7 @@
 // Russian display only: English source keys, IDs and filter values remain unchanged.
 globalThis.OPBRLocale=(()=>{
  const names={
+ "St. Gunko":"Святая Гунко",
  "Ace & Sabo & Luffy": "Эйс, Сабо и Луффи",
  "Adio Suerte": "Адио Суэрте",
  "Akainu [Sakazuki]": "Акаину",
@@ -226,6 +227,7 @@ globalThis.OPBRLocale=(()=>{
  "Zephyr": "Зефир"
 };
  const versions={
+ "Holy Knight":"Святой рыцарь",
  "108 Pound Phoenix": "Феникс 108 фунтов",
  "2 Years Later": "Два года спустя",
  "30 Million Berry Bounty": "Награда в 30 млн белли",
@@ -477,6 +479,8 @@ globalThis.OPBRLocale=(()=>{
  "Punk-06": "Панк-06"
 };
  const tags={
+ "Daily Score Ticket Scout":"Набор за билеты ежедневного счёта",
+ "Holy Knights":"Святые рыцари",
  "Alabasta Kingdom": "Королевство Алабаста",
  "Attacker(s)": "Атакеры",
  "Baroque Works / Former Baroque Works": "Барок Воркс / бывшие участники",

@@ -1,4 +1,29 @@
 {
+  "405000851": {
+    "art": "images/db/400000851-art.webp",
+    "skill1": "images/db/400000851-skill1.webp",
+    "skill2": "images/db/400000851-skill2.webp"
+  },
+  "406000851": {
+    "art": "images/db/400000851-art.webp",
+    "skill1": "images/db/400000851-skill1.webp",
+    "skill2": "images/db/400000851-skill2.webp"
+  },
+  "407000851": {
+    "art": "images/db/400000851-art.webp",
+    "skill1": "images/db/400000851-skill1.webp",
+    "skill2": "images/db/400000851-skill2.webp"
+  },
+  "408000851": {
+    "art": "images/db/400000851-art.webp",
+    "skill1": "images/db/400000851-skill1.webp",
+    "skill2": "images/db/400000851-skill2.webp"
+  },
+  "365": {
+    "art": "images/db/365-art.png",
+    "skill1": "images/db/365-skill1.png",
+    "skill2": "images/db/365-skill2.png"
+  },
   "1": {
     "art": "images/db/1-art.webp",
     "skill1": "images/db/1-skill1.webp",

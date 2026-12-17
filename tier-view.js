@@ -36,7 +36,7 @@ export async function mountTier(root){
  const $=s=>root.querySelector(s),role=$('#role'),board=$('#board'),pool=$('#pool');
  const status=t=>{$('#tier-status').textContent=t;};
  const key=()=>'opbr.ranks.'+role.value;
- const locale=globalThis.OPBRLocale, display=c=>locale?.name(c)||c.ru||c.name, version=c=>locale?.version(c.version)||c.version;
+ const locale=globalThis.OPBRLocale, names={Red:'красный',Blue:'синий',Green:'зелёный',Light:'белый',Dark:'чёрный'}, display=c=>(locale?.name(c)||c.ru||c.name)+(c.name==='Kumacy'?' · '+(names[c.color]||c.color):''), version=c=>locale?.version(c.version)||c.version;
  const imageFor=c=>guides[c.id]?.img||c.img||'';
  const portrait=(c,lazy=true)=>imageFor(c)?'<img draggable="false" alt="" src="'+esc(imageFor(c))+'"'+(lazy?' loading="lazy"':'')+'>':'<span class="tier-no-icon" aria-hidden="true">'+esc(display(c).slice(0,2))+'</span>';
  let rows=[],byId=new Map(),ranks={},grade='all',visible=36,drag=null,over=null,skipClick=false;

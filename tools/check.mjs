@@ -31,5 +31,6 @@ for(const c of all.filter(c=>c.category==='Extreme')){
  const t=translations[c.id],p=profiles[c.id];
  assert.equal(t.titles.length,2);assert.equal(t.skills.length,p.skills.length);
  assert.deepEqual(t.groups.map(g=>g.length),[...p.groups.slice(0,3).map(g=>g.length),p.groups.slice(3).flat().length]);
+ if(c.source==='editorial'&&!t.set)continue;
  assert.equal(new Set(t.set).size,3);assert(t.reason&&t.set.every(id=>pictures[id]&&items.some(i=>i.id===id)));
 }

@@ -1,4 +1,4 @@
-import './character-locale.js?v=1';
+import './character-locale.js?v=2';
 import {patterns,matches} from './mechanics.js';
 import {rank,mainTag,roleName} from './display.js';
 import {roster} from './database.js';

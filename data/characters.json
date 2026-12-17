@@ -4,6 +4,21 @@
   },
   "characters": [
     {
+      "id": 365,
+      "name": "St. Gunko",
+      "version": "Holy Knight",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2026-12-16",
+      "tags": [
+        "Runner(s)"
+      ],
+      "source": "editorial",
+      "updated": "2026-12-17"
+    },
+    {
       "id": 364,
       "name": "St. Shepherd Ju Peter",
       "version": "The Five Elders",

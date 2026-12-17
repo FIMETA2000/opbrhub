@@ -10,10 +10,11 @@ const OPBRPreview=(()=>{
   EX:{name:'EX',sub:'Extreme',note:'Самые редкие версии',image:329,art:'assets/grades/luffy-gear5-light.png'},
   BF:{name:'BF',sub:'Bounty Festival',note:'Персонажи фестивалей',image:351},
   SP:{name:'SP',sub:'Step-Up',note:'Персонажи Step-Up баннеров',image:60,art:'assets/grades/luffy-timeskip.webp'},
+  Extra:{name:'прочих категорий',sub:'ОСОБЫЕ ВЕРСИИ',note:'Персонажи из особых наборов и событий'},
   Low:{name:'2–3★',sub:'Базовые версии',note:'Двух- и трёхзвёздочные персонажи',image:1}
  };
  const valid=k=>Object.hasOwn(grades,k);
- const inGrade=(c,k)=>k==='Low'?c.stars<4:k==='SP'?group(c)==='Step':group(c)===k;
+ const inGrade=(c,k)=>k==='Low'?c.stars<4:k==='Extra'?c.stars>=4&&!['EX','BF','Step'].includes(group(c)):k==='SP'?group(c)==='Step':group(c)===k;
  const displayGroup=c=>c.stars<4?c.stars+' ★':categories[group(c)];
  const bits=(v,map)=>v.split('-').map(k=>map[k]||k).join(' / ');
  const date=s=>s?s.split('-').reverse().join('.'):'Дата не указана';
@@ -70,17 +71,17 @@ const OPBRPreview=(()=>{
   }
  }
  const saved=(key)=>{try{return new Set(JSON.parse(localStorage.getItem('opbr.'+key)||'[]').map(Number))}catch{return new Set()}};
- const catalogueTools=(key='')=>'<div class="catalog-tools"><a class="btn alt" href="catalog.html'+(key?'?group='+(key==='SP'?'Step':key):'')+'">Расширенный поиск</a><a class="btn alt" href="catalog.html?fav=1">★ Избранное</a><a class="btn alt compare-link" href="catalog.html?mode=compare">Сравнение ('+saved('compare').size+')</a></div>';
+ const catalogueTools=(key='')=>'<div class="catalog-tools"><a class="btn alt" href="catalog.html'+(key&&key!=='Extra'?'?group='+(key==='SP'?'Step':key):'')+'">Расширенный поиск</a><a class="btn alt" href="catalog.html?fav=1">★ Избранное</a><a class="btn alt compare-link" href="catalog.html?mode=compare">Сравнение ('+saved('compare').size+')</a></div>';
  function classicProfile(c){
   if(!c.url||c.url.startsWith('#'))return 'characters/ex/akainu-fleet-admiral.html?classic=1';
   const u=new URL(c.url,location.href);u.searchParams.set('classic','1');return u.href;
  }
  function gate(){
-  return '<section class="cat-head roster-heading"><p class="eyebrow">КАТАЛОГ OPBRBASE</p><h1>Персонажи</h1><p class="sub">Выбери редкость. Внутри каждой категории есть поиск и фильтры.</p></section><div class="grade-grid">'+Object.entries(grades).map(([k,g])=>{
+  return '<section class="cat-head roster-heading"><p class="eyebrow">КАТАЛОГ OPBRBASE</p><h1>Персонажи</h1><p class="sub">Выбери редкость. Внутри каждой категории есть поиск и фильтры.</p></section><div class="grade-grid">'+Object.entries(grades).filter(([k])=>k!=='Extra').map(([k,g])=>{
    const img=g.art||db.find(c=>c.id===g.image)?.img;
    const card='<a class="grade-card grade-'+k+'" href="#catalog/'+k+'"><div class="grade-art">'+(img?'<img src="'+esc(img)+'" alt="" decoding="async">':'')+'</div><div class="grade-copy"><span class="eyebrow">'+esc(g.sub)+'</span><h2>'+esc(g.name)+'</h2><p>'+esc(g.note)+'</p><span class="grade-count">'+plural(db.filter(c=>inGrade(c,k)).length)+'</span></div>'+gradeEffect(k)+'</a>';
    return k==='EX'?'<div class="grade-ex-wrap">'+card+exLightning()+'</div>':card;
-  }).join('')+'</div>'+catalogueTools();
+  }).join('')+'</div><p><a class="crumb" href="#catalog/Extra">Другие версии · '+plural(db.filter(c=>inGrade(c,'Extra')).length)+'</a></p>'+catalogueTools();
  }
  const rowsPerPage=24;
  const opts=(values,current)=>Object.entries(values).map(([key,label])=>'<option value="'+esc(key)+'"'+(current===key?' selected':'')+'>'+esc(label)+'</option>').join('');
@@ -130,7 +131,7 @@ const OPBRPreview=(()=>{
   draw();
  }
  const profileLink=id=>id===178?'#akainu':'#profile/'+id;
- const backGrade=c=>c.stars<4?'Low':group(c)==='Step'?'SP':group(c);
+ const backGrade=c=>c.stars<4?'Low':group(c)==='Step'?'SP':['EX','BF'].includes(group(c))?group(c):'Extra';
  function profileHeader(c,p={}){
   const old=c.id===178;
   const rarity=displayGroup(c);
@@ -186,7 +187,7 @@ const OPBRPreview=(()=>{
   const c=findProfile(id), root=document.querySelector('[data-fighter-page]');
   if(!c||!root)return;
   try{
-   const response=await fetch('data/profiles/'+c.id+'.json?v=2');
+   const response=await fetch('data/profiles/'+c.id+'.json?v=3');
    if(!response.ok)throw Error('Профиль не загрузился');
    const payload=await response.json();
    if(payload.medalSet?.items?.length){

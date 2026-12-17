@@ -18,6 +18,8 @@ function redirect(path,route,base=''){
  return dest;
 }
 const base='https://fimeta2000.github.io/opbrhub/index.html';
+assert.equal(redirect('profile.html?id=408000851','profile-query'),base+'#profile/408000851');
+assert.equal(redirect('profile.html?id=365','profile-query'),base+'#profile/365');
 assert.equal(redirect('profile.html?id=329','profile-query'),base+'#profile/329');
 assert.equal(redirect('profile.html?id=999999','profile-query'),null);
 assert.equal(redirect('medals.html?set=1,2,3','medals'),base+'?set=1%2C2%2C3#medals');

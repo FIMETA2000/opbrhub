@@ -7,7 +7,7 @@ import {mergePosts} from './sync-opbr-x.mjs';
 const read=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const {characters}=vm.runInNewContext(read('real-data.js')+'\nREAL_OPBR');
 const groups=Object.fromEntries(['EX','BF','SP','Low','Other'].map(k=>[k,characters.filter(c=>tierGrade(c)===k).length]));
-assert.deepEqual(groups,{EX:37,BF:155,SP:110,Low:54,Other:10});
+assert.deepEqual(groups,{EX:38,BF:155,SP:110,Low:54,Other:14});
 assert.deepEqual(tierRanks,['SS','S+','S','A','B','C','D']);
 assert.equal(developerProfile,'https://x.com/OPBR_global');
 const a={id:'2000000000000000001',created_at:'2026-01-05T08:00:00.000Z'};
