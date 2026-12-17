@@ -5,8 +5,8 @@
 .real-unit[data-element] .unit-art,.tier-workshop [data-element] :is(.tier-unit-art,.tier-ranked-art){background:radial-gradient(ellipse at 65% 48%,color-mix(in srgb,var(--element-alt,var(--element-tone)) 45%,transparent),transparent 78%),color-mix(in srgb,var(--element-tone) 14%,var(--hi))}
 .real-unit[data-element]:is(:hover,:focus-within),.tool-tier.tier-workshop .tier-unit[data-element]:is(:hover,:focus-within){border-color:var(--element-tone);box-shadow:inset 0 0 0 1px var(--element-tone),0 0 13px color-mix(in srgb,var(--element-tone) 32%,transparent)}
 [data-style=arcade] .real-unit[data-element] .real-unit-link{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--element-tone) 74%,var(--border)),inset 3px 0 0 var(--element-tone),inset -3px 0 0 var(--element-alt,var(--element-tone))}
-[data-style=arcade] .real-unit[data-element] .real-unit-link::after{background:linear-gradient(90deg,color-mix(in srgb,var(--element-tone) 11%,var(--arc-shade)) 0%,color-mix(in srgb,var(--arc-shade) 83%,transparent) 49%,transparent 80%);}
-[data-style=arcade] .real-unit[data-element] .unit-art{background:radial-gradient(circle,color-mix(in srgb,var(--element-alt,var(--element-tone)) 43%,transparent) 1px,transparent 1.5px) 0 0/7px 7px,linear-gradient(133deg,color-mix(in srgb,var(--element-tone) 14%,var(--panel)),color-mix(in srgb,var(--element-alt,var(--element-tone)) 32%,var(--panel)) 74%,color-mix(in srgb,var(--element-alt,var(--element-tone)) 62%,var(--panel)) 75%,var(--panel) 77%)}
+[data-style=arcade] .real-unit[data-element] .real-unit-link::after{background:linear-gradient(90deg,var(--neutral-text-veil,var(--arc-shade)) 0%,color-mix(in srgb,var(--neutral-text-veil,var(--arc-shade)) 82%,transparent) 30%,color-mix(in srgb,var(--neutral-text-veil,var(--arc-shade)) 45%,transparent) 52%,transparent 83%);}
+[data-style=arcade] .real-unit[data-element] .unit-art{background:none}
 [data-style=arcade] .real-unit[data-element]:hover .real-unit-link,[data-style=arcade] .real-unit[data-element] .real-unit-link:focus-visible{box-shadow:inset 0 0 0 2px var(--element-tone),inset 0 0 23px color-mix(in srgb,var(--element-tone) 25%,transparent)}
 .fighter-banner[data-element]{--fighter-tone:var(--element-tone);border-color:color-mix(in srgb,var(--element-tone) 57%,var(--border));background:radial-gradient(ellipse at 84% 51%,color-mix(in srgb,var(--element-alt,var(--element-tone)) 22%,transparent),transparent 70%),linear-gradient(115deg,color-mix(in srgb,var(--element-tone) 11%,var(--panel)),var(--panel) 50%);box-shadow:inset 0 0 22px color-mix(in srgb,var(--element-tone) 12%,transparent)}
 [data-style=arcade] .fighter-banner[data-element]{border-left-color:var(--element-tone)}
@@ -29,8 +29,19 @@
 [data-element=light]:not([data-element-alt]){--neutral-base:#222b38;--neutral-edge:#4e5c6d;--neutral-art:#dce6f0;--neutral-light:#f5f8ff;--neutral-text-veil:#26303e}
 :is(.real-unit,.tier-ranked,.tool-tier.tier-workshop .tier-unit)[data-element]:not([data-element-alt]):is([data-element=dark],[data-element=light]){background:linear-gradient(125deg,var(--neutral-base) 14%,var(--neutral-edge));border-color:color-mix(in srgb,var(--neutral-light) 65%,var(--neutral-base))}
 .real-unit[data-element]:not([data-element-alt]):is([data-element=dark],[data-element=light]) .unit-art,.tier-workshop [data-element]:not([data-element-alt]):is([data-element=dark],[data-element=light]) :is(.tier-unit-art,.tier-ranked-art){background:radial-gradient(ellipse at 61% 43%,color-mix(in srgb,var(--neutral-art) 68%,var(--neutral-base)),var(--neutral-edge) 81%)}
-[data-style=arcade] .real-unit[data-element]:not([data-element-alt]):is([data-element=dark],[data-element=light]) .real-unit-link::after{background:linear-gradient(90deg,var(--neutral-text-veil) 0 33%,color-mix(in srgb,var(--neutral-text-veil) 80%,transparent) 52%,transparent 81%)}
-[data-style=arcade] .real-unit[data-element]:not([data-element-alt]):is([data-element=dark],[data-element=light]) .unit-art{background:radial-gradient(circle,color-mix(in srgb,var(--neutral-light) 23%,transparent) 1px,transparent 1.55px) 0 0/7px 7px,radial-gradient(ellipse at 70% 48%,color-mix(in srgb,var(--neutral-art) 70%,var(--neutral-base)),var(--neutral-edge) 86%)}
+[data-style=arcade] .real-unit[data-element]:not([data-element-alt]):is([data-element=dark],[data-element=light]) .real-unit-link::after{background:linear-gradient(90deg,var(--neutral-text-veil,var(--arc-shade)) 0%,color-mix(in srgb,var(--neutral-text-veil,var(--arc-shade)) 82%,transparent) 30%,color-mix(in srgb,var(--neutral-text-veil,var(--arc-shade)) 45%,transparent) 52%,transparent 83%);}
+[data-style=arcade] .real-unit[data-element]:not([data-element-alt]):is([data-element=dark],[data-element=light]) .unit-art{background:none}
 .fighter-banner[data-element]:not([data-element-alt]):is([data-element=dark],[data-element=light]){background:radial-gradient(ellipse 58% 88% at 83% 46%,color-mix(in srgb,var(--neutral-art) 36%,transparent),transparent 83%),linear-gradient(115deg,var(--neutral-base) 0 42%,var(--neutral-edge) 100%);border-color:color-mix(in srgb,var(--neutral-light) 65%,var(--neutral-base))}
 .fighter-banner[data-element=dark]:not([data-element-alt])::before{opacity:.52}
 @media(max-width:700px){.fighter-banner[data-element]:not([data-element-alt]):is([data-element=dark],[data-element=light]){background:radial-gradient(ellipse 84% 55% at 74% 80%,color-mix(in srgb,var(--neutral-art) 39%,transparent),transparent 85%),linear-gradient(var(--neutral-base) 10%,var(--neutral-edge))}}
+
+/* One full-card texture; the portrait is composited over it, not on a separate panel. */
+[data-style=arcade] .real-unit[data-element] .real-unit-link::before{
+ content:"";position:absolute;z-index:0;inset:0;pointer-events:none;
+ background:radial-gradient(circle,color-mix(in srgb,var(--element-alt,var(--element-tone)) 32%,transparent) 1px,transparent 1.55px) 0 0/7px 7px,
+  radial-gradient(ellipse 68% 110% at 79% 51%,color-mix(in srgb,var(--neutral-art,var(--element-alt,var(--element-tone))) 36%,transparent),transparent 77%);
+ mask-image:linear-gradient(90deg,transparent 10%,#0002 34%,#000a 60%,#000 88%);
+}
+[data-style=arcade] .real-unit[data-element] .unit-art img{
+ mask-image:linear-gradient(90deg,transparent 0%,#0005 11%,#000b 25%,#000 39%);
+}

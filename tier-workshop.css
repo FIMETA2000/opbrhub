@@ -62,3 +62,43 @@
 .news-synced-item{display:flex;justify-content:space-between;gap:5px;padding:7px;background:var(--hi);font-size:.82rem;border:1px solid var(--border);border-radius:5px}
 @media(max-width:850px){.news-source-card{align-items:start;flex-direction:column}.shell>header nav a{padding-inline:6px;font-size:.86rem}}
 @media(max-width:540px){.news-synced-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Full-width tier board, with a portrait tray directly beneath it. */
+.tier-workshop{grid-template-columns:minmax(0,1fr);gap:clamp(10px,1.8vw,22px)}
+.tier-workshop .tier-board-area{position:static;max-height:none;overflow:visible}
+.tier-workshop .tier-board-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.tier-workshop .tier-board-toolbar select{min-height:36px;max-width:100%;padding:4px 8px}
+.tool-tier.tier-workshop .tier-rank{grid-template-columns:clamp(63px,8vw,106px) minmax(0,1fr) 70px;min-height:clamp(68px,6.6vw,88px)}
+.tier-workshop .tier-rank h3{padding:4px;font-size:clamp(.83rem,1.7vw,1.3rem);text-align:center;overflow-wrap:anywhere}
+.tool-tier.tier-workshop .tier-rank>.rank-cards{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:5px}
+.tool-tier.tier-workshop .tier-rank>.tier-row-actions{display:grid;grid-template-columns:1fr 1fr;align-content:center;align-items:center;gap:2px;padding:3px;background:color-mix(in srgb,var(--bg) 85%,#000)}
+.tier-row-actions button:first-child{grid-row:span 2;align-self:stretch}
+.tool-tier.tier-workshop .tier-row-actions button{min-width:0;min-height:28px;padding:2px;font-size:.86rem;display:grid;place-items:center}
+.tier-row-actions .site-icon{margin:0}
+.tier-workshop .tier-ranked{grid-template-columns:53px minmax(0,1fr) 23px;min-height:58px;width:clamp(110px,13vw,162px)}
+.tier-workshop .tier-ranked-art{width:52px;height:53px}
+.tier-workshop .tier-ranked-name{font-size:.72rem;overflow-wrap:normal}
+.tool-surface.tier-workshop form.tier-find{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}
+.tier-workshop .tier-library-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.tool-surface.tier-workshop .tier-library-actions button{min-height:32px;padding:4px 8px;font-size:.75rem}
+.tool-tier.tier-workshop #pool{grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:7px;min-width:0}
+.tool-tier.tier-workshop .tier-unit{display:block;min-width:0;padding:2px;position:relative;overflow:hidden}
+.tool-tier.tier-workshop .tier-unit[aria-pressed=true]{outline:1px solid var(--element-tone,var(--tier-accent));outline-offset:-1px}
+.tier-workshop .tier-unit-top{display:block;position:relative}
+.tier-workshop .tier-unit-art{width:100%;height:auto;aspect-ratio:1.03;min-height:0;display:grid;place-items:center}
+.tier-workshop .tier-unit-art img{width:100%;height:100%;object-fit:contain}
+.tier-workshop .tier-unit-copy h3{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:4px 4px 5px;font-size:.69rem}
+.tier-workshop .tier-unit-badge,.tier-workshop .tier-assigned-badge{position:absolute;top:4px;z-index:1;background:#101420ec;padding:2px 4px;border-radius:3px;font-size:.66rem;line-height:1.1}
+.tier-workshop .tier-unit-badge{left:4px;grid-column:auto}
+.tier-workshop .tier-assigned-badge{right:4px;color:#fff;border:1px solid var(--element-tone,var(--tier-accent))}
+.tier-workshop #pool .more-results{grid-column:1/-1;justify-self:center;margin:3px 0;padding:6px 13px}
+.tier-dialog{max-width:min(440px,calc(100vw - 28px));border:1px solid var(--tier-line);background:var(--panel);color:var(--ink);padding:17px;border-radius:8px}
+.tier-dialog::backdrop{background:#080b13b8}
+.tier-dialog h3{margin:0 0 10px}
+.tier-dialog form{display:grid;gap:8px}
+.tier-rank-choices{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+.tier-rank-choices button[aria-pressed=true]{border-color:var(--tier-accent);background:var(--tier-fill)}
+.tier-workshop[data-pinned=true]{padding-bottom:min(39dvh,330px)}
+.tier-workshop[data-pinned=true] .tier-library{position:fixed;z-index:12;inset:auto max(14px,calc((100vw - 1240px)/2)) max(8px,env(safe-area-inset-bottom));max-height:min(39dvh,330px);overflow:auto;box-shadow:0 -8px 28px #070a15ad;}
+.tier-workshop[data-pinned=true] .tier-library .tier-section-bar{position:sticky;top:-8px;background:var(--panel);z-index:4}
+@media(max-width:700px){.tool-tier.tier-workshop .tier-rank{grid-template-columns:52px minmax(0,1fr) 46px;min-height:65px}.tool-tier.tier-workshop .tier-rank>.tier-row-actions{grid-template-columns:1fr 1fr;gap:0;padding:1px}.tool-tier.tier-workshop .tier-row-actions button{min-height:28px}.tier-workshop .tier-ranked{grid-template-columns:37px minmax(0,1fr) 17px;min-height:50px;width:105px}.tier-workshop .tier-ranked-art{width:37px;height:42px}.tier-workshop .tier-ranked-name{font-size:.61rem}.tool-surface.tier-workshop form.tier-find{grid-template-columns:1fr}.tool-tier.tier-workshop #pool{grid-template-columns:repeat(auto-fill,minmax(69px,1fr));gap:5px}.tier-workshop .tier-unit-copy h3{font-size:.61rem}.tier-workshop .tier-board-toolbar{width:100%}.tier-workshop .tier-board-area>.tier-section-bar{align-items:flex-start;flex-direction:column}}

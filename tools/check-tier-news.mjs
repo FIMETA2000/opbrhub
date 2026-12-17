@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {tierGrade,tierFilterGrade,tierRanks} from '../tier-view.js';
+import {tierGrade,tierFilterGrade,tierRanks,normalizeTierLayout} from '../tier-view.js';
 import {safePostRefs,developerProfile} from '../opbr-news-view.js';
 import {mergePosts} from './sync-opbr-x.mjs';
 const read=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
@@ -11,6 +11,7 @@ assert.deepEqual(groups,{EX:38,BF:155,SP:110,Low:54,Other:14});
 assert.equal(characters.filter(c=>tierFilterGrade(c)==='SP').length,124);
 assert(!characters.some(c=>tierFilterGrade(c)==='Other'));
 assert.deepEqual(tierRanks,['SS','S+','S','A','B','C','D']);
+assert.deepEqual(normalizeTierLayout({order:['A','A','garbage','D'],labels:{A:' Сильные ',D:' '}}),{order:['A','D','SS','S+','S','B','C'],labels:{SS:'SS','S+':'S+',S:'S',A:'Сильные',B:'B',C:'C',D:'D'}});
 assert.equal(developerProfile,'https://x.com/OPBR_global');
 const a={id:'2000000000000000001',created_at:'2026-01-05T08:00:00.000Z'};
 const b={id:'2000000000000000002',created_at:'2026-01-05T09:00:00.000Z',text:'Do not republish copied text'};
