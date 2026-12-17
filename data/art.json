@@ -1,0 +1,1832 @@
+{
+  "1": {
+    "art": "images/db/1-art.webp",
+    "skill1": "images/db/1-skill1.webp",
+    "skill2": "images/db/1-skill2.webp"
+  },
+  "2": {
+    "skill1": "images/db/2-skill1.webp",
+    "art": "images/db/2-art.webp",
+    "skill2": "images/db/2-skill2.webp"
+  },
+  "3": {
+    "art": "images/db/3-art.webp",
+    "skill1": "images/db/3-skill1.webp",
+    "skill2": "images/db/3-skill2.webp"
+  },
+  "4": {
+    "art": "images/db/4-art.webp",
+    "skill1": "images/db/4-skill1.webp",
+    "skill2": "images/db/4-skill2.webp"
+  },
+  "5": {
+    "art": "images/db/5-art.webp",
+    "skill1": "images/db/5-skill1.webp",
+    "skill2": "images/db/5-skill2.webp"
+  },
+  "6": {
+    "art": "images/db/6-art.webp",
+    "skill2": "images/db/6-skill2.webp",
+    "skill1": "images/db/6-skill1.webp"
+  },
+  "7": {
+    "art": "images/db/7-art.webp",
+    "skill1": "images/db/7-skill1.webp",
+    "skill2": "images/db/7-skill2.webp"
+  },
+  "8": {
+    "art": "images/db/8-art.webp",
+    "skill1": "images/db/8-skill1.webp",
+    "skill2": "images/db/8-skill2.webp"
+  },
+  "9": {
+    "art": "images/db/9-art.webp",
+    "skill1": "images/db/9-skill1.webp",
+    "skill2": "images/db/9-skill2.webp"
+  },
+  "10": {
+    "art": "images/db/10-art.webp",
+    "skill2": "images/db/10-skill2.webp",
+    "skill1": "images/db/10-skill1.webp"
+  },
+  "11": {
+    "art": "images/db/11-art.webp",
+    "skill1": "images/db/11-skill1.webp",
+    "skill2": "images/db/11-skill2.webp"
+  },
+  "12": {
+    "art": "images/db/12-art.webp",
+    "skill1": "images/db/12-skill1.webp",
+    "skill2": "images/db/12-skill2.webp"
+  },
+  "13": {
+    "art": "images/db/13-art.webp",
+    "skill1": "images/db/13-skill1.webp",
+    "skill2": "images/db/13-skill2.webp"
+  },
+  "14": {
+    "art": "images/db/14-art.webp",
+    "skill1": "images/db/14-skill1.webp",
+    "skill2": "images/db/14-skill2.webp"
+  },
+  "15": {
+    "art": "images/db/15-art.webp",
+    "skill2": "images/db/15-skill2.webp",
+    "skill1": "images/db/15-skill1.webp"
+  },
+  "16": {
+    "art": "images/db/16-art.webp",
+    "skill1": "images/db/16-skill1.webp",
+    "skill2": "images/db/16-skill2.webp"
+  },
+  "17": {
+    "art": "images/db/17-art.webp",
+    "skill1": "images/db/17-skill1.webp",
+    "skill2": "images/db/17-skill2.webp"
+  },
+  "18": {
+    "art": "images/db/18-art.webp",
+    "skill1": "images/db/18-skill1.webp",
+    "skill2": "images/db/18-skill2.webp"
+  },
+  "19": {
+    "art": "images/db/19-art.webp",
+    "skill1": "images/db/19-skill1.webp",
+    "skill2": "images/db/19-skill2.webp"
+  },
+  "20": {
+    "art": "images/db/20-art.webp",
+    "skill1": "images/db/20-skill1.webp",
+    "skill2": "images/db/20-skill2.webp"
+  },
+  "21": {
+    "art": "images/db/21-art.webp",
+    "skill1": "images/db/21-skill1.webp",
+    "skill2": "images/db/21-skill2.webp"
+  },
+  "22": {
+    "art": "images/db/22-art.webp",
+    "skill1": "images/db/22-skill1.webp",
+    "skill2": "images/db/22-skill2.webp"
+  },
+  "23": {
+    "art": "images/db/23-art.webp",
+    "skill1": "images/db/23-skill1.webp",
+    "skill2": "images/db/23-skill2.webp"
+  },
+  "24": {
+    "art": "images/db/24-art.webp",
+    "skill1": "images/db/24-skill1.webp",
+    "skill2": "images/db/24-skill2.webp"
+  },
+  "25": {
+    "art": "images/db/25-art.webp",
+    "skill1": "images/db/25-skill1.webp",
+    "skill2": "images/db/25-skill2.webp"
+  },
+  "26": {
+    "art": "images/db/26-art.webp",
+    "skill1": "images/db/26-skill1.webp",
+    "skill2": "images/db/26-skill2.webp"
+  },
+  "27": {
+    "art": "images/db/27-art.webp",
+    "skill1": "images/db/27-skill1.webp",
+    "skill2": "images/db/27-skill2.webp"
+  },
+  "28": {
+    "art": "images/db/28-art.webp",
+    "skill1": "images/db/28-skill1.webp",
+    "skill2": "images/db/28-skill2.webp"
+  },
+  "29": {
+    "art": "images/db/29-art.webp",
+    "skill1": "images/db/29-skill1.webp",
+    "skill2": "images/db/29-skill2.webp"
+  },
+  "30": {
+    "art": "images/db/30-art.webp",
+    "skill2": "images/db/30-skill2.webp",
+    "skill1": "images/db/30-skill1.webp"
+  },
+  "31": {
+    "art": "images/db/31-art.webp",
+    "skill1": "images/db/31-skill1.webp",
+    "skill2": "images/db/31-skill2.webp"
+  },
+  "32": {
+    "art": "images/db/32-art.webp",
+    "skill2": "images/db/32-skill2.webp",
+    "skill1": "images/db/32-skill1.webp"
+  },
+  "33": {
+    "art": "images/db/33-art.webp",
+    "skill1": "images/db/33-skill1.webp",
+    "skill2": "images/db/33-skill2.webp"
+  },
+  "34": {
+    "art": "images/db/34-art.webp",
+    "skill2": "images/db/34-skill2.webp",
+    "skill1": "images/db/34-skill1.webp"
+  },
+  "35": {
+    "art": "images/db/35-art.webp",
+    "skill1": "images/db/35-skill1.webp",
+    "skill2": "images/db/35-skill2.webp"
+  },
+  "36": {
+    "skill1": "images/db/36-skill1.webp",
+    "art": "images/db/36-art.webp",
+    "skill2": "images/db/36-skill2.webp"
+  },
+  "37": {
+    "art": "images/db/37-art.webp",
+    "skill2": "images/db/37-skill2.webp",
+    "skill1": "images/db/37-skill1.webp"
+  },
+  "38": {
+    "art": "images/db/38-art.webp",
+    "skill1": "images/db/38-skill1.webp",
+    "skill2": "images/db/38-skill2.webp"
+  },
+  "39": {
+    "art": "images/db/39-art.webp",
+    "skill1": "images/db/39-skill1.webp",
+    "skill2": "images/db/39-skill2.webp"
+  },
+  "40": {
+    "art": "images/db/40-art.webp",
+    "skill1": "images/db/40-skill1.webp",
+    "skill2": "images/db/40-skill2.webp"
+  },
+  "41": {
+    "art": "images/db/41-art.webp",
+    "skill1": "images/db/41-skill1.webp",
+    "skill2": "images/db/41-skill2.webp"
+  },
+  "42": {
+    "art": "images/db/42-art.webp",
+    "skill2": "images/db/42-skill2.webp",
+    "skill1": "images/db/42-skill1.webp"
+  },
+  "43": {
+    "art": "images/db/43-art.webp",
+    "skill1": "images/db/43-skill1.webp",
+    "skill2": "images/db/43-skill2.webp"
+  },
+  "44": {
+    "art": "images/db/44-art.webp",
+    "skill1": "images/db/44-skill1.webp",
+    "skill2": "images/db/44-skill2.webp"
+  },
+  "45": {
+    "art": "images/db/45-art.webp",
+    "skill1": "images/db/45-skill1.webp",
+    "skill2": "images/db/45-skill2.webp"
+  },
+  "46": {
+    "art": "images/db/46-art.webp",
+    "skill1": "images/db/46-skill1.webp",
+    "skill2": "images/db/46-skill2.webp"
+  },
+  "47": {
+    "art": "images/db/47-art.webp",
+    "skill1": "images/db/47-skill1.webp",
+    "skill2": "images/db/47-skill2.webp"
+  },
+  "48": {
+    "skill1": "images/db/48-skill1.webp",
+    "art": "images/db/48-art.webp",
+    "skill2": "images/db/48-skill2.webp"
+  },
+  "49": {
+    "art": "images/db/49-art.webp",
+    "skill2": "images/db/49-skill2.webp",
+    "skill1": "images/db/49-skill1.webp"
+  },
+  "50": {
+    "art": "images/db/50-art.webp",
+    "skill1": "images/db/50-skill1.webp",
+    "skill2": "images/db/50-skill2.webp"
+  },
+  "51": {
+    "art": "images/db/51-art.webp",
+    "skill1": "images/db/51-skill1.webp",
+    "skill2": "images/db/51-skill2.webp"
+  },
+  "52": {
+    "art": "images/db/52-art.webp",
+    "skill1": "images/db/52-skill1.webp",
+    "skill2": "images/db/52-skill2.webp"
+  },
+  "53": {
+    "art": "images/db/53-art.webp",
+    "skill1": "images/db/53-skill1.webp",
+    "skill2": "images/db/53-skill2.webp"
+  },
+  "54": {
+    "art": "images/db/54-art.webp",
+    "skill1": "images/db/54-skill1.webp",
+    "skill2": "images/db/54-skill2.webp"
+  },
+  "55": {
+    "art": "images/db/55-art.webp",
+    "skill1": "images/db/55-skill1.webp",
+    "skill2": "images/db/55-skill2.webp"
+  },
+  "56": {
+    "art": "images/db/56-art.webp",
+    "skill1": "images/db/56-skill1.webp",
+    "skill2": "images/db/56-skill2.webp"
+  },
+  "57": {
+    "art": "images/db/57-art.webp",
+    "skill2": "images/db/57-skill2.webp",
+    "skill1": "images/db/57-skill1.webp"
+  },
+  "58": {
+    "skill1": "images/db/58-skill1.webp",
+    "art": "images/db/58-art.webp",
+    "skill2": "images/db/58-skill2.webp"
+  },
+  "59": {
+    "art": "images/db/59-art.webp",
+    "skill1": "images/db/59-skill1.webp",
+    "skill2": "images/db/59-skill2.webp"
+  },
+  "60": {
+    "art": "images/db/60-art.webp",
+    "skill1": "images/db/60-skill1.webp",
+    "skill2": "images/db/60-skill2.webp"
+  },
+  "61": {
+    "art": "images/db/61-art.webp",
+    "skill1": "images/db/61-skill1.webp",
+    "skill2": "images/db/61-skill2.webp"
+  },
+  "62": {
+    "art": "images/db/62-art.webp",
+    "skill1": "images/db/62-skill1.webp",
+    "skill2": "images/db/62-skill2.webp"
+  },
+  "63": {
+    "art": "images/db/63-art.webp",
+    "skill1": "images/db/63-skill1.webp",
+    "skill2": "images/db/63-skill2.webp"
+  },
+  "64": {
+    "art": "images/db/64-art.webp",
+    "skill1": "images/db/64-skill1.webp",
+    "skill2": "images/db/64-skill2.webp"
+  },
+  "65": {
+    "art": "images/db/65-art.webp",
+    "skill1": "images/db/65-skill1.webp",
+    "skill2": "images/db/65-skill2.webp"
+  },
+  "66": {
+    "art": "images/db/66-art.webp",
+    "skill1": "images/db/66-skill1.webp",
+    "skill2": "images/db/66-skill2.webp"
+  },
+  "67": {
+    "art": "images/db/67-art.webp",
+    "skill1": "images/db/67-skill1.webp",
+    "skill2": "images/db/67-skill2.webp"
+  },
+  "68": {
+    "art": "images/db/68-art.webp",
+    "skill1": "images/db/68-skill1.webp",
+    "skill2": "images/db/68-skill2.webp"
+  },
+  "69": {
+    "art": "images/db/69-art.webp",
+    "skill1": "images/db/69-skill1.webp",
+    "skill2": "images/db/69-skill2.webp"
+  },
+  "70": {
+    "art": "images/db/70-art.webp",
+    "skill1": "images/db/70-skill1.webp",
+    "skill2": "images/db/70-skill2.webp"
+  },
+  "71": {
+    "art": "images/db/71-art.webp",
+    "skill1": "images/db/71-skill1.webp",
+    "skill2": "images/db/71-skill2.webp"
+  },
+  "72": {
+    "art": "images/db/72-art.webp",
+    "skill1": "images/db/72-skill1.webp",
+    "skill2": "images/db/72-skill2.webp"
+  },
+  "73": {
+    "skill1": "images/db/73-skill1.webp",
+    "art": "images/db/73-art.webp",
+    "skill2": "images/db/73-skill2.webp"
+  },
+  "74": {
+    "art": "images/db/74-art.webp",
+    "skill2": "images/db/74-skill2.webp",
+    "skill1": "images/db/74-skill1.webp"
+  },
+  "75": {
+    "art": "images/db/75-art.webp",
+    "skill1": "images/db/75-skill1.webp",
+    "skill2": "images/db/75-skill2.webp"
+  },
+  "76": {
+    "art": "images/db/76-art.webp",
+    "skill1": "images/db/76-skill1.webp",
+    "skill2": "images/db/76-skill2.webp"
+  },
+  "77": {
+    "art": "images/db/77-art.webp",
+    "skill1": "images/db/77-skill1.webp",
+    "skill2": "images/db/77-skill2.webp"
+  },
+  "78": {
+    "art": "images/db/78-art.webp",
+    "skill1": "images/db/78-skill1.webp",
+    "skill2": "images/db/78-skill2.webp"
+  },
+  "79": {
+    "art": "images/db/79-art.webp",
+    "skill1": "images/db/79-skill1.webp",
+    "skill2": "images/db/79-skill2.webp"
+  },
+  "80": {
+    "art": "images/db/80-art.webp",
+    "skill1": "images/db/80-skill1.webp",
+    "skill2": "images/db/80-skill2.webp"
+  },
+  "81": {
+    "art": "images/db/81-art.webp",
+    "skill1": "images/db/81-skill1.webp",
+    "skill2": "images/db/81-skill2.webp"
+  },
+  "82": {
+    "art": "images/db/82-art.webp",
+    "skill1": "images/db/82-skill1.webp",
+    "skill2": "images/db/82-skill2.webp"
+  },
+  "83": {
+    "art": "images/db/83-art.webp",
+    "skill1": "images/db/83-skill1.webp",
+    "skill2": "images/db/83-skill2.webp"
+  },
+  "84": {
+    "art": "images/db/84-art.webp",
+    "skill1": "images/db/84-skill1.webp",
+    "skill2": "images/db/84-skill2.webp"
+  },
+  "85": {
+    "art": "images/db/85-art.webp",
+    "skill1": "images/db/85-skill1.webp",
+    "skill2": "images/db/85-skill2.webp"
+  },
+  "86": {
+    "art": "images/db/86-art.webp",
+    "skill1": "images/db/86-skill1.webp",
+    "skill2": "images/db/86-skill2.webp"
+  },
+  "87": {
+    "art": "images/db/87-art.webp",
+    "skill1": "images/db/87-skill1.webp",
+    "skill2": "images/db/87-skill2.webp"
+  },
+  "88": {
+    "art": "images/db/88-art.webp",
+    "skill1": "images/db/88-skill1.webp",
+    "skill2": "images/db/88-skill2.webp"
+  },
+  "89": {
+    "art": "images/db/89-art.webp",
+    "skill1": "images/db/89-skill1.webp",
+    "skill2": "images/db/89-skill2.webp"
+  },
+  "90": {
+    "art": "images/db/90-art.webp",
+    "skill1": "images/db/90-skill1.webp",
+    "skill2": "images/db/90-skill2.webp"
+  },
+  "91": {
+    "art": "images/db/91-art.webp",
+    "skill2": "images/db/91-skill2.webp",
+    "skill1": "images/db/91-skill1.webp"
+  },
+  "92": {
+    "art": "images/db/92-art.webp",
+    "skill1": "images/db/92-skill1.webp",
+    "skill2": "images/db/92-skill2.webp"
+  },
+  "93": {
+    "art": "images/db/93-art.webp",
+    "skill2": "images/db/93-skill2.webp",
+    "skill1": "images/db/93-skill1.webp"
+  },
+  "94": {
+    "art": "images/db/94-art.webp",
+    "skill1": "images/db/94-skill1.webp",
+    "skill2": "images/db/94-skill2.webp"
+  },
+  "95": {
+    "art": "images/db/95-art.webp",
+    "skill2": "images/db/95-skill2.webp",
+    "skill1": "images/db/95-skill1.webp"
+  },
+  "96": {
+    "art": "images/db/96-art.webp",
+    "skill1": "images/db/96-skill1.webp",
+    "skill2": "images/db/96-skill2.webp"
+  },
+  "97": {
+    "art": "images/db/97-art.webp",
+    "skill1": "images/db/97-skill1.webp",
+    "skill2": "images/db/97-skill2.webp"
+  },
+  "98": {
+    "art": "images/db/98-art.webp",
+    "skill1": "images/db/98-skill1.webp",
+    "skill2": "images/db/98-skill2.webp"
+  },
+  "99": {
+    "art": "images/db/99-art.webp",
+    "skill1": "images/db/99-skill1.webp",
+    "skill2": "images/db/99-skill2.webp"
+  },
+  "100": {
+    "art": "images/db/100-art.webp",
+    "skill1": "images/db/100-skill1.webp",
+    "skill2": "images/db/100-skill2.webp"
+  },
+  "101": {
+    "art": "images/db/101-art.webp",
+    "skill1": "images/db/101-skill1.webp",
+    "skill2": "images/db/101-skill2.webp"
+  },
+  "102": {
+    "art": "images/db/102-art.webp",
+    "skill1": "images/db/102-skill1.webp",
+    "skill2": "images/db/102-skill2.webp"
+  },
+  "103": {
+    "art": "images/db/103-art.webp",
+    "skill1": "images/db/103-skill1.webp",
+    "skill2": "images/db/103-skill2.webp"
+  },
+  "104": {
+    "art": "images/db/104-art.webp",
+    "skill1": "images/db/104-skill1.webp",
+    "skill2": "images/db/104-skill2.webp"
+  },
+  "105": {
+    "art": "images/db/105-art.webp",
+    "skill1": "images/db/105-skill1.webp",
+    "skill2": "images/db/105-skill2.webp"
+  },
+  "106": {
+    "art": "images/db/106-art.webp",
+    "skill1": "images/db/106-skill1.webp",
+    "skill2": "images/db/106-skill2.webp"
+  },
+  "107": {
+    "art": "images/db/107-art.webp",
+    "skill1": "images/db/107-skill1.webp",
+    "skill2": "images/db/107-skill2.webp"
+  },
+  "108": {
+    "art": "images/db/108-art.webp",
+    "skill1": "images/db/108-skill1.webp",
+    "skill2": "images/db/108-skill2.webp"
+  },
+  "109": {
+    "art": "images/db/109-art.webp",
+    "skill1": "images/db/109-skill1.webp",
+    "skill2": "images/db/109-skill2.webp"
+  },
+  "110": {
+    "art": "images/db/110-art.webp",
+    "skill1": "images/db/110-skill1.webp",
+    "skill2": "images/db/110-skill2.webp"
+  },
+  "111": {
+    "art": "images/db/111-art.webp",
+    "skill1": "images/db/111-skill1.webp",
+    "skill2": "images/db/111-skill2.webp"
+  },
+  "112": {
+    "art": "images/db/112-art.webp",
+    "skill1": "images/db/112-skill1.webp",
+    "skill2": "images/db/112-skill2.webp"
+  },
+  "113": {
+    "art": "images/db/113-art.webp",
+    "skill1": "images/db/113-skill1.webp",
+    "skill2": "images/db/113-skill2.webp"
+  },
+  "114": {
+    "art": "images/db/114-art.webp",
+    "skill2": "images/db/114-skill2.webp",
+    "skill1": "images/db/114-skill1.webp"
+  },
+  "115": {
+    "art": "images/db/115-art.webp",
+    "skill1": "images/db/115-skill1.webp",
+    "skill2": "images/db/115-skill2.webp"
+  },
+  "116": {
+    "art": "images/db/116-art.webp",
+    "skill1": "images/db/116-skill1.webp",
+    "skill2": "images/db/116-skill2.webp"
+  },
+  "117": {
+    "art": "images/db/117-art.webp",
+    "skill1": "images/db/117-skill1.webp",
+    "skill2": "images/db/117-skill2.webp"
+  },
+  "118": {
+    "art": "images/db/118-art.webp",
+    "skill1": "images/db/118-skill1.webp",
+    "skill2": "images/db/118-skill2.webp"
+  },
+  "119": {
+    "art": "images/db/119-art.webp",
+    "skill1": "images/db/119-skill1.webp",
+    "skill2": "images/db/119-skill2.webp"
+  },
+  "120": {
+    "skill1": "images/db/120-skill1.webp",
+    "art": "images/db/120-art.webp",
+    "skill2": "images/db/120-skill2.webp"
+  },
+  "121": {
+    "art": "images/db/121-art.webp",
+    "skill2": "images/db/121-skill2.webp",
+    "skill1": "images/db/121-skill1.webp"
+  },
+  "122": {
+    "art": "images/db/122-art.webp",
+    "skill1": "images/db/122-skill1.webp",
+    "skill2": "images/db/122-skill2.webp"
+  },
+  "123": {
+    "art": "images/db/123-art.webp",
+    "skill1": "images/db/123-skill1.webp",
+    "skill2": "images/db/123-skill2.webp"
+  },
+  "124": {
+    "art": "images/db/124-art.webp",
+    "skill2": "images/db/124-skill2.webp",
+    "skill1": "images/db/124-skill1.webp"
+  },
+  "125": {
+    "art": "images/db/125-art.webp",
+    "skill1": "images/db/125-skill1.webp",
+    "skill2": "images/db/125-skill2.webp"
+  },
+  "126": {
+    "art": "images/db/126-art.webp",
+    "skill2": "images/db/126-skill2.webp",
+    "skill1": "images/db/126-skill1.webp"
+  },
+  "127": {
+    "skill1": "images/db/127-skill1.webp",
+    "art": "images/db/127-art.webp",
+    "skill2": "images/db/127-skill2.webp"
+  },
+  "128": {
+    "art": "images/db/128-art.webp",
+    "skill1": "images/db/128-skill1.webp",
+    "skill2": "images/db/128-skill2.webp"
+  },
+  "129": {
+    "art": "images/db/129-art.webp",
+    "skill1": "images/db/129-skill1.webp",
+    "skill2": "images/db/129-skill2.webp"
+  },
+  "130": {
+    "art": "images/db/130-art.webp",
+    "skill1": "images/db/130-skill1.webp",
+    "skill2": "images/db/130-skill2.webp"
+  },
+  "131": {
+    "art": "images/db/131-art.webp",
+    "skill1": "images/db/131-skill1.webp",
+    "skill2": "images/db/131-skill2.webp"
+  },
+  "132": {
+    "art": "images/db/132-art.webp",
+    "skill1": "images/db/132-skill1.webp",
+    "skill2": "images/db/132-skill2.webp"
+  },
+  "133": {
+    "art": "images/db/133-art.webp",
+    "skill1": "images/db/133-skill1.webp",
+    "skill2": "images/db/133-skill2.webp"
+  },
+  "134": {
+    "art": "images/db/134-art.webp",
+    "skill1": "images/db/134-skill1.webp",
+    "skill2": "images/db/134-skill2.webp"
+  },
+  "135": {
+    "art": "images/db/135-art.webp",
+    "skill1": "images/db/135-skill1.webp",
+    "skill2": "images/db/135-skill2.webp"
+  },
+  "136": {
+    "art": "images/db/136-art.webp",
+    "skill1": "images/db/136-skill1.webp",
+    "skill2": "images/db/136-skill2.webp"
+  },
+  "137": {
+    "art": "images/db/137-art.webp",
+    "skill1": "images/db/137-skill1.webp",
+    "skill2": "images/db/137-skill2.webp"
+  },
+  "138": {
+    "art": "images/db/138-art.webp",
+    "skill1": "images/db/138-skill1.webp",
+    "skill2": "images/db/138-skill2.webp"
+  },
+  "139": {
+    "art": "images/db/139-art.webp",
+    "skill2": "images/db/139-skill2.webp",
+    "skill1": "images/db/139-skill1.webp"
+  },
+  "140": {
+    "art": "images/db/140-art.webp",
+    "skill1": "images/db/140-skill1.webp",
+    "skill2": "images/db/140-skill2.webp"
+  },
+  "141": {
+    "art": "images/db/141-art.webp",
+    "skill1": "images/db/141-skill1.webp",
+    "skill2": "images/db/141-skill2.webp"
+  },
+  "142": {
+    "art": "images/db/142-art.webp",
+    "skill1": "images/db/142-skill1.webp",
+    "skill2": "images/db/142-skill2.webp"
+  },
+  "143": {
+    "art": "images/db/143-art.webp",
+    "skill1": "images/db/143-skill1.webp",
+    "skill2": "images/db/143-skill2.webp"
+  },
+  "144": {
+    "art": "images/db/144-art.webp",
+    "skill1": "images/db/144-skill1.webp",
+    "skill2": "images/db/144-skill2.webp"
+  },
+  "145": {
+    "art": "images/db/145-art.webp",
+    "skill2": "images/db/145-skill2.webp",
+    "skill1": "images/db/145-skill1.webp"
+  },
+  "146": {
+    "art": "images/db/146-art.webp",
+    "skill1": "images/db/146-skill1.webp",
+    "skill2": "images/db/146-skill2.webp"
+  },
+  "147": {
+    "art": "images/db/147-art.webp",
+    "skill1": "images/db/147-skill1.webp",
+    "skill2": "images/db/147-skill2.webp"
+  },
+  "148": {
+    "art": "images/db/148-art.webp",
+    "skill1": "images/db/148-skill1.webp",
+    "skill2": "images/db/148-skill2.webp"
+  },
+  "149": {
+    "art": "images/db/149-art.webp",
+    "skill1": "images/db/149-skill1.webp",
+    "skill2": "images/db/149-skill2.webp"
+  },
+  "150": {
+    "art": "images/db/150-art.webp",
+    "skill2": "images/db/150-skill2.webp",
+    "skill1": "images/db/150-skill1.webp"
+  },
+  "151": {
+    "art": "images/db/151-art.webp",
+    "skill1": "images/db/151-skill1.webp",
+    "skill2": "images/db/151-skill2.webp"
+  },
+  "152": {
+    "art": "images/db/152-art.webp",
+    "skill1": "images/db/152-skill1.webp",
+    "skill2": "images/db/152-skill2.webp"
+  },
+  "153": {
+    "art": "images/db/153-art.webp",
+    "skill2": "images/db/153-skill2.webp",
+    "skill1": "images/db/153-skill1.webp"
+  },
+  "154": {
+    "art": "images/db/154-art.webp",
+    "skill2": "images/db/154-skill2.webp",
+    "skill1": "images/db/154-skill1.webp"
+  },
+  "155": {
+    "art": "images/db/155-art.webp",
+    "skill1": "images/db/155-skill1.webp",
+    "skill2": "images/db/155-skill2.webp"
+  },
+  "156": {
+    "art": "images/db/156-art.webp",
+    "skill1": "images/db/156-skill1.webp",
+    "skill2": "images/db/156-skill2.webp"
+  },
+  "157": {
+    "art": "images/db/157-art.webp",
+    "skill1": "images/db/157-skill1.webp",
+    "skill2": "images/db/157-skill2.webp"
+  },
+  "158": {
+    "art": "images/db/158-art.webp",
+    "skill1": "images/db/158-skill1.webp",
+    "skill2": "images/db/158-skill2.webp"
+  },
+  "159": {
+    "art": "images/db/159-art.webp",
+    "skill2": "images/db/159-skill2.webp",
+    "skill1": "images/db/159-skill1.webp"
+  },
+  "160": {
+    "art": "images/db/160-art.webp",
+    "skill1": "images/db/160-skill1.webp",
+    "skill2": "images/db/160-skill2.webp"
+  },
+  "161": {
+    "art": "images/db/161-art.webp",
+    "skill1": "images/db/161-skill1.webp",
+    "skill2": "images/db/161-skill2.webp"
+  },
+  "162": {
+    "art": "images/db/162-art.webp",
+    "skill2": "images/db/162-skill2.webp",
+    "skill1": "images/db/162-skill1.webp"
+  },
+  "163": {
+    "art": "images/db/163-art.webp",
+    "skill1": "images/db/163-skill1.webp",
+    "skill2": "images/db/163-skill2.webp"
+  },
+  "164": {
+    "art": "images/db/164-art.webp",
+    "skill2": "images/db/164-skill2.webp",
+    "skill1": "images/db/164-skill1.webp"
+  },
+  "165": {
+    "art": "images/db/165-art.webp",
+    "skill1": "images/db/165-skill1.webp",
+    "skill2": "images/db/165-skill2.webp"
+  },
+  "166": {
+    "art": "images/db/166-art.webp",
+    "skill2": "images/db/166-skill2.webp",
+    "skill1": "images/db/166-skill1.webp"
+  },
+  "167": {
+    "art": "images/db/167-art.webp",
+    "skill2": "images/db/167-skill2.webp",
+    "skill1": "images/db/167-skill1.webp"
+  },
+  "168": {
+    "art": "images/db/168-art.webp",
+    "skill1": "images/db/168-skill1.webp",
+    "skill2": "images/db/168-skill2.webp"
+  },
+  "169": {
+    "art": "images/db/169-art.webp",
+    "skill2": "images/db/169-skill2.webp",
+    "skill1": "images/db/169-skill1.webp"
+  },
+  "170": {
+    "art": "images/db/170-art.webp",
+    "skill2": "images/db/170-skill2.webp",
+    "skill1": "images/db/170-skill1.webp"
+  },
+  "171": {
+    "art": "images/db/171-art.webp",
+    "skill1": "images/db/171-skill1.webp",
+    "skill2": "images/db/171-skill2.webp"
+  },
+  "172": {
+    "art": "images/db/172-art.webp",
+    "skill1": "images/db/172-skill1.webp",
+    "skill2": "images/db/172-skill2.webp"
+  },
+  "173": {
+    "art": "images/db/173-art.webp",
+    "skill1": "images/db/173-skill1.webp",
+    "skill2": "images/db/173-skill2.webp"
+  },
+  "174": {
+    "art": "images/db/174-art.webp",
+    "skill1": "images/db/174-skill1.webp",
+    "skill2": "images/db/174-skill2.webp"
+  },
+  "175": {
+    "art": "images/db/175-art.webp",
+    "skill1": "images/db/175-skill1.webp",
+    "skill2": "images/db/175-skill2.webp"
+  },
+  "176": {
+    "art": "images/db/176-art.webp",
+    "skill1": "images/db/176-skill1.webp",
+    "skill2": "images/db/176-skill2.webp"
+  },
+  "177": {
+    "art": "images/db/177-art.webp",
+    "skill1": "images/db/177-skill1.webp",
+    "skill2": "images/db/177-skill2.webp"
+  },
+  "178": {
+    "art": "images/db/178-art.webp",
+    "skill1": "images/db/178-skill1.webp",
+    "skill2": "images/db/178-skill2.webp"
+  },
+  "179": {
+    "art": "images/db/179-art.webp",
+    "skill1": "images/db/179-skill1.webp",
+    "skill2": "images/db/179-skill2.webp"
+  },
+  "180": {
+    "art": "images/db/180-art.webp",
+    "skill1": "images/db/180-skill1.webp",
+    "skill2": "images/db/180-skill2.webp"
+  },
+  "181": {
+    "art": "images/db/181-art.webp",
+    "skill1": "images/db/181-skill1.webp",
+    "skill2": "images/db/181-skill2.webp"
+  },
+  "182": {
+    "art": "images/db/182-art.webp",
+    "skill2": "images/db/182-skill2.webp",
+    "skill1": "images/db/182-skill1.webp"
+  },
+  "183": {
+    "skill1": "images/db/183-skill1.webp",
+    "art": "images/db/183-art.webp",
+    "skill2": "images/db/183-skill2.webp"
+  },
+  "184": {
+    "art": "images/db/184-art.webp",
+    "skill1": "images/db/184-skill1.webp",
+    "skill2": "images/db/184-skill2.webp"
+  },
+  "185": {
+    "skill1": "images/db/185-skill1.webp",
+    "art": "images/db/185-art.webp",
+    "skill2": "images/db/185-skill2.webp"
+  },
+  "186": {
+    "art": "images/db/186-art.webp",
+    "skill1": "images/db/186-skill1.webp",
+    "skill2": "images/db/186-skill2.webp"
+  },
+  "187": {
+    "skill1": "images/db/187-skill1.webp",
+    "art": "images/db/187-art.webp",
+    "skill2": "images/db/187-skill2.webp"
+  },
+  "188": {
+    "art": "images/db/188-art.webp",
+    "skill1": "images/db/188-skill1.webp",
+    "skill2": "images/db/188-skill2.webp"
+  },
+  "189": {
+    "art": "images/db/189-art.webp",
+    "skill1": "images/db/189-skill1.webp",
+    "skill2": "images/db/189-skill2.webp"
+  },
+  "190": {
+    "art": "images/db/190-art.webp",
+    "skill2": "images/db/190-skill2.webp",
+    "skill1": "images/db/190-skill1.webp"
+  },
+  "191": {
+    "art": "images/db/191-art.webp",
+    "skill2": "images/db/191-skill2.webp",
+    "skill1": "images/db/191-skill1.webp"
+  },
+  "192": {
+    "art": "images/db/192-art.webp",
+    "skill1": "images/db/192-skill1.webp",
+    "skill2": "images/db/192-skill2.webp"
+  },
+  "193": {
+    "art": "images/db/193-art.webp",
+    "skill1": "images/db/193-skill1.webp",
+    "skill2": "images/db/193-skill2.webp"
+  },
+  "194": {
+    "art": "images/db/194-art.webp",
+    "skill1": "images/db/194-skill1.webp",
+    "skill2": "images/db/194-skill2.webp"
+  },
+  "195": {
+    "art": "images/db/195-art.webp",
+    "skill1": "images/db/195-skill1.webp",
+    "skill2": "images/db/195-skill2.webp"
+  },
+  "196": {
+    "art": "images/db/196-art.webp",
+    "skill1": "images/db/196-skill1.webp",
+    "skill2": "images/db/196-skill2.webp"
+  },
+  "197": {
+    "art": "images/db/197-art.webp",
+    "skill1": "images/db/197-skill1.webp",
+    "skill2": "images/db/197-skill2.webp"
+  },
+  "198": {
+    "art": "images/db/198-art.webp",
+    "skill2": "images/db/198-skill2.webp",
+    "skill1": "images/db/198-skill1.webp"
+  },
+  "199": {
+    "art": "images/db/199-art.webp",
+    "skill1": "images/db/199-skill1.webp",
+    "skill2": "images/db/199-skill2.webp"
+  },
+  "200": {
+    "art": "images/db/200-art.webp",
+    "skill2": "images/db/200-skill2.webp",
+    "skill1": "images/db/200-skill1.webp"
+  },
+  "201": {
+    "art": "images/db/201-art.webp",
+    "skill1": "images/db/201-skill1.webp",
+    "skill2": "images/db/201-skill2.webp"
+  },
+  "202": {
+    "art": "images/db/202-art.webp",
+    "skill1": "images/db/202-skill1.webp",
+    "skill2": "images/db/202-skill2.webp"
+  },
+  "203": {
+    "art": "images/db/203-art.webp",
+    "skill1": "images/db/203-skill1.webp",
+    "skill2": "images/db/203-skill2.webp"
+  },
+  "204": {
+    "art": "images/db/204-art.webp",
+    "skill1": "images/db/204-skill1.webp",
+    "skill2": "images/db/204-skill2.webp"
+  },
+  "205": {
+    "art": "images/db/205-art.webp",
+    "skill1": "images/db/205-skill1.webp",
+    "skill2": "images/db/205-skill2.webp"
+  },
+  "206": {
+    "art": "images/db/206-art.webp",
+    "skill2": "images/db/206-skill2.webp",
+    "skill1": "images/db/206-skill1.webp"
+  },
+  "207": {
+    "art": "images/db/207-art.webp",
+    "skill1": "images/db/207-skill1.webp",
+    "skill2": "images/db/207-skill2.webp"
+  },
+  "208": {
+    "art": "images/db/208-art.webp",
+    "skill2": "images/db/208-skill2.webp",
+    "skill1": "images/db/208-skill1.webp"
+  },
+  "209": {
+    "art": "images/db/209-art.webp",
+    "skill1": "images/db/209-skill1.webp",
+    "skill2": "images/db/209-skill2.webp"
+  },
+  "210": {
+    "art": "images/db/210-art.webp",
+    "skill2": "images/db/210-skill2.webp",
+    "skill1": "images/db/210-skill1.webp"
+  },
+  "211": {
+    "art": "images/db/211-art.webp",
+    "skill1": "images/db/211-skill1.webp",
+    "skill2": "images/db/211-skill2.webp"
+  },
+  "212": {
+    "art": "images/db/212-art.webp",
+    "skill1": "images/db/212-skill1.webp",
+    "skill2": "images/db/212-skill2.webp"
+  },
+  "213": {
+    "art": "images/db/213-art.webp",
+    "skill1": "images/db/213-skill1.webp",
+    "skill2": "images/db/213-skill2.webp"
+  },
+  "214": {
+    "art": "images/db/214-art.webp",
+    "skill1": "images/db/214-skill1.webp",
+    "skill2": "images/db/214-skill2.webp"
+  },
+  "215": {
+    "art": "images/db/215-art.webp",
+    "skill1": "images/db/215-skill1.webp",
+    "skill2": "images/db/215-skill2.webp"
+  },
+  "216": {
+    "art": "images/db/216-art.webp",
+    "skill1": "images/db/216-skill1.webp",
+    "skill2": "images/db/216-skill2.webp"
+  },
+  "217": {
+    "art": "images/db/217-art.webp",
+    "skill1": "images/db/217-skill1.webp",
+    "skill2": "images/db/217-skill2.webp"
+  },
+  "218": {
+    "art": "images/db/218-art.webp",
+    "skill1": "images/db/218-skill1.webp",
+    "skill2": "images/db/218-skill2.webp"
+  },
+  "219": {
+    "art": "images/db/219-art.webp",
+    "skill1": "images/db/219-skill1.webp",
+    "skill2": "images/db/219-skill2.webp"
+  },
+  "220": {
+    "art": "images/db/220-art.webp",
+    "skill1": "images/db/220-skill1.webp",
+    "skill2": "images/db/220-skill2.webp"
+  },
+  "221": {
+    "art": "images/db/221-art.webp",
+    "skill2": "images/db/221-skill2.webp",
+    "skill1": "images/db/221-skill1.webp"
+  },
+  "222": {
+    "art": "images/db/222-art.webp",
+    "skill1": "images/db/222-skill1.webp",
+    "skill2": "images/db/222-skill2.webp"
+  },
+  "223": {
+    "art": "images/db/223-art.webp",
+    "skill2": "images/db/223-skill2.webp",
+    "skill1": "images/db/223-skill1.webp"
+  },
+  "224": {
+    "art": "images/db/224-art.webp",
+    "skill1": "images/db/224-skill1.webp",
+    "skill2": "images/db/224-skill2.webp"
+  },
+  "225": {
+    "art": "images/db/225-art.webp",
+    "skill2": "images/db/225-skill2.webp",
+    "skill1": "images/db/225-skill1.webp"
+  },
+  "226": {
+    "art": "images/db/226-art.webp",
+    "skill1": "images/db/226-skill1.webp",
+    "skill2": "images/db/226-skill2.webp"
+  },
+  "227": {
+    "art": "images/db/227-art.webp",
+    "skill1": "images/db/227-skill1.webp",
+    "skill2": "images/db/227-skill2.webp"
+  },
+  "228": {
+    "art": "images/db/228-art.webp",
+    "skill1": "images/db/228-skill1.webp",
+    "skill2": "images/db/228-skill2.webp"
+  },
+  "229": {
+    "art": "images/db/229-art.webp",
+    "skill1": "images/db/229-skill1.webp",
+    "skill2": "images/db/229-skill2.webp"
+  },
+  "230": {
+    "art": "images/db/230-art.webp",
+    "skill1": "images/db/230-skill1.webp",
+    "skill2": "images/db/230-skill2.webp"
+  },
+  "231": {
+    "art": "images/db/231-art.webp",
+    "skill1": "images/db/231-skill1.webp",
+    "skill2": "images/db/231-skill2.webp"
+  },
+  "232": {
+    "art": "images/db/232-art.webp",
+    "skill2": "images/db/232-skill2.webp",
+    "skill1": "images/db/232-skill1.webp"
+  },
+  "233": {
+    "art": "images/db/233-art.webp",
+    "skill1": "images/db/233-skill1.webp",
+    "skill2": "images/db/233-skill2.webp"
+  },
+  "234": {
+    "art": "images/db/234-art.webp",
+    "skill1": "images/db/234-skill1.webp",
+    "skill2": "images/db/234-skill2.webp"
+  },
+  "235": {
+    "art": "images/db/235-art.webp",
+    "skill1": "images/db/235-skill1.webp",
+    "skill2": "images/db/235-skill2.webp"
+  },
+  "236": {
+    "art": "images/db/236-art.webp",
+    "skill1": "images/db/236-skill1.webp",
+    "skill2": "images/db/236-skill2.webp"
+  },
+  "237": {
+    "art": "images/db/237-art.webp",
+    "skill1": "images/db/237-skill1.webp",
+    "skill2": "images/db/237-skill2.webp"
+  },
+  "238": {
+    "art": "images/db/238-art.webp",
+    "skill2": "images/db/238-skill2.webp",
+    "skill1": "images/db/238-skill1.webp"
+  },
+  "239": {
+    "art": "images/db/239-art.webp",
+    "skill1": "images/db/239-skill1.webp",
+    "skill2": "images/db/239-skill2.webp"
+  },
+  "240": {
+    "art": "images/db/240-art.webp",
+    "skill1": "images/db/240-skill1.webp",
+    "skill2": "images/db/240-skill2.webp"
+  },
+  "241": {
+    "art": "images/db/241-art.webp",
+    "skill2": "images/db/241-skill2.webp",
+    "skill1": "images/db/241-skill1.webp"
+  },
+  "242": {
+    "art": "images/db/242-art.webp",
+    "skill1": "images/db/242-skill1.webp",
+    "skill2": "images/db/242-skill2.webp"
+  },
+  "243": {
+    "art": "images/db/243-art.webp",
+    "skill1": "images/db/243-skill1.webp",
+    "skill2": "images/db/243-skill2.webp"
+  },
+  "244": {
+    "art": "images/db/244-art.webp",
+    "skill1": "images/db/244-skill1.webp",
+    "skill2": "images/db/244-skill2.webp"
+  },
+  "245": {
+    "art": "images/db/245-art.webp",
+    "skill1": "images/db/245-skill1.webp",
+    "skill2": "images/db/245-skill2.webp"
+  },
+  "246": {
+    "art": "images/db/246-art.webp",
+    "skill1": "images/db/246-skill1.webp",
+    "skill2": "images/db/246-skill2.webp"
+  },
+  "247": {
+    "art": "images/db/247-art.webp",
+    "skill1": "images/db/247-skill1.webp",
+    "skill2": "images/db/247-skill2.webp"
+  },
+  "248": {
+    "art": "images/db/248-art.webp",
+    "skill1": "images/db/248-skill1.webp",
+    "skill2": "images/db/248-skill2.webp"
+  },
+  "249": {
+    "art": "images/db/249-art.webp",
+    "skill1": "images/db/249-skill1.webp",
+    "skill2": "images/db/249-skill2.webp"
+  },
+  "250": {
+    "art": "images/db/250-art.webp",
+    "skill1": "images/db/250-skill1.webp",
+    "skill2": "images/db/250-skill2.webp"
+  },
+  "251": {
+    "art": "images/db/251-art.webp",
+    "skill1": "images/db/251-skill1.webp",
+    "skill2": "images/db/251-skill2.webp"
+  },
+  "252": {
+    "art": "images/db/252-art.webp",
+    "skill2": "images/db/252-skill2.webp",
+    "skill1": "images/db/252-skill1.webp"
+  },
+  "253": {
+    "art": "images/db/253-art.webp",
+    "skill1": "images/db/253-skill1.webp",
+    "skill2": "images/db/253-skill2.webp"
+  },
+  "254": {
+    "art": "images/db/254-art.webp",
+    "skill2": "images/db/254-skill2.webp",
+    "skill1": "images/db/254-skill1.webp"
+  },
+  "255": {
+    "art": "images/db/255-art.webp",
+    "skill1": "images/db/255-skill1.webp",
+    "skill2": "images/db/255-skill2.webp"
+  },
+  "256": {
+    "art": "images/db/256-art.webp",
+    "skill1": "images/db/256-skill1.webp",
+    "skill2": "images/db/256-skill2.webp"
+  },
+  "257": {
+    "art": "images/db/257-art.webp",
+    "skill1": "images/db/257-skill1.webp",
+    "skill2": "images/db/257-skill2.webp"
+  },
+  "258": {
+    "art": "images/db/258-art.webp",
+    "skill1": "images/db/258-skill1.webp",
+    "skill2": "images/db/258-skill2.webp"
+  },
+  "259": {
+    "art": "images/db/259-art.webp",
+    "skill1": "images/db/259-skill1.webp",
+    "skill2": "images/db/259-skill2.webp"
+  },
+  "260": {
+    "art": "images/db/260-art.webp",
+    "skill1": "images/db/260-skill1.webp",
+    "skill2": "images/db/260-skill2.webp"
+  },
+  "261": {
+    "art": "images/db/261-art.webp",
+    "skill1": "images/db/261-skill1.webp",
+    "skill2": "images/db/261-skill2.webp"
+  },
+  "262": {
+    "art": "images/db/262-art.webp",
+    "skill1": "images/db/262-skill1.webp",
+    "skill2": "images/db/262-skill2.webp"
+  },
+  "263": {
+    "art": "images/db/263-art.webp",
+    "skill1": "images/db/263-skill1.webp",
+    "skill2": "images/db/263-skill2.webp"
+  },
+  "264": {
+    "art": "images/db/264-art.webp",
+    "skill2": "images/db/264-skill2.webp",
+    "skill1": "images/db/264-skill1.webp"
+  },
+  "265": {
+    "art": "images/db/265-art.webp",
+    "skill1": "images/db/265-skill1.webp",
+    "skill2": "images/db/265-skill2.webp"
+  },
+  "266": {
+    "art": "images/db/266-art.webp",
+    "skill1": "images/db/266-skill1.webp",
+    "skill2": "images/db/266-skill2.webp"
+  },
+  "267": {
+    "art": "images/db/267-art.webp",
+    "skill1": "images/db/267-skill1.webp",
+    "skill2": "images/db/267-skill2.webp"
+  },
+  "268": {
+    "art": "images/db/268-art.webp",
+    "skill1": "images/db/268-skill1.webp",
+    "skill2": "images/db/268-skill2.webp"
+  },
+  "269": {
+    "art": "images/db/269-art.webp",
+    "skill1": "images/db/269-skill1.webp",
+    "skill2": "images/db/269-skill2.webp"
+  },
+  "270": {
+    "art": "images/db/270-art.webp",
+    "skill1": "images/db/270-skill1.webp",
+    "skill2": "images/db/270-skill2.webp"
+  },
+  "271": {
+    "art": "images/db/271-art.webp",
+    "skill1": "images/db/271-skill1.webp",
+    "skill2": "images/db/271-skill2.webp"
+  },
+  "272": {
+    "art": "images/db/272-art.webp",
+    "skill1": "images/db/272-skill1.webp",
+    "skill2": "images/db/272-skill2.webp"
+  },
+  "273": {
+    "art": "images/db/273-art.webp",
+    "skill1": "images/db/273-skill1.webp",
+    "skill2": "images/db/273-skill2.webp"
+  },
+  "274": {
+    "art": "images/db/274-art.webp",
+    "skill1": "images/db/274-skill1.webp",
+    "skill2": "images/db/274-skill2.webp"
+  },
+  "275": {
+    "art": "images/db/275-art.webp",
+    "skill2": "images/db/275-skill2.webp",
+    "skill1": "images/db/275-skill1.webp"
+  },
+  "276": {
+    "art": "images/db/276-art.webp",
+    "skill1": "images/db/276-skill1.webp",
+    "skill2": "images/db/276-skill2.webp"
+  },
+  "277": {
+    "art": "images/db/277-art.webp",
+    "skill1": "images/db/277-skill1.webp",
+    "skill2": "images/db/277-skill2.webp"
+  },
+  "278": {
+    "art": "images/db/278-art.webp",
+    "skill2": "images/db/278-skill2.webp",
+    "skill1": "images/db/278-skill1.webp"
+  },
+  "279": {
+    "art": "images/db/279-art.webp",
+    "skill2": "images/db/279-skill2.webp",
+    "skill1": "images/db/279-skill1.webp"
+  },
+  "280": {
+    "art": "images/db/280-art.webp",
+    "skill1": "images/db/280-skill1.webp",
+    "skill2": "images/db/280-skill2.webp"
+  },
+  "281": {
+    "art": "images/db/281-art.webp",
+    "skill1": "images/db/281-skill1.webp",
+    "skill2": "images/db/281-skill2.webp"
+  },
+  "282": {
+    "art": "images/db/282-art.webp",
+    "skill1": "images/db/282-skill1.webp",
+    "skill2": "images/db/282-skill2.webp"
+  },
+  "283": {
+    "art": "images/db/283-art.webp",
+    "skill1": "images/db/283-skill1.webp",
+    "skill2": "images/db/283-skill2.webp"
+  },
+  "284": {
+    "art": "images/db/284-art.webp",
+    "skill2": "images/db/284-skill2.webp",
+    "skill1": "images/db/284-skill1.webp"
+  },
+  "285": {
+    "art": "images/db/285-art.webp",
+    "skill1": "images/db/285-skill1.webp",
+    "skill2": "images/db/285-skill2.webp"
+  },
+  "286": {
+    "art": "images/db/286-art.webp",
+    "skill1": "images/db/286-skill1.webp",
+    "skill2": "images/db/286-skill2.webp"
+  },
+  "287": {
+    "art": "images/db/287-art.webp",
+    "skill2": "images/db/287-skill2.webp",
+    "skill1": "images/db/287-skill1.webp"
+  },
+  "288": {
+    "art": "images/db/288-art.webp",
+    "skill1": "images/db/288-skill1.webp",
+    "skill2": "images/db/288-skill2.webp"
+  },
+  "289": {
+    "art": "images/db/289-art.webp",
+    "skill1": "images/db/289-skill1.webp",
+    "skill2": "images/db/289-skill2.webp"
+  },
+  "290": {
+    "art": "images/db/290-art.webp",
+    "skill2": "images/db/290-skill2.webp",
+    "skill1": "images/db/290-skill1.webp"
+  },
+  "291": {
+    "art": "images/db/291-art.webp",
+    "skill1": "images/db/291-skill1.webp",
+    "skill2": "images/db/291-skill2.webp"
+  },
+  "292": {
+    "skill1": "images/db/292-skill1.webp",
+    "skill2": "images/db/292-skill2.webp",
+    "art": "images/db/292-art.webp"
+  },
+  "293": {
+    "skill1": "images/db/293-skill1.webp",
+    "art": "images/db/293-art.webp",
+    "skill2": "images/db/293-skill2.webp"
+  },
+  "294": {
+    "art": "images/db/294-art.webp",
+    "skill1": "images/db/294-skill1.webp",
+    "skill2": "images/db/294-skill2.webp"
+  },
+  "295": {
+    "art": "images/db/295-art.webp",
+    "skill1": "images/db/295-skill1.webp",
+    "skill2": "images/db/295-skill2.webp"
+  },
+  "296": {
+    "art": "images/db/296-art.webp",
+    "skill1": "images/db/296-skill1.webp",
+    "skill2": "images/db/296-skill2.webp"
+  },
+  "297": {
+    "art": "images/db/297-art.webp",
+    "skill1": "images/db/297-skill1.webp",
+    "skill2": "images/db/297-skill2.webp"
+  },
+  "298": {
+    "art": "images/db/298-art.webp",
+    "skill2": "images/db/298-skill2.webp",
+    "skill1": "images/db/298-skill1.webp"
+  },
+  "299": {
+    "art": "images/db/299-art.webp",
+    "skill1": "images/db/299-skill1.webp",
+    "skill2": "images/db/299-skill2.webp"
+  },
+  "300": {
+    "art": "images/db/300-art.webp",
+    "skill2": "images/db/300-skill2.webp",
+    "skill1": "images/db/300-skill1.webp"
+  },
+  "301": {
+    "art": "images/db/301-art.webp",
+    "skill1": "images/db/301-skill1.webp",
+    "skill2": "images/db/301-skill2.webp"
+  },
+  "302": {
+    "art": "images/db/302-art.webp",
+    "skill1": "images/db/302-skill1.webp",
+    "skill2": "images/db/302-skill2.webp"
+  },
+  "303": {
+    "skill1": "images/db/303-skill1.webp",
+    "art": "images/db/303-art.webp",
+    "skill2": "images/db/303-skill2.webp"
+  },
+  "304": {
+    "art": "images/db/304-art.webp",
+    "skill1": "images/db/304-skill1.webp",
+    "skill2": "images/db/304-skill2.webp"
+  },
+  "305": {
+    "art": "images/db/305-art.webp",
+    "skill2": "images/db/305-skill2.webp",
+    "skill1": "images/db/305-skill1.webp"
+  },
+  "306": {
+    "art": "images/db/306-art.webp",
+    "skill1": "images/db/306-skill1.webp",
+    "skill2": "images/db/306-skill2.webp"
+  },
+  "307": {
+    "skill2": "images/db/307-skill2.webp",
+    "skill1": "images/db/307-skill1.webp",
+    "art": "images/db/307-art.webp"
+  },
+  "308": {
+    "art": "images/db/308-art.webp",
+    "skill1": "images/db/308-skill1.webp",
+    "skill2": "images/db/308-skill2.webp"
+  },
+  "309": {
+    "art": "images/db/309-art.webp",
+    "skill1": "images/db/309-skill1.webp",
+    "skill2": "images/db/309-skill2.webp"
+  },
+  "310": {
+    "art": "images/db/310-art.webp",
+    "skill1": "images/db/310-skill1.webp",
+    "skill2": "images/db/310-skill2.webp"
+  },
+  "311": {
+    "art": "images/db/311-art.webp",
+    "skill1": "images/db/311-skill1.webp",
+    "skill2": "images/db/311-skill2.webp"
+  },
+  "312": {
+    "art": "images/db/312-art.webp",
+    "skill1": "images/db/312-skill1.webp",
+    "skill2": "images/db/312-skill2.webp"
+  },
+  "313": {
+    "art": "images/db/313-art.webp",
+    "skill1": "images/db/313-skill1.webp",
+    "skill2": "images/db/313-skill2.webp"
+  },
+  "314": {
+    "art": "images/db/314-art.webp",
+    "skill1": "images/db/314-skill1.webp",
+    "skill2": "images/db/314-skill2.webp"
+  },
+  "315": {
+    "art": "images/db/315-art.webp",
+    "skill2": "images/db/315-skill2.webp",
+    "skill1": "images/db/315-skill1.webp"
+  },
+  "316": {
+    "art": "images/db/316-art.webp",
+    "skill1": "images/db/316-skill1.webp",
+    "skill2": "images/db/316-skill2.webp"
+  },
+  "317": {
+    "art": "images/db/317-art.webp",
+    "skill1": "images/db/317-skill1.webp",
+    "skill2": "images/db/317-skill2.webp"
+  },
+  "318": {
+    "art": "images/db/318-art.webp",
+    "skill1": "images/db/318-skill1.webp",
+    "skill2": "images/db/318-skill2.webp"
+  },
+  "319": {
+    "art": "images/db/319-art.webp",
+    "skill2": "images/db/319-skill2.webp",
+    "skill1": "images/db/319-skill1.webp"
+  },
+  "320": {
+    "skill1": "images/db/320-skill1.webp",
+    "art": "images/db/320-art.webp",
+    "skill2": "images/db/320-skill2.webp"
+  },
+  "321": {
+    "art": "images/db/321-art.webp",
+    "skill1": "images/db/321-skill1.webp",
+    "skill2": "images/db/321-skill2.webp"
+  },
+  "322": {
+    "art": "images/db/322-art.webp",
+    "skill1": "images/db/322-skill1.webp",
+    "skill2": "images/db/322-skill2.webp"
+  },
+  "323": {
+    "art": "images/db/323-art.webp",
+    "skill1": "images/db/323-skill1.webp",
+    "skill2": "images/db/323-skill2.webp"
+  },
+  "324": {
+    "art": "images/db/324-art.webp",
+    "skill1": "images/db/324-skill1.webp",
+    "skill2": "images/db/324-skill2.webp"
+  },
+  "325": {
+    "art": "images/db/325-art.webp",
+    "skill1": "images/db/325-skill1.webp",
+    "skill2": "images/db/325-skill2.webp"
+  },
+  "326": {
+    "art": "images/db/326-art.webp",
+    "skill1": "images/db/326-skill1.webp",
+    "skill2": "images/db/326-skill2.webp"
+  },
+  "327": {
+    "art": "images/db/327-art.webp",
+    "skill1": "images/db/327-skill1.webp",
+    "skill2": "images/db/327-skill2.webp"
+  },
+  "328": {
+    "art": "images/db/328-art.webp",
+    "skill1": "images/db/328-skill1.webp",
+    "skill2": "images/db/328-skill2.webp"
+  },
+  "329": {
+    "art": "images/db/329-art.webp",
+    "skill1": "images/db/329-skill1.webp",
+    "skill2": "images/db/329-skill2.webp"
+  },
+  "330": {
+    "art": "images/db/330-art.webp",
+    "skill1": "images/db/330-skill1.webp",
+    "skill2": "images/db/330-skill2.webp"
+  },
+  "331": {
+    "art": "images/db/331-art.webp",
+    "skill1": "images/db/331-skill1.webp",
+    "skill2": "images/db/331-skill2.webp"
+  },
+  "332": {
+    "art": "images/db/332-art.webp",
+    "skill1": "images/db/332-skill1.webp",
+    "skill2": "images/db/332-skill2.webp"
+  },
+  "333": {
+    "art": "images/db/333-art.webp",
+    "skill2": "images/db/333-skill2.webp",
+    "skill1": "images/db/333-skill1.webp"
+  },
+  "334": {
+    "art": "images/db/334-art.webp",
+    "skill1": "images/db/334-skill1.webp",
+    "skill2": "images/db/334-skill2.webp"
+  },
+  "335": {
+    "art": "images/db/335-art.webp",
+    "skill1": "images/db/335-skill1.webp",
+    "skill2": "images/db/335-skill2.webp"
+  },
+  "336": {
+    "art": "images/db/336-art.webp",
+    "skill1": "images/db/336-skill1.webp",
+    "skill2": "images/db/336-skill2.webp"
+  },
+  "337": {
+    "art": "images/db/337-art.webp",
+    "skill1": "images/db/337-skill1.webp",
+    "skill2": "images/db/337-skill2.webp"
+  },
+  "338": {
+    "art": "images/db/338-art.webp",
+    "skill1": "images/db/338-skill1.webp",
+    "skill2": "images/db/338-skill2.webp"
+  },
+  "339": {
+    "art": "images/db/339-art.webp",
+    "skill1": "images/db/339-skill1.webp",
+    "skill2": "images/db/339-skill2.webp"
+  },
+  "340": {
+    "art": "images/db/340-art.webp",
+    "skill2": "images/db/340-skill2.webp",
+    "skill1": "images/db/340-skill1.webp"
+  },
+  "341": {
+    "art": "images/db/341-art.webp",
+    "skill1": "images/db/341-skill1.webp",
+    "skill2": "images/db/341-skill2.webp"
+  },
+  "342": {
+    "art": "images/db/342-art.webp",
+    "skill1": "images/db/342-skill1.webp",
+    "skill2": "images/db/342-skill2.webp"
+  },
+  "343": {
+    "art": "images/db/343-art.webp",
+    "skill1": "images/db/343-skill1.webp",
+    "skill2": "images/db/343-skill2.webp"
+  },
+  "344": {
+    "art": "images/db/344-art.webp",
+    "skill1": "images/db/344-skill1.webp",
+    "skill2": "images/db/344-skill2.webp"
+  },
+  "345": {
+    "art": "images/db/345-art.webp",
+    "skill1": "images/db/345-skill1.webp",
+    "skill2": "images/db/345-skill2.webp"
+  },
+  "346": {
+    "art": "images/db/346-art.webp",
+    "skill2": "images/db/346-skill2.webp",
+    "skill1": "images/db/346-skill1.webp"
+  },
+  "347": {
+    "art": "images/db/347-art.webp",
+    "skill1": "images/db/347-skill1.webp",
+    "skill2": "images/db/347-skill2.webp"
+  },
+  "348": {
+    "art": "images/db/348-art.webp",
+    "skill1": "images/db/348-skill1.webp",
+    "skill2": "images/db/348-skill2.webp"
+  },
+  "349": {
+    "art": "images/db/349-art.webp",
+    "skill1": "images/db/349-skill1.webp",
+    "skill2": "images/db/349-skill2.webp"
+  },
+  "350": {
+    "art": "images/db/350-art.webp",
+    "skill1": "images/db/350-skill1.webp",
+    "skill2": "images/db/350-skill2.webp"
+  },
+  "351": {
+    "art": "images/db/351-art.webp",
+    "skill1": "images/db/351-skill1.webp",
+    "skill2": "images/db/351-skill2.webp"
+  },
+  "352": {
+    "art": "images/db/352-art.webp",
+    "skill2": "images/db/352-skill2.webp",
+    "skill1": "images/db/352-skill1.webp"
+  },
+  "353": {
+    "art": "images/db/353-art.webp",
+    "skill1": "images/db/353-skill1.webp",
+    "skill2": "images/db/353-skill2.webp"
+  },
+  "354": {
+    "art": "images/db/354-art.webp",
+    "skill2": "images/db/354-skill2.webp",
+    "skill1": "images/db/354-skill1.webp"
+  },
+  "355": {
+    "skill1": "images/db/355-skill1.webp",
+    "skill2": "images/db/355-skill2.webp",
+    "art": "images/db/355-art.webp"
+  },
+  "356": {
+    "art": "images/db/356-art.webp",
+    "skill1": "images/db/356-skill1.webp",
+    "skill2": "images/db/356-skill2.webp"
+  },
+  "357": {
+    "art": "images/db/357-art.webp",
+    "skill1": "images/db/357-skill1.webp",
+    "skill2": "images/db/357-skill2.webp"
+  },
+  "358": {
+    "art": "images/db/358-art.webp",
+    "skill1": "images/db/358-skill1.webp",
+    "skill2": "images/db/358-skill2.webp"
+  },
+  "359": {
+    "skill1": "images/db/359-skill1.webp",
+    "art": "images/db/359-art.webp",
+    "skill2": "images/db/359-skill2.webp"
+  },
+  "360": {
+    "art": "images/db/360-art.webp",
+    "skill1": "images/db/360-skill1.webp",
+    "skill2": "images/db/360-skill2.webp"
+  },
+  "361": {
+    "art": "images/db/361-art.webp",
+    "skill1": "images/db/361-skill1.webp",
+    "skill2": "images/db/361-skill2.webp"
+  },
+  "362": {
+    "art": "images/db/362-art.webp",
+    "skill2": "images/db/362-skill2.webp",
+    "skill1": "images/db/362-skill1.webp"
+  },
+  "363": {
+    "art": "images/db/363-art.webp",
+    "skill1": "images/db/363-skill1.webp",
+    "skill2": "images/db/363-skill2.webp"
+  },
+  "364": {
+    "art": "images/db/364-art.webp",
+    "skill1": "images/db/364-skill1.webp",
+    "skill2": "images/db/364-skill2.webp"
+  },
+  "400000851": {
+    "art": "images/db/400000851-art.webp",
+    "skill1": "images/db/400000851-skill1.webp",
+    "skill2": "images/db/400000851-skill2.webp"
+  },
+  "400000852": {
+    "art": "images/db/400000852-art.webp",
+    "skill1": "images/db/400000852-skill1.webp",
+    "skill2": "images/db/400000852-skill2.webp"
+  }
+}

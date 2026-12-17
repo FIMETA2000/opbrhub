@@ -23,3 +23,5 @@ for(const item of [...items,...edits.medals]){
 for(const c of edits.characters)assert(c.name&&c.version&&c.skills.length===2&&c.groups.length===5);
 console.log('OK',all.length,'versions',items.length,'medals',Object.keys(traits).length,'trait effects');
 for(const file of Object.values(read("medal-images")))assert(fs.existsSync(file),file);
+const art=read('art');
+for(const c of all)for(const key of ['art','skill1','skill2'])assert(fs.existsSync(art[c.id][key]),String(c.id));

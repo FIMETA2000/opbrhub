@@ -1,0 +1,19 @@
+.hero>div,.character-content,.skill-card>div,.trait-columns>div{min-width:0;overflow-wrap:anywhere}
+.character-art-frame img{object-fit:cover;background:radial-gradient(ellipse,#43516a,#071127)}
+.hero h1{font-size:clamp(26px,3vw,38px)}
+.details-card>div{gap:16px}.details-card b{text-align:right}
+.trait-card h3,.skill-card{cursor:pointer}
+.trait-columns p,.modal-section p{line-height:1.5;white-space:pre-line}
+.skill-icon{object-fit:contain;flex-shrink:0}
+.related-image{object-position:50% 30%;object-fit:cover;width:100%;height:130px}
+.medal-set{flex-wrap:wrap}.medal-item{max-width:170px}
+.info-card a:not(.related-card),.hero a,.back{color:#ffaa48}
+@media(max-width:900px){
+.hero,.character-layout,.trait-columns,.skills-grid{grid-template-columns:1fr}
+.hero,.info-card{padding:15px}.character-art-frame{height:auto;aspect-ratio:4/5}
+.side-menu{position:static}.skill-icon{max-width:27%}
+.related-grid{grid-template-columns:1fr}.related-image{height:170px}
+.medal-set{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.medal-item{padding:2px;min-width:0;font-size:12px;overflow-wrap:anywhere}.medal-item img{width:100%;height:auto}
+}
+

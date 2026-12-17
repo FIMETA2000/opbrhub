@@ -4,6 +4,7 @@ const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replace
 const colors={Green:['Зелёный','#56d398'],Blue:['Синий','#60afff'],Dark:['Тёмный','#b096f6'],Light:['Светлый','#f8fafc'],Red:['Красный','#ff7179']};
 const read=key=>{try{return new Set(JSON.parse(localStorage.getItem('opbr.'+key)||'[]'))}catch{return new Set()}};
 const saved={fav:read('fav'),compare:read('compare')};
+if(params.has('id')&&!params.has('info')) location.replace('profile.html?id='+encodeURIComponent(params.get('id')));
 const single=params.has('id'),compare=params.get('mode')==='compare',favorites=params.has('fav');
 const yearOf=c=>c.date?.slice(0,4)||(c.source!=='sheet'?'Без даты':'Старт');
 const group={
@@ -32,7 +33,9 @@ const headings=['Character Traits','Trait 1','Trait 2','Boost 1','Boost 2'];
 async function start(){
  const [{characters,sources},guides,{profiles,traits}]=await roster();
  for(const label of Object.keys(patterns))form.elements.mechanic.add(new Option(label,label));
- const names=new Map(characters.filter(c=>guides[c.id]).map(c=>[c.name,guides[c.id].ru]));
+ const art=await fetch('data/art.json').then(r=>r.json());
+ for(const [id,row] of Object.entries(art))if(row.art&& !guides[id]?.img)guides[id]={img:row.art};
+ const names=new Map(characters.filter(c=>guides[c.id]?.ru).map(c=>[c.name,guides[c.id].ru]));
  const years=[...new Set(characters.map(yearOf))].sort((a,b)=>(+a||0)-(+b||0));
  for(let i=1;i<=12;i++)form.elements.month.add(new Option(new Date(2020,i-1).toLocaleString('ru',{month:'long'}),String(i).padStart(2,'0')));
  for(const t of [...new Set(characters.flatMap(c=>c.tags))].sort())form.elements.tag.add(new Option(t,t));
@@ -49,12 +52,12 @@ async function start(){
   const image=g.img?'<img loading="lazy" alt="" src="'+escape(g.img)+'">':'<span class="number">#'+c.id+'</span>';
   const tags=c.tags.map(t=>'<a class="more" href="?tag='+encodeURIComponent(t)+'">'+escape(t)+'</a>').join(' ');
   return '<article class="'+(single?'profile':'')+'" style="--tone:'+colors[c.color.split('-')[0]][1]+'">'+
-   '<a class="line" href="?id='+c.id+'">'+image+'<div><small><b>'+escape(c.category)+'</b> · '+date+'</small><h3>'+escape(c.name)+'</h3>'+escape(c.version)+'</div></a>'+
+   '<a class="line" href="'+(g.guide||"profile.html?id="+c.id)+'">'+image+'<div><small><b>'+escape(c.category)+'</b> · '+date+'</small><h3>'+escape(c.name)+'</h3>'+escape(c.version)+'</div></a>'+
    '<p>'+c.stars+' ★ · '+c.color.split('-').map(x=>colors[x][0]).join(' / ')+' · '+escape(c.role)+'</p>'+
    (hit.length?'<small>Упоминание · '+escape(hit.join(' · '))+'</small>':'')+(ru?'<strong>'+escape(ru)+'</strong>':'')+
    (single||compare?'<p>Командный бонус · '+escape(c.boost||'—')+'</p>'+c.skills.map((s,i)=>'<div><b>Skill '+(i+1)+'</b> · '+escape(s.name)+'<p lang="en">'+escape(profile.skills[i])+'</p>'+(s.power?.some(v=>v!=null)?'<p>Сила попадания по уровням (не общий урон) · '+s.power.map(v=>escape(v??'—')).join(' / ')+'</p>':'')+'</div>').join('')+'<div class="actions">'+(tags||'Теги не указаны')+'</div>':'')+
    ((single||compare)&&c.stats?'<p>'+escape(c.stats)+'</p>':'')+sections+(single?'<p>Базовый профиль №'+c.id+'. '+(g.guide?'Навыки и трейты см. в гайде.':'Полного перевода пока нет.')+'</p>':'')+
-   '<div class="actions">'+(g.guide?'<a class="more" href="'+escape(g.guide)+'">Гайд</a>':'')+
+   '<div class="actions">'+(g.guide?'<a class="more" href="'+escape(g.guide)+'">Профиль</a>':'')+
    button('fav',saved.fav.has(c.id)?'★ В избранном':'☆ В избранное')+button('compare',saved.compare.has(c.id)?'Убрать из сравнения':'+ Сравнить')+'</div></article>';
  }
  function draw(){
