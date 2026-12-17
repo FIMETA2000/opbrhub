@@ -18,6 +18,7 @@ assert.deepEqual(safePostRefs({account:'OPBR_global',posts:[a,b,bad,b]}).map(p=>
 assert.deepEqual(mergePosts([a],[b,a,bad]),[{id:b.id,created_at:b.created_at},a]);
 assert.match(read('news.html'),/data-route="updates"/);
 assert.match(read('app.js'),/\['updates','Обновления сайта'\]/);
-assert.match(read('x-news-frame.html'),/twitter\.com\/OPBR_global/);
+assert.doesNotMatch(read('opbr-news-view.js'),/x-news-frame\.html|x-embed-card/);
+assert.match(read('opbr-post-embed.html'),/twitter\.com\/OPBR_global\/status/);
 assert.match(read('tier-view.js'),/opbr\.ranks\./);
 console.log('Tier rarity coverage, old storage, official source, and safe ID archive verified');

@@ -1,4 +1,6 @@
 const profile='https://x.com/OPBR_global';
+export const localNewsTime=()=>new Intl.DateTimeFormat('ru',{dateStyle:'medium',timeStyle:'short',hourCycle:'h23'});
+const utcStamp=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value)&&Number.isFinite(Date.parse(value));
 export function editorialPosts(data){
  const seen=new Set();
  if(data?.account!=='OPBR_global'||!Array.isArray(data.posts))return [];
@@ -17,17 +19,24 @@ export async function mountEditorial(root){
   const posts=editorialPosts(await response.json());
   if(!root.isConnected)return;
   if(!posts.length){heading.textContent='Пока нет новостей';return}
-  const fmt=new Intl.DateTimeFormat('ru',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Kyiv'});
+  const fmt=localNewsTime();
   let shown=0;
   function add(){
    for(const p of posts.slice(shown,shown+12)){
     const card=node('article','opbr-story');card.id='opbr-news-'+p.id;
     const meta=node('div','opbr-story-meta');
-    const time=node('time','',fmt.format(new Date(p.created_at))+' по Киеву');time.dateTime=p.created_at;
+    const time=node('time','',fmt.format(new Date(p.created_at)));time.dateTime=p.created_at;
     meta.append(node('span','opbr-story-tag',p.category),time);
     const link=node('a','btn alt','Оригинал в X ↗');link.href=profile+'/status/'+p.id;link.target='_blank';link.rel='noopener noreferrer';
     const actions=node('div','opbr-story-actions');actions.append(link);
     card.append(meta,node('h3','',p.title),node('p','opbr-story-summary',p.summary),actions);
+    if(utcStamp(p.event?.start)){
+     const start=new Date(p.event.start), end=utcStamp(p.event.end)?new Date(p.event.end):null;
+     const label=typeof p.event.label==='string'&&p.event.label.trim()?p.event.label:'Время события';
+     const line=node('p','opbr-story-event');line.append(document.createTextNode(label+': '));
+     const date=node('time','',end&&end>start?fmt.formatRange(start,end):fmt.format(start));date.dateTime=p.event.start;
+     line.append(date);actions.before(line);
+    }
     const photos=(Array.isArray(p.photos)?p.photos:[]).filter(u=>typeof u==='string'&&/^https:\/\/pbs\.twimg\.com\/media\/[\w-]+\.(?:jpg|jpeg|png|webp)$/i.test(u)).slice(0,4);
     if(photos.length){
      const shots=node('div','opbr-story-photos');
