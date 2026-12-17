@@ -13,6 +13,7 @@ const medalPlural=new Intl.PluralRules('ru');
 const panels={catalog:'Каталог',fav:'Избранное',saved:'Мои наборы'};
 const normalize=s=>String(s).toLowerCase().replaceAll('ё','е').replace(/[\p{P}]+/gu,' ').replace(/\s+/g,' ').trim();
 export async function mountMedals(root){
+ const glyph=k=>globalThis.OPBRIcons?.icon(k)||'';
  const [{items,tags},originalImages,colourImages]=await Promise.all([medalData(),read('medal-images'),read('medal-colors').catch(()=>({}))]);
  const images={...originalImages,...colourImages};
  if(!root.isConnected)return;
@@ -58,8 +59,8 @@ export async function mountMedals(root){
    <p class="medal-hint" id="medal-tip">Перетащи медаль сюда или выбери слот нажатием.</p>
    <div class="slots gear-slots" id="gear-slots" aria-label="Три слота медалей"></div>
    <div class="medal-toolbar">
-    <button type="button" data-action="save">Сохранить набор</button><button type="button" data-action="share">Скопировать ссылку</button>
-    <button type="button" data-action="undo">Отменить</button><button type="button" data-action="clear">Очистить</button>
+    <button type="button" data-action="save">${glyph('save')}Сохранить набор</button><button type="button" data-action="share">${glyph('link')}Скопировать ссылку</button>
+    <button type="button" data-action="undo">${glyph('undo')}Отменить</button><button type="button" data-action="clear">${glyph('trash')}Очистить</button>
    </div>
    <p id="medal-status" class="medal-status" role="status" aria-live="polite"></p>
    <div id="medal-breakdown"></div>
@@ -70,7 +71,7 @@ export async function mountMedals(root){
    <div id="medal-browse">
     <form id="medal-filters" role="search">
      <label class="medal-search">Поиск<input aria-label="Поиск медали" type="search" name="q" placeholder="Название, тег или эффект" autocomplete="off"></label>
-     <button type="button" id="medal-filter-toggle" data-action="filters" aria-haspopup="dialog">Фильтры <span id="medal-filter-count" hidden></span></button>
+     <button type="button" id="medal-filter-toggle" data-action="filters" aria-haspopup="dialog">${glyph('filter')}Фильтры <span id="medal-filter-count" hidden></span></button>
      <button type="button" data-action="reset">Сбросить</button>
     </form>
     <div id="medal-active-filters" aria-label="Применённые фильтры"></div><div id="results" class="medal-results"></div>

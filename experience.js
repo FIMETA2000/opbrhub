@@ -1,16 +1,6 @@
 (() => {
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const icons={
-  skills:'<path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/>',
-  traits:'<path d="m12 3 8 4v5c0 5-3 8-8 10-5-2-8-5-8-10V7l8-4Z"/><path d="m8 12 3 3 5-6"/>',
-  build:'<circle cx="12" cy="15" r="6"/><path d="M7 10 4 3h5l3 5 3-5h5l-3 7"/>',
-  'unit-info':'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/>',
-  'unit-media':'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/>',
-  catalog:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18m-12 0v11"/>',
-  tier:'<path d="M4 20h16M6 17v-5h3v5m2 0V7h3v10m2 0V4h3v13"/>',
-  news:'<path d="M5 4h14v16H5zM8 8h8m-8 4h8m-8 4h5"/>'
- };
- const icon=key=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(icons[key]||icons['unit-info'])+'</svg>';
+ const icon=key=>globalThis.OPBRIcons?.icon(key)||globalThis.OPBRIcons?.icon('info')||'';
  let cleanup=()=>{};
  const statBits=/(?:\b(?:HP|ATK|DEF|SPD|CRIT)\b|[+−-]?\d+(?:[.,]\d+)?\s*%|\d+(?:[.,]\d+)?\s*(?:сек\.?|с\.?(?=[\s.,;)]|$)|секунд(?:ы|у)?|seconds?\b))/giu;
  function emphasize(node) {

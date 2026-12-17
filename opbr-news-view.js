@@ -10,10 +10,11 @@ export function safePostRefs(data){
  }).sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
 }
 export async function mountGameNews(root){
+ const glyph=k=>globalThis.OPBRIcons?.icon(k)||'';
  root.innerHTML=`<div class="official-news">
   <section class="news-source-card" aria-labelledby="official-news-source">
    <div><p class="eyebrow">BANDAI NAMCO</p><h2 id="official-news-source">@OPBR_global</h2><p class="meta">Публикации официального аккаунта ONE PIECE Bounty Rush в X. Журнал изменений OPBRBase теперь отдельно.</p></div>
-   <div class="news-source-links"><a class="btn" href="${developerProfile}" target="_blank" rel="noopener noreferrer">Открыть X ↗</a><a class="btn alt" href="${gameSite}" target="_blank" rel="noopener noreferrer">Сайт игры ↗</a><a class="btn alt" href="#updates">Обновления сайта</a></div>
+   <div class="news-source-links"><a class="btn" href="${developerProfile}" target="_blank" rel="noopener noreferrer">${glyph('external')}Открыть X ↗</a><a class="btn alt" href="${gameSite}" target="_blank" rel="noopener noreferrer">${glyph('external')}Сайт игры ↗</a><a class="btn alt" href="#updates">${glyph('updates')}Обновления сайта</a></div>
   </section>
   <section class="opbr-editorial" aria-labelledby="editorial-title"><h2 id="editorial-title">&#1053;&#1086;&#1074;&#1086;&#1089;&#1090;&#1080; &#1080;&#1075;&#1088;&#1099;</h2><p class="meta">Даты и время показаны в часовом поясе вашего устройства.</p><div class="opbr-editorial-grid"></div><button type="button" class="chip" hidden>&#1045;&#1097;&#1105; &#1085;&#1086;&#1074;&#1086;&#1089;&#1090;&#1080;</button></section>
   <section class="news-sync-posts" hidden aria-labelledby="news-archive-heading"><h2 id="news-archive-heading">Публикации из X</h2><div class="news-synced-grid"></div><button type="button" class="chip" hidden>Показать ещё</button></section>

@@ -14,6 +14,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&
 const norm=s=>s.toLowerCase().replaceAll('ё','е').trim();
 const roleNames={'':'Все классы',Attacker:'Атакеры',Defender:'Защитники',Runner:'Раннеры'};
 export async function mountTier(root){
+ const ui=globalThis.OPBRIcons, glyph=k=>ui?.icon(k)||'', elementAttr=c=>ui?.attributes(c.color)||'';
  const [{characters},guides]=await roster();
  if(!root.isConnected)return;
  root.classList.add('tier-workshop');
@@ -21,14 +22,14 @@ export async function mountTier(root){
  <section class="tier-board-area" aria-labelledby="tier-board-title">
   <div class="tier-section-bar"><div><p class="eyebrow">РАНГИ SS–D</p><h2 id="tier-board-title">Мой тир-лист</h2></div><span id="tier-rank-count" class="tier-count"></span></div>
   <div id="board" aria-label="Строки рейтинга"></div>
-  <div class="tier-board-actions"><button id="save" type="button">Скачать PNG</button><span id="tier-status" role="status" aria-live="polite"></span></div>
+  <div class="tier-board-actions"><button id="save" type="button">${glyph('download')}Скачать PNG</button><span id="tier-status" role="status" aria-live="polite"></span></div>
  </section>
  <section class="tier-library" aria-labelledby="tier-library-title">
   <div class="tier-section-bar"><div><p class="eyebrow">КАТАЛОГ</p><h2 id="tier-library-title">Персонажи</h2></div><span id="tier-result-count" class="tier-count" aria-live="polite"></span></div>
   <div class="tier-grade-nav" role="group" aria-label="Редкость персонажа"></div>
   <form class="tier-find" role="search">
    <label>Персонаж<input id="query" type="search" placeholder="Например, Луффи" autocomplete="off"></label>
-   <label>Класс<select id="role"><option value="">Все классы</option><option value="Attacker">Атакеры</option><option value="Defender">Защитники</option><option value="Runner">Раннеры</option></select></label>
+   <fieldset class="roster-picker tier-role-picker"><legend>${glyph('traits')}Класс</legend><input type="hidden" id="role" value=""><div class="roster-picker-options">${[['','Все'],['Attacker','Атакеры'],['Defender','Защитники'],['Runner','Раннеры']].map(([key,label])=>'<button type="button" class="roster-filter-option" data-role-pick="'+key+'" aria-pressed="'+(!key)+'">'+(key?ui?.role(key)||'':glyph('all'))+label+'</button>').join('')}</div></fieldset>
   </form>
   <p class="tier-drag-hint">Перетащи портрет в строку или назначь ранг из списка.</p>
   <div class="tier-return" data-tier-target="" aria-hidden="true" hidden>Сюда, чтобы убрать персонажа из рейтинга</div>
@@ -60,7 +61,7 @@ export async function mountTier(root){
  function drawBoard(){
   const groupsByRank=tierRanks.map(r=>rows.filter(c=>order(c)===r));
   $('#tier-rank-count').textContent='В рейтинге: '+groupsByRank.flat().length;
-  board.innerHTML=tierRanks.map((r,i)=>'<section class="rank tier-rank" data-rank="'+r+'" data-tier-target="'+r+'" aria-label="Ранг '+r+'" style="--rank-tone:'+tones[i]+'"><h3>'+r+'</h3><div class="rank-cards">'+(groupsByRank[i].map(c=>'<div class="tier-ranked" data-tier-drag="'+c.id+'" title="'+esc(display(c)+' · '+version(c))+'"><span class="tier-ranked-art">'+portrait(c,false)+'</span><span class="tier-ranked-name">'+esc(display(c))+'</span><button type="button" data-remove-rank="'+c.id+'" aria-label="'+esc('Убрать '+display(c)+' из ранга '+r)+'">×</button></div>').join('')||'<p class="tier-place-hint">Перетащи портрет сюда</p>')+'</div></section>').join('');
+  board.innerHTML=tierRanks.map((r,i)=>'<section class="rank tier-rank" data-rank="'+r+'" data-tier-target="'+r+'" aria-label="Ранг '+r+'" style="--rank-tone:'+tones[i]+'"><h3>'+r+'</h3><div class="rank-cards">'+(groupsByRank[i].map(c=>'<div class="tier-ranked"'+elementAttr(c)+' data-tier-drag="'+c.id+'" title="'+esc(display(c)+' · '+version(c))+'"><span class="tier-ranked-art">'+portrait(c,false)+'</span><span class="tier-ranked-name">'+esc(display(c))+'</span><button type="button" data-remove-rank="'+c.id+'" aria-label="'+esc('Убрать '+display(c)+' из ранга '+r)+'">×</button></div>').join('')||'<p class="tier-place-hint">Перетащи портрет сюда</p>')+'</div></section>').join('');
  }
  function search(){
   const q=norm($('#query').value).split(/\s+/).filter(Boolean);
@@ -68,12 +69,12 @@ export async function mountTier(root){
   const result=matching.filter(c=>grade==='all'||tierFilterGrade(c)===grade);
   $('.tier-grade-nav').innerHTML=groups.map(([id,label])=>'<button type="button" data-tier-grade="'+id+'" aria-pressed="'+(grade===id)+'">'+label+' <span>'+(id==='all'?matching.length:matching.filter(c=>tierFilterGrade(c)===id).length)+'</span></button>').join('');
   $('#tier-result-count').textContent='Найдено: '+result.length;
-  pool.innerHTML=(result.slice(0,visible).map(c=>'<article class="pick tier-unit" data-grade="'+tierGrade(c)+'" data-tier-drag="'+c.id+'"><div class="tier-unit-top"><span class="tier-unit-art">'+portrait(c)+'</span><div class="tier-unit-copy"><h3>'+esc(display(c))+'</h3><p>'+esc(version(c))+'</p></div><span class="tier-unit-badge">'+(tierGrade(c)==='Low'?c.stars+'★':tierGrade(c)==='Other'?'4★':tierGrade(c))+'</span></div><label class="tier-assign"><span>Ранг</span><select data-rank-pick="'+c.id+'" aria-label="'+esc('Ранг: '+display(c)+', '+version(c))+'">'+opts(c)+'</select></label></article>').join('')||'<p class="tier-empty">Нет совпадений. Попробуй другую редкость или убери фильтр.</p>')+
+  pool.innerHTML=(result.slice(0,visible).map(c=>'<article class="pick tier-unit"'+elementAttr(c)+' data-grade="'+tierGrade(c)+'" data-tier-drag="'+c.id+'"><div class="tier-unit-top"><span class="tier-unit-art">'+portrait(c)+'</span><div class="tier-unit-copy"><h3>'+esc(display(c))+'</h3><p>'+esc(version(c))+'</p></div><span class="tier-unit-badge">'+(tierGrade(c)==='Low'?c.stars+'★':tierGrade(c)==='Other'?'4★':tierGrade(c))+'</span></div><label class="tier-assign"><span>Ранг</span><select data-rank-pick="'+c.id+'" aria-label="'+esc('Ранг: '+display(c)+', '+version(c))+'">'+opts(c)+'</select></label></article>').join('')||'<p class="tier-empty">Нет совпадений. Попробуй другую редкость или убери фильтр.</p>')+
   (result.length>visible?'<button class="more-results" type="button" data-tier-more>Показать ещё</button>':'');
  }
  function render(){$('.tier-export')?.remove();drawBoard();search();}
  root.querySelector('form').onsubmit=e=>e.preventDefault();
- role.onchange=reset;
+ for(const b of root.querySelectorAll('[data-role-pick]'))b.onclick=()=>{role.value=b.dataset.rolePick;for(const x of root.querySelectorAll('[data-role-pick]'))x.setAttribute('aria-pressed',String(x===b));reset();};
  $('#query').oninput=()=>{visible=36;search();};
  const focus=(selector)=>$(selector)?.focus({preventScroll:true});
  root.addEventListener('click',e=>{

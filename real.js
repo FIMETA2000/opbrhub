@@ -1,5 +1,6 @@
 const OPBRPreview=(()=>{
- const db=REAL_OPBR.characters, a=REAL_OPBR.akainu, locale=globalThis.OPBRLocale;
+ const db=REAL_OPBR.characters, a=REAL_OPBR.akainu, locale=globalThis.OPBRLocale, ui=globalThis.OPBRIcons;
+ const mark=(kind,key)=>ui?.[kind]?.(key)||'';
  const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
  const roles={Attacker:'Атакер',Runner:'Раннер',Defender:'Защитник'};
  const colors={Red:'Красный',Blue:'Синий',Green:'Зелёный',Dark:'Тёмный',Light:'Светлый'};
@@ -84,14 +85,17 @@ const OPBRPreview=(()=>{
  const opts=(values,current)=>Object.entries(values).map(([key,label])=>'<option value="'+esc(key)+'"'+(current===key?' selected':'')+'>'+esc(label)+'</option>').join('');
  function tile(c){
   const role=bits(c.role,roles),color=bits(c.color,colors);
-  return '<article class="real-unit"><a href="'+profileLink(c.id)+'"'+' class="real-unit-link"><div class="unit-art">'+(c.img?'<img alt="" src="'+esc(c.img)+'" loading="lazy" width="180" height="156" decoding="async">':'<span class="unit-no-art">'+esc(c.name.slice(0,2).toUpperCase())+'</span>')+'<span class="badge rarity-'+group(c)+'">'+esc(displayGroup(c))+'</span></div><div class="unit-copy"><h3>'+esc(locale.name(c))+'</h3><div class="meta">'+esc(locale.version(c.version))+'</div><div class="unit-meta"><span>'+esc(role)+'</span><span>'+esc(color)+'</span></div><div class="unit-date meta">'+esc(date(c.date))+'</div></div></a></article>';
+  return '<article class="real-unit"'+(ui?.attributes(c.color)||'')+'><a href="'+profileLink(c.id)+'"'+' class="real-unit-link"><div class="unit-art">'+(c.img?'<img alt="" src="'+esc(c.img)+'" loading="lazy" width="180" height="156" decoding="async">':'<span class="unit-no-art">'+esc(c.name.slice(0,2).toUpperCase())+'</span>')+'<span class="badge rarity-'+group(c)+'">'+esc(displayGroup(c))+'</span></div><div class="unit-copy"><h3>'+esc(locale.name(c))+'</h3><div class="meta">'+esc(locale.version(c.version))+'</div><div class="unit-meta"><span>'+c.role.split('-').map(k=>mark('role',k)).join('')+esc(role)+'</span><span>'+c.color.split('-').map(k=>mark('element',k)).join('')+esc(color)+'</span></div><div class="unit-date meta">'+esc(date(c.date))+'</div></div></a></article>';
+ }
+ function filterPicker(kind,title,values,current){
+  return '<fieldset class="roster-picker"><legend>'+mark('icon',kind==='role'?'traits':'element')+title+'</legend><input type="hidden" name="'+kind+'" value="'+esc(current)+'"><div class="roster-picker-options">'+Object.entries({'':'Все',...values}).map(([key,label])=>'<button type="button" class="roster-filter-option" data-roster-filter="'+kind+'" data-value="'+esc(key)+'"'+(kind==='color'&&key?(ui?.attributes(key)||''):'')+' aria-pressed="'+(current===key)+'">'+(key?mark(kind==='role'?'role':'element',key):mark('icon','all'))+esc(label)+'</button>').join('')+'</div></fieldset>';
  }
  function catalog(key){
   if(key==='Extra')key='SP';
   if(!valid(key))return gate();
   const g=grades[key],state=states[key];
   return '<div class="crumbs"><a class="crumb" href="#catalog">Все категории</a><span> / '+esc(g.name)+'</span></div><section class="cat-head roster-heading"><p class="eyebrow">'+esc(g.sub)+'</p><h1>Персонажи '+esc(g.name)+'</h1><p class="sub">Поиск и фильтры внутри категории.</p></section>'
-   +'<form id="real-filters" role="search" class="real-filters"><label class="search-line"><span>Поиск персонажа</span><input name="q" type="search" placeholder="Например, Акаину, Shanks или Gear 5" value="'+esc(state.q)+'" autocomplete="off"></label><div class="filter-grid"><label>Роль<select name="role"><option value="">Все</option>'+opts(roles,state.role)+'</select></label><label>Цвет<select name="color"><option value="">Все</option>'+opts(colors,state.color)+'</select></label><label>Год релиза<select name="year"><option value="">Все</option>'+opts(Object.fromEntries(years.map(y=>[y,y])),state.year)+'</select></label><label>Сортировка<select name="order">'+opts({new:'Сначала новые',old:'Сначала старые',name:'По имени'},state.order)+'</select></label></div></form>'
+   +'<form id="real-filters" role="search" class="real-filters"><label class="search-line"><span>'+mark('icon','search')+'Поиск персонажа</span><input name="q" type="search" placeholder="Например, Акаину, Shanks или Gear 5" value="'+esc(state.q)+'" autocomplete="off"></label><div class="roster-chip-groups">'+filterPicker('role','Класс',roles,state.role)+filterPicker('color','Элемент',colors,state.color)+'</div><div class="filter-grid"><label>Год релиза<select name="year"><option value="">Все</option>'+opts(Object.fromEntries(years.map(y=>[y,y])),state.year)+'</select></label><label>Сортировка<select name="order">'+opts({new:'Сначала новые',old:'Сначала старые',name:'По имени'},state.order)+'</select></label></div></form>'
    +'<div id="opbr-results-top" class="section-head"><h2 id="real-count" aria-live="polite"></h2><button type="button" class="chip" id="real-reset" hidden>Сбросить фильтры</button></div><p class="meta catalog-note">Открой карточку, чтобы посмотреть навыки, трейты и набор медалей.</p><div id="real-results" class="real-grid"></div><nav aria-label="Страницы каталога" id="real-pages" class="real-pages"></nav>';
  }
  function bootCatalog(key){
@@ -110,8 +114,9 @@ const OPBRPreview=(()=>{
    output.innerHTML=list.length?list.slice((state.page-1)*rowsPerPage,state.page*rowsPerPage).map(c=>tile(c)).join(''):'<p class="no-results">Нет совпадений. Попробуй убрать фильтр или сократить запрос.</p>';
    nav.innerHTML=n>1?'<button type="button" class="chip" data-page="'+(state.page-1)+'" '+(state.page===1?'disabled':'')+'>Назад</button><span aria-live="polite">Страница '+state.page+' из '+n+'</span><button type="button" class="chip" data-page="'+(state.page+1)+'" '+(state.page===n?'disabled':'')+'>Дальше</button>':'';
   }
-  function onInput(){Object.assign(state,Object.fromEntries(new FormData(form)),{page:1});draw();}
+  function onInput(){Object.assign(state,Object.fromEntries(new FormData(form)),{page:1});for(const b of form.querySelectorAll('[data-roster-filter]'))b.setAttribute('aria-pressed',String(state[b.dataset.rosterFilter]===b.dataset.value));draw();}
   form.addEventListener('input',onInput);
+  form.addEventListener('click',e=>{const b=e.target.closest('[data-roster-filter]');if(!b)return;const key=b.dataset.rosterFilter;form.elements[key].value=b.dataset.value;onInput();});
   form.addEventListener('submit',e=>{e.preventDefault();onInput()});
   reset.onclick=()=>{for(const name of ['q','role','color','year','order'])form.elements[name].value=name==='order'?'new':'';onInput();form.elements.q.focus();};
   nav.onclick=e=>{const b=e.target.closest('[data-page]');if(!b)return;state.page=Number(b.dataset.page);draw();count.scrollIntoView({block:'start'});};
@@ -133,7 +138,7 @@ const OPBRPreview=(()=>{
   const bio=old?a.bio:p.bio;
   const title=locale.name(c,p.name);
   const portrait=p.art||c.img;
-  return '<section class="fighter-banner'+(!portrait?' fighter-no-art':'')+'" data-element="'+esc((colorKeys[0]||'').toLowerCase())+'" aria-labelledby="fighter-name"><div class="fighter-copy"><p class="eyebrow fighter-version">'+esc(locale.version(c.version||p.version))+'</p><h1 id="fighter-name">'+esc(title)+'</h1><div class="fighter-tokens">'+tier+types+elements+'</div>'+(bio?'<p class="fighter-bio">'+esc(bio)+'</p>':'')+'<dl class="fighter-facts">'+(release?'<div><dt>Релиз</dt><dd>'+esc(release)+'</dd></div>':'')+(faction?'<div><dt>Фракция</dt><dd>'+esc(locale.label(faction))+'</dd></div>':'')+'</dl></div>'+(portrait?'<figure class="fighter-stage"><img class="fighter-art" src="'+esc(portrait)+'" alt="'+esc(title)+'" width="800" height="800" fetchpriority="high"></figure>':'')+'</section>';
+  return '<section class="fighter-banner'+(!portrait?' fighter-no-art':'')+'" '+(ui?.attributes(c.color)||' data-element="'+esc((colorKeys[0]||'').toLowerCase())+'"')+' aria-labelledby="fighter-name"><div class="fighter-copy"><p class="eyebrow fighter-version">'+esc(locale.version(c.version||p.version))+'</p><h1 id="fighter-name">'+esc(title)+'</h1><div class="fighter-tokens">'+tier+types+elements+'</div>'+(bio?'<p class="fighter-bio">'+esc(bio)+'</p>':'')+'<dl class="fighter-facts">'+(release?'<div><dt>Релиз</dt><dd>'+esc(release)+'</dd></div>':'')+(faction?'<div><dt>Фракция</dt><dd>'+esc(locale.label(faction))+'</dd></div>':'')+'</dl></div>'+(portrait?'<figure class="fighter-stage"><img class="fighter-art" src="'+esc(portrait)+'" alt="'+esc(title)+'" width="800" height="800" fetchpriority="high"></figure>':'')+'</section>';
  }
  function profile(){
   const skills=a.skills.map((s,i)=>'<details class="profile-detail skill-detail" id="skill-'+(i+1)+'"><summary><img src="assets/akainu/skill'+(i+1)+'.png" width="55" height="55" alt=""><div><span class="eyebrow">Навык '+(i+1)+'</span><h3>'+esc(s.ru)+'</h3><div class="meta">'+esc(s.name)+'</div></div></summary><div class="detail-body">'+s.description.map(x=>'<p>'+x+'</p>').join('')+'<h4>Характеристики Lv. 5</h4><ul class="stats-grid">'+s.stats.map(x=>'<li>'+x+'</li>').join('')+'</ul><details class="original"><summary>English в оригинале</summary>'+s.english.map(x=>'<p lang="en">'+esc(x)+'</p>').join('')+'</details></div></details>').join('');
