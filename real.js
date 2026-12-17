@@ -174,7 +174,7 @@ const OPBRPreview=(()=>{
   const c=findProfile(id), root=document.querySelector('[data-fighter-page]');
   if(!c||!root)return;
   try{
-   const response=await fetch('data/profiles/'+c.id+'.json?v=4');
+   const response=await fetch('data/profiles/'+c.id+'.json?v=5');
    if(!response.ok)throw Error('Профиль не загрузился');
    const payload=await response.json();
    if(payload.medalSet?.items?.length){

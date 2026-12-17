@@ -1835,12 +1835,12 @@
     "skill1": "images/db/362-skill1.webp"
   },
   "363": {
-    "art": "images/db/363-art.webp",
+    "art": "images/db/363-art.webp?v=2",
     "skill1": "images/db/363-skill1.webp",
     "skill2": "images/db/363-skill2.webp"
   },
   "364": {
-    "art": "images/db/364-art.webp",
+    "art": "images/db/364-art.webp?v=2",
     "skill1": "images/db/364-skill1.webp",
     "skill2": "images/db/364-skill2.webp"
   },
