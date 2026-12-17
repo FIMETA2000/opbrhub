@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Оригинальная публикация X</title>
+<style>:root{color-scheme:dark}body{margin:0;padding:10px;color:#e8f3ff;background:#0c1928;font:15px system-ui,sans-serif}a{color:#8fe8f2}iframe{max-width:100%!important}</style>
+</head><body><p><a id="source" href="https://x.com/OPBR_global" target="_blank" rel="noopener noreferrer">Открыть оригинал в X ↗</a></p>
+<script>
+const id=new URLSearchParams(location.search).get('id')||'';
+if(/^\d{15,22}$/.test(id)){
+ const source=document.querySelector('#source');
+ source.href='https://x.com/OPBR_global/status/'+id;
+ const block=document.createElement('blockquote');block.className='twitter-tweet';
+ block.dataset.theme='dark';block.dataset.dnt='true';block.dataset.conversation='none';
+ const link=document.createElement('a');link.href='https://twitter.com/OPBR_global/status/'+id;
+ link.textContent='Загрузка оригинальной публикации из X…';block.append(link);document.body.append(block);
+ const script=document.createElement('script');script.async=true;script.src='https://platform.twitter.com/widgets.js';document.body.append(script);
+}
+</script></body></html>

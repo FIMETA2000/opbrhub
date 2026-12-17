@@ -12,7 +12,7 @@ const LiveTabs=(()=>{
   if(root)window.OPBRExperience?.tool(root);
   try{
    if(key==='news'){
-    const {mountGameNews}=await import('./opbr-news-view.js?v=1');if(root.isConnected)await mountGameNews(root);
+    const {mountGameNews}=await import('./opbr-news-view.js?v=2');if(root.isConnected)await mountGameNews(root);
    }else if(key==='updates'){
     const entries=await fetch('data/news.json').then(r=>{if(!r.ok)throw Error();return r.json()});if(!root.isConnected)return;
     root.innerHTML='<div class="news-timeline">'+entries.map((item,i)=>'<article class="news-entry"><time datetime="'+esc(item.date)+'">'+esc(item.date.split('-').reverse().join('.'))+'</time><details'+(i===0?' open':'')+'><summary><h2>'+esc(item.title)+'</h2></summary><div class="news-contents">'+(item.body?'<p>'+esc(item.body)+'</p>':'')+(item.sections||[]).map(s=>'<section><h3>'+esc(s.title)+'</h3><ul>'+s.lines.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul></section>').join('')+'</div></details></article>').join('')+'</div><p class="news-archive"><a class="crumb" href="news.html?classic=1">Архив новостей →</a></p>';
