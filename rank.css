@@ -26,3 +26,17 @@ body,button,input,select{font-family:Arial,sans-serif}
 @media(max-width:1040px){#results.roster{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){#results.roster{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.unit .copy,.unit .chips,.unit .actions{padding:9px}.unit h3{font-size:17px}.unit .line em{font-size:19px;top:7px;left:8px}.unit .chips span,.unit .chips a{font-size:11px;padding:3px 6px}.unit .copy div{font-size:13px}}
 @media(max-width:340px){#results.roster{grid-template-columns:1fr}}
+@media(max-width:800px){
+.site-header .header-top{flex-direction:column;gap:12px}
+.site-header .header-brand{gap:8px}
+.site-header .header-brand img{width:70px}
+.site-header .header-brand h1{font-size:28px}
+.site-header .header-stats{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+.site-header .header-stat{min-width:0}
+.site-header .main-nav,.badges,.medal-set{flex-wrap:wrap}
+.site-header .main-nav a{padding:10px;font-size:14px}
+.container .hero,.container .character-layout,.container .skills-grid,.container .skill-card,.container .trait-columns{grid-template-columns:minmax(0,1fr)}
+.container .hero>div,.container .character-content,.container .info-card,.container .skill-card,.container .medal-item{min-width:0;overflow-wrap:anywhere}
+.container .character-art-frame{height:auto;aspect-ratio:4/5}
+.container .side-menu{position:static}
+}
