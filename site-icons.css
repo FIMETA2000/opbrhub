@@ -45,3 +45,14 @@
 [data-style=arcade] .real-unit[data-element] .unit-art img{
  mask-image:linear-gradient(90deg,transparent 0%,#0005 11%,#000b 25%,#000 39%);
 }
+
+/* Feather artwork inside the shared catalog-card texture. */
+[data-style=arcade] .real-unit[data-element] .unit-art{
+ width:58%;mask-image:linear-gradient(180deg,transparent 0,#000 7%,#000 79%,#0009 91%,transparent 100%)
+}
+[data-style=arcade] .real-unit[data-element] .unit-art .badge{top:10px}
+[data-style=arcade] .real-unit[data-element] .unit-art img{
+ position:absolute;inset:-1% 1% auto auto;width:100%;height:137%;object-fit:contain;object-position:right 6%;
+ transform:none;
+ mask-image:linear-gradient(90deg,transparent 0%,#0002 12%,#0009 26%,#000 49%,#000 87%,#0009 96%,transparent 100%)
+}
