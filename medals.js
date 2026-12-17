@@ -1,8 +1,9 @@
+import {medalData} from './database.js';
 const $=s=>document.querySelector(s),form=$('form'),build=$('#build');
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const storeKey='opbr.medals';
 async function start(){
- const {items,tags}=await fetch('data/medals.json').then(r=>r.json());
+ const {items,tags}=await medalData();
  const byId=new Map(items.map(m=>[m.id,m]));
  const selected=new Set((new URLSearchParams(location.search).get('set')||'').split(',').map(Number).filter(id=>byId.has(id)).slice(0,3));
  const fav=new Set();

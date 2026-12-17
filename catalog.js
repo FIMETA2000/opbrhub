@@ -1,18 +1,14 @@
+import {roster} from './database.js';
 const $=s=>document.querySelector(s), form=$('form'), params=new URLSearchParams(location.search);
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const colors={Green:['Зелёный','#56d398'],Blue:['Синий','#60afff'],Dark:['Тёмный','#b096f6'],Light:['Светлый','#f8fafc'],Red:['Красный','#ff7179']};
 const read=key=>{try{return new Set(JSON.parse(localStorage.getItem('opbr.'+key)||'[]'))}catch{return new Set()}};
 const saved={fav:read('fav'),compare:read('compare')};
 const single=params.has('id'),compare=params.get('mode')==='compare',favorites=params.has('fav');
-const yearOf=c=>c.date?.slice(0,4)||(c.source==='pick'?'Без даты':'Старт');
+const yearOf=c=>c.date?.slice(0,4)||(c.source!=='sheet'?'Без даты':'Старт');
 const group={
  EX:c=>c.category==='Extreme',BF:c=>c.category.includes('Bounty Festival'),
  Step:c=>c.category.includes('Step Up'),Low:c=>c.stars<4,Free:c=>c.category.includes('Free'),Cola:c=>c.category==='Cola'
-};
-const load=async name=>{
- const r=await fetch('data/'+name+'.json');
- if(!r.ok)throw Error(r.status);
- return r.json();
 };
 const patterns={
  'Игнорирование защиты':/(?:ignor(?:e[sd]?|ing)|disregard(?:ed|s)?) (?:the )?(?:enem(?:y|ies)(?:.s)? )?(?:DEF\b|defense)/i,
@@ -34,10 +30,8 @@ const patterns={
 };
 const headings=['Character Traits','Trait 1','Trait 2','Boost 1','Boost 2'];
 async function start(){
- const [{characters,sources},guides,{details,extra},{profiles,traits}]=await Promise.all([load('characters'),load('guides'),load('details'),load('mechanics')]);
+ const [{characters,sources},guides,{profiles,traits}]=await roster();
  for(const label of Object.keys(patterns))form.elements.mechanic.add(new Option(label,label));
- characters.push(...extra);
- for(const c of characters)Object.assign(c,details[c.id]);
  const names=new Map(characters.filter(c=>guides[c.id]).map(c=>[c.name,guides[c.id].ru]));
  const years=[...new Set(characters.map(yearOf))].sort((a,b)=>(+a||0)-(+b||0));
  for(let i=1;i<=12;i++)form.elements.month.add(new Option(new Date(2020,i-1).toLocaleString('ru',{month:'long'}),String(i).padStart(2,'0')));
@@ -50,7 +44,7 @@ async function start(){
   const sections=single||compare?profile.groups.map((ids,i)=>ids.length?'<details '+(single?'open':'')+'><summary>'+headings[i]+'</summary>'+ids.map(id=>'<p lang="en">'+escape(traits[id])+'</p>').join('')+'</details>':'').join(''):'';
   const filter=patterns[form.elements.mechanic.value];
   const hit=filter&&!single&&!compare?[...profile.skills.map((s,i)=>filter.test(s)?c.skills[i].name:null),...profile.groups.map((ids,i)=>ids.some(k=>filter.test(traits[k]))?headings[i]:null)].filter(Boolean):[];
-  const g=guides[c.id]||{},ru=g.ru||names.get(c.name),date=c.date?c.date.split('-').reverse().join('.'):c.source==='pick'?'Без даты':'Старт игры';
+  const g=guides[c.id]||{},ru=g.ru||names.get(c.name),date=c.date?c.date.split('-').reverse().join('.'):c.source!=='sheet'?'Без даты':'Старт игры';
   const button=(key,label)=>'<button data-key="'+key+'" data-id="'+c.id+'" aria-pressed="'+saved[key].has(c.id)+'">'+label+'</button>';
   const image=g.img?'<img loading="lazy" alt="" src="'+escape(g.img)+'">':'<span class="number">#'+c.id+'</span>';
   const tags=c.tags.map(t=>'<a class="more" href="?tag='+encodeURIComponent(t)+'">'+escape(t)+'</a>').join(' ');
@@ -59,7 +53,7 @@ async function start(){
    '<p>'+c.stars+' ★ · '+c.color.split('-').map(x=>colors[x][0]).join(' / ')+' · '+escape(c.role)+'</p>'+
    (hit.length?'<small>Упоминание · '+escape(hit.join(' · '))+'</small>':'')+(ru?'<strong>'+escape(ru)+'</strong>':'')+
    (single||compare?'<p>Командный бонус · '+escape(c.boost||'—')+'</p>'+c.skills.map((s,i)=>'<div><b>Skill '+(i+1)+'</b> · '+escape(s.name)+'<p lang="en">'+escape(profile.skills[i])+'</p>'+(s.power?.some(v=>v!=null)?'<p>Сила попадания по уровням (не общий урон) · '+s.power.map(v=>escape(v??'—')).join(' / ')+'</p>':'')+'</div>').join('')+'<div class="actions">'+(tags||'Теги не указаны')+'</div>':'')+
-   sections+(single?'<p>Базовый профиль №'+c.id+'. '+(g.guide?'Навыки и трейты см. в гайде.':'Статистики и полного перевода пока нет.')+'</p>':'')+
+   ((single||compare)&&c.stats?'<p>'+escape(c.stats)+'</p>':'')+sections+(single?'<p>Базовый профиль №'+c.id+'. '+(g.guide?'Навыки и трейты см. в гайде.':'Статистики и полного перевода пока нет.')+'</p>':'')+
    '<div class="actions">'+(g.guide?'<a class="more" href="'+escape(g.guide)+'">Гайд</a>':'')+
    button('fav',saved.fav.has(c.id)?'★ В избранном':'☆ В избранное')+button('compare',saved.compare.has(c.id)?'Убрать из сравнения':'+ Сравнить')+'</div></article>';
  }
@@ -78,7 +72,7 @@ async function start(){
   });
   const counts=years.map(y=>rows.filter(c=>yearOf(c)===y).length);
   $('#years').innerHTML=years.map((y,i)=>'<button aria-pressed="'+(y===year)+'" data-year="'+y+'" style="--size:'+100*counts[i]/Math.max(...counts,1)+'%">'+y+' <span>'+counts[i]+'</span></button>').join('');
-  const list=rows.filter(c=>single||compare||!year||yearOf(c)===year).sort((a,b)=>a.source!==b.source?(a.source==='pick'?1:-1):((a.date||'').localeCompare(b.date||'')||a.id-b.id)*(order==='asc'?1:-1));
+  const list=rows.filter(c=>single||compare||!year||yearOf(c)===year).sort((a,b)=>(!a.date&&a.source!=='sheet')!==(!b.date&&b.source!=='sheet')?(!a.date&&a.source!=='sheet'?1:-1):((a.date||'').localeCompare(b.date||'')||a.id-b.id)*(order==='asc'?1:-1));
   $('#compare').textContent='Сравнение ('+saved.compare.size+')';
   $('#total').textContent=single?(list[0]?.name||'Версия не найдена'):((compare?'Сравнение':favorites?'Избранное':'Версии')+' · '+list.length);
   $('#results').innerHTML=list.map(card).join('')||'<p>'+(compare?'Добавьте персонажей кнопкой «+ Сравнить».':favorites?'Здесь появятся отмеченные версии.':'Нет совпадений.')+' <a class="more" href="catalog.html">Все версии</a></p>';

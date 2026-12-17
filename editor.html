@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>Локальный редактор OPBRBase</title>
+<link rel="stylesheet" href="catalog.css">
+<style>
+label{display:grid;gap:4px;min-width:0;color:#ffb443}
+label>*{width:100%;box-sizing:border-box}textarea{padding:10px;background:#1c2a42;color:white;font:inherit;min-height:110px}
+#fields{display:grid;grid-template-columns:1fr 1fr;align-items:start}#fields button{grid-column:1/-1}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#1e293b;padding:16px;font:inherit}
+label input{flex:none}#status{color:#a3e599}
+</style>
+<main>
+<h1>OPBR<b>Base</b> · Локальный редактор</h1>
+<p>Изменения останутся на компьютере. Выберите запись или создайте новую, проверьте предпросмотр и сохраните файл в папке data. Для публикации потребуется отправить изменения через GitHub.</p>
+<form id="controls"><select id="kind"><option value="characters">Персонажи</option><option value="medals">Медали</option><option value="news">Новости и баннеры</option></select>
+<input type="search" id="search" placeholder="Найти запись"><select id="item"></select></form>
+<form id="fields"></form>
+<pre id="preview"></pre>
+<button id="keep" disabled>Добавить в черновик</button>
+<button id="export">Выгрузить edits.json</button>
+<button id="save">Сохранить в проект</button>
+<label>Импорт черновика edits.json<input id="import" type="file" accept=".json"></label>
+<p id="status" role="status"></p>
+</main>
+<script type="module" src="editor.js"></script>
+</html>
