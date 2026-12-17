@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s), glyph=k=>globalThis.OPBRIcons?.icon(k)||'';
-const tabs=[['home','Главная'],['catalog','Персонажи'],['medals','Медали'],['tier','Тир-лист'],['news','Новости'],['updates','Обновления сайта']];
+const tabs=[['home','Главная'],['catalog','Персонажи'],['medals','Медали'],['tier','Тир-лист'],['buffs','Баффы'],['news','Новости'],['updates','Обновления сайта']];
 const titles={ocean:'Океан',violet:'Неон',red:'Красный',orange:'Оранжевый с чёрным',green:'Зелёный с чёрным'};
 const img=(n,cls='')=>'<img class="'+cls+'" src="assets/'+n+'.webp" alt="">';
 const button=(to,label,alt=false)=>'<a class="btn'+(alt?' alt':'')+'" href="#'+to+'">'+glyph(to==='catalog'?'search':to)+label+'</a>';
@@ -8,7 +8,7 @@ function render(){
  const [route,id]=(location.hash.slice(1)||'home').split('/');
  const view=route==='logos'?'home':route;
  const active=['akainu','profile','catalog'].includes(view)?'catalog':view;
- $('.shell>header nav').innerHTML=tabs.map(([route,label])=>'<a '+(route===active?'aria-current="page" ':'')+'href="#'+route+'">'+glyph(route)+label+'</a>').join('');
+ $('.shell>header nav').innerHTML=tabs.map(([route,label])=>'<a '+(route===active?'aria-current="page" ':'')+'href="#'+route+'">'+glyph(route==='buffs'?'up':route)+label+'</a>').join('');
  let markup='';
  if(view==='home'){
  markup='<section class="hero home-hero"><div>'+intro('Фан-база One Piece Bounty Rush','Всё для твоей команды','Найди нужную версию персонажа, собери набор медалей или составь свой тир-лист.')+'<div class="row">'+button('catalog','Найти персонажа')+'<a class="btn alt support-cta" href="support.html">'+glyph('heart')+'Поддержать проект</a>'+'</div></div>'+img(351,'art')+'</section>'+
@@ -23,10 +23,11 @@ function render(){
  markup=OPBRPreview.profileView(id);
  }else if(['medals','tier','news','updates'].includes(view)){
  markup=LiveTabs.page(view);
- }else if(view==='player'){markup='';}else { location.hash='home';return; }
+ }else if(view==='buffs'){markup=OPBRBuffs.template();}else if(view==='player'){markup='';}else { location.hash='home';return; }
  window.OPBRExperience?.route(view);
  $('#page').innerHTML=markup;
  globalThis.OPBRBackdrop?.update(view);
+ if(view==='buffs')OPBRBuffs.mount($('#page'));
  if(view==='player')globalThis.OPBRPlayer?.mount($('#page'),id);
  if(view==='catalog')OPBRPreview.bootCatalog(id);
  if(view==='akainu'||(view==='profile'&&id==='178'))OPBRPreview.bootProfile();

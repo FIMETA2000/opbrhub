@@ -1,0 +1,22 @@
+/* Balance history and room for the new navigation destination. */
+[data-style=arcade] .shell>header:has(nav [href="#buffs"]){justify-content:flex-start;gap:clamp(12px,2.5vw,35px)}
+[data-style=arcade] .shell>header nav:has([href="#buffs"]){gap:4px;flex-wrap:wrap}
+[data-style=arcade] .shell>header nav:has([href="#buffs"]) a{padding-inline:clamp(6px,.85vw,12px);font-size:clamp(.88rem,1.18vw,1rem)}
+@media(max-width:1000px){[data-style=arcade] .shell>header:has(nav [href="#buffs"]){display:flex;flex-direction:column;align-items:stretch;gap:10px}[data-style=arcade] .shell>header nav:has([href="#buffs"]){width:100%}}
+@media(max-width:700px){[data-style=arcade] .shell>header nav:has([href="#buffs"]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}[data-style=arcade] .shell>header nav:has([href="#buffs"]) a{font-size:.74rem;min-height:40px;padding-inline:3px;justify-content:center;text-align:center}[data-style=arcade] .shell>header nav [href="#updates"]{grid-column:span 2}}
+.buff-intro{margin-bottom:13px}.buff-tools{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:end;padding:11px 14px;border:1px solid var(--border);background:var(--panel)}
+.buff-tools label{display:block;flex:1 1 210px;min-width:0;font-weight:750}.buff-tools input{display:block;width:100%;min-height:38px;padding:5px 8px;margin-top:4px;border:1px solid var(--border);background:var(--bg);border-radius:5px}
+.buff-years{display:flex;flex-wrap:wrap;gap:5px}.buff-years button{white-space:nowrap;min-height:36px;padding:5px 8px}.buff-years [aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.buff-count,.buff-coverage,.buff-empty{color:var(--muted);font-size:.86rem}.buff-count{flex:0 0 100%;margin:0}.buff-coverage{margin:9px 0 16px;max-width:88ch}
+.buff-wave{position:relative;margin:0 0 12px;padding:clamp(10px,1.8vw,20px);border:1px solid var(--border);border-left:3px solid var(--accent2);background:var(--arc-shade,var(--panel))}
+.buff-wave-latest{border-left-color:var(--accent);background:linear-gradient(115deg,var(--arc-light,var(--hi)),var(--arc-shade,var(--panel)) 57%)}
+.buff-wave-head{display:flex;justify-content:space-between;align-items:flex-start;gap:7px;margin:0 0 8px}
+.buff-wave-head h2{font:400 clamp(1.1rem,2.5vw,1.7rem)/1.12 "OPBR Display",system-ui,sans-serif;margin:0}.buff-wave-head p{margin:4px 0 0;color:var(--muted);font-size:.76rem}.buff-source{white-space:nowrap;padding:4px 6px;font-size:.77rem}
+.buff-characters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:7px;list-style:none;padding:0;margin:0}.buff-characters>li{min-width:0}
+.buff-character{position:relative;display:flex;align-items:flex-end;min-height:90px;overflow:hidden;isolation:isolate;border:1px solid var(--border);clip-path:var(--slice);background:radial-gradient(circle,var(--dot) 1px,transparent 1.6px) 0 0/9px 9px,linear-gradient(126deg,var(--bg),var(--hi));padding:6px 8px}
+.buff-character img{position:absolute;z-index:-1;right:0;top:0;width:55%;height:125%;object-fit:contain;object-position:right 15%;mask-image:linear-gradient(90deg,transparent,#000 43%,#000 89%,transparent)}
+.buff-character::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--bg) 10%,color-mix(in srgb,var(--bg) 65%,transparent) 46%,transparent 79%);pointer-events:none}
+.buff-character:is(a:hover,a:focus-visible){border-color:var(--accent2);box-shadow:inset 0 -2px var(--accent2)}
+.buff-character-copy{min-width:0;max-width:78%;line-height:1.15}.buff-character-copy small{display:block;color:var(--muted);margin-top:3px;font-size:.75rem}.buff-rarity{position:absolute;right:5px;top:5px;background:var(--bg);border:1px solid var(--border);padding:1px 4px;font-size:.7rem;color:var(--accent)}
+.buff-changes{border:1px solid var(--border);padding:6px 9px;background:var(--panel);font-size:.83rem}.buff-changes summary{cursor:pointer;color:var(--accent2);font-weight:750}.buff-changes ul{margin:6px 0 0;padding-left:16px}
+@media(max-width:550px){.buff-characters{grid-template-columns:repeat(2,minmax(0,1fr))}.buff-character{min-height:92px;padding:5px;font-size:.86rem}.buff-character-copy{max-width:95%}.buff-character-copy small{font-size:.68rem}.buff-character img{width:65%;opacity:.78}.buff-wave-head h2{font-size:1rem}.buff-years button{padding-inline:6px;font-size:.78rem}}
