@@ -79,6 +79,10 @@ export function medalTraits(text){
   conditions.add(cond);
   const effect=found&&clause.includes(': ')?clause.slice(clause.indexOf(': ')+2):clause;
   for(const [key,,pattern] of effectGroups)if(pattern.test(effect))kinds.add(key);
+  if(/cooldown|cool down/i.test(effect)){
+   if(/\bskill 1\b/i.test(effect))kinds.add('cooldown-skill1');
+   if(/\bskill 2\b/i.test(effect))kinds.add('cooldown-skill2');
+  }
  }
  return {conditions,kinds};
 }

@@ -1,7 +1,7 @@
 import {medalData,read} from './preview-db.js';
 import {parseSlots,placeMedal,slotQuery,SLOT_COUNT} from './medal-slots.js?v=1';
-import {blankFilters,effectGroups,tagGroups,medalTraits,matchMedalFilters} from './medal-filters.js?v=1';
-import {filterLocale,englishEffects,englishGroups,filterJumps,filterConditionLabel,filterTagLabel} from './medal-filter-language.js?v=1';
+import {blankFilters,effectGroups,tagGroups,medalTraits,matchMedalFilters} from './medal-filters.js?v=2';
+import {filterLocale,englishEffects,englishGroups,filterConditionLabel,filterTagLabel} from './medal-filter-language.js?v=1';
 
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
@@ -25,6 +25,19 @@ export async function mountMedals(root){
  const usedTags=Object.entries(tags).filter(([id])=>items.some(m=>m.tags.includes(+id)));
  const isEvent=m=>String(m.id).startsWith('3102');
  let filters=blankFilters(),modalDraft=blankFilters(),filterLanguage='en';
+ let advancedOpen=false,activeGroup='conditions',optionQuery='';
+ const quickOptions=[
+  ['effects','cooldown-skill1','Skill 1 cooldown','Откат навыка 1'],
+  ['effects','cooldown-skill2','Skill 2 cooldown','Откат навыка 2'],
+  ['effects','capture','Capture speed','Скорость захвата'],
+  ['effects','damage-up','Damage ↑','Урон ↑'],
+  ['effects','damage-down','Damage ↓','Урон ↓'],
+  ['types','color','No event medals','Без ивентовых']
+ ];
+ const uiText={
+  en:{quick:'Quick filters',advanced:'Advanced filters',search:'Search this group…',empty:'No matching filters.',selected:'Selected filters',choose:'Choose a group to see its options.'},
+  ru:{quick:'Быстрые фильтры',advanced:'Все фильтры',search:'Поиск по группе…',empty:'В этой группе ничего не найдено.',selected:'Выбранные фильтры',choose:'Выбери группу, чтобы увидеть её параметры.'}
+ };
  try{if(localStorage.getItem('opbr.medals.filter-language')==='ru')filterLanguage='ru';}catch{}
  const words=()=>filterLocale[filterLanguage];
  const nextLanguage=()=>filterLanguage==='en'?'ru':'en';
@@ -61,15 +74,22 @@ export async function mountMedals(root){
   </section>
   <dialog id="medal-filter-dialog" class="medal-filter-dialog" aria-labelledby="medal-filter-title" lang="${filterLanguage}">
    <div class="filter-dialog-head"><div><p id="medal-filter-eyebrow" class="eyebrow"></p><h2 id="medal-filter-title"></h2></div><div class="filter-header-actions"><button type="button" data-action="filter-language" class="filter-language"></button><button type="button" data-action="filter-close">×</button></div></div>
-   <div class="filter-jumps" id="medal-filter-jumps"></div>
-   <div id="medal-filter-fields" class="filter-fields"></div>
+   <div class="filter-dialog-body">
+    <section class="filter-quick-section" aria-labelledby="filter-quick-title"><h3 id="filter-quick-title"></h3><div id="filter-quick-options" class="filter-quick-options"></div></section>
+    <button type="button" class="filter-advanced-toggle" data-action="filter-advanced" aria-expanded="false" aria-controls="medal-filter-fields"><span></span><i aria-hidden="true">+</i></button>
+    <div id="medal-filter-fields" class="filter-fields filter-advanced" hidden></div>
+   </div>
+   <div id="medal-draft-filters" class="medal-draft-filters" hidden></div>
    <div class="filter-dialog-foot"><span id="medal-filter-matches" aria-live="polite"></span><button type="button" data-action="filter-reset">Сбросить</button><button type="button" data-action="filter-apply">Применить</button></div>
   </dialog>`;
  const form=$('#medal-filters');
  const dialog=$('#medal-filter-dialog');
  const counts=f=>f.conditions.length+f.effects.length+f.tags.length+f.types.length+Number(f.favorite)+Number(f.owned);
  const types=()=>['color','event'].map(k=>[k,words()[k]]);
- const effectsLabels=()=>usedEffects.map(([key,ru])=>[key,filterLanguage==='en'?englishEffects[key]:ru]);
+ const effectsLabels=()=>[
+  ...quickOptions.slice(0,2).map(([,id,en,ru])=>[id,filterLanguage==='en'?en:ru]),
+  ...usedEffects.map(([key,ru])=>[key,filterLanguage==='en'?englishEffects[key]:ru])
+ ];
  const tagLabel=(id,name)=>filterTagLabel(id,name,filterLanguage);
  const condLabel=key=>filterConditionLabel(key,filterLanguage,tags);
  const groupTitles=Object.fromEntries(tagGroups.map(([id,label])=>[id,label]));
@@ -89,38 +109,97 @@ export async function mountMedals(root){
   $('#medal-active-filters').lang=filterLanguage;
   $('#medal-active-filters').innerHTML=active.map(([key,value,label])=>'<button type="button" class="filter-chip" data-filter-remove="'+key+'" data-value="'+esc(value)+'" aria-label="'+esc(words().remove+': '+label)+'">'+esc(label)+' <span aria-hidden="true">×</span></button>').join('');
  }
+ function labelsFor(key){
+  if(key==='conditions')return catalogConditions.map(c=>[c,condLabel(c),c+' '+filterConditionLabel(c,'ru',tags)]);
+  if(key==='effects')return effectsLabels().map(([v,label])=>[v,label,[...effectGroups,...quickOptions.map(([,id,en,ru])=>[id,ru,en])].find(([id])=>id===v)?.[1]+' '+(englishEffects[v]||label)]);
+  if(key==='types')return [...types().map(([v,label])=>['types',v,label]),['favorite','true',words().favorite],['owned','true',words().owned]];
+  return [];
+ }
+ function selected(key,value){
+  return Array.isArray(modalDraft[key])?modalDraft[key].map(String).includes(String(value)):!!modalDraft[key];
+ }
+ function choose(key,value,on){
+  if(!Object.hasOwn(modalDraft,key))return;
+  if(Array.isArray(modalDraft[key])){
+   const v=key==='tags'?Number(value):value;
+   modalDraft[key]=on?[...new Set([...modalDraft[key],v])]:modalDraft[key].filter(x=>x!==v);
+  }else modalDraft[key]=on;
+ }
+ const groups=['conditions','effects','tags','types'];
+ const groupCount=key=>modalDraft[key].length+(key==='types'?Number(modalDraft.favorite)+Number(modalDraft.owned):0);
+ const checkbox=(key,value,label)=>'<label class="filter-check"><input type="checkbox" name="'+key+'" value="'+esc(value)+'" '+(selected(key,value)?'checked':'')+'><span>'+esc(label)+'</span></label>';
+ function optionList(){
+  const key=activeGroup,l=uiText[filterLanguage],list=$('#filter-option-list');
+  if(!list||!key)return;
+  const q=normalize(optionQuery),fits=(...v)=>!q||normalize(v.join(' ')).includes(q);
+  const wrap=x=>'<div class="filter-checks">'+x.join('')+'</div>';
+  let html='';
+  if(key==='tags'){
+   html=tagGroups.map(([id])=>{
+    const group=filterLanguage==='en'?englishGroups[id]:groupTitles[id];
+    const opts=groupedTags[id].map(([t,name])=>[t,tagLabel(t,name),name,filterTagLabel(t,name,'ru')]).filter(([,label,en,ru])=>fits(label,en,ru,group));
+    return opts.length?'<section class="filter-tag-group"><h4>'+esc(group)+'</h4>'+wrap(opts.map(([t,label])=>checkbox('tags',t,label)))+'</section>':'';
+   }).join('');
+  }else{
+   const options=labelsFor(key);
+   const contents=key==='types'
+    ?options.filter(([,v,label])=>fits(v,label,filterLocale.en[v],filterLocale.ru[v])).map(([type,v,label])=>checkbox(type,v,label))
+    :options.filter(([v,label,aliases])=>fits(v,label,aliases)).map(([v,label])=>checkbox(key,v,label));
+   html=contents.length?wrap(contents):'';
+  }
+  list.innerHTML=html||'<p class="filter-empty">'+esc(l.empty)+'</p>';
+ }
+ function advancedPanel(){
+  const l=uiText[filterLanguage],f=$('#medal-filter-fields');
+  f.hidden=!advancedOpen;
+  $('[data-action="filter-advanced"]').setAttribute('aria-expanded',String(advancedOpen));
+  $('[data-action="filter-advanced"] i').textContent=advancedOpen?'−':'+';
+  if(!advancedOpen){f.innerHTML='';return;}
+  f.innerHTML=groups.map((key,i)=>{
+   const on=activeGroup===key, panelId='filter-panel-'+key;
+   return '<div class="filter-group-unit" style="--group-row:'+(i+1)+'"><button type="button" class="filter-group-switch" data-advanced-group="'+key+'" aria-controls="'+panelId+'" aria-expanded="'+on+'"><span>'+esc(words()[key])+'</span><b data-group-count="'+key+'">'+(groupCount(key)||'')+'</b></button>'+
+    '<section id="'+panelId+'" class="filter-group-panel" aria-label="'+esc(words()[key])+'" '+(on?'':'hidden')+'>'+(on?'<div class="filter-group-panel-head"><h3>'+esc(words()[key])+'</h3><input type="search" id="filter-option-search" aria-label="'+esc(l.search)+'" placeholder="'+esc(l.search)+'" value="'+esc(optionQuery)+'" autocomplete="off"></div><div id="filter-option-list"></div>':'')+'</section></div>';
+  }).join('')+(!activeGroup?'<p class="filter-empty filter-select-prompt">'+esc(l.choose)+'</p>':'');
+  optionList();
+ }
+ function updateQuick(){
+  const en=filterLanguage==='en';
+  $('#filter-quick-options').innerHTML=quickOptions.map(([key,id,english,ru],i)=>{
+   const pressed=key==='types'?modalDraft.types.length===1&&modalDraft.types[0]==='color':selected(key,id);
+   return '<button type="button" data-filter-quick="'+i+'" aria-pressed="'+pressed+'">'+esc(en?english:ru)+'</button>';
+  }).join('');
+ }
  function drawFilterDialog(){
-  const section=(id,label,body)=>'<section id="medal-filter-'+id+'" class="filter-group"><h3>'+label+'</h3>'+body+'</section>';
-  const checkbox=(key,value,label)=>'<label class="filter-check"><input type="checkbox" name="'+key+'" value="'+esc(value)+'" '+(Array.isArray(modalDraft[key])?modalDraft[key].map(String).includes(String(value))?'checked':'':modalDraft[key]?'checked':'')+'><span>'+esc(label)+'</span></label>';
-  const list=(key,values)=>'<div class="filter-checks">'+values.map(([value,label])=>checkbox(key,value,label)).join('')+'</div>';
-  const l=words(),en=filterLanguage==='en';
+  const l=words(),ui=uiText[filterLanguage];
   dialog.lang=filterLanguage;
-  $('#medal-filter-eyebrow').textContent=l.eyebrow;
+  $('#medal-filter-eyebrow').textContent=filterLanguage==='en'?'Medal Builder':'Конструктор медалей';
   $('#medal-filter-title').textContent=l.heading;
   $('[data-action="filter-close"]').setAttribute('aria-label',l.close);
   $('[data-action="filter-reset"]').textContent=l.reset;
   const toggle=$('[data-action="filter-language"]');
   toggle.textContent=nextLanguage().toUpperCase();toggle.setAttribute('aria-label',l.language);
   toggle.setAttribute('title',l.language);
-  $('#medal-filter-jumps').setAttribute('aria-label',l.jump);
-  $('#medal-filter-fields').innerHTML=section('conditions',l.conditions,list('conditions',catalogConditions.map(c=>[c,condLabel(c)])))+
-    section('effects',l.effects,list('effects',effectsLabels()))+
-    section('tags',l.tags,tagGroups.filter(([id])=>groupedTags[id].length).map(([id])=>'<div class="filter-tag-group" id="medal-filter-tag-'+id+'"><h4>'+(en?englishGroups[id]:groupTitles[id])+'</h4>'+list('tags',groupedTags[id].map(([key,name])=>[key,tagLabel(key,name)]))+'</div>').join(''))+
-    section('types',l.types,list('types',types())+'<div class="filter-checks">'+checkbox('favorite','true',l.favorite)+checkbox('owned','true',l.owned)+'</div>');
-  $('#medal-filter-jumps').innerHTML=filterJumps.map(([id,english,russian])=>'<button type="button" data-filter-jump="'+id+'">'+(en?english:russian)+'</button>').join('');
-  showFilterCount();
+  $('#filter-quick-title').textContent=ui.quick;
+  $('[data-action="filter-advanced"] span').textContent=ui.advanced;
+  advancedPanel();showFilterCount();
  }
  function showFilterCount(){
+  const n=counts(modalDraft), selectedList=$('#medal-draft-filters');
   $('#medal-filter-matches').textContent=words().matches+': '+results(modalDraft).length;
-  $('[data-action="filter-apply"]').textContent=words().apply+(counts(modalDraft)?' · '+counts(modalDraft):'');
+  $('[data-action="filter-apply"]').textContent=words().apply+(n?' · '+n:'');
+  selectedList.hidden=!n;
+  selectedList.setAttribute('aria-label',uiText[filterLanguage].selected);
+  selectedList.innerHTML=entries(modalDraft).map(([key,value,label])=>'<button type="button" class="filter-chip" data-draft-remove="'+key+'" data-value="'+esc(value)+'" aria-label="'+esc(words().remove+': '+label)+'">'+esc(label)+' <span aria-hidden="true">×</span></button>').join('');
+  groups.forEach(key=>{const c=$('[data-group-count="'+key+'"]');if(c)c.textContent=groupCount(key)||'';});
+  updateQuick();
  }
  dialog.addEventListener('change',e=>{
-  const {name,value,checked}=e.target;if(!Object.hasOwn(modalDraft,name))return;
-  if(Array.isArray(modalDraft[name])){
-   const v=name==='tags'?Number(value):value;
-   modalDraft[name]=checked?[...new Set([...modalDraft[name],v])]:modalDraft[name].filter(x=>x!==v);
-  }else modalDraft[name]=checked;
-  showFilterCount();
+  if(e.target.type!=='checkbox')return;
+  const {name,value,checked}=e.target;choose(name,value,checked);showFilterCount();
+ });
+ dialog.addEventListener('input',e=>{
+  if(e.target.id!=='filter-option-search')return;
+  optionQuery=e.target.value;optionList();
  });
  dialog.addEventListener('close',()=>$('#medal-filter-toggle')?.focus({preventScroll:true}));
  const notify=text=>{$('#medal-status').textContent=text;};
@@ -204,7 +283,21 @@ export async function mountMedals(root){
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if(d.panel){swapPanel(d.panel);return;}
-  if(d.filterJump){document.getElementById('medal-filter-'+d.filterJump)?.scrollIntoView({block:'start',behavior:'instant'});return;}
+  if(d.filterQuick!=null){
+   const [key,id]=quickOptions[+d.filterQuick];
+   if(key==='types')modalDraft.types=b.getAttribute('aria-pressed')==='true'?[]:['color'];
+   else choose(key,id,!selected(key,id));
+   optionList();showFilterCount();focus('data-filter-quick',d.filterQuick);return;
+  }
+  if(d.advancedGroup){
+   activeGroup=activeGroup===d.advancedGroup?null:d.advancedGroup;
+   optionQuery='';advancedPanel();focus('data-advanced-group',d.advancedGroup);return;
+  }
+  if(d.draftRemove){
+   const selectedBar=$('#medal-draft-filters'),x=selectedBar.scrollLeft;
+   choose(d.draftRemove,d.value,false);optionList();showFilterCount();selectedBar.scrollLeft=x;
+   (selectedBar.querySelector('button')||$('[data-action="filter-apply"]')).focus({preventScroll:true});return;
+  }
   if(d.filterRemove){
    const key=d.filterRemove;
    if(Array.isArray(filters[key]))filters[key]=filters[key].filter(x=>String(x)!==d.value);else filters[key]=false;
@@ -215,12 +308,17 @@ export async function mountMedals(root){
    persist(keyFor.owned,[...owned]);library();
    const button=$('[data-owned="'+id+'"]');if(button)button.focus({preventScroll:true});else $('#medal-filter-toggle').focus({preventScroll:true});return;
   }
-  if(d.action==='filters'){modalDraft=structuredClone(filters);drawFilterDialog();dialog.showModal();$('#medal-filter-fields').scrollTop=0;return;}
+  if(d.action==='filters'){modalDraft=structuredClone(filters);advancedOpen=false;activeGroup='conditions';optionQuery='';drawFilterDialog();dialog.showModal();$('.filter-dialog-body').scrollTop=0;return;}
+  if(d.action==='filter-advanced'){
+   advancedOpen=!advancedOpen;
+   if(advancedOpen&&!activeGroup)activeGroup='conditions';
+   advancedPanel();return;
+  }
   if(d.action==='filter-language'){
-   const fields=$('#medal-filter-fields'),scroll=fields.scrollTop;
+   const body=$('.filter-dialog-body'),scroll=body.scrollTop;
    filterLanguage=nextLanguage();
    try{localStorage.setItem('opbr.medals.filter-language',filterLanguage);}catch{}
-   drawFilterDialog();fields.scrollTop=scroll;filterBar();b.focus({preventScroll:true});return;
+   drawFilterDialog();body.scrollTop=scroll;filterBar();b.focus({preventScroll:true});return;
   }
   if(d.action==='filter-close'){dialog.close();return;}
   if(d.action==='filter-reset'){modalDraft=blankFilters();drawFilterDialog();return;}
