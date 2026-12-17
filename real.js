@@ -193,6 +193,10 @@ const OPBRPreview=(()=>{
    const response=await fetch('data/profiles/'+c.id+'.json?v=1');
    if(!response.ok)throw Error('Профиль не загрузился');
    const payload=await response.json();
+   if(payload.medalSet?.items?.length){
+    const palette=await (window.opbrMedalPalette??=fetch('data/medal-colors.json').then(r=>r.ok?r.json():{}).catch(()=>({})));
+    for(const medal of payload.medalSet.items)if(palette[medal.id])medal.img=palette[medal.id];
+   }
    if(!root.isConnected)return;
    root.innerHTML=fullProfile(c,payload);
    document.title=root.querySelector('h1').textContent+' · '+(payload.version||c.version)+' · OPBRBase';

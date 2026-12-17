@@ -1,32 +1,31 @@
 import {medalData,read} from './preview-db.js';
 import {parseSlots,placeMedal,slotQuery,SLOT_COUNT} from './medal-slots.js?v=1';
+import {blankFilters,conditionLabel,effectGroups,tagGroups,medalTraits,matchMedalFilters} from './medal-filters.js?v=1';
+
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
-const keyFor={fav:'opbr.medals',saved:'opbr.sets'};
+const keyFor={fav:'opbr.medals',owned:'opbr.medals.owned',saved:'opbr.sets'};
 const restore=key=>{try{const v=JSON.parse(localStorage.getItem(key));return Array.isArray(v)?v:[]}catch{return []}};
 const medalPlural=new Intl.PluralRules('ru');
 const panels={catalog:'Каталог',fav:'Избранное',saved:'Мои наборы'};
 const normalize=s=>String(s).toLowerCase().replaceAll('ё','е').replace(/[\p{P}]+/gu,' ').replace(/\s+/g,' ').trim();
-const effects={
- 'Откат навыка 1':/(?:reduce the cooldown time|boost the cooldown reduction speed) of skill 1/i,
- 'Откат навыка 2':/(?:reduce the cooldown time|boost the cooldown reduction speed) of skill 2/i,
- 'Наложение статуса':/^(?!when attacked by).*inflict (?:an enemy with |enemies with )?(?:stun|shock|freeze|tremor|aflame|incinerate|entrance|recovery blocked|confuse|poison)/i,
- 'Захват сокровищ':/capture speed/i,
- 'Восстановление HP':/recover.*hp|hp recovery/i,
- 'Усиление урона':/increase.*damage dealt/i,
- 'Снижение урона':/reduce.*damage received|reduc.*damage taken/i
-};
-
 export async function mountMedals(root){
- const [{items,tags},images]=await Promise.all([medalData(),read('medal-images')]);
+ const [{items,tags},originalImages,colourImages]=await Promise.all([medalData(),read('medal-images'),read('medal-colors').catch(()=>({}))]);
+ const images={...originalImages,...colourImages};
  if(!root.isConnected)return;
  const $=s=>root.querySelector(s),byId=new Map(items.map(m=>[m.id,m]));
  const parse=ids=>parseSlots(ids,id=>byId.has(id));
  const name=id=>byId.get(id)?.name||'';
  const icon=(id,lazy=true)=>images[id]?'<img'+(lazy?' loading="lazy"':'')+' decoding="async" draggable="false" src="'+esc(images[id])+'" alt="">':'';
  const tagNames=medal=>medal.tags.map(id=>tags[id]?.name).filter(Boolean);
- const searchable=items.map(m=>[m,normalize([m.name,m.trait,...tagNames(m),...(m.variants||[])].join(' '))]);
+ const searchable=items.map(m=>[m,normalize([m.name,m.trait,...tagNames(m),...(m.variants||[])].join(' ')),medalTraits(m.trait)]);
+ const catalogConditions=[...new Set(searchable.flatMap(([, ,t])=>[...t.conditions]))].sort((a,b)=>conditionLabel(a).localeCompare(conditionLabel(b),'ru'));
+ const usedEffects=effectGroups;
+ const usedTags=Object.entries(tags).filter(([id])=>items.some(m=>m.tags.includes(+id)));
+ const isEvent=m=>String(m.id).startsWith('3102');
+ let filters=blankFilters(),modalDraft=blankFilters();
  const fav=new Set(restore(keyFor.fav).map(Number).filter(id=>byId.has(id)));
+ const owned=new Set(restore(keyFor.owned).map(Number).filter(id=>byId.has(id)));
  let saved=restore(keyFor.saved).map(parse).filter(a=>a.some(Boolean));
  let slots=parse((new URLSearchParams(location.search).get('set')||'').split(','));
  let target=null,panel='catalog',info='effects',visible=30,undo=[],drag=null,highlight=null,skipClick=false;
@@ -49,17 +48,61 @@ export async function mountMedals(root){
    <div id="medal-browse">
     <form id="medal-filters" role="search">
      <label class="medal-search">Поиск<input aria-label="Поиск медали" type="search" name="q" placeholder="Название, тег или эффект" autocomplete="off"></label>
-     <label>Тег<select name="tag"><option value="">Все теги</option></select></label>
-     <label>Эффект<select name="effect"><option value="">Все эффекты</option></select></label>
+     <button type="button" id="medal-filter-toggle" data-action="filters" aria-haspopup="dialog">Фильтры <span id="medal-filter-count" hidden></span></button>
      <button type="button" data-action="reset">Сбросить</button>
     </form>
-    <div id="results" class="medal-results"></div>
+    <div id="medal-active-filters" aria-label="Применённые фильтры"></div><div id="results" class="medal-results"></div>
    </div>
    <div id="medal-saved" hidden></div>
-  </section>`;
+  </section>
+  <dialog id="medal-filter-dialog" class="medal-filter-dialog" aria-labelledby="medal-filter-title">
+   <div class="filter-dialog-head"><div><p class="eyebrow">ТОЧНЫЙ ПОДБОР</p><h2 id="medal-filter-title">Фильтры медалей</h2></div><button type="button" data-action="filter-close" aria-label="Закрыть фильтры">×</button></div>
+   <div class="filter-jumps" id="medal-filter-jumps" aria-label="Перейти к группе фильтров"></div>
+   <div id="medal-filter-fields" class="filter-fields"></div>
+   <div class="filter-dialog-foot"><span id="medal-filter-matches" aria-live="polite"></span><button type="button" data-action="filter-reset">Сбросить</button><button type="button" data-action="filter-apply">Применить</button></div>
+  </dialog>`;
  const form=$('#medal-filters');
- for(const [id,t] of Object.entries(tags).sort(([,a],[,b])=>a.name.localeCompare(b.name)))form.elements.tag.add(new Option(t.name,id));
- for(const label of Object.keys(effects))form.elements.effect.add(new Option(label,label));
+ const dialog=$('#medal-filter-dialog');
+ const counts=f=>f.conditions.length+f.effects.length+f.tags.length+f.types.length+Number(f.favorite)+Number(f.owned);
+ const types=[['color','Цветные'],['event','Ивентовые']];
+ const groupTitles=Object.fromEntries(tagGroups.map(([id,label])=>[id,label]));
+ const groupId=t=>tagGroups.find(([, ,pat])=>pat.test(t.pair))?.[0]||'other';
+ const groupedTags=Object.fromEntries(tagGroups.map(([id])=>[id,usedTags.filter(([,t])=>groupId(t)===id).map(([n,t])=>[n,t.name])]));
+ const filterNames={conditions:new Map(catalogConditions.map(c=>[c,conditionLabel(c)])),effects:new Map(usedEffects.map(([e,label])=>[e,label])),tags:new Map(usedTags.map(([id,t])=>[id,t.name])),types:new Map(types)};
+ const entries=f=>[...['conditions','effects','tags','types'].flatMap(k=>f[k].map(v=>[k,String(v),filterNames[k].get(String(v))||String(v)])),...(f.favorite?[['favorite','true','Избранные']]:[]),...(f.owned?[['owned','true','У меня есть']]:[])];
+ function results(f){
+  const words=normalize(form.elements.q.value).split(' ').filter(Boolean);
+  return searchable.filter(([m,text,t])=>(panel!=='fav'||fav.has(m.id))&&words.every(w=>text.includes(w))&&matchMedalFilters(m,t,f,{type:isEvent(m)?'event':'color',favorite:fav.has(m.id),owned:owned.has(m.id)}));
+ }
+ function filterBar(){
+  const tally=$('#medal-filter-count'), active=entries(filters);
+  tally.hidden=!active.length;tally.textContent=active.length;
+  $('#medal-active-filters').innerHTML=active.map(([key,value,label])=>'<button type="button" class="filter-chip" data-filter-remove="'+key+'" data-value="'+esc(value)+'" aria-label="'+esc('Убрать фильтр: '+label)+'">'+esc(label)+' <span aria-hidden="true">×</span></button>').join('');
+ }
+ function drawFilterDialog(){
+  const section=(id,label,body)=>'<section id="medal-filter-'+id+'" class="filter-group"><h3>'+label+'</h3>'+body+'</section>';
+  const checkbox=(key,value,label)=>'<label class="filter-check"><input type="checkbox" name="'+key+'" value="'+esc(value)+'" '+(Array.isArray(modalDraft[key])?modalDraft[key].map(String).includes(String(value))?'checked':'':modalDraft[key]?'checked':'')+'><span>'+esc(label)+'</span></label>';
+  const list=(key,values)=>'<div class="filter-checks">'+values.map(([value,label])=>checkbox(key,value,label)).join('')+'</div>';
+  $('#medal-filter-fields').innerHTML=section('conditions','Условие активации',list('conditions',catalogConditions.map(c=>[c,conditionLabel(c)])))+
+    section('effects','Тип эффекта',list('effects',usedEffects.map(([key,label])=>[key,label])))+
+    section('tags','Теги медалей',tagGroups.filter(([id])=>groupedTags[id].length).map(([id])=>'<div class="filter-tag-group" id="medal-filter-tag-'+id+'"><h4>'+groupTitles[id]+'</h4>'+list('tags',groupedTags[id])+'</div>').join(''))+
+    section('types','Тип медали и коллекция',list('types',types)+'<div class="filter-checks">'+checkbox('favorite','true','Избранные')+checkbox('owned','true','У меня есть')+'</div>');
+  $('#medal-filter-jumps').innerHTML=[['conditions','Условия'],['effects','Эффекты'],['tag-skill1','Навык 1'],['tag-skill2','Навык 2'],['tag-capture','Захват'],['tag-dodge','Уклонение'],['tag-damage-up-less','Урон ↑'],['tag-damage-down-less','Урон ↓'],['types','Тип и коллекция']].map(([id,label])=>'<button type="button" data-filter-jump="'+id+'">'+label+'</button>').join('');
+  showFilterCount();
+ }
+ function showFilterCount(){
+  $('#medal-filter-matches').textContent='Найдено: '+results(modalDraft).length;
+  $('[data-action="filter-apply"]').textContent=counts(modalDraft)?'Применить · '+counts(modalDraft):'Применить';
+ }
+ dialog.addEventListener('change',e=>{
+  const {name,value,checked}=e.target;if(!Object.hasOwn(modalDraft,name))return;
+  if(Array.isArray(modalDraft[name])){
+   const v=name==='tags'?Number(value):value;
+   modalDraft[name]=checked?[...new Set([...modalDraft[name],v])]:modalDraft[name].filter(x=>x!==v);
+  }else modalDraft[name]=checked;
+  showFilterCount();
+ });
+ dialog.addEventListener('close',()=>$('#medal-filter-toggle')?.focus({preventScroll:true}));
  const notify=text=>{$('#medal-status').textContent=text;};
  function persist(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{notify('Браузер не разрешил сохранение. Набор можно скопировать ссылкой.');return false;}}
  function syncUrl(){
@@ -105,21 +148,20 @@ export async function mountMedals(root){
   stats();
  }
  function cards(){
-  const fields=Object.fromEntries(new FormData(form));
-  const words=normalize(fields.q).split(' ').filter(Boolean),rule=effects[fields.effect],tag=Number(fields.tag);
-  const match=searchable.filter(([m,text])=>(panel!=='fav'||fav.has(m.id))&&(!tag||m.tags.includes(tag))&&(!rule||rule.test(m.trait))&&words.every(w=>text.includes(w)));
+  const match=results(filters);
+  filterBar();
   const active=slots.filter((v,i)=>v&&i!==target).map(id=>byId.get(id));
   const overlap=m=>m.tags.filter(t=>active.some(x=>x.tags.includes(t))).length;
   if(target!==null)match.sort(([a],[b])=>overlap(b)-overlap(a));
   $('#medal-total').textContent=match.length+' '+({one:'медаль',few:'медали',many:'медалей'}[medalPlural.select(match.length)]||'медалей');
   const dest=target??slots.indexOf(null);
   $('#results').innerHTML=(match.slice(0,visible).map(([m],i)=>{
-   const f=fav.has(m.id),worn=slots.filter(id=>m.id===id).length;
+   const f=fav.has(m.id),ownedFlag=owned.has(m.id),worn=slots.filter(id=>m.id===id).length;
    return '<article class="medal-card" data-drag-medal="'+m.id+'" style="--deal:'+Math.min(i,6)+'">'+
-    '<div class="medal-card-top"><div class="medal-card-image">'+icon(m.id)+'</div><div><h3>'+esc(m.name.replace(/ Medal$/,''))+'</h3>'+(worn?'<span class="medal-worn">В наборе ×'+worn+'</span>':'<span class="medal-grip" aria-hidden="true">⋮⋮ Перетащи в слот</span>')+'</div>'+
+    '<div class="medal-card-top"><div class="medal-card-image">'+icon(m.id)+'</div><div><h3>'+esc(m.name.replace(/ Medal$/,''))+'</h3>'+(worn?'<span class="medal-worn">В наборе ×'+worn+'</span>':'<span class="medal-grip" aria-hidden="true">⋮⋮ Перетащи в слот</span>')+'<span class="medal-type-label" data-type="'+(isEvent(m)?'event':'color')+'">'+(isEvent(m)?'Ивентовая':'Цветная')+'</span>'+'</div>'+
     '<button type="button" class="medal-star" data-fav="'+m.id+'" aria-pressed="'+f+'" aria-label="'+(f?'Убрать из избранного: ':'В избранное: ')+esc(m.name)+'">'+(f?'★':'☆')+'</button></div>'+
     '<p class="medal-trait">'+esc(m.trait)+'</p><div class="medal-card-tags">'+tagNames(m).slice(0,3).map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>'+
-    '<button type="button" class="medal-equip" data-equip="'+m.id+'" '+(dest<0?'disabled':'')+'>'+(dest<0?'Выбери слот для замены':target===null?'В набор':'В слот '+(dest+1))+'</button></article>';
+    '<div class="medal-card-actions"><button type="button" class="medal-owned" data-owned="'+m.id+'" aria-pressed="'+ownedFlag+'" aria-label="'+esc((ownedFlag?'Снять отметку: ':'Отметить «У меня есть»: ')+m.name)+'">'+(ownedFlag?'✓ Есть':'У меня есть')+'</button><button type="button" class="medal-equip" data-equip="'+m.id+'" '+(dest<0?'disabled':'')+'>'+(dest<0?'Выбери слот для замены':target===null?'В набор':'В слот '+(dest+1))+'</button></div></article>';
   }).join('')||'<p class="medal-empty">'+(panel==='fav'&&!fav.size?'Пока пусто. Нажми на звёздочку у любой медали в каталоге.':'Медалей по этим фильтрам нет.')+'</p>')+
   (match.length>visible?'<button class="more-results" type="button" data-action="more">Показать ещё</button>':'');
  }
@@ -142,6 +184,21 @@ export async function mountMedals(root){
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if(d.panel){swapPanel(d.panel);return;}
+  if(d.filterJump){document.getElementById('medal-filter-'+d.filterJump)?.scrollIntoView({block:'start',behavior:'instant'});return;}
+  if(d.filterRemove){
+   const key=d.filterRemove;
+   if(Array.isArray(filters[key]))filters[key]=filters[key].filter(x=>String(x)!==d.value);else filters[key]=false;
+   visible=30;cards();$('#medal-filter-toggle').focus({preventScroll:true});return;
+  }
+  if(d.owned){
+   const id=+d.owned;if(owned.has(id))owned.delete(id);else owned.add(id);
+   persist(keyFor.owned,[...owned]);library();
+   const button=$('[data-owned="'+id+'"]');if(button)button.focus({preventScroll:true});else $('#medal-filter-toggle').focus({preventScroll:true});return;
+  }
+  if(d.action==='filters'){modalDraft=structuredClone(filters);drawFilterDialog();dialog.showModal();$('#medal-filter-fields').scrollTop=0;return;}
+  if(d.action==='filter-close'){dialog.close();return;}
+  if(d.action==='filter-reset'){modalDraft=blankFilters();drawFilterDialog();return;}
+  if(d.action==='filter-apply'){filters=structuredClone(modalDraft);visible=30;dialog.close();cards();return;}
   if(d.info){info=d.info;stats();focus('data-info',info);return;}
   if(d.pick!=null){
    target=target===+d.pick?null:+d.pick;
@@ -191,7 +248,7 @@ export async function mountMedals(root){
   }else if(d.action==='more'){
    const before=visible;visible+=30;cards();
    $('#results').querySelectorAll('.medal-equip')[before]?.focus({preventScroll:true});
-  }else if(d.action==='reset'){form.reset();visible=30;cards();form.elements.q.focus();}
+  }else if(d.action==='reset'){form.reset();filters=blankFilters();visible=30;cards();form.elements.q.focus();}
  });
  function setHover(slot){
   if(highlight===slot)return;
@@ -209,7 +266,7 @@ export async function mountMedals(root){
  root.addEventListener('pointerdown',e=>{
   if(e.button!==0||!e.isPrimary||e.pointerType==='touch')return;
   const node=e.target.closest('[data-drag-medal]');
-  if(!node||e.target.closest('.medal-star,.medal-equip,.slot-remove'))return;
+  if(!node||e.target.closest('.medal-star,.medal-equip,.medal-owned,.slot-remove'))return;
   const id=+node.dataset.dragMedal;
   if(!byId.has(id))return;
   drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,id,from:node.hasAttribute('data-drag-slot')?+node.dataset.dragSlot:null,ghost:null};
