@@ -1,7 +1,7 @@
 (() => {
  'use strict';
- const titles={inbox:'Входящие',sent:'Отправленные',compose:'Написать',bulletins:'Новости сайта',feedback:'Отзывы',publish:'Рассылка'};
- const empty={inbox:'Входящих сообщений пока нет.',sent:'Ты ещё никому не писал.',bulletins:'Новостей пока нет.',feedback:'Новых отзывов пока нет.'};
+ const titles={inbox:'Входящие',sent:'Отправленные',compose:'Написать',review:'Отзывы',wish:'Пожелания',publish:'Рассылка'};
+ const empty={inbox:'Входящих сообщений пока нет.',sent:'Ты ещё никому не писал.',review:'Отзывов пока нет.',wish:'Пожеланий пока нет.'};
  const failures={
   unauthorized:'Войди в профиль, чтобы открыть почту.',
   unauthenticated:'Войди в профиль, чтобы открыть почту.',
@@ -59,7 +59,7 @@
   if(typeof root.opbrMailDispose==='function')root.opbrMailDispose();
   owner=owner===true;
   const id='opbr-mail-'+(++serial);
-  const keys=['inbox','sent','compose','bulletins',...(owner?['feedback','publish']:[])];
+  const keys=['inbox','sent','compose',...(owner?['review','wish','publish']:[])];
   const shell=node('section','opbr-mail');shell.setAttribute('aria-labelledby',id+'-heading');
   const back=node('a','opbr-mail-back','← Назад в профиль');back.href='#player';
   const title=node('h1','opbr-mail-heading','Почта');title.id=id+'-heading';
@@ -104,13 +104,15 @@
    panel.setAttribute('aria-busy','true');panel.replaceChildren(status('Загружаю…'));
    try{
     const api=window.OPBRMailAPI;
-    if(typeof api?.[key]!=='function')throw {code:'unavailable'};
-    const response=await api[key]();
+    const feedbackKind=key==='review'||key==='wish'?key:null;
+    const method=feedbackKind?'feedback':key;
+    if(typeof api?.[method]!=='function')throw {code:'unavailable'};
+    const response=await api[method]();
     if(!alive(ticket))return;
     panel.removeAttribute('aria-busy');
     const list=Array.isArray(response)?response:[response?.items,response?.data,response?.data?.items,response?.rows].find(Array.isArray);
     if(!list)throw response||{code:'unavailable'};
-    const records=list.filter(x=>x&&typeof x==='object').map((x,index)=>({x,index,date:asDate(x.createdAt)}))
+    const records=list.filter(x=>x&&typeof x==='object'&&(!feedbackKind||x.kind===feedbackKind)).map((x,index)=>({x,index,date:asDate(x.createdAt)}))
      .sort((a,b)=>(b.date?.getTime()??0)-(a.date?.getTime()??0)||a.index-b.index);
     if(!records.length){panel.replaceChildren(status(empty[key]));return;}
     const items=node('ul','opbr-mail-list');
@@ -119,13 +121,14 @@
      const card=node('article','opbr-mail-message');
      const cardHead=node('header','opbr-mail-message-head');
      const nick=typeof x.nick==='string'?x.nick.trim():'';
-     const label=key==='bulletins'?(typeof x.title==='string'&&x.title.trim()?x.title:'Новость OPBRBase'):nick||'Игрок OPBRBase';
+     const bulletin=key==='inbox'&&x.kind==='bulletin';
+     const label=bulletin?(typeof x.title==='string'&&x.title.trim()?x.title:'Рассылка OPBRBase'):nick||'Игрок OPBRBase';
      cardHead.append(node('h2','opbr-mail-message-title',label));
+     if(bulletin)cardHead.append(node('span','opbr-mail-time','Рассылка'));
      if(date){const time=node('time','opbr-mail-time',dateFormatter.format(date));time.dateTime=date.toISOString();cardHead.append(time);}
      card.append(cardHead);
      if(typeof x.text==='string'&&x.text.trim())card.append(node('p','opbr-mail-text',x.text));
-      if(key==='bulletins'&&['#updates','#news'].includes(x.href)){const jump=node('a','chip','Открыть раздел');jump.href=x.href;card.append(jump);}
-     if(key==='inbox'&&nick){
+     if(key==='inbox'&&!bulletin&&nick){
       const reply=node('button','btn alt opbr-mail-reply','Ответить');reply.type='button';
       reply.onclick=()=>{composeState.to=nick;select('compose');panel.querySelector('textarea')?.focus();};
       card.append(reply);
@@ -150,7 +153,7 @@
    const primary=node('input');primary.id=id+'-'+labelKey;primary.name=labelKey;
    primary.required=true;primary.type='text';primary.maxLength=announce?100:40;primary.autocomplete='off';primary.value=draft[labelKey];
    primary.placeholder=announce?'Например, вышла новая версия сайта':'Точный ник игрока';
-   formField(form,announce?'Заголовок':'Кому',primary,announce?'Публикация появится в разделе «Новости сайта».':'Укажи ник ровно так, как он написан в профиле игрока.');
+   formField(form,announce?'Заголовок':'Кому',primary,announce?'Рассылка появится во «Входящих» у игроков.':'Укажи ник ровно так, как он написан в профиле игрока.');
    const body=node('textarea');body.id=id+'-text-'+key;body.name='text';body.rows=6;body.required=true;body.maxLength=2000;body.value=draft.text;
    formField(form,announce?'Текст новости':'Сообщение',body);
    const actions=node('div','opbr-mail-form-actions');const submit=node('button','btn',announce?'Опубликовать рассылку':'Отправить');submit.type='submit';

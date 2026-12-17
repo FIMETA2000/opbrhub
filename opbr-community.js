@@ -15,6 +15,9 @@
     const dock = element('aside', 'opbr-community-dock');
     dock.setAttribute('aria-label', 'Сообщество OPBRBase');
     const chatButton = btn('Чат', 'opbr-community-launch');
+    chatButton.classList.add('opbr-chat-launch');
+    const dot = element('span','opbr-chat-unread-dot');dot.hidden=true;dot.setAttribute('aria-hidden','true');chatButton.append(dot);
+    window.OPBRChatUnread?.subscribe(unread=>{dot.hidden=!unread;chatButton.setAttribute('aria-label',unread?'Чат: новые сообщения':'Чат')});
     const feedbackButton = document.getElementById('opbr-feedback-entry') || btn('Отзывы', 'opbr-community-launch');
     feedbackButton.setAttribute('aria-label', 'Пожелания и отзывы');
     for (const item of [chatButton, feedbackButton]) {
@@ -123,6 +126,12 @@
       release(unsubscribeChat); unsubscribeChat = null;
       chatListening = false;
     }
+    function consumeVisibleChat(){
+     if(!dialog.open||current!=='chat'||document.hidden)return;
+     if(messages.scrollHeight-messages.scrollTop-messages.clientHeight>36)return;
+     const last=lastRows.at(-1);if(last?.time)window.OPBRChatUnread?.mark(last.time);
+    }
+    messages.addEventListener('scroll',consumeVisibleChat,{passive:true});
     function readMessages(list) {
       if (!Array.isArray(list)) return;
       const atEnd = !chatPopulated || messages.scrollHeight - messages.scrollTop - messages.clientHeight <= 40;
@@ -158,6 +167,7 @@
       chatPopulated = true;
       setStatus(chatState, valid.length ? '' : 'Пока нет сообщений.');
       messages.scrollTop = atEnd ? messages.scrollHeight : previousScroll;
+      consumeVisibleChat();
     }
     function startChat() {
       if (!dialog.open || current !== 'chat' || chatListening) return;
@@ -273,7 +283,8 @@
       chatButton.setAttribute('aria-expanded', String(key === 'chat'));
       feedbackButton.setAttribute('aria-expanded', String(key === 'feedback'));
       refreshApi();
-      if(key==='chat')void getBlocks();
+      window.OPBRChatUnread?.setOpen(key==='chat');
+      if(key==='chat'){void getBlocks();consumeVisibleChat();}
       close.focus();
     }
     chatButton.addEventListener('click', () => open('chat', chatButton));
@@ -281,6 +292,7 @@
     window.OPBRCommunityOpen = () => chatButton.click();
     function afterClose() {
       stopChat();
+      window.OPBRChatUnread?.setOpen(false);
       chatButton.setAttribute('aria-expanded', 'false');
       feedbackButton.setAttribute('aria-expanded', 'false');
       trigger?.focus();

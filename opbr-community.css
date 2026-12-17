@@ -70,3 +70,5 @@ a.opbr-chat-sender:hover{color:var(--accent)}
 .opbr-chat-avatar img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
 .opbr-community-rules{color:var(--accent);font-weight:800;text-decoration:underline}
 @media(max-width:900px){.opbr-community-dialog[data-community-view="chat"]{width:100%;max-height:calc(100dvh - max(16px,env(safe-area-inset-top)))}}
+
+.opbr-chat-launch{position:relative}.opbr-chat-unread-dot{position:absolute;inset:-4px -3px auto auto;width:10px;height:10px;border-radius:50%;background:#ff4c58;border:1px solid var(--bg);box-shadow:0 0 0 1px #ffc0c5;pointer-events:none}.opbr-chat-unread-dot[hidden]{display:none}

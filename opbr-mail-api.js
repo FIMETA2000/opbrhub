@@ -86,29 +86,21 @@
  }
  async function inbox(){
   const s=await identify();
-  return rows(s,'/community_mailboxes/'+s.id,'inbox',{nick:'fromNick',fields:['fromNick','text','createdAt']});
+  const [messages,announcements]=await Promise.all([
+   rows(s,'/community_mailboxes/'+s.id,'inbox',{nick:'fromNick',fields:['fromNick','text','createdAt']}),
+   bulletinRows(s)
+  ]);
+  return [...messages,...announcements].sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt));
  }
  async function sent(){
   const s=await identify();
   return rows(s,'/community_mailboxes/'+s.id,'sent',{nick:'toNick',fields:['toNick','text','createdAt']});
  }
- async function bulletins(){
-  const s=await identify();
-  const [remote,site,game]=await Promise.allSettled([
-   rows(s,'','community_bulletins',{fields:['title','text','createdAt']}),
-   globalThis.OPBRUpdatesAPI?.list()||Promise.resolve([]),
-   fetch('opbr-editorial-posts.json',{signal:AbortSignal.timeout(6500)}).then(r=>{if(!r.ok)throw Error('news');return r.json()})
-  ]);
-  const updates=site.status==='fulfilled'&&Array.isArray(site.value)?site.value.slice(0,8).flatMap(e=>{
-   const createdAt=typeof e.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)?e.date+'T00:00:00Z':'';
-   return createdAt&&e.body&&typeof e.title==='string'?[{title:e.title,text:e.body.slice(0,1000),createdAt,kind:'site-update',href:'#updates'}]:[];
-  }):[];
-  const games=game.status==='fulfilled'&&Array.isArray(game.value?.posts)?game.value.posts.map(e=>({
-   title:e.title,text:e.summary,createdAt:e.created_at,kind:'game-news',href:'#news'
-  })).filter(e=>typeof e.title==='string'&&typeof e.text==='string'&&Number.isFinite(Date.parse(e.createdAt))).sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt)).slice(0,8):[];
-  if(remote.status!=='fulfilled'&&!updates.length&&!games.length)throw remote.reason;
-  return [...(remote.status==='fulfilled'?remote.value:[]),...updates,...games].sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt)).slice(0,25);
+ async function bulletinRows(s){
+  const records=await rows(s,'','community_bulletins',{fields:['title','text','createdAt']});
+  return records.map(record=>({...record,kind:'bulletin'}));
  }
+ async function bulletins(){return bulletinRows(await identify())}
  async function feedback(){
   const s=await identify();
   if(!await role(s))throw denied();
