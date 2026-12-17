@@ -21,6 +21,10 @@ export async function roster(){
    return key;
   }))};
  }
+ for(const c of characters)if(/^\[.+\]$/.test(c.name)){
+  const words=c.version.split(' ');
+  c.name=words.pop()+' '+c.name;c.version=words.join(' ');
+ }
  return [{characters,sources},guides,mechanics,edits];
 }
 export async function medalData(){

@@ -25,3 +25,11 @@ console.log('OK',all.length,'versions',items.length,'medals',Object.keys(traits)
 for(const file of Object.values(read("medal-images")))assert(fs.existsSync(file),file);
 const art=read('art');
 for(const c of all)for(const key of ['art','skill1','skill2'])assert(fs.existsSync(art[c.id][key]),String(c.id));
+const translations=read('translations'),pictures=read('medal-images');
+for(const c of all.filter(c=>c.category==='Extreme')){
+ if(guides[c.id]?.guide)continue;
+ const t=translations[c.id],p=profiles[c.id];
+ assert.equal(t.titles.length,2);assert.equal(t.skills.length,p.skills.length);
+ assert.deepEqual(t.groups.map(g=>g.length),[...p.groups.slice(0,3).map(g=>g.length),p.groups.slice(3).flat().length]);
+ assert.equal(new Set(t.set).size,3);assert(t.reason&&t.set.every(id=>pictures[id]&&items.some(i=>i.id===id)));
+}

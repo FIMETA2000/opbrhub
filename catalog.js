@@ -1,3 +1,4 @@
+import {rank,mainTag,roleName} from './display.js';
 import {roster} from './database.js';
 const $=s=>document.querySelector(s), form=$('form'), params=new URLSearchParams(location.search);
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -35,6 +36,9 @@ async function start(){
  for(const label of Object.keys(patterns))form.elements.mechanic.add(new Option(label,label));
  const art=await fetch('data/art.json').then(r=>r.json());
  for(const [id,row] of Object.entries(art))if(row.art&& !guides[id]?.img)guides[id]={img:row.art};
+ const translations=await fetch('data/translations.json').then(r=>r.json());
+ for(const c of characters)if(translations[c.id]?.ru)guides[c.id]={...guides[c.id],ru:translations[c.id].ru};
+ $('#results').classList.toggle('roster',!single&&!compare);
  const names=new Map(characters.filter(c=>guides[c.id]?.ru).map(c=>[c.name,guides[c.id].ru]));
  const years=[...new Set(characters.map(yearOf))].sort((a,b)=>(+a||0)-(+b||0));
  for(let i=1;i<=12;i++)form.elements.month.add(new Option(new Date(2020,i-1).toLocaleString('ru',{month:'long'}),String(i).padStart(2,'0')));
@@ -50,6 +54,13 @@ async function start(){
   const g=guides[c.id]||{},ru=g.ru||names.get(c.name),date=c.date?c.date.split('-').reverse().join('.'):c.source!=='sheet'?'Без даты':'Старт игры';
   const button=(key,label)=>'<button data-key="'+key+'" data-id="'+c.id+'" aria-pressed="'+saved[key].has(c.id)+'">'+label+'</button>';
   const image=g.img?'<img loading="lazy" alt="" src="'+escape(g.img)+'">':'<span class="number">#'+c.id+'</span>';
+  if(!single&&!compare){
+   const [style,code]=rank(c),tag=mainTag(c),url=g.guide||'profile.html?id='+c.id;
+   return '<article class="unit rank-'+style+'"><a class="line" href="'+escape(url)+'">'+image+'<em>'+code+'</em><div class="copy"><h3>'+escape(c.name)+'</h3><div>'+escape(ru||c.version)+'</div><small>'+(ru?escape(c.version)+' · ':'')+date+'</small></div></a>'+
+    '<div class="chips"><span>'+c.color.split('-').map(x=>colors[x][0]).join(' / ')+'</span><span>'+escape(roleName(c.role))+'</span>'+(tag?'<a href="?tag='+encodeURIComponent(tag)+'">'+escape(tag)+'</a>':'')+'</div>'+
+    (hit.length?'<small class="match">'+escape(hit.join(' · '))+'</small>':'')+
+    '<div class="actions">'+button('fav',saved.fav.has(c.id)?'★ В избранном':'☆ В избранное')+button('compare',saved.compare.has(c.id)?'✓ Убрать':'+ Сравнить')+'</div></article>';
+  }
   const tags=c.tags.map(t=>'<a class="more" href="?tag='+encodeURIComponent(t)+'">'+escape(t)+'</a>').join(' ');
   return '<article class="'+(single?'profile':'')+'" style="--tone:'+colors[c.color.split('-')[0]][1]+'">'+
    '<a class="line" href="'+(g.guide||"profile.html?id="+c.id)+'">'+image+'<div><small><b>'+escape(c.category)+'</b> · '+date+'</small><h3>'+escape(c.name)+'</h3>'+escape(c.version)+'</div></a>'+
