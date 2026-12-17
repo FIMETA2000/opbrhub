@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мой тир-лист · OPBRBase</title>
+<link rel="icon" href="images/opbrbase-logo.png">
+<link rel="stylesheet" href="catalog.css">
+<style>
+.rank{display:flex;align-items:stretch;background:#19253a;border-bottom:3px solid #0f172a;min-height:64px}
+.rank h2{width:54px;flex:none;display:grid;place-content:center;margin:0;color:#10192a}
+.rank>div{display:flex;gap:6px;flex-wrap:wrap;padding:6px;align-items:center}
+.rank button{font-size:13px;text-align:left;padding:5px;max-width:220px}
+.rank small{display:block}.rank.over{outline:2px dashed orange}
+#pool{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:8px}
+.pick{display:flex;align-items:center;background:#19253a;padding:8px;gap:10px;cursor:grab}
+.pick img{width:48px;height:56px}.pick span{flex:1;min-width:0;overflow-wrap:anywhere}
+</style>
+<header><nav><a class="brand" href="index.html">OPBR<b>Base</b></a><a href="catalog.html">Персонажи</a><a href="medals.html">Медали</a></nav></header>
+<main>
+<h1>Мой <b>тир-лист</b></h1>
+<p>Перетащите персонажа в строку или выберите ранг в списке под таблицей. Нажмите на участника, чтобы убрать его. Для каждого класса сохраняется отдельный список в этом браузере.</p>
+<form><select id="role" aria-label="Список"><option value="">Общий</option><option>Attacker</option><option>Defender</option><option>Runner</option></select><button type="button" id="save">Скачать PNG</button></form>
+<div id="board">Загрузка…</div>
+<form><input type="search" id="query" aria-label="Поиск" placeholder="Имя или версия"><select id="category" aria-label="Категория"><option value="">Все категории</option><option value="Extreme">EX</option><option value="Bounty Festival">BF</option><option value="Step Up">Step-Up</option></select></form>
+<div id="pool"></div>
+<footer>Это ваш личный рейтинг. Данные персонажей взяты из каталога OPBRBase.</footer>
+</main>
+<script type="module" src="tier.js"></script>
+</html>
