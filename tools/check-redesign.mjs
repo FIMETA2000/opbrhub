@@ -21,6 +21,7 @@ const base='https://fimeta2000.github.io/opbrhub/index.html';
 assert.equal(redirect('catalog.html?fav=1','catalog-legacy'),base+'#catalog');
 assert.equal(redirect('catalog.html?mode=compare','catalog-legacy'),base+'#catalog');
 assert.equal(redirect('catalog.html?group=Step','catalog-legacy'),base+'#catalog/SP');
+assert.equal(redirect('catalog.html?group=Extra','catalog-legacy'),base+'#catalog/SP');
 assert.equal(redirect('catalog.html?id=365&info=1','catalog-legacy'),base+'#profile/365');
 assert.equal(redirect('profile.html?id=408000851','profile-query'),base+'#profile/408000851');
 assert.equal(redirect('profile.html?id=365','profile-query'),base+'#profile/365');

@@ -19,7 +19,10 @@ assert(k.every(c=>c.category==='Daily Score Ticket Scout'&&c.date==='2026-10-27'
 assert.deepEqual(Array.from(k.map(c=>d.details[c.id].skills.map(s=>s.id))),[[1851017,1851018],[1851517,1851518],[1851617,1851618],[1851717,1851718],[1851817,1851818]]);
 const gate=vm.runInContext('OPBRPreview.catalog()',ctx);
 assert.equal((gate.match(/class="grade-card /g)||[]).length,4);
-assert.match(gate,/#catalog\/Extra/);
+assert.doesNotMatch(gate,/#catalog\/Extra/);
+assert.match(gate,/124 версии/u);
+assert.equal(vm.runInContext("OPBRPreview.catalog('Extra')",ctx),vm.runInContext("OPBRPreview.catalog('SP')",ctx));
+assert.match(vm.runInContext("OPBRPreview.profileView('408000851')",ctx),/#catalog\/SP/);
 for(const key of ['EX','BF','SP','Low','Extra']){const section=vm.runInContext('OPBRPreview.catalog('+JSON.stringify(key)+')',ctx);assert.match(section,/real-filters/);assert.doesNotMatch(section,/Расширенный поиск|Избранное|Сравнение|data-save=/iu);}
 assert.doesNotMatch(gate,/Расширенный поиск|Избранное|Сравнение|data-save=/iu);
 assert.match(vm.runInContext("OPBRPreview.catalog('Extra')",ctx),/real-filters/);

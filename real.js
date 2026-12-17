@@ -5,16 +5,15 @@ const OPBRPreview=(()=>{
  const colors={Red:'Красный',Blue:'Синий',Green:'Зелёный',Dark:'Тёмный',Light:'Светлый'};
  const ink={Red:'#fb7c92',Blue:'#80bdff',Green:'#74dfaa',Dark:'#c3a2fb',Light:'#f6f8ff'};
  const group=c=>c.category==='Extreme'?'EX':c.category.includes('Bounty Festival')?'BF':c.category.includes('Step Up')?'Step':c.category==='Cola'?'Cola':c.category.includes('Free')?'Free':'Other';
- const categories={EX:'EX',BF:'BF',Step:'SP',Free:'Бесплатные',Cola:'Cola',Other:'Другие'};
+ const categories={EX:'EX',BF:'BF',Step:'SP',Free:'Бесплатные',Cola:'Cola',Other:'4 ★'};
  const grades={
   EX:{name:'EX',sub:'Extreme',note:'Самые редкие версии',image:329,art:'assets/grades/luffy-gear5-light.png'},
   BF:{name:'BF',sub:'Bounty Festival',note:'Персонажи фестивалей',image:351},
-  SP:{name:'SP',sub:'Step-Up',note:'Персонажи Step-Up баннеров',image:60,art:'assets/grades/luffy-timeskip.webp'},
-  Extra:{name:'прочих категорий',sub:'ОСОБЫЕ ВЕРСИИ',note:'Персонажи из особых наборов и событий'},
+  SP:{name:'SP',sub:'Step-Up',note:'Персонажи Step-Up баннеров и особых наборов',image:60,art:'assets/grades/luffy-timeskip.webp'},
   Low:{name:'2–3★',sub:'Базовые версии',note:'Двух- и трёхзвёздочные персонажи',image:1}
  };
  const valid=k=>Object.hasOwn(grades,k);
- const inGrade=(c,k)=>k==='Low'?c.stars<4:k==='Extra'?c.stars>=4&&!['EX','BF','Step'].includes(group(c)):k==='SP'?group(c)==='Step':group(c)===k;
+ const inGrade=(c,k)=>k==='Low'?c.stars<4:k==='SP'?c.stars>=4&&!['EX','BF'].includes(group(c)):group(c)===k;
  const displayGroup=c=>c.stars<4?c.stars+' ★':categories[group(c)];
  const bits=(v,map)=>v.split('-').map(k=>map[k]||k).join(' / ');
  const date=s=>s?s.split('-').reverse().join('.'):'Дата не указана';
@@ -75,11 +74,11 @@ const OPBRPreview=(()=>{
   const u=new URL(c.url,location.href);u.searchParams.set('classic','1');return u.href;
  }
  function gate(){
-  return '<section class="cat-head roster-heading"><p class="eyebrow">КАТАЛОГ OPBRBASE</p><h1>Персонажи</h1><p class="sub">Выбери редкость. Внутри каждой категории есть поиск и фильтры.</p></section><div class="grade-grid">'+Object.entries(grades).filter(([k])=>k!=='Extra').map(([k,g])=>{
+  return '<section class="cat-head roster-heading"><p class="eyebrow">КАТАЛОГ OPBRBASE</p><h1>Персонажи</h1><p class="sub">Выбери редкость. Внутри каждой категории есть поиск и фильтры.</p></section><div class="grade-grid">'+Object.entries(grades).map(([k,g])=>{
    const img=g.art||db.find(c=>c.id===g.image)?.img;
    const card='<a class="grade-card grade-'+k+'" href="#catalog/'+k+'"><div class="grade-art">'+(img?'<img src="'+esc(img)+'" alt="" decoding="async">':'')+'</div><div class="grade-copy"><span class="eyebrow">'+esc(g.sub)+'</span><h2>'+esc(g.name)+'</h2><p>'+esc(g.note)+'</p><span class="grade-count">'+plural(db.filter(c=>inGrade(c,k)).length)+'</span></div>'+gradeEffect(k)+'</a>';
    return k==='EX'?'<div class="grade-ex-wrap">'+card+exLightning()+'</div>':card;
-  }).join('')+'</div><p><a class="crumb" href="#catalog/Extra">Другие версии · '+plural(db.filter(c=>inGrade(c,'Extra')).length)+'</a></p>';
+  }).join('')+'</div>';
  }
  const rowsPerPage=24;
  const opts=(values,current)=>Object.entries(values).map(([key,label])=>'<option value="'+esc(key)+'"'+(current===key?' selected':'')+'>'+esc(label)+'</option>').join('');
@@ -88,6 +87,7 @@ const OPBRPreview=(()=>{
   return '<article class="real-unit"><a href="'+profileLink(c.id)+'"'+' class="real-unit-link"><div class="unit-art">'+(c.img?'<img alt="" src="'+esc(c.img)+'" loading="lazy" width="180" height="156" decoding="async">':'<span class="unit-no-art">'+esc(c.name.slice(0,2).toUpperCase())+'</span>')+'<span class="badge rarity-'+group(c)+'">'+esc(displayGroup(c))+'</span></div><div class="unit-copy"><h3>'+esc(locale.name(c))+'</h3><div class="meta">'+esc(locale.version(c.version))+'</div><div class="unit-meta"><span>'+esc(role)+'</span><span>'+esc(color)+'</span></div><div class="unit-date meta">'+esc(date(c.date))+'</div></div></a></article>';
  }
  function catalog(key){
+  if(key==='Extra')key='SP';
   if(!valid(key))return gate();
   const g=grades[key],state=states[key];
   return '<div class="crumbs"><a class="crumb" href="#catalog">Все категории</a><span> / '+esc(g.name)+'</span></div><section class="cat-head roster-heading"><p class="eyebrow">'+esc(g.sub)+'</p><h1>Персонажи '+esc(g.name)+'</h1><p class="sub">Поиск и фильтры внутри категории.</p></section>'
@@ -95,6 +95,7 @@ const OPBRPreview=(()=>{
    +'<div id="opbr-results-top" class="section-head"><h2 id="real-count" aria-live="polite"></h2><button type="button" class="chip" id="real-reset" hidden>Сбросить фильтры</button></div><p class="meta catalog-note">Открой карточку, чтобы посмотреть навыки, трейты и набор медалей.</p><div id="real-results" class="real-grid"></div><nav aria-label="Страницы каталога" id="real-pages" class="real-pages"></nav>';
  }
  function bootCatalog(key){
+  if(key==='Extra')key='SP';
   if(!valid(key)){traceGrade();return;}
   const state=states[key];
   const form=document.getElementById('real-filters'), output=document.getElementById('real-results'), nav=document.getElementById('real-pages'), count=document.getElementById('real-count'), reset=document.getElementById('real-reset');
@@ -117,7 +118,7 @@ const OPBRPreview=(()=>{
   draw();
  }
  const profileLink=id=>id===178?'#akainu':'#profile/'+id;
- const backGrade=c=>c.stars<4?'Low':group(c)==='Step'?'SP':['EX','BF'].includes(group(c))?group(c):'Extra';
+ const backGrade=c=>c.stars<4?'Low':['EX','BF'].includes(group(c))?group(c):'SP';
  function profileHeader(c,p={}){
   const old=c.id===178;
   const rarity=displayGroup(c);

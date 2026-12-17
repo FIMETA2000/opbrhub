@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {tierGrade,tierRanks} from '../tier-view.js';
+import {tierGrade,tierFilterGrade,tierRanks} from '../tier-view.js';
 import {safePostRefs,developerProfile} from '../opbr-news-view.js';
 import {mergePosts} from './sync-opbr-x.mjs';
 const read=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const {characters}=vm.runInNewContext(read('real-data.js')+'\nREAL_OPBR');
 const groups=Object.fromEntries(['EX','BF','SP','Low','Other'].map(k=>[k,characters.filter(c=>tierGrade(c)===k).length]));
 assert.deepEqual(groups,{EX:38,BF:155,SP:110,Low:54,Other:14});
+assert.equal(characters.filter(c=>tierFilterGrade(c)==='SP').length,124);
+assert(!characters.some(c=>tierFilterGrade(c)==='Other'));
 assert.deepEqual(tierRanks,['SS','S+','S','A','B','C','D']);
 assert.equal(developerProfile,'https://x.com/OPBR_global');
 const a={id:'2000000000000000001',created_at:'2026-01-05T08:00:00.000Z'};

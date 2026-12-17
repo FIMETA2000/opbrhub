@@ -8,7 +8,8 @@ export function tierGrade(c){
  return 'Other';
 }
 const tones=['#fb7979','#ffa05b','#ffd054','#f3ee7b','#8dd88d','#75ccff','#b69df3'];
-const groups=[['all','Все'],['EX','EX'],['BF','BF'],['SP','SP'],['Low','2–3★'],['Other','Другие']];
+export const tierFilterGrade=c=>{const grade=tierGrade(c);return grade==='Other'?'SP':grade;};
+const groups=[['all','Все'],['EX','EX'],['BF','BF'],['SP','SP'],['Low','2–3★']];
 const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const norm=s=>s.toLowerCase().replaceAll('ё','е').trim();
 const roleNames={'':'Все классы',Attacker:'Атакеры',Defender:'Защитники',Runner:'Раннеры'};
@@ -64,8 +65,8 @@ export async function mountTier(root){
  function search(){
   const q=norm($('#query').value).split(/\s+/).filter(Boolean);
   const matching=rows.filter(c=>{const t=norm([c.name,display(c),c.version,version(c),c.aliases,guides[c.id]?.aliases].join(' '));return q.every(w=>t.includes(w));});
-  const result=matching.filter(c=>grade==='all'||tierGrade(c)===grade);
-  $('.tier-grade-nav').innerHTML=groups.map(([id,label])=>'<button type="button" data-tier-grade="'+id+'" aria-pressed="'+(grade===id)+'">'+label+' <span>'+(id==='all'?matching.length:matching.filter(c=>tierGrade(c)===id).length)+'</span></button>').join('');
+  const result=matching.filter(c=>grade==='all'||tierFilterGrade(c)===grade);
+  $('.tier-grade-nav').innerHTML=groups.map(([id,label])=>'<button type="button" data-tier-grade="'+id+'" aria-pressed="'+(grade===id)+'">'+label+' <span>'+(id==='all'?matching.length:matching.filter(c=>tierFilterGrade(c)===id).length)+'</span></button>').join('');
   $('#tier-result-count').textContent='Найдено: '+result.length;
   pool.innerHTML=(result.slice(0,visible).map(c=>'<article class="pick tier-unit" data-grade="'+tierGrade(c)+'" data-tier-drag="'+c.id+'"><div class="tier-unit-top"><span class="tier-unit-art">'+portrait(c)+'</span><div class="tier-unit-copy"><h3>'+esc(display(c))+'</h3><p>'+esc(version(c))+'</p></div><span class="tier-unit-badge">'+(tierGrade(c)==='Low'?c.stars+'★':tierGrade(c)==='Other'?'4★':tierGrade(c))+'</span></div><label class="tier-assign"><span>Ранг</span><select data-rank-pick="'+c.id+'" aria-label="'+esc('Ранг: '+display(c)+', '+version(c))+'">'+opts(c)+'</select></label></article>').join('')||'<p class="tier-empty">Нет совпадений. Попробуй другую редкость или убери фильтр.</p>')+
   (result.length>visible?'<button class="more-results" type="button" data-tier-more>Показать ещё</button>':'');
