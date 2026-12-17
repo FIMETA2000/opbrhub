@@ -21,6 +21,7 @@ function render(){
  }else if(['medals','tier','news'].includes(view)){
  markup=LiveTabs.page(view);
  }else { location.hash='home';return; }
+ window.OPBRExperience?.route(view);
  $('#page').innerHTML=markup;
  if(view==='catalog')OPBRPreview.bootCatalog(id);
  if(view==='akainu'||(view==='profile'&&id==='178'))OPBRPreview.bootProfile();

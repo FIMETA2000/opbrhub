@@ -8,6 +8,7 @@ const LiveTabs=(()=>{
  function page(key){const [eyebrow,title,desc]=heading[key];return '<section class="cat-head tool-heading tool-heading-'+key+'"><p class="eyebrow">'+eyebrow+'</p><h1>'+title+'</h1><p class="sub">'+desc+'</p></section><div class="tool-surface tool-'+key+'" data-tool="'+key+'"><p role="status" class="meta">Загрузка…</p></div>';}
  async function boot(key){
   const root=document.querySelector('[data-tool="'+key+'"]');
+  if(root)window.OPBRExperience?.tool(root);
   try{
    if(key==='news'){
     const entries=await fetch('data/news.json').then(r=>{if(!r.ok)throw Error();return r.json()});if(!root.isConnected)return;
