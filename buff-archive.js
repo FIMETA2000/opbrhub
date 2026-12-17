@@ -9,7 +9,7 @@
  const variant=c=>{const raw=versionText(c?.version);return raw?(globalThis.OPBRLocale?.version?.(raw)||raw):'';};
  const tier={'Extreme':'EX','Bounty Festival':'BF','Step Up':'SP'};
  const art=p=>/^images\/[\w/.-]+\.(webp|png|jpe?g)(\?v=\d+)?$/i.test(p||'')?p:'';
- const link=p=>typeof p==='string'&&/^https:\/\/(?:(?:x|twitter)\.com\/OPBR_(?:global|official)\/status\/\d+|store\.steampowered\.com\/news\/app\/2918150\/view\/\d+|game8\.jp\/opbr\/\d+|gamerch\.com\/onepiece-bountyrush\/\d+|opbr-matome\.blog\.jp\/archives\/\d+\.html|kamigame\.jp\/onepiece-bountyrush\/page\/\d+\.html|gamersfount\.com\/bountyrush\/balance-changes\/[a-z0-9-]+\/)$/.test(p)?p:'';
+ const link=p=>typeof p==='string'&&/^https:\/\/(?:(?:x|twitter)\.com\/OPBR_(?:global|official)\/status\/\d+|store\.steampowered\.com\/news\/app\/2918150\/view\/\d+|game8\.jp\/opbr\/\d+|gamerch\.com\/onepiece-bountyrush\/\d+|opbr-matome\.blog\.jp\/archives\/\d+\.html|gamersfount\.com\/bountyrush\/balance-changes\/[a-z0-9-]+\/)$/.test(p)?p:'';
  function card(x){
   const {c,name,version}=x;
   const image=art(c?.img);

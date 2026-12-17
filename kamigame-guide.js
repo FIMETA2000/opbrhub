@@ -1,10 +1,8 @@
 (() => {
  'use strict';
- const safePage = s => /^https:\/\/kamigame\.jp\/onepiece-bountyrush\/page\/\d+\.html$/.test(s||'') ? s : '';
  const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const get=(f,fallback)=>fetch(f).then(r=>r.ok?r.json():fallback).catch(()=>fallback);
  let guide, medals;
- const source=(s,caption='Kamigame')=>safePage(s)?'<a class="kamigame-source" href="'+esc(s)+'" target="_blank" rel="noopener">'+caption+' ↗</a>':'';
  async function getMedals(){
   return medals??=Promise.all([get('data/medals.json',{items:[]}),get('data/medal-colors.json',{}),get('data/medal-images.json',{})]).then(([m,colors,images])=>new Map(m.items.map(x=>[Number(x.id),{name:x.name,img:colors[x.id]||images[x.id]||''}])));
  }
@@ -14,8 +12,8 @@
   if(!entry)return {};
   return entry.sets?.length ? {...entry,medals:await getMedals()} : entry;
  }
- function stats(skill,extra){
-  if(!extra)return '';
+ function statsRows(skill,extra){
+  if(!extra)return [];
   const base=skill.stats||[], hasCD=base.some(s=>/^\s*(Cooldown\b|Перезарядка)/i.test(s)), hasPower=base.some(s=>/skill power|сила навыка|сила атаки/i.test(s));
   const values=[];
   if(!hasCD&&Number.isFinite(extra.cooldown))values.push(['Перезарядка: '+extra.cooldown+' сек.','Cooldown: '+extra.cooldown+' s']);
@@ -36,26 +34,63 @@
    const stage=/^\d+(?:[–-]\d+)?$/.test(String(s.stage));
    values.push([(stage?'Этап '+s.stage+' · ':'')+'фиксированный урон: '+s.percent+(s.basis==='enemyCurrentHp'?'% от текущего HP цели':'% от макс. HP цели')+(s.ru?' '+s.ru:'')+(s.maxHits?' (до '+s.maxHits+' попаданий)':''),(stage?'Stage '+s.stage+' · ':'')+'fixed damage: '+s.percent+(s.basis==='enemyCurrentHp'?'% of target current HP':'% of target max HP')+(s.en?' '+s.en:'')+(s.maxHits?' (up to '+s.maxHits+' hits)':'')]);
   }
-  if(!values.length)return source(extra.source,'Сверка: Kamigame');
-  return '<aside class="kamigame-skill"><h4>Дополнительные характеристики</h4><ul class="stats-grid">'+values.map(([a,b])=>'<li>'+esc(a)+'<small lang="en">'+esc(b)+'</small></li>').join('')+'</ul>'+source(extra.source)+'</aside>';
+  return values;
  }
  function builds(entry){
   const sets=(entry.sets||[]).filter(s=>s.ids.length>=2&&s.ids.length<=3&&s.ids.every(id=>entry.medals?.has(id)));
   if(!sets.length)return '';
-  return '<div class="kamigame-builds"><h3>Рекомендации Kamigame</h3>'+(entry.medalVariant?'<p class="meta">'+esc(entry.medalVariant)+'</p>':'')+'<div class="kamigame-build-grid">'+sets.map(s=>'<article class="box"><h4>'+esc(s.title)+'</h4><div class="profile-medals">'+s.ids.map(id=>{const m=entry.medals.get(id);return '<div>'+(m.img?'<img alt="" width="65" height="65" loading="lazy" src="'+esc(m.img)+'">':'')+'<span>'+esc(m.name)+'</span></div>'}).join('')+'</div><a class="btn alt" href="?set='+s.ids.join(',')+'#medals">Собрать комплект</a></article>').join('')+'</div>'+source(entry.medalSource)+'</div>';
+  return '<div class="kamigame-builds"><h3>Дополнительные комплекты</h3>'+(entry.medalVariant?'<p class="meta">'+'Этот комплект можно примерить и на другие цвета Кумаси.'+'</p>':'')+'<div class="kamigame-build-grid">'+sets.map(s=>'<article class="box"><h4>'+esc(s.title)+'</h4><div class="profile-medals">'+s.ids.map(id=>{const m=entry.medals.get(id);return '<div>'+(m.img?'<img alt="" width="65" height="65" loading="lazy" src="'+esc(m.img)+'">':'')+'<span>'+esc(m.name)+'</span></div>'}).join('')+'</div><a class="btn alt" href="?set='+s.ids.join(',')+'#medals">Собрать комплект</a></article>').join('')+'</div></div>';
  }
- const edgeLabels=['Очень трудно','Трудно','Небольшой минус','Ровный матчап','Небольшое преимущество','Выгодный матчап','Большое преимущество'];
- function opponent(row,link){
-  const c=REAL_OPBR.characters.find(x=>x.id===row.id);
-  return c?'<a href="'+link(c.id)+'">'+esc(OPBRLocale.name(c))+'<small>'+esc(OPBRLocale.version(c.version))+'</small></a>':row.name?'<strong>'+esc(row.name)+'</strong>':'';
+ const edgeLabels=['Очень сложно','Сложно','Небольшой минус','','Небольшое преимущество','Выгодный матчап','Большое преимущество'];
+ let matchupGroup=0;
+ function matchupOpponent(row,link){
+  const id=Number(row?.id);
+  if(!Number.isSafeInteger(id)||id<=0)return '';
+  const c=REAL_OPBR.characters.find(x=>x.id===id);
+  if(!c)return '';
+  const label=OPBRLocale.name(c);
+  const fullVersion=OPBRLocale.version(c.version)||c.version;
+  const art=/^(?:images|assets)\/[a-z0-9_.\/-]+\.(?:webp|png|jpe?g|avif)$/i.test(c.img||'')&&!String(c.img).includes('..')?c.img:'';
+  const icon=art?'<img class="opbr-matchup-art" loading="lazy" decoding="async" width="56" height="56" alt="" src="'+esc(art)+'">':'<span class="opbr-matchup-art opbr-matchup-initial" aria-hidden="true">'+esc(String(label).slice(0,2).toUpperCase())+'</span>';
+  return '<a class="opbr-matchup-card" href="'+esc(link(id))+'">'+icon+'<span class="opbr-matchup-identity"><strong>'+esc(label)+'</strong><small>'+esc(fullVersion)+'</small></span><span class="opbr-matchup-arrow" aria-hidden="true">↗</span></a>';
+ }
+ function matchupRows(entry,link){
+  const seen=new Map();
+  for(const e of (Array.isArray(entry.matchups)?entry.matchups:[])){
+   if(!e||!Number.isInteger(e.edge)||Math.abs(e.edge)<1||Math.abs(e.edge)>3)continue;
+   const id=Number(e.id), card=matchupOpponent(e,link);
+   if(!card)continue;
+   const previous=seen.get(id);
+   if(previous===null)continue;
+   if(previous&&Math.sign(previous.edge)!==Math.sign(e.edge)){
+    seen.set(id,null); continue;
+   }
+   if(!previous||(typeof e.ru==='string'&&e.ru.trim()&&!previous.ru))
+    seen.set(id,{id,card,edge:previous&&Math.abs(previous.edge)<Math.abs(e.edge)?previous.edge:e.edge,ru:e.ru});
+   else if(Math.abs(previous.edge)>Math.abs(e.edge))previous.edge=e.edge;
+  }
+  return [...seen.values()].filter(Boolean);
+ }
+ function markupMatchupRow(e){
+  return '<li class="opbr-matchup-item">'+e.card+'<span class="opbr-matchup-edge">'+edgeLabels[e.edge+3]+'</span>'+(typeof e.ru==='string'&&e.ru.trim()?'<p>'+esc(e.ru)+'</p>':'')+'</li>';
+ }
+ function markupMatchupSide(title,rows,sign,group){
+  return '<details class="opbr-matchup-side '+sign+'" name="'+group+'"><summary><span class="opbr-matchup-title">'+title+'</span><span class="opbr-matchup-count" aria-label="Записей: '+rows.length+'">'+rows.length+'</span><span class="opbr-matchup-chevron" aria-hidden="true"></span></summary>'+
+   (rows.length?'<ul class="opbr-matchup-list">'+rows.map(markupMatchupRow).join('')+'</ul>':'<p class="opbr-matchup-empty">Подтверждённых соперников в этом списке пока нет.</p>')+'</details>';
  }
  function meta(entry,link){
-  const facts=[['Оценка редакции',entry.score!=null?entry.score+'/10':''],['Мета-ранг',entry.metaGrade==='圏外'?'Вне рейтинга':entry.metaGrade],['Дуэли',entry.duelGrade==='圏外'?'Вне рейтинга':entry.duelGrade]].filter(x=>x[1]);
-  const matchups=(entry.matchups||[]).map(e=>({...e,opponent:opponent(e,link)})).filter(e=>e.opponent&&Number.isInteger(e.edge)&&e.edge>=-3&&e.edge<=3);
-  const notes=(entry.mechanicNotes||[]).map(e=>({...e,opponent:opponent(e,link)})).filter(e=>e.opponent&&e.ru);
-  if(!facts.length&&!matchups.length&&!notes.length)return '';
-  const row=(e,badge,tone)=>'<li data-edge="'+tone+'"><div><span class="kamigame-edge">'+badge+'</span><div class="kamigame-opponent">'+e.opponent+'</div></div>'+(e.ru?'<p>'+esc(e.ru)+'</p>':'')+(e.en?'<details class="original"><summary>English</summary><p lang="en">'+esc(e.en)+'</p></details>':'')+(e.opponentArticle?source(e.opponentArticle,'По обзору соперника'):'')+'</li>';
-  return '<div class="box kamigame-meta"><p class="meta">Оценка редакции Kamigame, не официальный рейтинг игры.'+(entry.rosterUpdated?' Мета-ранг по списку от '+esc(entry.rosterUpdated)+'.':'')+(entry.sourceUpdated?' Разбор от '+esc(entry.sourceUpdated)+'.':'')+'</p>'+(facts.length?'<dl>'+facts.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>':'')+(matchups.length?'<h3>Матчапы</h3><ul class="kamigame-matchups">'+matchups.sort((a,b)=>b.edge-a.edge).map(e=>row(e,edgeLabels[e.edge+3],Math.sign(e.edge))).join('')+'</ul>':'')+(notes.length?'<h3>Ситуативные советы</h3><ul class="kamigame-matchups">'+notes.map(e=>row(e,e.kind==='risk'?'На что обратить внимание':'Что может помочь',e.kind==='risk'?-1:1)).join('')+'</ul>':'')+source(entry.ratingSource||entry.source,'Статья Kamigame')+(entry.rosterSource?' · '+source(entry.rosterSource,'Список рейтингов'):'')+'</div>';
+  const facts=[['Справочная оценка',entry.score!=null?entry.score+'/10':''],['Мета-ранг',entry.metaGrade==='圏外'?'Вне рейтинга':entry.metaGrade],['Дуэли',entry.duelGrade==='圏外'?'Вне рейтинга':entry.duelGrade]].filter(x=>x[1]);
+  const matches=matchupRows(entry,link);
+  const wins=matches.filter(e=>e.edge>0).sort((a,b)=>b.edge-a.edge);
+  const losses=matches.filter(e=>e.edge<0).sort((a,b)=>a.edge-b.edge);
+  const notes=matches.length?[]:(Array.isArray(entry.mechanicNotes)?entry.mechanicNotes:[]).filter(e=>e&&typeof e.ru==='string'&&e.ru.trim()).map(e=>({card:matchupOpponent(e,link),ru:e.ru})).filter(e=>e.card);
+  if(!facts.length&&!matches.length&&!notes.length)return '';
+  const key='opbr-matchup-group-'+(++matchupGroup);
+  const summary=facts.length?'<p class="meta">Оценки даны для справки и не являются официальным рейтингом игры.'+(entry.rosterUpdated?' Мета-ранг на '+esc(entry.rosterUpdated)+'.':'')+'</p><dl>'+facts.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>':'';
+  const panels='<h3>Матчапы</h3><p class="meta opbr-matchup-intro">Откройте список, чтобы посмотреть конкретные версии противников.</p><div class="opbr-matchup-board">'+markupMatchupSide('Контрит',wins,'is-positive',key)+markupMatchupSide('Его контрпики',losses,'is-negative',key)+'</div>';
+  const situations=notes.length?'<details class="opbr-matchup-notes"><summary>Ситуативные советы</summary><p class="meta">Эти ситуации не определяют исход матчапа.</p><ul class="opbr-matchup-list">'+notes.map(e=>'<li class="opbr-matchup-item">'+e.card+'<p>'+esc(e.ru)+'</p></li>').join('')+'</ul></details>':'';
+  return '<div class="box kamigame-meta opbr-matchup-meta">'+summary+panels+situations+'</div>';
  }
- window.OPBRGuide={load,stats,builds,meta,source};
+
+ window.OPBRGuide={load,statsRows,builds,meta};
 })();

@@ -21,7 +21,7 @@
  }
  function reader(detail,i){
   const body=detail.querySelector('.detail-body');
-  if(!body||body.querySelector('.read-copy'))return;
+  if(!body||body.querySelector('.read-copy,.skill-sheet'))return;
   const original=body.querySelector(':scope > details.original');
   const englishOnly=body.querySelector(':scope > [lang=en]');
   const first=document.createElement('div');
