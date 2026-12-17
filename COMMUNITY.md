@@ -1,0 +1,6 @@
+# OPBRBase Community
+
+- Chat is public to read on the OPBRBase mirrors; posting requires a named profile on the Firebase address. Only the verified nickname, message, and server time are in the public document. Messages are displayed as plain text. The client fetches up to 30 recent messages and polls while the chat is visible. Firestore rules limit each account to one message per 15 seconds.
+- Feedback is sent to the project owner, not a public feed. Open [Firestore in Firebase Console](https://console.firebase.google.com/project/opbrbase/firestore/databases/-default-/data) and choose `community_feedback`. The collection is invisible to website visitors, including users who have submitted a message. Spam can be removed in the Console from `community_chat`.
+- The online figure is approximate: temporary pseudonymous browser tickets active in the last 3 minutes, capped at 200+. Online tickets use Firebase Anonymous Auth, contain only a server timestamp, and are not tied to a player profile. Backgrounded tabs stop heartbeats. The test users are not kept.
+- All features use the existing Firebase Spark plan. Do not activate Cloud Functions, App Hosting, Cloud Storage, billing, or domain purchases without explicit approval. Counts and chat may become unavailable if the no-cost quota is exhausted.

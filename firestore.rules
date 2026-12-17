@@ -37,5 +37,62 @@ service cloud.firestore {
    allow delete: if signedIn() && resource.data.uid == request.auth.uid
     && (!existsAfter(profilePath(request.auth.uid)) || key(getAfter(profilePath(request.auth.uid)).data.nickname) != nickKey);
   }
+  // Chat is public to read; only an owner of a registered, named profile can post.
+  function member() { return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+  function postIsFromMember(maxSize,minSize) {
+   let d = request.resource.data;
+   return member() && d.nick is string
+     && d.nick == get(profilePath(request.auth.uid)).data.nickname && d.createdAt == request.time
+     && d.text is string && d.text == d.text.trim() && d.text.size() >= minSize && d.text.size() <= maxSize;
+  }
+  function ratePath(collection,uid) { return /databases/$(db)/documents/$(collection)/$(uid); }
+  function postPath(collection,id) { return /databases/$(db)/documents/$(collection)/$(id); }
+  function hasRate(collection,postId) {
+   let rate = getAfter(ratePath(collection,request.auth.uid)).data;
+   return rate.lastAt == request.time && rate.messageId == postId;
+  }
+  function validRate(collection,uid) {
+   let d = request.resource.data;
+   return member() && request.auth.uid == uid && d.keys().hasOnly(['lastAt','messageId'])
+    && d.lastAt == request.time && d.messageId is string && d.messageId.matches('[0-9a-f-]{36}')
+    && getAfter(postPath(collection,d.messageId)).data.nick == get(profilePath(uid)).data.nickname
+    && getAfter(postPath(collection,d.messageId)).data.createdAt == request.time;
+  }
+  function cooled(seconds) { return request.time >= resource.data.lastAt + duration.value(seconds,'s'); }
+  match /community_chat/{postId} {
+   allow list: if request.query.limit <= 30;
+   allow create: if postId.matches('[0-9a-f-]{36}')
+    && request.resource.data.keys().hasOnly(['nick','text','createdAt'])
+    && postIsFromMember(280,1) && hasRate('community_chat_rate',postId);
+  }
+  match /community_chat_rate/{uid} {
+   allow create: if validRate('community_chat',uid);
+   allow update: if cooled(15) && validRate('community_chat',uid);
+  }
+  match /community_feedback/{postId} {
+   allow create: if postId.matches('[0-9a-f-]{36}')
+    && request.resource.data.keys().hasOnly(['uid','nick','kind','text','createdAt'])
+    && request.resource.data.uid == request.auth.uid
+    && request.resource.data.kind in ['review','wish']
+    && postIsFromMember(1000,5) && hasRate('community_feedback_rate',postId);
+  }
+  match /community_feedback_rate/{uid} {
+   allow create: if validRate('community_feedback',uid);
+   allow update: if cooled(60) && validRate('community_feedback',uid);
+  }
+  // Presence tickets have a separate temporary anonymous UID and no identifying fields.
+  match /community_online/{uid} {
+   function ticket() {
+    return signedIn() && request.auth.uid == uid && request.auth.token.firebase.sign_in_provider == 'anonymous';
+   }
+   function heartbeat() {
+    return ticket() && request.resource.data.keys().hasOnly(['seenAt']) && request.resource.data.seenAt == request.time;
+   }
+   allow list: if request.query.limit <= 200;
+   allow create: if heartbeat();
+   allow update: if heartbeat() && request.time >= resource.data.seenAt + duration.value(60,'s');
+   allow delete: if ticket();
+  }
+
  }
 }

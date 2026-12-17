@@ -12,7 +12,7 @@
  function saveSession(x){
   const s={id:x.localId||x.user_id, token:x.idToken||x.id_token, refresh:x.refreshToken||x.refresh_token,expires:Date.now()+1000*Number(x.expiresIn||x.expires_in)};
   if(!/^[\w-]{1,128}$/.test(s.id||'')||!s.token||!s.refresh||!Number.isFinite(s.expires))throw Error('Сервер не подтвердил вход.');
-  write(key,JSON.stringify(s),sessionStorage);return s;
+  write(key,JSON.stringify(s),sessionStorage);window.dispatchEvent(new Event('opbr:community-auth'));return s;
  }
  async function http(url,options={}){
   const r=await fetch(url,{cache:'no-store',credentials:'omit',...options,signal:AbortSignal.timeout(15000)});
@@ -93,7 +93,7 @@
   catch(e){if(nk!==prev){try{await lookup()}catch(check){if(check.code==='NICK_TAKEN')throw check}}throw e}
   return next;
  }
- const signedOut=()=>write(key,null,sessionStorage);
+ const signedOut=()=>{write(key,null,sessionStorage);window.dispatchEvent(new Event('opbr:community-auth'))};
  const skip=()=>write(guest,'1',localStorage);
- globalThis.OPBRAccountAPI={local,portal,session,authenticate,profile,signedOut,skip,hasGuest:()=>read(guest,localStorage)==='1'};
+ globalThis.OPBRAccountAPI={local,portal,session,authenticate,profile,identity:async()=>{if(!local)return null;const s=await valid();return s?{id:s.id,token:s.token}:null},signedOut,skip,hasGuest:()=>read(guest,localStorage)==='1'};
 })();
