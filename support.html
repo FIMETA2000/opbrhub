@@ -1,170 +1,59 @@
-<!DOCTYPE html>
-<html lang="ru">
+<!doctype html>
+<html lang="ru" data-theme="ocean" data-style="arcade">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Поддержать проект — OPBRBase</title>
-
-<style>
-
-body{
-    background:#020f33;
-    color:white;
-    font-family:Arial,sans-serif;
-    margin:0;
-}
-
-header{
-    background:
-    linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),
-    url('images/support-bg.jpg');
-
-    background-size:cover;
-    background-position:center;
-
-    padding:100px 20px;
-    text-align:center;
-}
-
-header h1{
-    margin:0;
-    font-size:48px;
-    text-shadow:0 0 15px rgba(0,0,0,.8);
-}
-
-.container{
-    max-width:900px;
-    margin:auto;
-    padding:30px;
-}
-
-.card{
-    background:#1e293b;
-    border-radius:15px;
-    padding:25px;
-    margin-top:20px;
-}
-  .service-note{
-    margin-top:20px;
-    padding:12px;
-    border:1px solid #334155;
-    border-radius:10px;
-    color:#94a3b8;
-    font-size:14px;
-    background:rgba(255,255,255,0.03);
-}
-
-.donate-button{
-    display:inline-block;
-    margin-top:15px;
-    padding:12px 20px;
-    border-radius:12px;
-    background:#facc15;
-    color:#0f172a;
-    text-decoration:none;
-    font-weight:bold;
-}
-
-.donate-button:hover{
-    background:#fde047;
-}
-
-.back{
-    display:inline-block;
-    margin-top:20px;
-    color:white;
-}
-    .social-footer{
-    position:fixed;
-    right:28px;
-    bottom:28px;
-    display:flex;
-    gap:12px;
-    z-index:999;
-}
-
-.social-footer a{
-    width:48px;
-    height:48px;
-    border-radius:50%;
-    background:#081325;
-    border:1px solid rgba(255,138,0,.55);
-    color:white;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:22px;
-    text-decoration:none;
-    transition:.25s;
-    box-shadow:0 0 14px rgba(255,138,0,.15);
-}
-
-.social-footer a:hover{
-    color:#ff8a00;
-    transform:translateY(-4px);
-    box-shadow:0 0 20px rgba(255,138,0,.35);
-}
-
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Поддержи развитие OPBRBase, русскоязычной фан-базы One Piece Bounty Rush от FIMETA.">
+<title>Поддержать проект · OPBRBase</title>
+<link rel="icon" type="image/svg+xml" href="assets/opbr-flag.svg">
+<script>
+try { const palette = localStorage.getItem('opbr.theme.palette'); if (['ocean','violet','red','orange','green'].includes(palette)) document.documentElement.dataset.theme = palette; } catch {}
+</script>
+<link rel="stylesheet" href="style.css?release=2">
+<link rel="stylesheet" href="logos.css?release=1">
+<link rel="stylesheet" href="arcade.css?release=2">
+<link rel="stylesheet" href="site-icons.css?v=3">
+<link rel="stylesheet" href="support.css?v=1">
 </head>
-
-<body>
-
-<header>
-    <h1>Поддержать проект</h1>
-</header>
-
-<div class="container">
-
-    <div class="card">
-
-        <h2>Спасибо за поддержку ❤️</h2>
-
-        <p>
-            OPBRBase создаётся вручную ютубером FIMETA для СНГ сообщества
-            One Piece Bounty Rush.
-        </p>
-
-        <p>
-            Если тебе понравился мой проект,
-            ты можешь поддержать его развитие.
-      
-        </p>
-      <div class="service-note">
-    ⚡ Заказать перевод персонажа вне очереди — 500 ₽
+<body class="support-page">
+<div class="shell">
+  <header class="support-header">
+    <a class="brand" href="index.html#home"><svg class="opbr-mark brand-mark" viewBox="0 0 96 96" aria-hidden="true"><path d="M12 85 28 12" fill="none" stroke="var(--logo-secondary)" stroke-width="9" stroke-linecap="round"/><path d="M30 13c21-13 38 8 61 1l-9 38c-22 8-39-11-61 2Z" fill="var(--logo-primary)"/><path d="M24 58c21-10 39 9 60 1l-2 8c-21 8-39-11-60-1z" fill="var(--logo-secondary)"/><path d="M43 20h15c8 0 12 4 11 10 0 3-2 5-5 7 3 1 4 4 3 7-1 5-5 7-12 6l-18-3zm5 6-1 6 9 2c4 1 6-3 5-4-1-2-5-3-13-4zm-2 12-1 5 10 2c4 1 5-3 3-4-2-1-8-2-12-3z" fill="var(--logo-dark)"/></svg><span>OPBR<strong>Base</strong><small>БАЗА ONE PIECE BOUNTY RUSH</small></span></a>
+    <nav aria-label="Навигация"><a href="index.html#home"><span data-ui-icon="home" aria-hidden="true"></span>На главную</a></nav>
+  </header>
+  <main class="support-main">
+    <section class="support-hero" aria-labelledby="support-title">
+      <div class="support-copy">
+        <p class="eyebrow">Фан-проект FIMETA</p>
+        <h1 id="support-title">Поддержать проект</h1>
+        <p>OPBRBase я делаю для русскоязычных игроков One Piece Bounty Rush. Если база помогает тебе найти персонажа, подобрать медали или собрать тир-лист, можешь поддержать её развитие.</p>
+        <p class="support-free"><span data-ui-icon="heart" aria-hidden="true"></span>Донат по желанию. Сайт остаётся бесплатным.</p>
+      </div>
+      <div class="support-flag" aria-hidden="true"><svg class="opbr-mark" viewBox="0 0 96 96" aria-hidden="true"><path d="M12 85 28 12" fill="none" stroke="var(--logo-secondary)" stroke-width="9" stroke-linecap="round"/><path d="M30 13c21-13 38 8 61 1l-9 38c-22 8-39-11-61 2Z" fill="var(--logo-primary)"/><path d="M24 58c21-10 39 9 60 1l-2 8c-21 8-39-11-60-1z" fill="var(--logo-secondary)"/><path d="M43 20h15c8 0 12 4 11 10 0 3-2 5-5 7 3 1 4 4 3 7-1 5-5 7-12 6l-18-3zm5 6-1 6 9 2c4 1 6-3 5-4-1-2-5-3-13-4zm-2 12-1 5 10 2c4 1 5-3 3-4-2-1-8-2-12-3z" fill="var(--logo-dark)"/></svg></div>
+    </section>
+    <section class="support-donation" aria-labelledby="donation-title">
+      <div class="section-head"><h2 id="donation-title">Выбери площадку</h2></div>
+      <div class="support-options">
+        <a class="support-option" href="https://www.donationalerts.com/r/fimeta" target="_blank" rel="noopener noreferrer">
+          <span class="support-option-icon" data-ui-icon="heart" aria-hidden="true"></span><span><strong>DonationAlerts</strong><small>Страница поддержки FIMETA</small></span><span data-ui-icon="external" aria-hidden="true"></span>
+        </a>
+        <a class="support-option" href="https://new.donatepay.ru/@FIMETA" target="_blank" rel="noopener noreferrer">
+          <span class="support-option-icon" data-ui-icon="heart" aria-hidden="true"></span><span><strong>DonatePay</strong><small>Страница поддержки FIMETA</small></span><span data-ui-icon="external" aria-hidden="true"></span>
+        </a>
+      </div>
+      <p class="support-note">Перевод персонажа вне очереди <span>500 ₽</span></p>
+    </section>
+    <aside class="support-fimeta">
+      <div><h2>FIMETA в соцсетях</h2><p>Видео по OPBR и новости проекта.</p></div>
+      <div class="support-social">
+        <a class="chip" href="https://www.youtube.com/@FIMETA" target="_blank" rel="noopener noreferrer">YouTube <span data-ui-icon="external" aria-hidden="true"></span></a>
+        <a class="chip" href="https://t.me/FIMETA" target="_blank" rel="noopener noreferrer">Telegram <span data-ui-icon="external" aria-hidden="true"></span></a>
+      </div>
+    </aside>
+  </main>
+  <footer>OPBRBase · независимая фан-база One Piece Bounty Rush</footer>
 </div>
-
-        <a class="donate-button"
-href="https://www.donationalerts.com/r/fimeta"
-target="_blank">
-    DonationAlerts
-</a>
-
-<br><br>
-
-<a class="donate-button"
-href="https://new.donatepay.ru/@FIMETA"
-target="_blank">
-    DonatePay
-</a>
-
-    </div>
-
-    <a class="back" href="index.html">
-        ← Вернуться на главную
-    </a>
-
-</div>
-
-    <div class="social-footer">
-    <a href="https://www.youtube.com/@FIMETA" target="_blank" title="YouTube">
-        <i class="fa-brands fa-youtube"></i>
-    </a>
-
-    <a href="https://t.me/FIMETA" target="_blank" title="Telegram">
-        <i class="fa-brands fa-telegram"></i>
-    </a>
-</div>
+<script src="site-icons.js?v=2"></script>
+<script>document.querySelectorAll('[data-ui-icon]').forEach(node=>{node.innerHTML=globalThis.OPBRIcons?.icon(node.dataset.uiIcon)||'';});</script>
 </body>
 </html>
