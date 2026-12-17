@@ -870,6 +870,12 @@ box-shadow:0 0 15px rgba(255,138,0,.25);
     box-shadow:0 0 20px rgba(255,138,0,.35);
 }
 
+@media(max-width:600px){
+.character-content,.info-card,.skills-grid,.skill-card,.skill-card>div,.trait-columns>div{min-width:0;overflow-wrap:anywhere}
+.character-layout,.skills-grid,.trait-columns{grid-template-columns:minmax(0,1fr)}
+.skill-icon{max-width:30%;object-fit:contain}
+.medal-set{flex-wrap:wrap}
+}
 </style>
 </head>
 
