@@ -118,7 +118,7 @@
   main.style.removeProperty('--view-tone');
  }
  function tool(root){
-  const k=root.dataset.tool,head=root.previousElementSibling;
+  const k=root.dataset.tool==='updates'?'news':root.dataset.tool,head=root.previousElementSibling;
   if(!head?.classList.contains('tool-heading')||head.querySelector('.tool-emblem'))return;
   const emblem=document.createElement('span');emblem.className='tool-emblem';emblem.innerHTML=icon(k==='medals'?'build':k);head.append(emblem);
  }
