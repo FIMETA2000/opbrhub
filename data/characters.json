@@ -1,0 +1,6684 @@
+{
+  "sources": {
+    "sheet": "https://docs.google.com/spreadsheets/d/1kVZgROomdPGJnmApJBTCzBKDuwW1hlyruldRkuZXe5o/edit#gid=655531409"
+  },
+  "characters": [
+    {
+      "id": 364,
+      "name": "St. Shepherd Ju Peter",
+      "version": "The Five Elders",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Runner",
+      "date": "2026-10-21",
+      "tags": [],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 363,
+      "name": "St. Topman Warcury",
+      "version": "The Five Elders",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Defender-Attacker",
+      "date": "2026-10-21",
+      "tags": [],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 362,
+      "name": "Koby",
+      "version": "Navy HQ / \"Sword\"",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2026-09-17",
+      "tags": [],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 361,
+      "name": "Prince Grus",
+      "version": "Navy HQ / \"Sword\"",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Light",
+      "role": "Runner",
+      "date": "2026-09-17",
+      "tags": [],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 360,
+      "name": "Hibari",
+      "version": "Navy HQ / \"Sword\"",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Light",
+      "role": "Runner",
+      "date": "2026-09-14",
+      "tags": [],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 359,
+      "name": "Jewelry Bonney",
+      "version": "Future Where I'm the Most Free",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker-Defender-Runner",
+      "date": "2026-08-05",
+      "tags": [],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 358,
+      "name": "Kaku",
+      "version": "Unexpected Collaboration",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2026-08-05",
+      "tags": [],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 357,
+      "name": "St. Marcus Mars",
+      "version": "The Five Elders",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2026-07-29",
+      "tags": [],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 356,
+      "name": "Rob Lucci",
+      "version": "Unexpected Collaboration",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Defender",
+      "date": "2026-07-06",
+      "tags": [],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 355,
+      "name": "Kyros",
+      "version": "Legendary Gladiator",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2026-06-26",
+      "tags": [],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 354,
+      "name": "Hajrudin",
+      "version": "Giant Warrior",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2026-06-26",
+      "tags": [],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 353,
+      "name": "Pica",
+      "version": "Don Quixote Pirates / Supreme Officer",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2026-06-04",
+      "tags": [],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 352,
+      "name": "Zoro & Sanji",
+      "version": "The Wings",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2026-05-21",
+      "tags": [],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 351,
+      "name": "Monkey D. Luffy",
+      "version": "Red Roc",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Runner",
+      "date": "2026-05-05",
+      "tags": [],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 350,
+      "name": "Wapol",
+      "version": "Evil Black Drum Kingdom / King",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Defender",
+      "date": "2026-04-23",
+      "tags": [],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 349,
+      "name": "Dalton",
+      "version": "Sakura Kingdom / King",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Attacker",
+      "date": "2026-04-23",
+      "tags": [],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 348,
+      "name": "Lapin",
+      "version": "Drum Island",
+      "category": "Free 3 Stars",
+      "stars": 3,
+      "color": "Dark",
+      "role": "Attacker",
+      "date": "2026-04-01",
+      "tags": [],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 347,
+      "name": "Sengoku",
+      "version": "Paramount War",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2026-03-17",
+      "tags": [],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 346,
+      "name": "St. Ethanbaron V. Nusjuro",
+      "version": "The Five Elders",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2026-03-05",
+      "tags": [],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 345,
+      "name": "Van Ogre",
+      "version": "Warp-Warp Fruit",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Attacker",
+      "date": "2026-02-25",
+      "tags": [
+        "Attacker(s)",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Long-Range Normal Attacks",
+        "Blackbeard Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 344,
+      "name": "Doc Q",
+      "version": "Sick-Sick Fruit",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2026-02-25",
+      "tags": [
+        "Runner(s)",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Blackbeard Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 343,
+      "name": "Mr. 5",
+      "version": "Baroque Works / Officer Agent",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Defender",
+      "date": "2026-02-10",
+      "tags": [
+        "Defender(s)",
+        "Baroque Works",
+        "Paramecia",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 342,
+      "name": "Ms. Valentine",
+      "version": "Baroque Works / Officer Agent",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2026-02-10",
+      "tags": [
+        "Runner(s)",
+        "Baroque Works",
+        "Paramecia",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 341,
+      "name": "Marshall D. Teach",
+      "version": "The Four Emperors",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Dark-Light",
+      "role": "Attacker",
+      "date": "2026-01-27",
+      "tags": [
+        "Attacker(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Paramecia",
+        "Logia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation",
+        "Blackbeard Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 340,
+      "name": "Ace & Sabo & Luffy",
+      "version": "ASL",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Light",
+      "role": "Attacker-Defender-Runner",
+      "date": "2026-01-01",
+      "tags": [
+        "Attacker(s)",
+        "East Blue",
+        "Paramecia",
+        "Power users"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 339,
+      "name": "Trafalgar Law",
+      "version": "Winner Island",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2025-12-18",
+      "tags": [
+        "Runner(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 338,
+      "name": "Bepo",
+      "version": "Winner Island",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Light",
+      "role": "Defender",
+      "date": "2025-12-09",
+      "tags": [
+        "Defender(s)",
+        "New World",
+        "Minks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 337,
+      "name": "Vegapunk",
+      "version": "Genius Scientist",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2025-11-25",
+      "tags": [
+        "Runner(s)",
+        "Navy",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 336,
+      "name": "Kuma & Bonney",
+      "version": "Father and Daughter",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2025-11-25",
+      "tags": [
+        "Attacker(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Revolutionary Army",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 335,
+      "name": "Jinbe",
+      "version": "Egghead",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Runner",
+      "date": "2025-10-29",
+      "tags": [
+        "Runner(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Straw Hat Pirates",
+        "Fish-Man",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 334,
+      "name": "Franky",
+      "version": "Egghead",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Attacker",
+      "date": "2025-10-29",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 333,
+      "name": "St. Jaygarcia Saturn",
+      "version": "The Five Elders",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Defender-Runner",
+      "date": "2025-10-16",
+      "tags": [
+        "Defender(s)",
+        "New World",
+        "Celestial Dragons / Former Celestial Dragons"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 332,
+      "name": "Nico Robin",
+      "version": "Egghead",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Light",
+      "role": "Defender",
+      "date": "2025-09-29",
+      "tags": [
+        "Defender(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 331,
+      "name": "Tony Tony Chopper",
+      "version": "Egghead",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Light",
+      "role": "Attacker-Defender",
+      "date": "2025-09-29",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "Zoan",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 330,
+      "name": "Brook",
+      "version": "Egghead",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue-Red-Green",
+      "role": "Attacker",
+      "date": "2025-09-19",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 329,
+      "name": "Monkey D. Luffy",
+      "version": "The Four Emperors",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Light",
+      "role": "Runner",
+      "date": "2025-08-28",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "Zoan",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 328,
+      "name": "Usopp",
+      "version": "Egghead",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Light",
+      "role": "Defender",
+      "date": "2025-08-07",
+      "tags": [
+        "Defender(s)",
+        "Straw Hat Pirates",
+        "New World",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 327,
+      "name": "Nami",
+      "version": "Egghead",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2025-08-07",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 326,
+      "name": "[Issho]",
+      "version": "Blind Swordsman Fujitora",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Light",
+      "role": "Runner",
+      "date": "2025-06-26",
+      "tags": [
+        "Runner(s)",
+        "Navy",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Navy Admiral / Former Navy Admiral"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 325,
+      "name": "[Aramaki]",
+      "version": "Groves of Wrath Ryokugyu",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2025-06-26",
+      "tags": [
+        "Defender(s)",
+        "Navy",
+        "Logia",
+        "Power users",
+        "New World",
+        "Navy Admiral / Former Navy Admiral"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 324,
+      "name": "[Borsalino]",
+      "version": "Ama no Murakumo Sword Kizaru",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Red-Blue-Green",
+      "role": "Attacker",
+      "date": "2025-06-17",
+      "tags": [
+        "Attacker(s)",
+        "Navy",
+        "Logia",
+        "Power users",
+        "New World",
+        "Navy Admiral / Former Navy Admiral"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 323,
+      "name": "Sanji",
+      "version": "Davy Back Fight",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2025-05-20",
+      "tags": [
+        "Runner(S",
+        "Straw Hat Pirates",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 322,
+      "name": "Foxy",
+      "version": "Foxy Pirates / Captain",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2025-05-05",
+      "tags": [
+        "Defender(s)",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 321,
+      "name": "Monkey D. Luffy",
+      "version": "Davy Back Fight",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2025-05-05",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 320,
+      "name": "Sai",
+      "version": "Happosui Army / 13th Chief",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Light",
+      "role": "Attacker",
+      "date": "2025-04-24",
+      "tags": [
+        "Attacker(s)",
+        "New World",
+        "Straw Hat Fleet"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 319,
+      "name": "Leo",
+      "version": "Tontatta Pirates / Captain",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2025-04-24",
+      "tags": [
+        "Defender(s)",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Straw Hat Fleet"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 318,
+      "name": "St. Charlos",
+      "version": "Celestial Dragon",
+      "category": "2 Stars",
+      "stars": 2,
+      "color": "Light",
+      "role": "Defender",
+      "date": "2025-04-01",
+      "tags": [
+        "Defender(s)",
+        "The Grand Line",
+        "Long-Range Normal Attacks",
+        "Celestial Dragons / Former Celestial Dragons"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 317,
+      "name": "Shiryu",
+      "version": "Clear-Clear Fruit",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2025-03-27",
+      "tags": [
+        "Attacker(s)",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Blackbeard Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 316,
+      "name": "Jesus Burgess",
+      "version": "Strong-Strong Fruit",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2025-03-27",
+      "tags": [
+        "Defender(s)",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Blackbeard Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 315,
+      "name": "Vinsmoke Yonji",
+      "version": "Germa 66",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2025-03-03",
+      "tags": [
+        "Defender(s)",
+        "New World",
+        "Germa 66",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 314,
+      "name": "Vinsmoke Neji",
+      "version": "Germa 66",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2025-03-03",
+      "tags": [
+        "Defender(s)",
+        "New World",
+        "Germa 66",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 313,
+      "name": "Vinsmoke Ichiji",
+      "version": "Germa 66",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2025-03-03",
+      "tags": [
+        "Attacker(s)",
+        "New World",
+        "Germa 66",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 312,
+      "name": "Sabo",
+      "version": "Flame Emperor",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2025-02-11",
+      "tags": [
+        "Runner(s)",
+        "Revolutionary Army",
+        "Logia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 311,
+      "name": "Koala",
+      "version": "Assistant Fish-Man Karate Master",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Defender-Attacker",
+      "date": "2025-02-04",
+      "tags": [
+        "Defender(s)",
+        "Revolutionary Army",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 310,
+      "name": "Kuzan",
+      "version": "Blackbeard Pirates",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender-Attacker",
+      "date": "2025-01-28",
+      "tags": [
+        "Defender(s)",
+        "Logia",
+        "Power users",
+        "New World",
+        "Blackbeard Pirates",
+        "Navy Admiral / Former Navy Admiral"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 309,
+      "name": "Koby",
+      "version": "Navy HQ / Captain",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Attacker",
+      "date": "2025-01-07",
+      "tags": [
+        "Defender(s)",
+        "Navy",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 308,
+      "name": "Monkey D. Garp",
+      "version": "Legendary Hero",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Attacker",
+      "date": "2024-12-23",
+      "tags": [
+        "Attacker(s)",
+        "Navy",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 307,
+      "name": "Helmeppo",
+      "version": "Navy HQ / Lt. Commander",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Light",
+      "role": "Runner",
+      "date": "2024-12-10",
+      "tags": [
+        "Runner(s)",
+        "Navy",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 306,
+      "name": "Jewelry Bonney",
+      "version": "Egghead",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2024-12-02",
+      "tags": [
+        "Defender(s)",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 305,
+      "name": "Sanji",
+      "version": "Egghead",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2024-11-26",
+      "tags": [
+        "Defender(s)",
+        "Straw Hat Pirates",
+        "New World",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 304,
+      "name": "S-Shark",
+      "version": "Seraphim",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2024-11-26",
+      "tags": [
+        "Runner(s)",
+        "Navy",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 303,
+      "name": "York",
+      "version": "Punk-06",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2024-11-19",
+      "tags": [
+        "Defender(s)",
+        "Navy",
+        "New World",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 302,
+      "name": "Atlas",
+      "version": "Punk-05",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Attacker",
+      "date": "2024-11-12",
+      "tags": [
+        "Attacker(s)",
+        "Navy",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 301,
+      "name": "S-Bear",
+      "version": "Seraphim",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2024-10-29",
+      "tags": [
+        "Attacker(s)",
+        "Navy",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 300,
+      "name": "Lilith",
+      "version": "Punk-02",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2024-10-15",
+      "tags": [
+        "Defender(s)",
+        "Navy",
+        "New World",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 299,
+      "name": "Uta",
+      "version": "Happy Halloween",
+      "category": "Limited Bounty Festival",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Runner-Defender",
+      "date": "2024-10-01",
+      "tags": [
+        "Runner(s)",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 298,
+      "name": "Broggy",
+      "version": "The Red",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Defender",
+      "date": "2024-09-26",
+      "tags": [
+        "Defender(s)",
+        "Captain",
+        "New World",
+        "Giant",
+        "Giant Pirate Crew"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 297,
+      "name": "Dorry",
+      "version": "The Blue",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Attacker",
+      "date": "2024-09-26",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 296,
+      "name": "Shanks",
+      "version": "Divine Departure",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Light",
+      "role": "Runner",
+      "date": "2024-08-21",
+      "tags": [
+        "Runner(s)",
+        "Red-Haired Pirates",
+        "Captain",
+        "New World",
+        "Roger Pirates / Ex-Roger Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 295,
+      "name": "Stussy",
+      "version": "Vegapunk's Spy",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2024-08-13",
+      "tags": [
+        "Defender(s)",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 294,
+      "name": "Kaku",
+      "version": "Awakened Form",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Light",
+      "role": "Defender",
+      "date": "2024-07-30",
+      "tags": [
+        "Defender(s)",
+        "Cipher Pol",
+        "Zoan",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 293,
+      "name": "Rob Lucci",
+      "version": "Awakened Form",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner-Attacker",
+      "date": "2024-07-30",
+      "tags": [
+        "Runner(s)",
+        "Cipher Pol",
+        "Zoan",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 292,
+      "name": "Jabra",
+      "version": "CP9",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2024-06-27",
+      "tags": [
+        "Attacker(s)",
+        "Cipher Pol",
+        "Zoan",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 291,
+      "name": "Blueno",
+      "version": "CP9",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2024-06-27",
+      "tags": [
+        "Runner(s)",
+        "Cipher Pol",
+        "Paramecia",
+        "Power users",
+        "The Grand Line",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 290,
+      "name": "S-Hawk",
+      "version": "Seraphim",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2024-05-28",
+      "tags": [
+        "Attacker(s)",
+        "Navy",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 289,
+      "name": "Roronoa Zoro",
+      "version": "Egghead",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Light",
+      "role": "Runner",
+      "date": "2024-05-28",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 288,
+      "name": "S-Snake",
+      "version": "Seraphim",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2024-05-21",
+      "tags": [
+        "Defender(s)",
+        "Navy",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 287,
+      "name": "Monkey D. Luffy",
+      "version": "Egghead",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2024-05-05",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "Zoan",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 286,
+      "name": "Pacifista",
+      "version": "The Navy's Human Weapon",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Attacker",
+      "date": "2024-04-23",
+      "tags": [
+        "Attacker(s)",
+        "Navy",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 285,
+      "name": "Sentomaru",
+      "version": "The Most Defensive Man in the World",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2024-04-23",
+      "tags": [
+        "Defender(s)",
+        "Navy",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 284,
+      "name": "Demaro Black",
+      "version": "Fake Straw Hat Pirates / Captain",
+      "category": "Free 3 Stars",
+      "stars": 3,
+      "color": "Light",
+      "role": "Defender",
+      "date": "2024-04-01",
+      "tags": [
+        "Defender(s)",
+        "Captain",
+        "New World",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 283,
+      "name": "Mont Blanc Noland",
+      "version": "Lvneel Kingdom / Exploration Ship Admiral",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2024-03-28",
+      "tags": [
+        "Defender(s)",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 282,
+      "name": "Kalgara",
+      "version": "The Great Warrior of Shandora",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2024-03-28",
+      "tags": [
+        "Attacker(s)",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 281,
+      "name": "Ganfor",
+      "version": "The Sky Knight",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Defender",
+      "date": "2024-03-05",
+      "tags": [
+        "Defender(s)",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 280,
+      "name": "Silvers Rayleigh",
+      "version": "Ex-Roger Pirates / First Mate",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Defender",
+      "date": "2024-02-14",
+      "tags": [
+        "Defender(s)",
+        "New World",
+        "Roger Pirates / Ex-Roger Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 279,
+      "name": "Gol D. Roger",
+      "version": "Great Pirate",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Dark",
+      "role": "Runner",
+      "date": "2024-02-14",
+      "tags": [
+        "Runner(s)",
+        "Captain",
+        "Roger Pirates / Ex-Roger Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 278,
+      "name": "Carrot",
+      "version": "Whole Cake Island",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Light",
+      "role": "Attacker",
+      "date": "2024-02-07",
+      "tags": [
+        "Attacker(s)",
+        "New World",
+        "Minks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 277,
+      "name": "Kozuki Oden",
+      "version": "Heir to the Shogun of Wano",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Light",
+      "role": "Attacker",
+      "date": "2024-01-31",
+      "tags": [
+        "Attacker(s)",
+        "Whitebeard Pirates",
+        "Kozuki Clan / Kozuki Clan Servant",
+        "Roger Pirates / Ex-Roger Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 276,
+      "name": "Edward Newgate",
+      "version": "Great Pirate",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Light",
+      "role": "Defender",
+      "date": "2024-01-24",
+      "tags": [
+        "Defender(s)",
+        "Whitebeard Pirates",
+        "Paramecia",
+        "Captain",
+        "Power users"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 275,
+      "name": "Ace & Yamato",
+      "version": "Fire Fist Ogre Princess",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2024-01-01",
+      "tags": [
+        "Attacker(s)",
+        "Zoan",
+        "Logia",
+        "Captain",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 274,
+      "name": "Kozuki Momonosuke",
+      "version": "Shogun of Wano",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2023-12-20",
+      "tags": [
+        "Defender(s)",
+        "Zoan",
+        "Power users",
+        "New World",
+        "Kozuki Clan / Kozuki Clan Servant"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 273,
+      "name": "[Aramaki]",
+      "version": "Navy HQ / Admiral Ryokugyu",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2023-12-20",
+      "tags": [
+        "Runner(s)",
+        "Navy",
+        "Logia",
+        "Power users",
+        "New World",
+        "Navy Admiral / Former Navy Admiral"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 272,
+      "name": "Otama & Komachiyo",
+      "version": "Land of Wano",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2023-12-12",
+      "tags": [
+        "Runner(s)",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 271,
+      "name": "Franky",
+      "version": "Raid on Onigashima",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2023-11-28",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 270,
+      "name": "Tony Tony Chopper",
+      "version": "Raid on Onigashima",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2023-11-28",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "Zoan",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 269,
+      "name": "Black Maria",
+      "version": "Animal Kingdom Pirates / Tobi Roppo",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2023-11-14",
+      "tags": [
+        "Defender(s)",
+        "Zoan",
+        "Power users",
+        "New World",
+        "Animal Kingdom Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 268,
+      "name": "Belo Betty",
+      "version": "Revolutionary Army / Captain of the Eastern Forces",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2023-10-26",
+      "tags": [
+        "Defender(s)",
+        "Revolutionary Army",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 267,
+      "name": "Karasu",
+      "version": "Revolutionary Army / Captain of the Northern Forces",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2023-10-26",
+      "tags": [
+        "Runner(s)",
+        "Revolutionary Army",
+        "Power users",
+        "New World",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 266,
+      "name": "Inazuma",
+      "version": "Revolutionary Army / Officer",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2023-10-12",
+      "tags": [
+        "Defender(s)",
+        "Revolutionary Army",
+        "Paramecia",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 265,
+      "name": "Hack",
+      "version": "Revolutionary Army / Solider",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2023-10-03",
+      "tags": [
+        "Attacker(s)",
+        "Revolutionary Army",
+        "Fish-Man",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 264,
+      "name": "Queen",
+      "version": "Cyborg",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2023-09-26",
+      "tags": [
+        "Runner(s)",
+        "Zoan",
+        "Power users",
+        "New World",
+        "Animal Kingdom Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 263,
+      "name": "Alber",
+      "version": "Lunarian",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2023-09-26",
+      "tags": [
+        "Attacker(s)",
+        "Zoan",
+        "Power users",
+        "New World",
+        "Animal Kingdom Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 262,
+      "name": "Sasaki",
+      "version": "Animal Kingdom Pirates / Tobi Roppo",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2023-09-19",
+      "tags": [
+        "Runner(s)",
+        "Zoan",
+        "Fish-Man",
+        "Power users",
+        "New World",
+        "Animal Kingdom Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 261,
+      "name": "Sanji",
+      "version": "Raid on Onigashima",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green-Red-Blue",
+      "role": "Attacker",
+      "date": "2023-08-29",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "New World",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 260,
+      "name": "Monkey D. Luffy",
+      "version": "Gear Five",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender-Attacker-Runner",
+      "date": "2023-08-23",
+      "tags": [
+        "Defender(s)",
+        "Straw Hat Pirates",
+        "Zoan",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 259,
+      "name": "Uta",
+      "version": "Singer of the New Genesis",
+      "category": "Limited Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2023-08-06",
+      "tags": [
+        "Defender(s)",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 258,
+      "name": "Killer",
+      "version": "Raid on Onigashima",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2023-07-26",
+      "tags": [
+        "Attacker(s)",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 257,
+      "name": "Kid & Law",
+      "version": "Battle of Monsters on Onigashima",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2023-07-26",
+      "tags": [
+        "Attacker(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 256,
+      "name": "Hody Jones",
+      "version": "New Fish-Man Pirates / Captain",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2023-06-29",
+      "tags": [
+        "Runner(s)",
+        "Captain",
+        "Fish-Man",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 255,
+      "name": "Neptune",
+      "version": "Ryugu Kingdom / King",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2023-06-29",
+      "tags": [
+        "Defender(s)",
+        "New World",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 254,
+      "name": "Caribou",
+      "version": "Caribou Pirates / Captain",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2023-06-22",
+      "tags": [
+        "Defender(s)",
+        "Logia",
+        "Captain",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 253,
+      "name": "Vander Decken IX",
+      "version": "Flying Pirates / Captain",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2023-06-13",
+      "tags": [
+        "Attacker(s)",
+        "Paramecia",
+        "Captain",
+        "Fish-Man",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 252,
+      "name": "Usopp",
+      "version": "Raid on Onigashima",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2023-05-30",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "New World",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 251,
+      "name": "Nami",
+      "version": "Raid on Onigashima",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2023-05-30",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 250,
+      "name": "Yamato",
+      "version": "Okuchi-no-Makami",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2023-05-17",
+      "tags": [
+        "Attacker(s)",
+        "Zoan",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 249,
+      "name": "Brook",
+      "version": "Raid on Onigashima",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2023-04-27",
+      "tags": [
+        "Defender(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 248,
+      "name": "Nico Robin",
+      "version": "Raid on Onigashima",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2023-04-27",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 247,
+      "name": "Ideo",
+      "version": "Triple-X-Level Boxer",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2023-04-13",
+      "tags": [
+        "Runner(s)",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 246,
+      "name": "Elizabello II",
+      "version": "The Kingdom of Prodence / King",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2023-04-06",
+      "tags": [
+        "Attacker(s)",
+        "New World",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 245,
+      "name": "Kung Fu Jugon",
+      "version": "Disciple of the Martial Arts",
+      "category": "Free 3 Stars",
+      "stars": 3,
+      "color": "Green-Red-Blue",
+      "role": "Attacker",
+      "date": "2023-04-01",
+      "tags": [
+        "Attacker(s)",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 244,
+      "name": "Hakuba",
+      "version": "Slicing Winds of Rommel",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2023-03-30",
+      "tags": [
+        "Runner(s)",
+        "Captain",
+        "New World",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 243,
+      "name": "Chin Jao",
+      "version": "Former Happosui Army / 12th Chief",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2023-03-30",
+      "tags": [
+        "Defender(s)",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 242,
+      "name": "Charoltte Oven",
+      "version": "Big Mom Pirates / Crewmate",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2023-03-20",
+      "tags": [
+        "Defender(s)",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Charlotte Family",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 241,
+      "name": "Pedro",
+      "version": "Leader of the Whale Forest Guardians",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2023-03-16",
+      "tags": [
+        "Attacker(s)",
+        "New World",
+        "Minks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 240,
+      "name": "Charlotte Brulee",
+      "version": "Big Mom Pirates / Crewmate",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2023-02-28",
+      "tags": [
+        "Defender(s)",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Charlotte Family",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 239,
+      "name": "Charlotte Cracker",
+      "version": "Big Mom Pirates / \"Sweet 3\" General",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2023-02-28",
+      "tags": [
+        "Attacker(s)",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Charlotte Family",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 238,
+      "name": "Charlotte Pudding",
+      "version": "First Act as a Married Couple",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2023-02-09",
+      "tags": [
+        "Defender(s)",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Charlotte Family",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 237,
+      "name": "Who`s-Who",
+      "version": "Animal Kingdom Pirates / Tobi Roppo",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2023-02-02",
+      "tags": [
+        "Attacker(s)",
+        "Zoan",
+        "Power users",
+        "New World",
+        "Animal Kingdom Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 236,
+      "name": "Jinbe",
+      "version": "Raid on Onigashima",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2023-02-02",
+      "tags": [
+        "Defender(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Straw Hat Pirates",
+        "Fish-Man",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 235,
+      "name": "Roronoa Zoro",
+      "version": "Raid on Onigashima",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Red-Blue-Green",
+      "role": "Attacker",
+      "date": "2023-01-26",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 234,
+      "name": "Kaido",
+      "version": "Battle of Monsters on Onigashima",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2023-01-10",
+      "tags": [
+        "Runner(s)",
+        "Zoan",
+        "Captain",
+        "Power users",
+        "New World",
+        "Animal Kingdom Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 233,
+      "name": "Olin the Oiran",
+      "version": "Battle of Monsters on Onigashima",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender-Runner",
+      "date": "2023-01-01",
+      "tags": [
+        "Defender(s)",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Charlotte Family",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 232,
+      "name": "Adio Suerte",
+      "version": "ODYSSEY",
+      "category": "Free 4 Stars",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2022-12-19",
+      "tags": [
+        "Attacker(s)",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 231,
+      "name": "King",
+      "version": "Animal Kingdom Pirates / Lead Performer",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2022-12-19",
+      "tags": [
+        "Runner(s)",
+        "Zoan",
+        "Power users",
+        "New World",
+        "Animal Kingdom Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 230,
+      "name": "X. Drake",
+      "version": "Top Secret Special Force Captain of \"Sword\"",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2022-12-13",
+      "tags": [
+        "Attacker(s)",
+        "Navy",
+        "Zoan",
+        "Power users",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 229,
+      "name": "Hyogoro",
+      "version": "Hyogoro Family / Big Boss",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2022-12-06",
+      "tags": [
+        "Defender(s)",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 228,
+      "name": "Raizo",
+      "version": "Kozuki Clan / Servant",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2022-11-17",
+      "tags": [
+        "Attacker(s)",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Long-Range Normal Attacks",
+        "Kozuki Clan / Kozuki Clan Servant",
+        "Ninja"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 227,
+      "name": "Shinobu",
+      "version": "Veteran Kunoichi",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2022-11-10",
+      "tags": [
+        "Runner(s)",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Kozuki Clan / Kozuki Clan Servant",
+        "Ninja"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 226,
+      "name": "Trebol",
+      "version": "Don Quixote Pirates / Supreme Officer",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2022-10-27",
+      "tags": [
+        "Defender(s)",
+        "Don Quixote Family",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 225,
+      "name": "Diamante",
+      "version": "Don Quixote Pirates / Supreme Officer",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2022-10-27",
+      "tags": [
+        "Attacker(s)",
+        "Don Quixote Family",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 224,
+      "name": "Bellamy",
+      "version": "The Bullet of Dressrosa",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2022-10-13",
+      "tags": [
+        "Runner(s)",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 223,
+      "name": "Usopp",
+      "version": "FILM RED",
+      "category": "Limited Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2022-09-29",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "New World",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 222,
+      "name": "Yasopp",
+      "version": "FILM RED",
+      "category": "Limited Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2022-09-29",
+      "tags": [
+        "Defender(s)",
+        "Red-Haired Pirates",
+        "New World",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 221,
+      "name": "Tony Tony Chopper",
+      "version": "FILM RED",
+      "category": "Limited Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2022-09-15",
+      "tags": [
+        "Defender(s)",
+        "Straw Hat Pirates",
+        "Zoan",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 220,
+      "name": "Nami",
+      "version": "FILM RED",
+      "category": "Limited Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2022-09-08",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "New World",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 219,
+      "name": "Ben Beckman",
+      "version": "FILM RED",
+      "category": "Limited Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2022-08-25",
+      "tags": [
+        "Defender(s)",
+        "Red-Haired Pirates",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 218,
+      "name": "Shanks",
+      "version": "FILM RED",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2022-08-25",
+      "tags": [
+        "Defender(s)",
+        "East Blue",
+        "Red-Haired Pirates",
+        "Captain",
+        "Roger Pirates / Ex-Roger Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 217,
+      "name": "Monkey D. Luffy",
+      "version": "FILM RED",
+      "category": "Limited 3 Stars",
+      "stars": 3,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2022-08-04",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 216,
+      "name": "Uta",
+      "version": "FILM RED",
+      "category": "Limited Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2022-08-04",
+      "tags": [
+        "Attacker(s)",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 215,
+      "name": "Zephyr",
+      "version": "FILM Z",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2022-07-25",
+      "tags": [
+        "Defender(s)",
+        "New World",
+        "Navy Admiral / Former Navy Admiral"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 214,
+      "name": "Gild Tesoro",
+      "version": "FILM GOLD",
+      "category": "Limited Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2022-07-12",
+      "tags": [
+        "Attacker(s)",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 213,
+      "name": "Shiki",
+      "version": "FILM STRONG WORLD",
+      "category": "Limited Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2022-07-05",
+      "tags": [
+        "Runner(s)",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 212,
+      "name": "Boa Hancock",
+      "version": "STAMPEDE",
+      "category": "Limited Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2022-06-28",
+      "tags": [
+        "Runner(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Kuja Pirates",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 211,
+      "name": "Marco",
+      "version": "Land of Wano",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2022-05-26",
+      "tags": [
+        "Runner(s)",
+        "Whitebeard Pirates",
+        "Zoan",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 210,
+      "name": "Charlotte Perospero",
+      "version": "Big Mom Pirates / Crewmate",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2022-05-26",
+      "tags": [
+        "Attacker(s)",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Charlotte Family",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 209,
+      "name": "Ulti",
+      "version": "Animal Kingdom Pirates / Tobi Roppo",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2022-05-12",
+      "tags": [
+        "Attacker(s)",
+        "Zoan",
+        "Power users",
+        "New World",
+        "Animal Kingdom Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 208,
+      "name": "Page One",
+      "version": "Animal Kingdom Pirates / Tobi Roppo",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2022-05-12",
+      "tags": [
+        "Defender(s)",
+        "Zoan",
+        "Power users",
+        "New World",
+        "Animal Kingdom Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 207,
+      "name": "Wyper",
+      "version": "Shandian Warrior",
+      "category": "Free 3 Stars",
+      "stars": 3,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2022-04-26",
+      "tags": [
+        "Runner(s)",
+        "The Grand Line",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 206,
+      "name": "Franosuke",
+      "version": "Land of Wano",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2022-04-14",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 205,
+      "name": "Usohachi",
+      "version": "Land of Wano",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2022-04-07",
+      "tags": [
+        "Defender(s)",
+        "Straw Hat Pirates",
+        "New World",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 204,
+      "name": "Shiryu",
+      "version": "Blackbeard Pirates / Former Head Jailer of Impel Down",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2022-03-31",
+      "tags": [
+        "Attacker(s)",
+        "The Grand Line",
+        "Blackbeard Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 203,
+      "name": "Jozu",
+      "version": "Whitebeard Pirates / 3rd Division Commander",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2022-03-31",
+      "tags": [
+        "Defender(s)",
+        "Whitebeard Pirates",
+        "Paramecia",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 202,
+      "name": "Vista",
+      "version": "Whitebeard Pirates / 5th Division Commander",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2022-03-17",
+      "tags": [
+        "Attacker(s)",
+        "Whitebeard Pirates",
+        "Logia",
+        "Power users",
+        "The Grand Line",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 201,
+      "name": "Jesus Burgess",
+      "version": "Blackbeard Pirates / Helsman \"Champ\"",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2022-03-07",
+      "tags": [
+        "Attacker(s)",
+        "The Grand Line",
+        "Blackbeard Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 200,
+      "name": "Soba Mask",
+      "version": "Stealth Black",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2022-02-28",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "New World",
+        "Germa 66",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 199,
+      "name": "Vinsmoke Judge",
+      "version": "Germa 66 / Generalissimo",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2022-02-28",
+      "tags": [
+        "Defender(s)",
+        "New World",
+        "Germa 66",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 198,
+      "name": "Monkey D. Luffy",
+      "version": "Man Who Dreams of Becoming the King of the Pirates",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker-Runner",
+      "date": "2022-02-03",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 197,
+      "name": "Kaido",
+      "version": "The Strongest Creature Alive",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2022-01-27",
+      "tags": [
+        "Defender(s)",
+        "Zoan",
+        "Captain",
+        "Power users",
+        "New World",
+        "Animal Kingdom Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 196,
+      "name": "Queen",
+      "version": "Animal Kingdom Pirates / Lead Performer",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2022-01-13",
+      "tags": [
+        "Defender(s)",
+        "Zoan",
+        "Power users",
+        "New World",
+        "Animal Kingdom Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 195,
+      "name": "Jack",
+      "version": "Animal Kingdom Pirates / Lead Performer",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2022-01-13",
+      "tags": [
+        "Attacker(s)",
+        "Zoan",
+        "Fish-Man",
+        "Power users",
+        "New World",
+        "Animal Kingdom Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 194,
+      "name": "Yamato",
+      "version": "Kaido`s Son",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2021-12-20",
+      "tags": [
+        "Runner(s)",
+        "Zoan",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 193,
+      "name": "Izo",
+      "version": "Former Whitebeard Pirates / 16th Division Commander",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2021-12-14",
+      "tags": [
+        "Attacker(s)",
+        "Whitebeard Pirates",
+        "New World",
+        "Long-Range Normal Attacks",
+        "Kozuki Clan / Kozuki Clan Servant"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 192,
+      "name": "Kurozumi Kanjuro",
+      "version": "Kurozumi Spy",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2021-12-07",
+      "tags": [
+        "Runner(s)",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 191,
+      "name": "Silvers Rayleigh",
+      "version": "Roger Pirates / First Mate",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2021-11-30",
+      "tags": [
+        "Runner(s)",
+        "Roger Pirates / Ex-Roger Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 190,
+      "name": "Jinbe",
+      "version": "Whole Cake Island",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2021-11-11",
+      "tags": [
+        "Defender(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Captain",
+        "Fish-Man",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 189,
+      "name": "Charlotte Pudding",
+      "version": "Big Mom Pirates / Crewmate",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2021-11-02",
+      "tags": [
+        "Attacker(s)",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Long-Range Normal Attacks",
+        "Charlotte Family",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 188,
+      "name": "Brook",
+      "version": "Whole Cake Island",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2021-10-26",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 187,
+      "name": "Nami",
+      "version": "Whole Cake Island",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2021-10-26",
+      "tags": [
+        "Defender(s)",
+        "Straw Hat Pirates",
+        "New World",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 186,
+      "name": "Monet",
+      "version": "Don Quixote Pirates / Officer",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2021-10-19",
+      "tags": [
+        "Runner(s)",
+        "Don Quixote Family",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 185,
+      "name": "Vergo",
+      "version": "Don Quixote Pirates / Supreme Officer",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2021-10-12",
+      "tags": [
+        "Attacker(s)",
+        "Navy",
+        "Don Quixote Family",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 184,
+      "name": "Sugar",
+      "version": "Don Quixote Pirates / Special Officer",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2021-09-28",
+      "tags": [
+        "Defender(s)",
+        "Don Quixote Family",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 183,
+      "name": "Don Quixote Doflamingo",
+      "version": "Don Quixote Pirates / Captain",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2021-09-28",
+      "tags": [
+        "Attacker(s)",
+        "Don Quixote Family",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "Long-Range Normal Attacks",
+        "Celestial Dragons / Former Celestial Dragons"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 182,
+      "name": "Señor Pink",
+      "version": "Don Quixote Pirates / Officer",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2021-09-16",
+      "tags": [
+        "Runner(s)",
+        "Don Quixote Family",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 181,
+      "name": "Baby 5",
+      "version": "Don Quixote Pirates / Servant Assassin",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2021-09-09",
+      "tags": [
+        "Defender(s)",
+        "Don Quixote Family",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 180,
+      "name": "Sentomaru",
+      "version": "Navy HQ / Science Team Captain",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2021-08-26",
+      "tags": [
+        "Defender(s)",
+        "Navy",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 179,
+      "name": "Koby",
+      "version": "Navy HQ / Master Chief Petty Officer",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2021-08-26",
+      "tags": [
+        "Runner(s)",
+        "Navy",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 178,
+      "name": "[Sakazuki]",
+      "version": "Navy HQ / Fleet Admiral Akainu",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2021-08-26",
+      "tags": [
+        "Attacker(s)",
+        "Navy",
+        "Logia",
+        "Power users",
+        "New World",
+        "Navy Admiral / Former Navy Admiral"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 177,
+      "name": "Bonekichi",
+      "version": "Land of Wano",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2021-07-13",
+      "tags": [
+        "Defender(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 176,
+      "name": "Orobi",
+      "version": "Land of Wano",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2021-07-06",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 175,
+      "name": "Vivi & Karoo",
+      "version": "Princess and Loyal Partner",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2021-06-29",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "The Grand Line",
+        "Alabasta Kingdom",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 174,
+      "name": "Pell",
+      "version": "Lieutenant Royal Guard of Alabasta",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2021-06-29",
+      "tags": [
+        "Attacker(s)",
+        "Zoan",
+        "Power users",
+        "The Grand Line",
+        "Alabasta Kingdom"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 173,
+      "name": "Ms. Goldenweek",
+      "version": "Baroque Works / Officer Agent",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2021-06-23",
+      "tags": [
+        "Runner(s)",
+        "Baroque Works",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 172,
+      "name": "Mr. 3",
+      "version": "Baroque Works / Officer Agent",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2021-06-15",
+      "tags": [
+        "Runner(s)",
+        "Baroque Works",
+        "Paramecia",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 171,
+      "name": "Trafalger Law",
+      "version": "Raid on Onigashima",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2021-05-27",
+      "tags": [
+        "Attacker(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 170,
+      "name": "Eustass Kid",
+      "version": "Raid on Onigashima",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2021-05-27",
+      "tags": [
+        "Defender(s)",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 169,
+      "name": "Bon Clay, aka Mr. 2",
+      "version": "Impel Down / Prisoner",
+      "category": "Cola",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2021-05-18",
+      "tags": [
+        "Runner(s)",
+        "Paramecia",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 168,
+      "name": "Monkey D. Luffy",
+      "version": "Raid on Onigashima",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2021-05-05",
+      "tags": [
+        "Defender(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 167,
+      "name": "Nico Robin",
+      "version": "Enies Lobby",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2021-04-27",
+      "tags": [
+        "Defender(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 166,
+      "name": "Tony Tony Chopper",
+      "version": "Monster Point",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2021-04-27",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "Zoan",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 165,
+      "name": "Cat Viper",
+      "version": "King of the Night",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2021-04-20",
+      "tags": [
+        "Runner(s)",
+        "New World",
+        "Kozuki Clan / Kozuki Clan Servant",
+        "Minks",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 164,
+      "name": "Dogstorm",
+      "version": "King of the Day",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2021-04-13",
+      "tags": [
+        "Attacker(s)",
+        "New World",
+        "Kozuki Clan / Kozuki Clan Servant",
+        "Minks",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 163,
+      "name": "Gaimon",
+      "version": "The Guardian of the Forest",
+      "category": "Free 3 Stars",
+      "stars": 3,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2021-04-02",
+      "tags": [
+        "Defender(s)",
+        "East Blue"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 162,
+      "name": "General Franky",
+      "version": "Iron Pirate",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2021-03-25",
+      "tags": [
+        "Defender(s)",
+        "Straw Hat Pirates",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 161,
+      "name": "God Usopp",
+      "version": "Savior",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2021-03-25",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "New World",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 160,
+      "name": "Koala",
+      "version": "Revolutionary Army / Officer",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2021-03-18",
+      "tags": [
+        "Attacker(s)",
+        "Revolutionary Army",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 159,
+      "name": "Carrot",
+      "version": "Minks",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2021-03-04",
+      "tags": [
+        "Runner(s)",
+        "New World",
+        "Minks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 158,
+      "name": "Edward Newgate",
+      "version": "Roger`s Rival",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2021-02-25",
+      "tags": [
+        "Attacker(s)",
+        "Whitebeard Pirates",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 157,
+      "name": "Monkey D. Garb",
+      "version": "Hero of the Navy",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2021-02-25",
+      "tags": [
+        "Defender(s)",
+        "Navy"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 156,
+      "name": "Ashura Doji",
+      "version": "Kozuki Clan / Servant",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2021-02-18",
+      "tags": [
+        "Defender(s)",
+        "New World",
+        "Kozuki Clan / Kozuki Clan Servant"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 155,
+      "name": "Napping Kyoshiro",
+      "version": "Kyoshiro Family / Boss",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2021-02-09",
+      "tags": [
+        "Runner(s)",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 154,
+      "name": "Gol D. Roger",
+      "version": "King of the Pirates",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2021-01-28",
+      "tags": [
+        "Attacker(s)",
+        "Captain",
+        "Roger Pirates / Ex-Roger Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 153,
+      "name": "Chopperemon",
+      "version": "Land of Wano",
+      "category": "Free 3 Stars",
+      "stars": 3,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2021-01-21",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "Zoan",
+        "Power users",
+        "New World",
+        "Ninja"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 152,
+      "name": "Kawamatsu",
+      "version": "Kozuki Clan / Servant",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2021-01-21",
+      "tags": [
+        "Defender(s)",
+        "Fish-Man",
+        "New World",
+        "Kozuki Clan / Kozuki Clan Servant"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 151,
+      "name": "Kikunojo",
+      "version": "Most Handsome Swordman in the Land of Wano",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2021-01-21",
+      "tags": [
+        "Attacker(s)",
+        "New World",
+        "Kozuki Clan / Kozuki Clan Servant"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 150,
+      "name": "Kozuki Oden",
+      "version": "Daimyo of Kuri",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2021-01-21",
+      "tags": [
+        "Runner(s)",
+        "Whitebeard Pirates",
+        "Kozuki Clan / Kozuki Clan Servant",
+        "Roger Pirates / Ex-Roger Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 149,
+      "name": "Portgaz D. Ace",
+      "version": "Fire Fist",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2020-12-31",
+      "tags": [
+        "Defender(s)",
+        "Whitebeard Pirates",
+        "Logia",
+        "Power users",
+        "The Grand Line",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 148,
+      "name": "Sanji",
+      "version": "Royal Wedding",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2020-12-25",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "New World",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 147,
+      "name": "Roronoa Zoro",
+      "version": "The Billion-Fold World Trichiliocosm",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2020-12-25",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 146,
+      "name": "Monkey D. Luffy",
+      "version": "Luffy & Law Pirate Alliance",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2020-11-26",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 145,
+      "name": "Kin'emon",
+      "version": "Kozuki Clan / Servant",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2020-11-26",
+      "tags": [
+        "Defender(s)",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Kozuki Clan / Kozuki Clan Servant"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 144,
+      "name": "Kuzan",
+      "version": "Former Navy Admiral",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2020-11-17",
+      "tags": [
+        "Attacker(s)",
+        "Logia",
+        "Power users",
+        "New World",
+        "Navy Admiral / Former Navy Admiral"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 143,
+      "name": "Smoker (Chambres)",
+      "version": "Punk Hazard",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2020-11-05",
+      "tags": [
+        "Attacker(s)",
+        "Navy",
+        "New World",
+        "Chambres"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 142,
+      "name": "Gecko Moria",
+      "version": "The Parmount War",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2020-10-29",
+      "tags": [
+        "Attacker(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 141,
+      "name": "Crocodile",
+      "version": "The Parmount War",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2020-10-29",
+      "tags": [
+        "Runner(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Logia",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 140,
+      "name": "Perona",
+      "version": "Ghost Princess",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2020-10-08",
+      "tags": [
+        "Defender(s)",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 139,
+      "name": "Boa Hancock",
+      "version": "Kuja Pirates / Captain",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2020-09-29",
+      "tags": [
+        "Attacker(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Kuja Pirates",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 138,
+      "name": "Dracule Mihawk",
+      "version": "The Greatest Swordman in the World",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2020-09-29",
+      "tags": [
+        "Defender(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 137,
+      "name": "Caesar Clown",
+      "version": "Former World Government / Science Division Member",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2020-09-15",
+      "tags": [
+        "Defender(s)",
+        "Logia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 136,
+      "name": "Buggy",
+      "version": "The Seven Warlords of the Sea",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2020-09-03",
+      "tags": [
+        "Attacker(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Buggy's Delivery",
+        "Roger Pirates / Ex-Roger Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 135,
+      "name": "Charlotte Katakuri",
+      "version": "Superhuman",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2020-08-25",
+      "tags": [
+        "Defender(s)",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Charlotte Family",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 134,
+      "name": "Charlotte Linlin",
+      "version": "Hunger Pangs",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2020-08-25",
+      "tags": [
+        "Runner(s)",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Charlotte Family",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 133,
+      "name": "Corazon",
+      "version": "Don Quixote Family / Officer",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2020-08-11",
+      "tags": [
+        "Defender(s)",
+        "Navy",
+        "Don Quixote Family",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Celestial Dragons / Former Celestial Dragons"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 132,
+      "name": "Rebecca",
+      "version": "The Undefeated Woman",
+      "category": "Free 3 Stars",
+      "stars": 3,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2020-08-04",
+      "tags": [
+        "Defender(s)",
+        "New World",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 131,
+      "name": "Trafalger Law",
+      "version": "Surgeon of Death",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2020-08-04",
+      "tags": [
+        "Runner(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 130,
+      "name": "Eneru",
+      "version": "Amaru",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2020-07-30",
+      "tags": [
+        "Defender(s)",
+        "Logia",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 129,
+      "name": "Rob Lucci",
+      "version": "CP0",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2020-07-30",
+      "tags": [
+        "Attacker(s)",
+        "Cipher Pol",
+        "Zoan",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 128,
+      "name": "Luffytaro",
+      "version": "Land of Wano",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2020-07-22",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 127,
+      "name": "Onami",
+      "version": "Land of Wano",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2020-07-14",
+      "tags": [
+        "Runner(s)",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 126,
+      "name": "X.Drake",
+      "version": "Land of Wano",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2020-06-25",
+      "tags": [
+        "Attacker(s)",
+        "Zoan",
+        "Power users",
+        "New World",
+        "Worst Generation",
+        "Animal Kingdom Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 125,
+      "name": "Eustass Kid",
+      "version": "New World",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2020-06-25",
+      "tags": [
+        "Defender(s)",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 124,
+      "name": "Killer",
+      "version": "Kid Pirates / Fighter",
+      "category": "Free 3 Stars",
+      "stars": 3,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2020-06-18",
+      "tags": [
+        "Runner(s)",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 123,
+      "name": "Scratchmen Apoo",
+      "version": "On-Air Pirates / Captain",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2020-06-18",
+      "tags": [
+        "Runner(s)",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 122,
+      "name": "Urouge",
+      "version": "Fallen Monk Pirates / Captain \"Mad Monk\"",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2020-06-09",
+      "tags": [
+        "Defender(s)",
+        "Captain",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 121,
+      "name": "Sengoku",
+      "version": "Navy HQ / Fleet Admiral",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2020-05-28",
+      "tags": [
+        "Defender(s)",
+        "Navy",
+        "Zoan",
+        "Power users",
+        "The Grand Line",
+        "Navy Admiral / Former Navy Admiral"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 120,
+      "name": "Silvers Rayleigh",
+      "version": "The Pirate King`s Right Arm The Dark King",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2020-05-28",
+      "tags": [
+        "Attacker(s)",
+        "The Grand Line",
+        "Roger Pirates / Ex-Roger Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 119,
+      "name": "Monkey D. Luffy",
+      "version": "Gear Four / Snakeman",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2020-05-05",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 118,
+      "name": "Emporio Ivankov",
+      "version": "Revolutoonary Army",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2020-04-28",
+      "tags": [
+        "Runner(s)",
+        "Revolutionary Army",
+        "Paramecia",
+        "Power users",
+        "The Grand Line",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 117,
+      "name": "Magellan",
+      "version": "Impel Down / Warden",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2020-04-28",
+      "tags": [
+        "Defender(s)",
+        "Paramecia",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 116,
+      "name": "Smoker",
+      "version": "Gerand Line Navel Base 5 / Vice Admiral",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2020-04-16",
+      "tags": [
+        "Attacker(s)",
+        "Navy",
+        "Logia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 115,
+      "name": "Tashigi",
+      "version": "Grand Line Naval Base 5 / Captain",
+      "category": "Free 3 Stars",
+      "stars": 3,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2020-04-09",
+      "tags": [
+        "Runner(s)",
+        "Navy",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 114,
+      "name": "Hina",
+      "version": "Navy HQ / Rear Admiral",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2020-04-09",
+      "tags": [
+        "Defender(s)",
+        "Navy",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 113,
+      "name": "Douglas Bullet",
+      "version": "STAMPEDE",
+      "category": "Limited Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2020-03-26",
+      "tags": [
+        "Attacker(s)",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Roger Pirates / Ex-Roger Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 112,
+      "name": "Sniper King",
+      "version": "The King of the Snipers",
+      "category": "Cola",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2020-03-11",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "The Grand Line",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 111,
+      "name": "Kaku",
+      "version": "CP9",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2020-03-11",
+      "tags": [
+        "Runner(s)",
+        "Cipher Pol",
+        "Zoan",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 110,
+      "name": "Rob Lucci",
+      "version": "CP9",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2020-03-05",
+      "tags": [
+        "Attacker(s)",
+        "Cipher Pol",
+        "Zoan",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 109,
+      "name": "Sabo",
+      "version": "Luffy`s Brother",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2020-02-27",
+      "tags": [
+        "Attacker(s)",
+        "Revolutionary Army",
+        "Logia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 108,
+      "name": "[Issho]",
+      "version": "Navy HQ / Admiral Fujitora",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2020-02-27",
+      "tags": [
+        "Defender(s)",
+        "Navy",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Navy Admiral / Former Navy Admiral"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 107,
+      "name": "Cavendish",
+      "version": "Beautiful Pirates / Captain",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2020-02-18",
+      "tags": [
+        "Attacker(s)",
+        "Captain",
+        "New World",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 106,
+      "name": "Bartolomeo",
+      "version": "Barto Club / Captain",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2020-02-10",
+      "tags": [
+        "Defender(s)",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 105,
+      "name": "Monkey D. Luffy",
+      "version": "The Parmount War",
+      "category": "Free 4 Stars",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2020-01-28",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "The Grand Line",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 104,
+      "name": "Shanks",
+      "version": "The Four Emperors",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2020-01-28",
+      "tags": [
+        "Attacker(s)",
+        "Red-Haired Pirates",
+        "Captain",
+        "The Grand Line",
+        "Roger Pirates / Ex-Roger Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 103,
+      "name": "Marshall D. Teach",
+      "version": "The Seven Warlords of the Sea",
+      "category": "Extreme",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2020-01-21",
+      "tags": [
+        "Defender(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Logia",
+        "Captain",
+        "Power users",
+        "The Grand Line",
+        "Worst Generation",
+        "Blackbeard Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 102,
+      "name": "Monkey D. Garb",
+      "version": "Navy HQ / Vice Admiral",
+      "category": "Free 3 Stars",
+      "stars": 3,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2020-01-16",
+      "tags": [
+        "Defender(s)",
+        "Navy",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 101,
+      "name": "Marco",
+      "version": "Whitebeard Pirates / 1st Division Commander",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2020-01-16",
+      "tags": [
+        "Runner(s)",
+        "Whitebeard Pirates",
+        "Zoan",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 100,
+      "name": "Portgaz D. Ace",
+      "version": "Son of the King of the Pirates",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2019-12-31",
+      "tags": [
+        "Runner(s)",
+        "Whitebeard Pirates",
+        "Logia",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 99,
+      "name": "Kaido",
+      "version": "Animal Kingdom Pirates / Supreme Commander",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2019-12-26",
+      "tags": [
+        "Attacker(s)",
+        "Zoan",
+        "Captain",
+        "Power users",
+        "New World",
+        "Animal Kingdom Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 98,
+      "name": "Nico Robin",
+      "version": "Happy Holiday",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2019-12-17",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 97,
+      "name": "Franky",
+      "version": "Happy Holiday",
+      "category": "Free 3 Stars",
+      "stars": 3,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2019-12-10",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 96,
+      "name": "Tony Tony Chopper",
+      "version": "Happy Holiday",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2019-12-10",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "Zoan",
+        "Power users",
+        "New World",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 95,
+      "name": "Bartholomew Kuma",
+      "version": "The Seven Warlords of the Sea",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2019-11-28",
+      "tags": [
+        "Defender(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Revolutionary Army",
+        "Paramecia",
+        "Power users",
+        "The Grand Line",
+        "Long-Range Normal Attacks",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 94,
+      "name": "Vinsmoke Reiju",
+      "version": "Germa 66",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2019-11-19",
+      "tags": [
+        "Runner(s)",
+        "New World",
+        "Germa 66",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 93,
+      "name": "Capone Bege",
+      "version": "Firetank Pirates / Godfather",
+      "category": "Free 3 Stars",
+      "stars": 3,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2019-11-07",
+      "tags": [
+        "Defender(s)",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 92,
+      "name": "Sanji",
+      "version": "Whole Cake Island",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2019-11-07",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "New World",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 91,
+      "name": "Jinbe",
+      "version": "The Seven Warlords of the Sea",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2019-10-29",
+      "tags": [
+        "Attacker(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Captain",
+        "Fish-Man",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 90,
+      "name": "Nami",
+      "version": "Imprisoned Bride",
+      "category": "Cola",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2019-10-10",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "The Grand Line",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 89,
+      "name": "Perona",
+      "version": "Thriller Park Pirates / Mysterious Four",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2019-10-10",
+      "tags": [
+        "Runner(s)",
+        "Paramecia",
+        "Power users",
+        "The Grand Line",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 88,
+      "name": "Ryuma",
+      "version": "Legendary Samurai Zombie",
+      "category": "Free 3 Stars",
+      "stars": 3,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2019-10-03",
+      "tags": [
+        "Attacker(s)",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 87,
+      "name": "Nightmare Luffy",
+      "version": "Ray of Hope",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2019-10-03",
+      "tags": [
+        "Defender(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 86,
+      "name": "Charlotte Katakuri",
+      "version": "Big Mom Pirates / \"Sweet 3\" General",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2019-09-26",
+      "tags": [
+        "Attacker(s)",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Charlotte Family",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 85,
+      "name": "Charlotte Linlin",
+      "version": "Big Mom Pirates / Captain",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2019-09-26",
+      "tags": [
+        "Attacker(s)",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Charlotte Family",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 84,
+      "name": "Zorojuro",
+      "version": "Land of Wano",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2019-09-19",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 83,
+      "name": "Basil Hawkins",
+      "version": "Land of Wano",
+      "category": "Free 3 Stars",
+      "stars": 3,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2019-09-10",
+      "tags": [
+        "Defender(s)",
+        "Paramecia",
+        "Power users",
+        "New World",
+        "Worst Generation",
+        "Animal Kingdom Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 82,
+      "name": "Trafalgar Law",
+      "version": "Land of Wano",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2019-09-10",
+      "tags": [
+        "Defender(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 81,
+      "name": "Don Quixote Doflamingo",
+      "version": "The Seven Warlords of the Sea",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2019-08-29",
+      "tags": [
+        "Runner(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Don Quixote Family",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Celestial Dragons / Former Celestial Dragons",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 80,
+      "name": "Monkey D. Luffy",
+      "version": "Gear Four / Bounceman",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2019-08-29",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 79,
+      "name": "Sabo",
+      "version": "STAMPEDE",
+      "category": "Limited Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2019-08-22",
+      "tags": [
+        "Attacker(s)",
+        "Revolutionary Army",
+        "Logia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 78,
+      "name": "Monkey D. Luffy",
+      "version": "STAMPEDE",
+      "category": "Limited 3 Stars",
+      "stars": 3,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2019-08-06",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 77,
+      "name": "Smoker",
+      "version": "STAMPEDE",
+      "category": "Limited Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2019-08-06",
+      "tags": [
+        "Defender(s)",
+        "Navy",
+        "Logia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 76,
+      "name": "Portgaz D. Ace",
+      "version": "Navy Infiltrator",
+      "category": "Cola",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2019-08-11",
+      "tags": [
+        "Attacker(s)",
+        "Whitebeard Pirates",
+        "Logia",
+        "Power users",
+        "The Grand Line",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 75,
+      "name": "Crocodile",
+      "version": "Impel Down / Prisoner",
+      "category": "Cola",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2019-08-11",
+      "tags": [
+        "Defender(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Logia",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 74,
+      "name": "Boa Hancock",
+      "version": "Bikini",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2019-07-30",
+      "tags": [
+        "Attacker(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Kuja Pirates",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 73,
+      "name": "Nami",
+      "version": "Bikini",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2019-07-30",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "New World",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 72,
+      "name": "Franky",
+      "version": "2 Years Later / Ship Carpenter",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2019-07-23",
+      "tags": [
+        "Defender(s)",
+        "Straw Hat Pirates",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 71,
+      "name": "Brook",
+      "version": "2 Years Later / Musician",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2019-07-16",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 70,
+      "name": "Nico Robin",
+      "version": "2 Years Later / Archaeologist",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2019-07-09",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 69,
+      "name": "Tony Tony Chopper",
+      "version": "2 Years Later / Doctor",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2019-07-02",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "Zoan",
+        "Power users",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 68,
+      "name": "[Borsalino]",
+      "version": "Navy HQ / Admiral Kizaru",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2019-06-27",
+      "tags": [
+        "Runner(s)",
+        "Navy",
+        "Logia",
+        "Power users",
+        "The Grand Line",
+        "Navy Admiral / Former Navy Admiral"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 67,
+      "name": "Jewelry Bonney",
+      "version": "Bonney Pirates / Captain",
+      "category": "Free 3 Stars",
+      "stars": 3,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2019-06-19",
+      "tags": [
+        "Runner(s)",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "The Grand Line",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 66,
+      "name": "Usopp",
+      "version": "2 Years Later / Sharp Shooter",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2019-06-19",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "New World",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 65,
+      "name": "Sanji",
+      "version": "2 Years Later / Cook",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2019-06-06",
+      "tags": [
+        "Defender(s)",
+        "Straw Hat Pirates",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 64,
+      "name": "Sabo",
+      "version": "Revolutoonary Army / Chief of Staff",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2019-05-30",
+      "tags": [
+        "Defender(s)",
+        "Revolutionary Army",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 63,
+      "name": "Nami",
+      "version": "2 Years Later / Navigator",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2019-05-23",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "New World"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 62,
+      "name": "Roronoa Zoro",
+      "version": "2 Years Later / Combatant",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2019-05-18",
+      "tags": [
+        "Defender(s)",
+        "Straw Hat Pirates",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 61,
+      "name": "Nefeltari Vivi",
+      "version": "Alabasta / Princess",
+      "category": "Free 3 Stars",
+      "stars": 3,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2019-05-17",
+      "tags": [
+        "Runner(s)",
+        "The Grand Line",
+        "Alabasta Kingdom",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 60,
+      "name": "Monkey D. Luffy",
+      "version": "2 Years Later / Captain",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2019-05-05",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "New World",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 59,
+      "name": "Trafalger Law",
+      "version": "Heart Pirates / Captain",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": "2019-04-24",
+      "tags": [
+        "Runner(s)",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "The Grand Line",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 58,
+      "name": "Eustass Kid",
+      "version": "Kid Pirates / Captain",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2019-04-24",
+      "tags": [
+        "Attacker(s)",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "The Grand Line",
+        "Worst Generation"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 57,
+      "name": "Bellamy",
+      "version": "Bellamy Pirates / Captain",
+      "category": "Free 3 Stars",
+      "stars": 3,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2019-04-12",
+      "tags": [
+        "Defender(s)",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 56,
+      "name": "Tony Tony Chopper",
+      "version": "Arm Point",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2019-04-11",
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "Zoan",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 55,
+      "name": "Roronoa Zoro",
+      "version": "108 Pound Phoenix",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2019-04-11",
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "The Grand Line",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 54,
+      "name": "Gecko Moria",
+      "version": "The Seven Warlords of the Sea",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": "2019-03-28",
+      "tags": [
+        "Defender(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 53,
+      "name": "Hancock",
+      "version": "The Seven Warlords of the Sea",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Runner",
+      "date": "2019-03-28",
+      "tags": [
+        "Attacker(s)",
+        "Baroque Works",
+        "Paramecia",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 52,
+      "name": "Ms. All Sunday",
+      "version": "Baroque Works / Vice President",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Runner",
+      "date": "2019-03-19",
+      "tags": [
+        "Runner(s)",
+        "Baroque Works",
+        "Paramecia",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 51,
+      "name": "Bon Clay, aka Mr. 2",
+      "version": "Baroque Works / Officer Agent",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": "2019-03-19",
+      "tags": [
+        "Attacker(s)",
+        "Baroque Works",
+        "Paramecia",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 50,
+      "name": "[Kuzan]",
+      "version": "Navy HQ / Admiral Aokiji",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": "2019-02-27",
+      "tags": [
+        "Defender(s)",
+        "Navy",
+        "Logia",
+        "Power users",
+        "The Grand Line",
+        "Navy Admiral / Former Navy Admiral"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 49,
+      "name": "[Sakazuki]",
+      "version": "Navy HQ / Admiral Akainu",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": "2019-02-27",
+      "tags": [
+        "Attacker(s)",
+        "Navy",
+        "Logia",
+        "Power users",
+        "New World",
+        "Navy Admiral / Former Navy Admiral"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 48,
+      "name": "Portgaz D. Ace",
+      "version": "Whitebeard Pirates / 2nd Division Commander",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": "2019-02-08",
+      "tags": [
+        "Attacker(s)",
+        "Whitebeard Pirates",
+        "Logia",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 47,
+      "name": "Edward Newgate",
+      "version": "Whitebeard Pirates / Captain Whitebeard",
+      "category": "Bounty Festival",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": "2019-02-08",
+      "tags": [
+        "Defender(s)",
+        "Whitebeard Pirates",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 46,
+      "name": "Eneru",
+      "version": "Kami",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Attacker",
+      "date": null,
+      "tags": [
+        "Attacker(s)",
+        "Logia",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 45,
+      "name": "Crocodile",
+      "version": "The Seven Warlords of the Sea",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": null,
+      "tags": [
+        "Defender(s)",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea",
+        "Baroque Works",
+        "Logia",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 44,
+      "name": "Nefeltari Vivi",
+      "version": "Peacock Slasher",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": null,
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "The Grand Line",
+        "Alabasta Kingdom",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 43,
+      "name": "Monkey D. Luffy",
+      "version": "Gum-Gum Storm",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": null,
+      "tags": [
+        "Defender(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 42,
+      "name": "Wapol",
+      "version": "Drum Kingdom / Former Ruler",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": null,
+      "tags": [
+        "Defender(s)",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "The Grand Line",
+        "Royalty / Former Royalty"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 41,
+      "name": "Smoker",
+      "version": "Navy HQ / Captain",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Defender",
+      "date": null,
+      "tags": [
+        "Defender(s)",
+        "Navy",
+        "Logia",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 40,
+      "name": "Monkey D. Luffy",
+      "version": "30 Million Berry Bounty",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": null,
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 39,
+      "name": "Arlong",
+      "version": "Arlong Pirates / Captain",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": null,
+      "tags": [
+        "Attacker(s)",
+        "East Blue",
+        "Captain",
+        "Fish-Man"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 38,
+      "name": "Dracule Mihawk",
+      "version": "The Seven Warlords of the Sea",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Red",
+      "role": "Attacker",
+      "date": null,
+      "tags": [
+        "Attacker(s)",
+        "East Blue",
+        "The Seven Warlords of the Sea / Former Warlords of the Sea"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 37,
+      "name": "Kaya",
+      "version": "Girl from Syrub Village",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Blue",
+      "role": "Defender",
+      "date": null,
+      "tags": [
+        "Defender(s)",
+        "East Blue"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 36,
+      "name": "Yasopp",
+      "version": "Red-Haired Pirates / Sharp Shooter",
+      "category": "Step Up",
+      "stars": 4,
+      "color": "Green",
+      "role": "Runner",
+      "date": null,
+      "tags": [
+        "Runner(s)",
+        "East Blue",
+        "Red-Haired Pirates",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 35,
+      "name": "Shanks",
+      "version": "Red-Haired Pirates / Captain",
+      "category": "Free 4 Stars",
+      "stars": 4,
+      "color": "Red",
+      "role": "Defender",
+      "date": null,
+      "tags": [
+        "Defender(s)",
+        "East Blue",
+        "Red-Haired Pirates",
+        "Captain",
+        "Roger Pirates / Ex-Roger Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 34,
+      "name": "Roronoa Zoro",
+      "version": "Obe-Sword Style Iai Lion Song",
+      "category": "Free 3 Stars",
+      "stars": 3,
+      "color": "Green",
+      "role": "Attacker",
+      "date": null,
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 33,
+      "name": "Sanji",
+      "version": "Veau Vengeance",
+      "category": "3 Stars",
+      "stars": 3,
+      "color": "Blue",
+      "role": "Defender",
+      "date": null,
+      "tags": [
+        "Defender(s)",
+        "Straw Hat Pirates",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 32,
+      "name": "Usopp",
+      "version": "5t Hammer",
+      "category": "3 Stars",
+      "stars": 3,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": null,
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 31,
+      "name": "Nami",
+      "version": "Climate Baton",
+      "category": "3 Stars",
+      "stars": 3,
+      "color": "Green",
+      "role": "Attacker",
+      "date": null,
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "The Grand Line",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 30,
+      "name": "Ms. Wednesday",
+      "version": "Baroque Works / Frontier Agents",
+      "category": "3 Stars",
+      "stars": 3,
+      "color": "Blue",
+      "role": "Runner",
+      "date": null,
+      "tags": [
+        "Runner(s)",
+        "Baroque Works",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 29,
+      "name": "Alvida",
+      "version": "Slip-Slip Fruit",
+      "category": "3 Stars",
+      "stars": 3,
+      "color": "Green",
+      "role": "Runner",
+      "date": null,
+      "tags": [
+        "Runner(s)",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 28,
+      "name": "Tashigi",
+      "version": "Navy HQ / Master Chief Petty Officer",
+      "category": "3 Stars",
+      "stars": 3,
+      "color": "Blue",
+      "role": "Runner",
+      "date": null,
+      "tags": [
+        "Runner(s)",
+        "Navy",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 27,
+      "name": "Choo",
+      "version": "Arlong Pirates / Officer",
+      "category": "3 Stars",
+      "stars": 3,
+      "color": "Green",
+      "role": "Attacker",
+      "date": null,
+      "tags": [
+        "Attacker(s)",
+        "East Blue",
+        "Fish-Man",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 26,
+      "name": "Kuroobi",
+      "version": "Arlong Pirates / Officer",
+      "category": "3 Stars",
+      "stars": 3,
+      "color": "Blue",
+      "role": "Defender",
+      "date": null,
+      "tags": [
+        "Defender(s)",
+        "East Blue",
+        "Fish-Man"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 25,
+      "name": "Hatchan",
+      "version": "Arlong Pirates / Officer",
+      "category": "3 Stars",
+      "stars": 3,
+      "color": "Red",
+      "role": "Attacker",
+      "date": null,
+      "tags": [
+        "Attacker(s)",
+        "East Blue",
+        "Fish-Man"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 24,
+      "name": "Don Krieg",
+      "version": "Krieg`s Pirate Armada / Admiral",
+      "category": "3 Stars",
+      "stars": 3,
+      "color": "Green",
+      "role": "Defender",
+      "date": null,
+      "tags": [
+        "Defender(s)",
+        "East Blue",
+        "Captain"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 23,
+      "name": "Gin",
+      "version": "Krieg`s Pirate Armada / Battle Commander",
+      "category": "3 Stars",
+      "stars": 3,
+      "color": "Red",
+      "role": "Attacker",
+      "date": null,
+      "tags": [
+        "Attacker(s)",
+        "East Blue"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 22,
+      "name": "Zeff",
+      "version": "Baratie / Head Chef",
+      "category": "3 Stars",
+      "stars": 3,
+      "color": "Red",
+      "role": "Defender",
+      "date": null,
+      "tags": [
+        "Defender(s)",
+        "East Blue"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 21,
+      "name": "Captain Kuro",
+      "version": "Black Cat Pirates / Former Captain",
+      "category": "3 Stars",
+      "stars": 3,
+      "color": "Green",
+      "role": "Attacker",
+      "date": null,
+      "tags": [
+        "Attacker(s)",
+        "East Blue",
+        "Captain"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 20,
+      "name": "Buggy",
+      "version": "Buggy Pirates / Captain",
+      "category": "3 Stars",
+      "stars": 3,
+      "color": "Red",
+      "role": "Runner",
+      "date": null,
+      "tags": [
+        "Runner(s)",
+        "East Blue",
+        "Paramecia",
+        "Captain",
+        "Power users",
+        "Roger Pirates / Ex-Roger Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 19,
+      "name": "Johnny",
+      "version": "Bounty Hunter",
+      "category": "2 Stars",
+      "stars": 2,
+      "color": "Blue",
+      "role": "Runner",
+      "date": null,
+      "tags": [
+        "Runner(s)",
+        "East Blue"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 18,
+      "name": "Yosaku",
+      "version": "Bounty Hunter",
+      "category": "2 Stars",
+      "stars": 2,
+      "color": "Red",
+      "role": "Runner",
+      "date": null,
+      "tags": [
+        "Runner(s)",
+        "East Blue"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 17,
+      "name": "Butchie",
+      "version": "Black Cat Pirates / Guard",
+      "category": "2 Stars",
+      "stars": 2,
+      "color": "Blue",
+      "role": "Defender",
+      "date": null,
+      "tags": [
+        "Defender(s)",
+        "East Blue"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 16,
+      "name": "Django",
+      "version": "Black Cat Pirates / Captain",
+      "category": "2 Stars",
+      "stars": 2,
+      "color": "Red",
+      "role": "Defender",
+      "date": null,
+      "tags": [
+        "Attacker(s)",
+        "East Blue",
+        "Captain"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 15,
+      "name": "Cabaji",
+      "version": "Buggy Pirates / Chief of Staff",
+      "category": "2 Stars",
+      "stars": 2,
+      "color": "Green",
+      "role": "Runner",
+      "date": null,
+      "tags": [
+        "Runner(s)",
+        "East Blue"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 14,
+      "name": "Morgan",
+      "version": "Navy Captain",
+      "category": "2 Stars",
+      "stars": 2,
+      "color": "Blue",
+      "role": "Defender",
+      "date": null,
+      "tags": [
+        "Defender(s)",
+        "East Blue",
+        "Navy"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 13,
+      "name": "Helmeppo",
+      "version": "The Idiot Son",
+      "category": "2 Stars",
+      "stars": 2,
+      "color": "Green",
+      "role": "Runner",
+      "date": null,
+      "tags": [
+        "Runner(s)",
+        "East Blue",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 12,
+      "name": "Alvida",
+      "version": "Alvida Pirates / Captain",
+      "category": "2 Stars",
+      "stars": 2,
+      "color": "Green",
+      "role": "Defender",
+      "date": null,
+      "tags": [
+        "Defender(s)",
+        "East Blue",
+        "Captain"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 11,
+      "name": "Koby",
+      "version": "Chore Boy",
+      "category": "2 Stars",
+      "stars": 2,
+      "color": "Red",
+      "role": "Defender",
+      "date": null,
+      "tags": [
+        "Defender(s)",
+        "East Blue"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 10,
+      "name": "Higuma the Bear",
+      "version": "Mountain Bandits / Leader",
+      "category": "2 Stars",
+      "stars": 2,
+      "color": "Red",
+      "role": "Attacker",
+      "date": null,
+      "tags": [
+        "Attacker(s)",
+        "East Blue"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 9,
+      "name": "Brook",
+      "version": "Straw Hat Pirates / Musician",
+      "category": "2 Stars",
+      "stars": 2,
+      "color": "Green",
+      "role": "Runner",
+      "date": null,
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 8,
+      "name": "Franky",
+      "version": "Straw Hat Pirates / Ship Carpenter",
+      "category": "2 Stars",
+      "stars": 2,
+      "color": "Red",
+      "role": "Defender",
+      "date": null,
+      "tags": [
+        "Defender(s)",
+        "Straw Hat Pirates",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 7,
+      "name": "Nico Robin",
+      "version": "Straw Hat Pirates / Archaeologist",
+      "category": "2 Stars",
+      "stars": 2,
+      "color": "Green",
+      "role": "Attacker",
+      "date": null,
+      "tags": [
+        "Attacker(s)",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 6,
+      "name": "Tony Tony Chopper",
+      "version": "Straw Hat Pirates / Doctor",
+      "category": "2 Stars",
+      "stars": 2,
+      "color": "Red",
+      "role": "Runner",
+      "date": null,
+      "tags": [
+        "Runner(s)",
+        "Straw Hat Pirates",
+        "Zoan",
+        "Power users",
+        "The Grand Line"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 5,
+      "name": "Sanji",
+      "version": "Straw Hat Pirates / Cook",
+      "category": "2 Stars",
+      "stars": 2,
+      "color": "Blue",
+      "role": "Attacker",
+      "date": null,
+      "tags": [
+        "Defender(s)",
+        "East Blue",
+        "Straw Hat Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 4,
+      "name": "Usopp",
+      "version": "Straw Hat Pirates / Sharp Shooter",
+      "category": "2 Stars",
+      "stars": 2,
+      "color": "Blue",
+      "role": "Runner",
+      "date": null,
+      "tags": [
+        "Runner(s)",
+        "East Blue",
+        "Straw Hat Pirates",
+        "Long-Range Normal Attacks"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 3,
+      "name": "Nami",
+      "version": "Straw Hat Pirates / Navigator",
+      "category": "2 Stars",
+      "stars": 2,
+      "color": "Green",
+      "role": "Runner",
+      "date": null,
+      "tags": [
+        "Runner(s)",
+        "East Blue",
+        "Straw Hat Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 2,
+      "name": "Roronoa Zoro",
+      "version": "Straw Hat Pirates / Combatant",
+      "category": "2 Stars",
+      "stars": 2,
+      "color": "Green",
+      "role": "Defender",
+      "date": null,
+      "tags": [
+        "Defender(s)",
+        "East Blue",
+        "Straw Hat Pirates"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    },
+    {
+      "id": 1,
+      "name": "Monkey D. Luffy",
+      "version": "Straw Hat Pirates / Captain",
+      "category": "2 Stars",
+      "stars": 2,
+      "color": "Red",
+      "role": "Attacker",
+      "date": null,
+      "tags": [
+        "Attacker(s)",
+        "East Blue",
+        "Straw Hat Pirates",
+        "Paramecia",
+        "Captain",
+        "Power users"
+      ],
+      "source": "sheet",
+      "updated": "2026-12-17"
+    }
+  ]
+}
