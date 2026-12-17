@@ -1,9 +1,9 @@
-import {medalData} from './database.js';
+import {medalData,read} from './database.js';
 const $=s=>document.querySelector(s),form=$('form'),build=$('#build');
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const storeKey='opbr.medals';
 async function start(){
- const {items,tags}=await medalData();
+ const [{items,tags},images]=await Promise.all([medalData(),read('medal-images')]);
  const byId=new Map(items.map(m=>[m.id,m]));
  const selected=new Set((new URLSearchParams(location.search).get('set')||'').split(',').map(Number).filter(id=>byId.has(id)).slice(0,3));
  const fav=new Set();
@@ -21,7 +21,7 @@ async function start(){
   const rows=items.filter(m=>(!form.elements.fav.checked||fav.has(m.id))&&(!tag||m.tags.includes(+tag))&&(!effect||new RegExp(effect,'i').test(m.trait))&&
    [m.name,m.trait,names(m),...m.variants].join(' ').toLowerCase().includes(q.trim().toLowerCase()));
   $('#total').textContent='Медали · '+rows.length;
-  $('#results').innerHTML=rows.map(m=>'<article style="--tone:'+(selected.has(m.id)?'#ffac47':'#395475')+'"><h3>'+esc(m.name)+'</h3><small>'+esc(names(m))+'</small><p>'+esc(m.trait)+'</p><div class="actions"><button data-select="'+m.id+'" aria-pressed="'+selected.has(m.id)+'" '+(set.length===3&&!selected.has(m.id)?'disabled':'')+'>'+(selected.has(m.id)?'Убрать':'+ В набор')+'</button><button data-fav="'+m.id+'" aria-pressed="'+fav.has(m.id)+'">'+(fav.has(m.id)?'★ В избранном':'☆ В избранное')+'</button></div></article>').join('')||'<p>Нет совпадений</p>';
+  $('#results').innerHTML=rows.map(m=>'<article style="--tone:'+(selected.has(m.id)?'#ffac47':'#395475')+'"><div class="line">'+(images[m.id]?'<img loading="lazy" src="'+encodeURI(images[m.id])+'" alt="">':'')+'<h3>'+esc(m.name)+'</h3></div><small>'+esc(names(m))+'</small><p>'+esc(m.trait)+'</p><div class="actions"><button data-select="'+m.id+'" aria-pressed="'+selected.has(m.id)+'" '+(set.length===3&&!selected.has(m.id)?'disabled':'')+'>'+(selected.has(m.id)?'Убрать':'+ В набор')+'</button><button data-fav="'+m.id+'" aria-pressed="'+fav.has(m.id)+'">'+(fav.has(m.id)?'★ В избранном':'☆ В избранное')+'</button></div></article>').join('')||'<p>Нет совпадений</p>';
  }
  document.addEventListener('click',e=>{
   const {select,remove,fav:id}=e.target.dataset;

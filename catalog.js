@@ -53,7 +53,7 @@ async function start(){
    '<p>'+c.stars+' ★ · '+c.color.split('-').map(x=>colors[x][0]).join(' / ')+' · '+escape(c.role)+'</p>'+
    (hit.length?'<small>Упоминание · '+escape(hit.join(' · '))+'</small>':'')+(ru?'<strong>'+escape(ru)+'</strong>':'')+
    (single||compare?'<p>Командный бонус · '+escape(c.boost||'—')+'</p>'+c.skills.map((s,i)=>'<div><b>Skill '+(i+1)+'</b> · '+escape(s.name)+'<p lang="en">'+escape(profile.skills[i])+'</p>'+(s.power?.some(v=>v!=null)?'<p>Сила попадания по уровням (не общий урон) · '+s.power.map(v=>escape(v??'—')).join(' / ')+'</p>':'')+'</div>').join('')+'<div class="actions">'+(tags||'Теги не указаны')+'</div>':'')+
-   ((single||compare)&&c.stats?'<p>'+escape(c.stats)+'</p>':'')+sections+(single?'<p>Базовый профиль №'+c.id+'. '+(g.guide?'Навыки и трейты см. в гайде.':'Статистики и полного перевода пока нет.')+'</p>':'')+
+   ((single||compare)&&c.stats?'<p>'+escape(c.stats)+'</p>':'')+sections+(single?'<p>Базовый профиль №'+c.id+'. '+(g.guide?'Навыки и трейты см. в гайде.':'Полного перевода пока нет.')+'</p>':'')+
    '<div class="actions">'+(g.guide?'<a class="more" href="'+escape(g.guide)+'">Гайд</a>':'')+
    button('fav',saved.fav.has(c.id)?'★ В избранном':'☆ В избранное')+button('compare',saved.compare.has(c.id)?'Убрать из сравнения':'+ Сравнить')+'</div></article>';
  }
