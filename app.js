@@ -8,7 +8,7 @@ function render(){
  const [route,id]=(location.hash.slice(1)||'home').split('/');
  const view=route==='logos'?'home':route;
  const active=['akainu','profile','catalog'].includes(view)?'catalog':view;
- $('nav').innerHTML=tabs.map(([route,label])=>'<a '+(route===active?'aria-current="page" ':'')+'href="#'+route+'">'+glyph(route)+label+'</a>').join('');
+ $('.shell>header nav').innerHTML=tabs.map(([route,label])=>'<a '+(route===active?'aria-current="page" ':'')+'href="#'+route+'">'+glyph(route)+label+'</a>').join('');
  let markup='';
  if(view==='home'){
  markup='<section class="hero home-hero"><div>'+intro('Фан-база One Piece Bounty Rush','Всё для твоей команды','Найди нужную версию персонажа, собери набор медалей или составь свой тир-лист.')+'<div class="row">'+button('catalog','Найти персонажа')+'<a class="btn alt support-cta" href="support.html">'+glyph('heart')+'Поддержать проект</a>'+'</div></div>'+img(351,'art')+'</section>'+
@@ -23,16 +23,19 @@ function render(){
  markup=OPBRPreview.profileView(id);
  }else if(['medals','tier','news','updates'].includes(view)){
  markup=LiveTabs.page(view);
- }else { location.hash='home';return; }
+ }else if(view==='player'){markup='';}else { location.hash='home';return; }
  window.OPBRExperience?.route(view);
  $('#page').innerHTML=markup;
  globalThis.OPBRBackdrop?.update(view);
+ if(view==='player')globalThis.OPBRPlayer?.mount($('#page'),id);
  if(view==='catalog')OPBRPreview.bootCatalog(id);
  if(view==='akainu'||(view==='profile'&&id==='178'))OPBRPreview.bootProfile();
  if(view==='profile'&&id!=='178')OPBRPreview.mountProfile(id);
  if(['medals','tier','news','updates'].includes(view))LiveTabs.boot(view);
- document.title=(view==='akainu'?'Акаину · Fleet Admiral':tabs.find(x=>x[0]===active)?.[1]||'Превью')+' · OPBRBase';
+ document.title=(view==='akainu'?'Акаину · Fleet Admiral':tabs.find(x=>x[0]===active)?.[1]||(view==='player'?'Мой профиль':'Превью'))+' · OPBRBase';
 }
 function theme(t){if(!Object.hasOwn(titles,t))t='ocean';document.documentElement.dataset.theme=t;document.querySelectorAll('[data-theme-option]').forEach(b=>{const on=b.dataset.themeOption===t;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on);});try{localStorage.setItem('opbr.theme.palette',t)}catch{}}
 let saved;try{saved=localStorage.getItem('opbr.theme.palette')}catch{} theme(saved);
 document.querySelectorAll('[data-theme-option]').forEach(b=>b.onclick=()=>theme(b.dataset.themeOption));addEventListener('hashchange',()=>{render();if(location.hash!=='#logos')scrollTo(0,0)});render();
+
+globalThis.OPBRPlayer?.init();
