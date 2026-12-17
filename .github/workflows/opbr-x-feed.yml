@@ -1,0 +1,27 @@
+name: Sync official OPBR posts
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23,53 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: opbr-x-feed
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: vars.OPBR_X_SYNC_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download synchronizer from this revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/${GITHUB_REPOSITORY}/contents/tools/sync-opbr-x.mjs?ref=${GITHUB_SHA}" > sync-opbr-x.mjs
+      - name: Fetch public OPBR posts and update the separate archive branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OPBR_X_BEARER_TOKEN: ${{ secrets.OPBR_X_BEARER_TOKEN }}
+        run: node ./sync-opbr-x.mjs
