@@ -169,3 +169,23 @@
 
 .player-community-nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px clamp(14px,3vw,27px);border-bottom:1px solid var(--border)}
 .player-community-nav .chip{min-width:70px;justify-content:center;text-align:center}
+
+.top-account-actions{display:inline-flex;align-items:center;gap:5px;flex:none}
+.player-mail-entry{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--border);background:var(--panel);color:var(--accent);border-radius:6px}
+.player-mail-entry:hover,.player-mail-entry:focus-visible{border-color:var(--accent);background:var(--hi)}
+.player-mail-entry[hidden]{display:none}
+.player-account-layout{display:flex;justify-content:flex-end;min-height:min(440px,55vh)}
+.player-account-disclosure{width:min(100%,390px);margin:0;min-width:0}
+.player-account-disclosure[open]{width:min(100%,1030px)}
+.player-account-disclosure>summary{min-width:0;display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:9px;min-height:67px;padding:7px 9px;list-style:none;cursor:pointer;background:linear-gradient(122deg,var(--hi),var(--panel));border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:6px;margin-bottom:8px}
+.player-account-disclosure>summary::-webkit-details-marker{display:none}
+.player-account-disclosure>summary::marker{content:''}
+.player-account-disclosure>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.player-summary-avatar{display:grid;place-items:center;width:49px;height:49px;background:var(--bg);border:1px solid var(--accent);border-radius:6px;overflow:hidden}
+.player-summary-art{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.player-summary-fallback{display:grid;place-items:center;color:var(--accent);font-weight:900}
+.player-summary-copy{overflow-wrap:anywhere;min-width:0}.player-summary-copy strong,.player-summary-copy small{display:block}
+.player-summary-copy small,.player-summary-action{font-size:.74rem;color:var(--muted)}
+.player-summary-action{padding-inline:3px}.player-summary-close,.player-account-disclosure[open] .player-summary-open{display:none}
+.player-account-disclosure[open] .player-summary-close{display:inline}
+@media(max-width:430px){.player-mail-entry{width:34px;height:36px}.top-account-actions{gap:3px}.review .review-actions{flex-wrap:wrap}.player-account-layout{min-height:44vh}}

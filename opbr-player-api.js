@@ -85,7 +85,7 @@
    return claim;
   };
   const next={...p,name};
-  const writes=[{update:{name:db+'/'+docPath,fields:{nickname:{stringValue:name},payload:{stringValue:JSON.stringify(next)}}},currentDocument:current?{updateTime:current.updateTime}:{exists:false}}];
+  const writes=[{update:{name:db+'/'+docPath,fields:{nickname:{stringValue:name},payload:{stringValue:JSON.stringify(next)},avatarId:{integerValue:String(Number.isSafeInteger(next.avatarId)&&next.avatarId>=0&&next.avatarId<1000000000?next.avatarId:0)}}},currentDocument:current?{updateTime:current.updateTime}:{exists:false}}];
   if(nk!==prev){
    const claim=await lookup();
    if(!claim)writes.push({update:{name:db+nickPath(nk),fields:{uid:{stringValue:s.id}}},currentDocument:{exists:false}});
@@ -93,6 +93,7 @@
   }
   try{await http(url+':commit',{method:'POST',headers,body:JSON.stringify({writes})})}
   catch(e){if(nk!==prev){try{await lookup()}catch(check){if(check.code==='NICK_TAKEN')throw check}}throw e}
+  globalThis.OPBRPublicCard?.ensure(false).catch(()=>{});
   return next;
  }
  const signedOut=()=>{write(key,null,sessionStorage);window.dispatchEvent(new Event('opbr:community-auth'))};

@@ -27,8 +27,9 @@
  }
  function image(src,alt='',cls=''){return src?'<img class="'+cls+'" src="'+esc(src)+'" alt="'+esc(alt)+'" decoding="async">':''}
  function updateTop(){
-  const t=$('#player-entry');
+  const t=$('#player-entry'),mail=$('#player-mail-entry');
   if(t){t.hidden=!(api.local||api.portal);t.href=api.local?'#player':(api.portal?api.portal+'/#player':'#player');}
+  if(mail){mail.hidden=!(api.local||api.portal);mail.href=api.local?'#player/mail':(api.portal?api.portal+'/#player/mail':'#player/mail');}
  }
  function welcome(){
   if(!(api.local||api.portal)||api.session()||api.hasGuest()||location.hash.startsWith('#player')||$('#player-prompt'))return;
@@ -71,21 +72,24 @@
   const name=esc(p.name||'Мой профиль');
   const portrait=avatar?image(avatar.img,avatar.name,'player-avatar'):'<span class="player-avatar player-initial" aria-hidden="true">'+esc((p.name||'П').slice(0,1).toUpperCase())+'</span>';
   const contact=p.telegram?'<a class="chip" href="https://t.me/'+p.telegram+'" target="_blank" rel="noopener noreferrer">Telegram · @'+esc(p.telegram)+'</a>':'';
-  const menu=preview?'':'<nav class="player-community-nav" aria-label="Почта и чат"><a class="chip" href="#player/mail">Почта</a><button class="chip" type="button" data-player-chat>Чат</button></nav>';
+  const menu=preview?'':'<nav class="player-community-nav" aria-label="Сообщество игрока"><a class="chip" href="#player/friends">Друзья</a></nav>';
   return '<article class="player-showcase'+(preview?' player-compact':'')+'" data-cover="'+p.cover+'" data-frame="'+p.frame+'" data-player-effect="'+p.effect+'"><div class="player-hero">'+playerFx(p.effect)+(background?'<div class="player-art-veiled" aria-hidden="true">'+image(background.img,'','player-cover-art')+'</div>':'')+'<div class="player-hero-copy"><p class="player-kicker">OPBRBase / Карточка игрока</p><div class="player-identity"><div class="player-ring">'+portrait+'</div><div class="player-name">'+(preview?'<h3>'+name+'</h3>':'<h1>'+name+'</h1>')+(p.tagline?'<p class="player-tagline">'+esc(p.tagline)+'</p>':'')+'</div></div>'+(p.game?'<div class="player-game">ID игрока: <strong>'+esc(p.game)+'</strong></div>':'')+'</div></div><div class="player-info"><div><p class="player-bio">'+esc(p.bio||'Расскажи немного о себе.')+'</p>'+(!preview?contact:'')+'</div>'+(!preview?'<div class="player-links"><button class="btn" type="button" data-edit>Редактировать профиль</button><button class="chip" type="button" data-logout>Выйти</button></div>':'')+'</div>'+menu+'<section class="player-collection">'+favoriteSection('characters',p,people,true)+favoriteSection('medals',p,medals,true)+ '</section></article>';
  }
- function view(root,p,medals){
-  root.innerHTML=playerCard(p,medals);
+ function view(root,p,medals,expanded=false){
+  const hero=people.find(c=>c.id===p.avatarId)||people.find(c=>c.id===p.characters.find(Boolean));
+  const art=hero?.img?image(hero.img,'','player-summary-art'):'<span class="player-summary-art player-summary-fallback" aria-hidden="true">'+esc(p.name.slice(0,2).toUpperCase())+'</span>';
+  root.innerHTML='<div class="player-account-layout"><details class="player-account-disclosure"'+(expanded?' open':'')+'><summary><span class="player-summary-avatar">'+art+'</span><span class="player-summary-copy"><strong>'+esc(p.name)+'</strong><small>'+esc(p.tagline||'Профиль игрока')+'</small></span><span class="player-summary-action"><span class="player-summary-open">Открыть профиль</span><span class="player-summary-close">Свернуть профиль</span></span></summary>'+playerCard(p,medals)+'</details></div>';
   const page=$('.player-showcase',root);
   $('[data-edit]',root).onclick=()=>edit(root,p,medals);
-  $('[data-player-chat]',root).onclick=()=>globalThis.OPBRCommunityOpen?.();
+  const menu=$('.player-community-nav',root);
+  if(menu)globalThis.OPBRMailAPI?.owner().then(allowed=>{if(allowed&&menu.isConnected)menu.insertAdjacentHTML('beforeend','<a class="chip" href="#player/moderation">Модерация</a>')}).catch(()=>{});
   $('[data-logout]',root).onclick=()=>{api.signedOut();api.skip();auth(root,'login')};
   page.addEventListener('click',e=>{
    const slot=e.target.closest('button[data-fav-slot]');if(!slot)return;
    const kind=slot.dataset.favKind,index=Number(slot.dataset.favSlot);
    favoriteDialog(kind,p[kind],kind==='characters'?people:medals,index,async(ids,focused)=>{
     const next=clean(await api.profile(clean({...p,[kind]:ids})));
-    if(page.isConnected){view(root,next,medals);requestAnimationFrame(()=>$('[data-fav-kind="'+kind+'"][data-fav-slot="'+focused+'"]',root)?.focus({preventScroll:true}));}
+    if(page.isConnected){view(root,next,medals,true);requestAnimationFrame(()=>$('[data-fav-kind="'+kind+'"][data-fav-slot="'+focused+'"]',root)?.focus({preventScroll:true}));}
    },slot);
   });
  }
@@ -189,7 +193,7 @@
   form.addEventListener('invalid',e=>{const panel=e.target.closest('[data-editor-panel]');if(panel)showTab(panel.dataset.editorPanel)},true);
   form.addEventListener('input',e=>{if(e.target.name)paint()});
   form.addEventListener('change',e=>{if(e.target.name)paint()});
-  $('[data-back]',form).onclick=()=>view(root,p,medals);
+  $('[data-back]',form).onclick=()=>view(root,p,medals,true);
   customizationPicker($('.player-portrait-picker',form),draft,paint);
   const preview=$('[data-player-preview]',root);
   const editFavorite=e=>{
@@ -211,7 +215,7 @@
    if(telegram&&!next.telegram){showTab('about');status.textContent='Укажи имя пользователя Telegram или ссылку t.me/username.';$('[name=telegram]',form).focus();return}
    if(!next.name){showTab('about');status.textContent='Укажи имя.';$('[name=name]',form).focus();return}
    button.disabled=true;status.textContent='Сохраняю…';
-   try{const v=clean(await api.profile(next));if(form.isConnected){view(root,v,medals);$('[data-edit]',root).focus()}}
+   try{const v=clean(await api.profile(next));if(form.isConnected){view(root,v,medals,!!p.name);$(p.name?'[data-edit]':'.player-account-disclosure > summary',root)?.focus()}}
    catch(e){status.textContent=e.message;if(e.code==="NICK_TAKEN"||e.code==="NICK_INVALID"){showTab("about");$("[name=name]",form).focus()}}
    finally{button.disabled=false}
   };
@@ -219,12 +223,37 @@
  async function mount(root,mode){
   const turn=++epoch;
   $('#player-prompt')?.close();
+  if(mode==='rules'){globalThis.OPBRSocialView?.rules(root);return;}
+  if(/^card\/[0-9a-f-]{36}$/.test(mode||'')){globalThis.OPBRSocialView?.mount(root,{id:mode.slice(5),authenticated:api.local&&!!api.session()});return;}
   if(!api.local){
    root.innerHTML=api.portal?'<section class="player-auth"><h1>Профиль игрока</h1><a class="btn" href="'+esc(api.portal)+'/#player">Открыть профиль</a></section>':'<section class="player-auth"><h1>Профиль игрока</h1><p>Регистрация ещё не подключена. Остальные разделы открыты гостям.</p><a class="btn" href="#home">На главную</a></section>';
    return;
   }
   if(!api.session()){auth(root,mode==='register'?'register':'login');return;}
   const [pageMode='',search='']=String(mode||'').split('?');
+  if(pageMode==='moderation'){
+   root.innerHTML='<p class="player-auth" role="status">Проверяем доступ…</p>';
+   const owner=await globalThis.OPBRMailAPI?.owner().catch(()=>false);
+   if(turn!==epoch||location.hash!=='#player/moderation')return;
+   if(owner===true)globalThis.OPBRSocialView?.moderation(root,{owner:true});
+   else root.innerHTML='<section class="player-auth"><h1>Модерация</h1><p>Этот раздел доступен только владельцу сайта.</p><a class="btn alt" href="#player">Вернуться в профиль</a></section>';
+   return;
+  }
+  if(pageMode==='friends'){
+   root.innerHTML='<section class="player-auth"><h1>Друзья</h1><a class="btn alt" href="#player">Вернуться в профиль</a><p class="meta" role="status">Загружаем заявки…</p><div data-friend-list></div></section>';
+   const status=$('[role=status]',root),list=$('[data-friend-list]',root);
+   try{
+    const found=await globalThis.OPBRSocialAPI?.friends()||[];
+    if(turn!==epoch||!list.isConnected)return;
+    status.textContent=found.length?'Открой карточку игрока, чтобы принять входящую заявку.':'Друзей и новых заявок пока нет.';
+    for(const user of found){
+     const line=document.createElement('p'),link=document.createElement('a');
+     link.className='chip';link.href='#player/card/'+user.id;link.textContent=user.nick;
+     line.append(link,document.createTextNode(' · '+({accepted:'друг',incoming:'входящая заявка',outgoing:'отправлена заявка'}[user.state]||'')));list.append(line);
+    }
+   }catch(e){if(turn===epoch&&list.isConnected)status.textContent=e.message;}
+   return;
+  }
   if(pageMode==='mail'){
    root.innerHTML='<p class="player-auth" role="status">Загружаем почту…</p>';
    try{

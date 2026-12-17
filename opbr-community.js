@@ -44,7 +44,8 @@
     chatPanel.id='opbr-community-panel-chat';
     feedbackPanel.id='opbr-community-panel-feedback';
     for(const panel of [chatPanel,feedbackPanel])panel.setAttribute('aria-labelledby',heading.id);
-    const chatSub = element('p', 'opbr-community-copy', 'Общий чат для игроков OPBRBase.');
+    const chatSub = element('p', 'opbr-community-copy', 'Общий чат для игроков OPBRBase. ');
+    const rules = element('a','opbr-community-rules','Правила сайта');rules.href='#player/rules';rules.addEventListener('click',()=>closePanel());chatSub.append(rules);
     const chatState = element('p', 'opbr-community-state');
     chatState.setAttribute('role', 'status');
     const messages = element('div', 'opbr-community-messages');
@@ -92,7 +93,7 @@
     dialog.append(head, chatPanel, feedbackPanel);
     document.body.append(dock, dialog);
     let current = 'chat', trigger = null, api = null, unsubscribeChat = null, unsubscribePresence = null;
-    let listenToken = 0, authToken = 0, chatListening = false, chatPopulated = false;
+    let listenToken = 0, authToken = 0, chatListening = false, chatPopulated = false, lastRows = [], blocked = new Set();
     const findApi = () => window.OPBRCommunityAPI ?? null;
     const accountUrl = () => {
       const fallback = '#player/login';
@@ -127,12 +128,22 @@
       const atEnd = !chatPopulated || messages.scrollHeight - messages.scrollTop - messages.clientHeight <= 40;
       const previousScroll = messages.scrollTop;
       const frag = document.createDocumentFragment();
-      const valid = list.filter(row => row && typeof row.nick === 'string' && typeof row.text === 'string' && row.text.trim()).slice(-80);
+      lastRows=list;
+      const valid = list.filter(row => row && typeof row.nick === 'string' && typeof row.text === 'string' && row.text.trim() && !blocked.has(row.authorId) && !blocked.has(row.nick.toLowerCase())).slice(-80);
       for (const row of valid) {
         const item = element('article', 'opbr-community-message');
         const meta = element('div', 'opbr-community-message-meta');
+        const validAuthor=/^[0-9a-f-]{36}$/.test(row.authorId||'');
+        const sender = element(validAuthor?'a':'span', 'opbr-chat-sender');
+        if(validAuthor){sender.href='#player/card/'+row.authorId;sender.addEventListener('click',()=>closePanel())}
+        const avatar=element('span','opbr-chat-avatar');
+        const unit=typeof REAL_OPBR==='object'?REAL_OPBR.characters.find(c=>c.id===row.avatarId):null;
+        if(unit?.img&&/^(?:images|assets)\/[a-z0-9_.\/ -]+\.(?:webp|png|jpe?g|avif)$/i.test(unit.img)&&!unit.img.includes('..')){
+         const portrait=element('img');portrait.alt='';portrait.loading='lazy';portrait.src=unit.img;avatar.append(portrait);
+        }else avatar.textContent=Array.from(row.nick).slice(0,2).join('').toUpperCase();
+        avatar.setAttribute('aria-hidden','true');
         const nick = element('strong', '', row.nick.slice(0, 60));
-        meta.append(nick);
+        sender.append(avatar,nick);meta.append(sender);
         if (typeof row.time === 'string' || typeof row.time === 'number' || row.time instanceof Date) {
           const t = new Date(row.time);
           if (Number.isFinite(t.getTime())) {
@@ -239,8 +250,8 @@
           if (result === false || result?.ok === false || result?.error) throw new Error('send');
           if (state.input.value.trim() === value) state.input.value = '';
           setStatus(state.status, state === chat ? 'Сообщение отправлено.' : 'Спасибо! Сообщение отправлено владельцу сайта.', 'success');
-        } catch {
-          setStatus(state.status, 'Не удалось отправить. Попробуйте ещё раз.', 'error');
+        } catch (error) {
+          setStatus(state.status, typeof error?.message==='string'&&error.message!=='send'?error.message:'Не удалось отправить. Попробуйте ещё раз.', 'error');
         } finally {
           state.pending = false; state.action.disabled = false;
           void refreshAuth();
@@ -252,6 +263,9 @@
       });
     }
 
+    async function getBlocks(){
+     try{const ids=await globalThis.OPBRSocialAPI?.blockedCards();blocked=new Set((ids||[]).map(v=>String(v).toLowerCase()));if(dialog.open&&current==='chat'&&lastRows.length)readMessages(lastRows)}catch{}
+    }
     function open(key, button) {
       trigger = button;
       select(key);
@@ -259,6 +273,7 @@
       chatButton.setAttribute('aria-expanded', String(key === 'chat'));
       feedbackButton.setAttribute('aria-expanded', String(key === 'feedback'));
       refreshApi();
+      if(key==='chat')void getBlocks();
       close.focus();
     }
     chatButton.addEventListener('click', () => open('chat', chatButton));

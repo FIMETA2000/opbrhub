@@ -5,7 +5,7 @@ const img=(n,cls='')=>'<img class="'+cls+'" src="assets/'+n+'.webp" alt="">';
 const button=(to,label,alt=false)=>'<a class="btn'+(alt?' alt':'')+'" href="#'+to+'">'+glyph(to==='catalog'?'search':to)+label+'</a>';
 const intro=(label,title,desc)=>'<p class="eyebrow">'+label+'</p><h1>'+title+'</h1><p class="sub">'+desc+'</p>';
 function render(){
- const [route,id]=(location.hash.slice(1)||'home').split('/');
+ const [route,id,...pathParts]=(location.hash.slice(1)||'home').split('/');
  const view=route==='logos'?'home':route;
  const active=['akainu','profile','catalog'].includes(view)?'catalog':view;
  $('.shell>header nav').innerHTML=tabs.map(([route,label])=>'<a '+(route===active?'aria-current="page" ':'')+'href="#'+route+'">'+glyph(route==='buffs'?'up':route)+label+'</a>').join('');
@@ -28,7 +28,7 @@ function render(){
  $('#page').innerHTML=markup;
  globalThis.OPBRBackdrop?.update(view);
  if(view==='buffs')OPBRBuffs.mount($('#page'));
- if(view==='player')globalThis.OPBRPlayer?.mount($('#page'),id);
+ if(view==='player')globalThis.OPBRPlayer?.mount($('#page'),[id||'',...pathParts].join('/'));
  if(view==='catalog')OPBRPreview.bootCatalog(id);
  if(view==='akainu'||(view==='profile'&&id==='178')){OPBRPreview.bootProfile();OPBRPreview.mountLegacyGuide();}
  if(view==='profile'&&id!=='178')OPBRPreview.mountProfile(id);

@@ -15,7 +15,8 @@ service cloud.firestore {
    function owner() { return signedIn() && request.auth.uid == uid; }
    function valid() {
     let data = request.resource.data;
-    return data.keys().hasOnly(['nickname','payload'])
+    return data.keys().hasOnly(['nickname','payload','avatarId'])
+      && data.get('avatarId',0) is int && data.get('avatarId',0) >= 0 && data.get('avatarId',0) < 1000000000
       && data.payload is string && data.payload.size() <= 125000
       && validNick(data.nickname)
       && getAfter(claimPath(key(data.nickname))).data.uid == uid;
@@ -62,8 +63,15 @@ service cloud.firestore {
   match /community_chat/{postId} {
    allow list: if request.query.limit <= 30;
    allow create: if postId.matches('[0-9a-f-]{36}')
-    && request.resource.data.keys().hasOnly(['nick','text','createdAt'])
-    && postIsFromMember(280,1) && hasRate('community_chat_rate',postId);
+    && request.resource.data.keys().hasOnly(['nick','text','createdAt','authorId','avatarId'])
+    && postIsFromMember(280,1) && hasRate('community_chat_rate',postId) && notMuted()
+    && ((!request.resource.data.keys().hasAny(['authorId','avatarId']))
+     || (uuid(request.resource.data.authorId)
+      && get(cardOwnerPath(request.resource.data.authorId)).data.uid == request.auth.uid
+      && get(cardPath(request.resource.data.authorId)).data.nick == request.resource.data.nick
+      && request.resource.data.avatarId is int
+      && request.resource.data.avatarId == get(cardPath(request.resource.data.authorId)).data.avatarId));
+   allow delete: if siteOwner();
   }
   match /community_chat_rate/{uid} {
    allow create: if validRate('community_chat',uid);
@@ -113,6 +121,7 @@ service cloud.firestore {
    return namedMember() && d.keys().hasOnly(['fromUid','toUid','fromNick','toNick','text','createdAt'])
     && d.fromUid == request.auth.uid && d.toUid is string && d.toUid != d.fromUid
     && d.fromNick == get(profilePath(d.fromUid)).data.nickname && validNick(d.toNick)
+    && unblocked(d.fromUid,d.toUid)
     && get(claimPath(key(d.toNick))).data.uid == d.toUid
     && d.text is string && d.text == d.text.trim() && d.text.size() >= 1 && d.text.size() <= 800
     && d.createdAt == request.time;
@@ -153,6 +162,126 @@ service cloud.firestore {
     && request.resource.data.text is string && request.resource.data.text == request.resource.data.text.trim()
     && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 1000
     && request.resource.data.createdAt == request.time;
+  }
+
+  function uuid(id) { return id is string && id.matches('[0-9a-f-]{36}'); }
+  function cardPath(id) { return /databases/$(db)/documents/community_cards/$(id); }
+  function cardOwnerPath(id) { return /databases/$(db)/documents/community_card_owners/$(id); }
+  function cardSettingPath(uid) { return /databases/$(db)/documents/community_card_settings/$(uid); }
+  function publicCardValid(id) {
+   let uid = request.auth.uid;
+   let p = getAfter(profilePath(uid)).data;
+   let d = request.resource.data;
+   return namedMember() && uuid(id)
+    && getAfter(cardSettingPath(uid)).data.cardId == id
+    && getAfter(cardOwnerPath(id)).data.uid == uid
+    && d.keys().hasOnly(['nick','avatarId']) && d.nick == p.nickname
+    && d.avatarId is int && d.avatarId == p.get('avatarId',0);
+  }
+  match /community_card_settings/{uid} {
+   allow get: if member() && request.auth.uid == uid;
+   allow create: if namedMember() && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(['cardId'])
+    && uuid(request.resource.data.cardId)
+    && getAfter(cardOwnerPath(request.resource.data.cardId)).data.uid == uid;
+  }
+  match /community_card_owners/{id} {
+   allow get: if namedMember();
+   allow create: if namedMember() && uuid(id) && request.resource.data.keys().hasOnly(['uid'])
+    && request.resource.data.uid == request.auth.uid
+    && getAfter(cardSettingPath(request.auth.uid)).data.cardId == id;
+  }
+  match /community_cards/{id} {
+   allow get: if !exists(cardPath(id)) || resource.data.nick == get(profilePath(get(cardOwnerPath(id)).data.uid)).data.nickname;
+   allow create, update: if publicCardValid(id);
+  }
+  function blockPath(uid,blocked) { return /databases/$(db)/documents/community_blocks/$(uid)/entries/$(blocked); }
+  function unblocked(uid,other) { return !exists(blockPath(uid,other)) && !exists(blockPath(other,uid)); }
+  match /community_blocks/{uid}/entries/{other} {
+   allow get: if namedMember() && request.auth.uid == uid;
+   allow list: if namedMember() && request.auth.uid == uid && request.query.limit <= 100;
+   allow create: if namedMember() && request.auth.uid == uid && other != uid
+    && request.resource.data.keys().hasOnly(['nick','cardId','createdAt'])
+    && uuid(request.resource.data.cardId) && get(cardOwnerPath(request.resource.data.cardId)).data.uid == other
+    && request.resource.data.nick == get(profilePath(other)).data.nickname
+    && request.resource.data.createdAt == request.time;
+   allow delete: if namedMember() && request.auth.uid == uid;
+  }
+  function friendPath(id) { return /databases/$(db)/documents/community_friend_requests/$(id); }
+  function isFriendParticipant(d) { return namedMember() && request.auth.uid in [d.fromUid,d.toUid]; }
+  match /community_friend_requests/{id} {
+   function pendingValid() {
+    let d = request.resource.data;
+    return namedMember() && d.keys().hasOnly(['fromUid','toUid','fromNick','toNick','fromCard','toCard','status','createdAt'])
+     && d.fromUid == request.auth.uid && d.toUid is string && d.fromUid != d.toUid
+     && id == d.fromUid+'_'+d.toUid && d.status == 'pending' && d.createdAt == request.time
+     && d.fromNick == get(profilePath(d.fromUid)).data.nickname
+     && d.toNick == get(profilePath(d.toUid)).data.nickname
+     && uuid(d.fromCard) && get(cardOwnerPath(d.fromCard)).data.uid == d.fromUid
+     && uuid(d.toCard) && get(cardOwnerPath(d.toCard)).data.uid == d.toUid
+     && unblocked(d.fromUid,d.toUid)
+     && (!exists(friendPath(d.toUid+'_'+d.fromUid)) || get(friendPath(d.toUid+'_'+d.fromUid)).data.status == 'declined');
+   }
+   allow get: if namedMember() && (!exists(friendPath(id)) || isFriendParticipant(resource.data));
+   allow list: if namedMember() && request.query.limit <= 100
+    && (resource.data.toUid == request.auth.uid || resource.data.fromUid == request.auth.uid);
+   allow create: if pendingValid();
+   allow update: if (resource.data.status == 'declined' && pendingValid())
+    || (resource.data.status == 'pending' && namedMember() && request.auth.uid == resource.data.toUid
+        && unblocked(resource.data.fromUid,resource.data.toUid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['accepted','declined']);
+  }
+  function mutePath(uid) { return /databases/$(db)/documents/community_mutes/$(uid); }
+  function muteExpired(uid) {
+   let d = get(mutePath(uid)).data;
+   return request.time >= d.startedAt + duration.value(d.count == 1 ? 3600 : d.count == 2 ? 86400 : 604800,'s');
+  }
+  function notMuted() { return !exists(mutePath(request.auth.uid)) || muteExpired(request.auth.uid); }
+  match /community_mutes/{uid} {
+   function validMute() {
+    let d = request.resource.data;
+    return siteOwner() && request.auth.uid != uid
+     && d.keys().hasOnly(['count','startedAt','ownerUid'])
+     && d.count is int && d.count >= 1 && d.count <= 100000
+     && d.startedAt == request.time && d.ownerUid == request.auth.uid
+     && exists(profilePath(uid));
+   }
+   allow get: if namedMember() && (request.auth.uid == uid || siteOwner());
+   allow create: if validMute() && request.resource.data.count == 1;
+   allow update: if validMute() && request.resource.data.count == resource.data.count + 1;
+  }
+  function reportPath(id) { return /databases/$(db)/documents/community_reports/$(id); }
+  match /community_reports/{id} {
+   function validReport() {
+    let d = request.resource.data;
+    let reportRate = getAfter(ratePath('community_report_rate',request.auth.uid)).data;
+    let targetUid = get(cardOwnerPath(d.targetCard)).data.uid;
+    return namedMember() && uuid(id) && uuid(d.targetCard)
+     && d.keys().hasOnly(['reporterUid','reporterNick','targetCard','targetNick','reason','text','image','messageId','createdAt'])
+     && d.reporterUid == request.auth.uid && d.reporterNick == get(profilePath(request.auth.uid)).data.nickname
+     && d.reporterUid != targetUid && d.targetNick == get(profilePath(targetUid)).data.nickname
+     && d.reason in ['harassment','trade','cheats','fraud','spam','privacy','other']
+     && d.text is string && d.text == d.text.trim() && d.text.size() >= 5 && d.text.size() <= 1000
+     && d.image is string && d.image.size() <= 200000
+     && (d.image == '' || d.image.matches('data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}'))
+     && (d.messageId == '' || uuid(d.messageId)) && d.createdAt == request.time
+     && reportRate.reportId == id && reportRate.lastAt == request.time;
+   }
+   allow get: if siteOwner();
+   allow list: if siteOwner() && request.query.limit <= 25;
+   allow create: if validReport();
+  }
+  match /community_report_rate/{uid} {
+   function validReportRate() {
+    let d = request.resource.data;
+    return namedMember() && request.auth.uid == uid
+     && d.keys().hasOnly(['reportId','lastAt']) && uuid(d.reportId) && d.lastAt == request.time
+     && getAfter(reportPath(d.reportId)).data.reporterUid == uid
+     && getAfter(reportPath(d.reportId)).data.createdAt == request.time;
+   }
+   allow create: if validReportRate();
+   allow update: if cooled(120) && validReportRate();
   }
 
  }

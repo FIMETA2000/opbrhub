@@ -81,11 +81,23 @@
    const messageId=globalThis.crypto.randomUUID();
    const fields={nick:asString(nick),text:asString(text)};
    if(kind!==undefined){fields.uid=asString(uid);fields.kind=asString(kind);}
+   else{
+    const card=await globalThis.OPBRPublicCard?.ensure();
+    if(!card?.id||a.session()?.id!==uid)throw fault('NICK_REQUIRED','Не удалось загрузить карточку отправителя.');
+    fields.authorId=asString(card.id);fields.avatarId={integerValue:String(card.avatarId)};
+   }
    const writes=[
     {update:{name:db+'/'+collection+'/'+messageId,fields},currentDocument:{exists:false},updateTransforms:[serverTime('createdAt')]},
     {update:{name:db+'/'+collection+'_rate/'+uid,fields:{messageId:asString(messageId)}},updateTransforms:[serverTime('lastAt')]}
    ];
-   const result=await request('commit',{writes},identity.token);
+   let result;
+   try{result=await request('commit',{writes},identity.token)}catch(e){
+    if(kind===undefined&&e.code==='WRITE_DENIED'){
+     const seconds=await globalThis.OPBRPublicCard?.muteSeconds();
+     if(seconds>0)throw fault('MUTED','Чат на паузе из-за мута. Осталось: '+Math.ceil(seconds/60)+' мин.');
+    }
+    throw e;
+   }
    return {id:messageId,time:result?.writeResults?.[0]?.transformResults?.[0]?.timestampValue||result?.commitTime||null};
   }finally{lock.delete(collection)}
  }
@@ -102,7 +114,7 @@
  function queryBody(){
   const direction=cursor?'ASCENDING':'DESCENDING';
   const structuredQuery={
-   select:{fields:['nick','text','createdAt'].map(fieldPath=>({fieldPath}))},
+   select:{fields:['nick','text','createdAt','authorId','avatarId'].map(fieldPath=>({fieldPath}))},
    from:[{collectionId:CHAT}],
    orderBy:['createdAt','__name__'].map(fieldPath=>({field:{fieldPath},direction})),
    limit:LIMIT
@@ -114,9 +126,11 @@
   if(typeof doc?.name!=='string'||!doc.name.startsWith(db+'/'+CHAT+'/')||doc.name.slice((db+'/'+CHAT+'/').length).includes('/'))return null;
   const f=doc.fields, nick=f?.nick?.stringValue, text=f?.text?.stringValue, timestamp=f?.createdAt?.timestampValue;
   if(typeof nick!=='string'||typeof text!=='string'||typeof timestamp!=='string'||!nick.trim()||!text.trim()||Array.from(nick).length>30||Array.from(text).length>280||!Number.isFinite(Date.parse(timestamp)))return null;
-  return {name:doc.name,timestamp,nick,text,time:new Date(timestamp).toISOString()};
+  const authorId=/^[0-9a-f-]{36}$/.test(f?.authorId?.stringValue||'')?f.authorId.stringValue:'';
+  const avatarId=Number(f?.avatarId?.integerValue)||0;
+  return {name:doc.name,timestamp,nick,text,time:new Date(timestamp).toISOString(),authorId,avatarId};
  }
- const output=()=>rows.map(({nick,text,time})=>({nick,text,time}));
+ const output=()=>rows.map(({nick,text,time,authorId,avatarId})=>({nick,text,time,authorId,avatarId}));
  const notify=(key,val)=>{
   for(const sub of [...listeners]){
    if(!listeners.has(sub)||typeof sub[key]!=='function')continue;
