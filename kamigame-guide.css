@@ -1,0 +1,14 @@
+.kamigame-meta dl,.kamigame-matchups,.kamigame-build-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:9px}
+.kamigame-meta dl>div,.kamigame-matchups li,.kamigame-skill{padding:10px 12px;border:1px solid var(--border);background:color-mix(in srgb,var(--hi) 55%,var(--bg))}
+.kamigame-meta dt,.kamigame-skill small,.kamigame-opponent small{display:block;color:var(--muted);font-size:.8rem}
+.kamigame-meta dd{margin:4px 0 0;font-size:1.35rem;font-weight:850}
+.kamigame-matchups{list-style:none;padding:0}.kamigame-matchups li{border-left:3px solid var(--border)}
+.kamigame-matchups li[data-edge="1"]{border-left-color:#51bc8c}.kamigame-matchups li[data-edge="-1"]{border-left-color:#db776f}
+.kamigame-edge{display:inline-block;font-size:.76rem;font-weight:800;margin-bottom:5px}
+.kamigame-opponent a{font-weight:800;color:var(--ink)}.kamigame-opponent small{font-weight:400}
+.kamigame-matchups p{margin:7px 0;font-size:.9rem}.kamigame-source{display:inline-block;color:var(--accent);font-size:.85rem;margin-top:8px}
+.kamigame-builds{margin-top:12px}.kamigame-build-grid .box{display:grid;align-content:space-between;gap:8px}.kamigame-build-grid h4{margin:0}
+.kamigame-build-grid .profile-medals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0}
+.kamigame-build-grid .profile-medals>div{display:grid;grid-template-rows:auto 1fr;align-content:start;min-width:0;padding:4px;overflow-wrap:anywhere}
+.kamigame-build-grid .profile-medals img{width:min(100%,65px);height:55px;object-fit:contain}.kamigame-build-grid .profile-medals span{font-size:.75rem}
+.kamigame-skill{margin-top:11px}.kamigame-skill h4{margin:0 0 6px}

@@ -73,11 +73,11 @@
    const section=sections[i], head=section?.querySelector('.section-head');
    if(!section||!head)return;
    const k=button.dataset.section;
-   button.insertAdjacentHTML('afterbegin',icon(k));
+   if(!button.dataset.decorated){button.insertAdjacentHTML('afterbegin',icon(k));button.dataset.decorated='1'}
    button.setAttribute('aria-controls',section.id);
-   const label=document.createElement('span');label.className='section-emblem';label.innerHTML=icon(k);head.prepend(label);
+   if(!head.querySelector('.section-emblem')){const label=document.createElement('span');label.className='section-emblem';label.innerHTML=icon(k);head.prepend(label)}
    const number=section.querySelectorAll('.profile-detail,.profile-medals>div').length;
-   if(number){const badge=document.createElement('span');badge.className='section-count';badge.textContent=String(number).padStart(2,'0');badge.setAttribute('aria-hidden','true');head.append(badge);}
+   if(number){const badge=head.querySelector('.section-count')||document.createElement('span');badge.className='section-count';badge.textContent=String(number).padStart(2,'0');badge.setAttribute('aria-hidden','true');if(!badge.isConnected)head.append(badge);}
    button.onclick=()=>{
     intended=i;until=performance.now()+650;select(i);
     clearTimeout(settled);settled=setTimeout(queue,675);

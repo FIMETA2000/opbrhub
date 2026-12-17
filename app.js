@@ -30,7 +30,7 @@ function render(){
  if(view==='buffs')OPBRBuffs.mount($('#page'));
  if(view==='player')globalThis.OPBRPlayer?.mount($('#page'),id);
  if(view==='catalog')OPBRPreview.bootCatalog(id);
- if(view==='akainu'||(view==='profile'&&id==='178'))OPBRPreview.bootProfile();
+ if(view==='akainu'||(view==='profile'&&id==='178')){OPBRPreview.bootProfile();OPBRPreview.mountLegacyGuide();}
  if(view==='profile'&&id!=='178')OPBRPreview.mountProfile(id);
  if(['medals','tier','news','updates'].includes(view))LiveTabs.boot(view);
  document.title=(view==='akainu'?'Акаину · Fleet Admiral':tabs.find(x=>x[0]===active)?.[1]||(view==='player'?'Мой профиль':'Превью'))+' · OPBRBase';

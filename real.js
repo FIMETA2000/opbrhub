@@ -157,24 +157,27 @@ const OPBRPreview=(()=>{
   const grade=backGrade(c), category=valid(grade)?grades[grade].name:'';
   return '<div class="crumbs"><a class="crumb" href="#catalog'+(category?'/'+grade:'')+'">'+(category?'Каталог '+category:'Персонажи')+'</a><span aria-hidden="true"> / </span><span>'+esc(locale.name(c))+'</span></div><div data-fighter-page="'+c.id+'">'+profileHeader(c)+'<p class="profile-state meta" role="status">Загрузка навыков и трейтов…</p></div>';
  }
- function fullProfile(c,p){
+ function fullProfile(c,p,guide={}){
+  const kg=globalThis.OPBRGuide;
   const skills=p.skills.map((sk,i)=>{
    const title=sk.title||sk.name;
+   const extra=guide.skills?.[i];
    const content=(sk.ru.length?listParas(sk.ru)+originals(sk.en):'<div lang="en">'+(listParas(sk.en)||'<p>В базе пока нет описания навыка.</p>')+'</div>')+
-    (sk.stats.length?'<h4>Характеристики Lv. 5</h4><ul class="stats-grid">'+sk.stats.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul>':'');
+    (sk.stats.length?'<h4>Характеристики Lv. 5</h4><ul class="stats-grid">'+sk.stats.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul>':'')+(kg?.stats(sk,extra)||'');
    return '<details class="profile-detail skill-detail" id="skill-'+(i+1)+'"><summary>'+(sk.img?'<img src="'+esc(sk.img)+'" width="55" height="55" alt="" loading="lazy">':'<span class="skill-number" aria-hidden="true">'+(i+1)+'</span>')+'<div><span class="eyebrow">'+esc(detailLabel(sk.label))+'</span><h3>'+esc(title)+'</h3>'+(sk.title&&sk.title!==sk.name?'<p class="meta">'+esc(sk.name)+'</p>':'')+'</div></summary><div class="detail-body">'+content+'</div></details>';
   }).join('');
   const traits=p.traits.map(t=>'<details class="profile-detail"><summary><h3>'+esc(detailTitle(t.title))+'</h3></summary><div class="detail-body">'+(t.ru.length?listParas(t.ru)+originals(t.en):'<div lang="en">'+listParas(t.en)+'</div>')+'</div></details>').join('');
   const set=p.medalSet, ids=set.items.map(x=>x.id).filter(Number.isInteger), medalLink=ids.length&&ids.length===set.items.length?'?set='+ids.join(',')+'#medals':'#medals';
   const medals='<div class="box"><h3>'+esc(set.title)+'</h3><div class="profile-medals">'+set.items.map(m=>'<div>'+(m.img?'<img src="'+esc(m.img)+'" width="75" height="75" alt="" loading="lazy">':'')+'<span>'+esc(m.name)+'</span></div>').join('')+'</div><div class="medal-notes">'+listParas(set.notes)+'<a class="btn alt" href="'+medalLink+'">'+(ids.length&&ids.length===set.items.length?'Открыть этот набор':'Открыть конструктор')+'</a></div></div>';
-  const sections=[['skills','Навыки',skills?'<div class="profile-stack">'+skills+'</div>':''],['traits','Трейты',traits?'<div class="profile-stack">'+traits+'</div>':''],['build','Медали',set.items.length?medals:''],['unit-media','Видео',p.media.filter(x=>{try{const u=new URL(x.url);return u.protocol==='https:'&&u.hostname!=='fimeta2000.github.io';}catch{return false;}}).map(x=>'<a class="btn alt" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a>').join('')]].filter(x=>x[2]);
+  const guideBuild=kg?.builds(guide)||'',meta=kg?.meta(guide,profileLink)||'';
+  const sections=[['skills','Навыки',skills?'<div class="profile-stack">'+skills+'</div>':''],['traits','Трейты',traits?'<div class="profile-stack">'+traits+'</div>':''],['build','Медали',(set.items.length?medals:'')+guideBuild],['matchups','Оценка и матчапы',meta],['unit-media','Видео',p.media.filter(x=>{try{const u=new URL(x.url);return u.protocol==='https:'&&u.hostname!=='fimeta2000.github.io';}catch{return false;}}).map(x=>'<a class="btn alt" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a>').join('')]].filter(x=>x[2]);
   return profileHeader(c,p)+'<nav class="profile-tabs" aria-label="В этом профиле">'+sections.map(([id,title])=>'<button type="button" data-section="'+id+'">'+title+'</button>').join('')+'</nav>'+sections.map(([id,title,body])=>section(id,title,body)).join('');
  }
  async function mountProfile(id){
   const c=findProfile(id), root=document.querySelector('[data-fighter-page]');
   if(!c||!root)return;
   try{
-   const response=await fetch('data/profiles/'+c.id+'.json?v=5');
+   const [response,guide]=await Promise.all([fetch('data/profiles/'+c.id+'.json?v=6'),globalThis.OPBRGuide?.load(c.id)]);
    if(!response.ok)throw Error('Профиль не загрузился');
    const payload=await response.json();
    if(payload.medalSet?.items?.length){
@@ -182,7 +185,7 @@ const OPBRPreview=(()=>{
     for(const medal of payload.medalSet.items)if(palette[medal.id])medal.img=palette[medal.id];
    }
    if(!root.isConnected)return;
-   root.innerHTML=fullProfile(c,payload);
+   root.innerHTML=fullProfile(c,payload,guide);
    document.title=root.querySelector('h1').textContent+' · '+locale.version(c.version||payload.version)+' · OPBRBase';
    bootProfile();
   }catch(e){
@@ -232,11 +235,25 @@ const OPBRPreview=(()=>{
   document.fonts?.ready.then(()=>apply(true));
  }
 
+ async function mountLegacyGuide(){
+  const kg=globalThis.OPBRGuide, nav=document.querySelector('.profile-tabs'), medals=document.getElementById('build');
+  if(!kg||!nav||!medals)return;
+  const guide=await kg.load(178);
+  if(!nav.isConnected||!medals.isConnected)return;
+  const builds=kg.builds(guide);
+  if(builds)medals.insertAdjacentHTML('beforeend',builds);
+  const meta=kg.meta(guide,profileLink);
+  if(meta){
+   nav.insertAdjacentHTML('beforeend','<button type="button" data-section="matchups">Оценка и матчапы</button>');
+   medals.insertAdjacentHTML('afterend',section('matchups','Оценка и матчапы',meta));
+  }
+  if(builds||meta)bootProfile();
+ }
  function bootProfile(){
   fitProfileHeading();
   if(window.OPBRExperience){window.OPBRExperience.profile();return;}
   document.querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.section).scrollIntoView({block:'start'}));
  }
  const featured=()=>[178,296,310].map(id=>db.find(c=>c.id===id)).filter(Boolean).map(c=>tile(c)).join("");
- return {catalog,bootCatalog,profile,bootProfile,profileView,mountProfile,featured};
+ return {catalog,bootCatalog,profile,bootProfile,profileView,mountProfile,mountLegacyGuide,featured};
 })();
