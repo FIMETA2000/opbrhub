@@ -1,5 +1,5 @@
 /* Arcade accents and a decorative roll of local roster portraits. */
-.arcade-backdrop,.arcade-showcase,#arcade-motion{display:none}
+.arcade-backdrop,#arcade-motion{display:none}
 [data-style=arcade] body{isolation:isolate}
 [data-style=arcade] .arcade-backdrop{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 [data-style=arcade] .arcade-speedfield{position:absolute;inset:0;background:
@@ -11,20 +11,71 @@
 .arcade-rings i:nth-child(1){--ring:48px;right:3.4%;top:22%}.arcade-rings i:nth-child(2){--ring:14px;right:8%;top:32%;background:color-mix(in srgb,var(--accent2) 19%,transparent)}
 .arcade-rings i:nth-child(3){--ring:35px;left:3.5%;bottom:20%}.arcade-rings i:nth-child(4){--ring:12px;left:7%;bottom:32%;background:color-mix(in srgb,var(--accent) 20%,transparent)}
 .arcade-ambient-parade{position:absolute;left:-8vw;right:-8vw;bottom:-7vh;height:clamp(150px,31vh,330px);transform:rotate(-8deg);opacity:.23;mask-image:linear-gradient(transparent 0%,#000 38%,#000 70%,transparent 100%);overflow:hidden}
-[data-arcade-view=home] .arcade-ambient-parade{display:none}
 .arcade-portrait-track{display:flex;width:max-content;height:100%;will-change:transform;animation:opbr-portrait-loop 78s linear infinite}
 .arcade-portrait-set{display:flex;align-items:stretch;flex:none;height:100%;padding-right:0}
 .arcade-portrait{flex:0 0 max(91px,11vw);width:max(91px,11vw);height:100%;background:linear-gradient(135deg,#262b33,#14171e 74%);overflow:hidden;border-inline-end:2px solid #a8acb34a}
 .arcade-portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 24%;filter:grayscale(1) saturate(0) contrast(1.12) brightness(.83)}
 @keyframes opbr-portrait-loop{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-[data-style=arcade] .arcade-showcase{display:block;position:relative;isolation:isolate;overflow:hidden;pointer-events:none;height:clamp(90px,13.5vw,165px);margin:clamp(7px,1.5vw,16px) 0;clip-path:polygon(0 19%,100% 0,100% 81%,0 100%);background:linear-gradient(120deg,var(--arc-shade),var(--hi));border-block:1px solid var(--border)}
-.arcade-showcase .arcade-portrait-track{opacity:.63}
-.arcade-showcase::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,var(--bg) 0%,transparent 19%,transparent 79%,var(--bg) 100%),linear-gradient(165deg,transparent 0 61%,color-mix(in srgb,var(--accent) 41%,transparent) 61% 61.4%,transparent 61.4% 72%,color-mix(in srgb,var(--accent2) 40%,transparent) 72% 72.4%,transparent 72.4%);pointer-events:none}
+
 [data-style=arcade] .shell>header::before{content:"";position:absolute;inset:0 0 0 40%;pointer-events:none;background:radial-gradient(circle,var(--dot) 1.4px,transparent 2px) 0 0/11px 11px;mask-image:linear-gradient(90deg,transparent 0%,#0006 68%,transparent)}
 [data-style=arcade] .shell>header nav{position:relative}
 [data-style=arcade] .section-head h2::after{content:"";display:inline-block;vertical-align:middle;margin-inline-start:7px;width:35px;height:8px;background:repeating-linear-gradient(127deg,var(--accent) 0 4px,transparent 4px 9px,var(--accent2) 9px 13px,transparent 13px 17px);opacity:.54}
 [data-style=arcade] .preview-controls #arcade-motion{display:inline-flex;align-items:center;justify-content:center;min-height:35px;padding:4px 8px;font-size:.78rem;white-space:nowrap;border-radius:6px}
 #arcade-motion svg{width:14px;height:14px;margin-inline-end:4px}
 [data-arcade-paused=true] .arcade-portrait-track,[data-arcade-inactive=true] .arcade-portrait-track{animation-play-state:paused}
-@media(max-width:700px){.arcade-speedfield{opacity:.68}.arcade-ambient-parade{opacity:.16;bottom:-3vh}.arcade-showcase .arcade-portrait-track{opacity:.57}}
+@media(max-width:700px){.arcade-speedfield{opacity:.68}.arcade-ambient-parade{opacity:.16;bottom:-3vh}}
 @media(prefers-reduced-motion:reduce){.arcade-portrait-track{animation:none;transform:none;will-change:auto}[data-style=arcade] .preview-controls #arcade-motion{display:none}}
+
+.home-dock{margin:clamp(16px,3vw,28px) 0 clamp(24px,4vw,48px)}
+.home-dock-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.home-dock-head h2{margin:0;font-size:clamp(1.25rem,2.35vw,1.85rem)}
+.home-updates{font-weight:740;font-size:.83rem;color:var(--accent);white-space:nowrap}
+.home-updates:hover{text-decoration:underline;text-underline-offset:4px}
+.home-dock-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,1.2vw,15px)}
+.home-tool{--home-tool-tone:var(--accent);display:grid;grid-template-columns:44px minmax(0,1fr) 20px;gap:12px;align-items:center;min-height:104px;padding:clamp(10px,1.6vw,19px);border:1px solid var(--border);border-radius:9px;background:linear-gradient(125deg,color-mix(in srgb,var(--home-tool-tone) 10%,var(--panel)),var(--panel) 72%);border-left:2px solid var(--home-tool-tone);transition:background .2s,border-color .2s}
+.home-tool[data-home-tool=tier]{--home-tool-tone:var(--accent2)}
+.home-tool[data-home-tool=news]{--home-tool-tone:color-mix(in srgb,var(--accent) 46%,var(--accent2))}
+.home-tool:is(:hover,:focus-visible){border-color:var(--home-tool-tone);background:linear-gradient(125deg,color-mix(in srgb,var(--home-tool-tone) 19%,var(--panel)),var(--panel) 81%)}
+.home-tool-mark{display:grid;place-items:center;align-self:center;width:43px;height:43px;color:var(--home-tool-tone);background:color-mix(in srgb,var(--home-tool-tone) 15%,var(--bg));border-radius:7px}
+.home-tool-mark>.site-icon{width:24px;height:24px;margin:0}
+.home-tool h3{margin:0;font-size:clamp(.97rem,1.3vw,1.2rem);line-height:1.2}
+.home-tool p{margin:4px 0 0;color:var(--muted);font-size:.84rem;line-height:1.35}
+.home-tool-arrow{color:var(--home-tool-tone)}
+.home-tool-arrow .site-icon{margin:0}
+[data-style=arcade] .home-tool{clip-path:var(--slice);border-radius:0}
+@media(max-width:800px){.home-dock-grid{grid-template-columns:1fr}.home-tool{min-height:75px;grid-template-columns:37px minmax(0,1fr) 16px;gap:9px}.home-tool-mark{width:36px;height:36px}.home-tool-mark>.site-icon{width:21px;height:21px}}
+@media(max-width:470px){.home-dock-head{align-items:flex-start;gap:5px;flex-direction:column}.home-tool p{font-size:.79rem}}
+@media(prefers-reduced-motion:reduce){.home-tool{transition:none}}
+
+/* Every row belongs to a fixed decorative layer below all site controls. */
+.arcade-speedfield,.arcade-speckles,.arcade-rings{z-index:0}
+.arcade-ambient-parade{z-index:1}
+.arcade-ambient-parade[data-wall=characters],.arcade-ambient-parade[data-wall=medals]{
+ position:absolute;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));left:-10vw;right:-10vw;top:-12vh;bottom:-12vh;height:auto;
+ transform:rotate(-7deg);gap:clamp(3px,.6vw,10px);
+ mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 79%,transparent 100%);
+}
+.arcade-ambient-parade[data-wall=characters]{opacity:.24}
+.arcade-ambient-parade[data-wall=medals]{opacity:.19}
+.arcade-backdrop-row{min-height:0;min-width:0;overflow:hidden}
+.arcade-backdrop-row:nth-child(even) .arcade-portrait-track{animation-direction:reverse}
+.arcade-backdrop-row:nth-child(2) .arcade-portrait-track{animation-delay:-19s}
+.arcade-backdrop-row:nth-child(3) .arcade-portrait-track{animation-delay:-38s}
+.arcade-backdrop-row:nth-child(4) .arcade-portrait-track{animation-delay:-56s}
+[data-wall=characters] .arcade-portrait{flex-basis:max(125px,12.5vw);width:max(125px,12.5vw);background:linear-gradient(135deg,#2b2f38,#12151b 85%);border-inline-end:1px solid #d9e4f229}
+[data-wall=characters] .arcade-portrait img{object-position:center 25%;filter:grayscale(1) contrast(1.16) brightness(.92)}
+[data-wall=medals] .arcade-portrait{
+ display:grid;place-items:center;flex-basis:max(90px,10.5vw);width:max(90px,10.5vw);border:0;background:none;
+}
+[data-wall=medals] .arcade-portrait img{
+ width:72%;height:72%;max-width:clamp(84px,12vw,160px);object-fit:contain;object-position:center;
+ filter:saturate(.52) brightness(.79);transform:rotate(7deg);
+}
+@media(max-width:700px){
+ .arcade-ambient-parade[data-wall=characters],.arcade-ambient-parade[data-wall=medals]{gap:4px;grid-template-rows:repeat(4,minmax(0,1fr));left:-23vw;right:-23vw}
+ .arcade-ambient-parade[data-wall=characters]{opacity:.18}
+ .arcade-ambient-parade[data-wall=medals]{opacity:.16}
+ [data-wall=characters] .arcade-portrait{flex-basis:115px;width:115px}
+}
+
+.arcade-ambient-parade[data-wall=ambient] .arcade-backdrop-row{height:100%}
