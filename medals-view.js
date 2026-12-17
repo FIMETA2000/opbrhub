@@ -1,91 +1,247 @@
 import {medalData,read} from './preview-db.js';
+import {parseSlots,placeMedal,slotQuery,SLOT_COUNT} from './medal-slots.js?v=1';
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
+const keyFor={fav:'opbr.medals',saved:'opbr.sets'};
+const restore=key=>{try{const v=JSON.parse(localStorage.getItem(key));return Array.isArray(v)?v:[]}catch{return []}};
+const medalPlural=new Intl.PluralRules('ru');
+const panels={catalog:'Каталог',fav:'Избранное',saved:'Мои наборы'};
+const normalize=s=>String(s).toLowerCase().replaceAll('ё','е').replace(/[\p{P}]+/gu,' ').replace(/\s+/g,' ').trim();
+const effects={
+ 'Откат навыка 1':/(?:reduce the cooldown time|boost the cooldown reduction speed) of skill 1/i,
+ 'Откат навыка 2':/(?:reduce the cooldown time|boost the cooldown reduction speed) of skill 2/i,
+ 'Наложение статуса':/^(?!when attacked by).*inflict (?:an enemy with |enemies with )?(?:stun|shock|freeze|tremor|aflame|incinerate|entrance|recovery blocked|confuse|poison)/i,
+ 'Захват сокровищ':/capture speed/i,
+ 'Восстановление HP':/recover.*hp|hp recovery/i,
+ 'Усиление урона':/increase.*damage dealt/i,
+ 'Снижение урона':/reduce.*damage received|reduc.*damage taken/i
+};
+
 export async function mountMedals(root){
-const $=s=>root.querySelector(s),form=$('form'),build=$('#build');
-const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const notice=s=>$('#notice').textContent=s;
-function restore(key){try{return JSON.parse(localStorage.getItem(key))||[]}catch{return []}}
-function persist(key,data){try{localStorage.setItem(key,JSON.stringify(data));return true}catch{notice('Сохранение в браузере недоступно. Скопируйте ссылку на набор.');return false}}
-async function start(){
- const [{items,tags},images]=await Promise.all([medalData(),read('medal-images')]);if(!root.isConnected)return;
- const byId=new Map(items.map(m=>[m.id,m]));
- const parse=ids=>ids.map(Number).filter(id=>byId.has(id)).slice(0,3);
- let selected=parse((new URLSearchParams(location.search).get('set')||'').split(','));
- let visible=36,replace=-1,tab='effects',saved=restore('opbr.sets');
- const fav=new Set(restore('opbr.medals'));
- const image=m=>images[m.id]?'<img decoding="async" loading="lazy" src="'+esc(images[m.id])+'" alt="">':'';
- const normalized=value=>value.toLowerCase().replace(/[\p{P}]+/gu,' ').replace(/\s+/g,' ').trim();
- const names=m=>m.tags.map(t=>tags[t].name).join(' · ');
- for(const [id,t] of Object.entries(tags).sort((a,b)=>a[1].name.localeCompare(b[1].name)))form.elements.tag.add(new Option(t.name,id));
- function menu(index=-1){
-  $('#saved').replaceChildren(new Option('Мои наборы ('+saved.length+')',''));
-  saved.forEach((ids,i)=>$('#saved').add(new Option(Array.from(new Set(parse(ids))).map(n=>byId.get(n).name.replace(/ Medal$/,'')+(ids.filter(x=>x===n).length>1?' ×'+ids.filter(x=>x===n).length:'')).join(' + '),String(i))));
-  $('#saved').value=index<0?'':String(index);
-  $('#forget').disabled=index<0;
+ const [{items,tags},images]=await Promise.all([medalData(),read('medal-images')]);
+ if(!root.isConnected)return;
+ const $=s=>root.querySelector(s),byId=new Map(items.map(m=>[m.id,m]));
+ const parse=ids=>parseSlots(ids,id=>byId.has(id));
+ const name=id=>byId.get(id)?.name||'';
+ const icon=(id,lazy=true)=>images[id]?'<img'+(lazy?' loading="lazy"':'')+' decoding="async" draggable="false" src="'+esc(images[id])+'" alt="">':'';
+ const tagNames=medal=>medal.tags.map(id=>tags[id]?.name).filter(Boolean);
+ const searchable=items.map(m=>[m,normalize([m.name,m.trait,...tagNames(m),...(m.variants||[])].join(' '))]);
+ const fav=new Set(restore(keyFor.fav).map(Number).filter(id=>byId.has(id)));
+ let saved=restore(keyFor.saved).map(parse).filter(a=>a.some(Boolean));
+ let slots=parse((new URLSearchParams(location.search).get('set')||'').split(','));
+ let target=null,panel='catalog',info='effects',visible=30,undo=[],drag=null,highlight=null,skipClick=false;
+ root.classList.add('medal-workshop');
+ root.innerHTML=`
+  <section class="medal-builder" aria-labelledby="medal-build-label">
+   <div class="medal-builder-head"><div><p class="eyebrow">СНАРЯЖЕНИЕ</p><h2 id="medal-build-label">Мой набор</h2></div><span class="medal-capacity" id="medal-capacity"></span></div>
+   <p class="medal-hint" id="medal-tip">Перетащи медаль сюда или выбери слот нажатием.</p>
+   <div class="slots gear-slots" id="gear-slots" aria-label="Три слота медалей"></div>
+   <div class="medal-toolbar">
+    <button type="button" data-action="save">Сохранить набор</button><button type="button" data-action="share">Скопировать ссылку</button>
+    <button type="button" data-action="undo">Отменить</button><button type="button" data-action="clear">Очистить</button>
+   </div>
+   <p id="medal-status" class="medal-status" role="status" aria-live="polite"></p>
+   <div id="medal-breakdown"></div>
+  </section>
+  <section class="medal-library" aria-labelledby="medal-library-label">
+   <div class="medal-builder-head"><div><p class="eyebrow">КОЛЛЕКЦИЯ</p><h2 id="medal-library-label">Медали</h2></div><span id="medal-total" class="medal-capacity" aria-live="polite"></span></div>
+   <p id="medal-target-note" class="medal-target-note" hidden></p><div id="medal-panels" class="medal-panels" role="group" aria-label="Разделы медалей"></div>
+   <div id="medal-browse">
+    <form id="medal-filters" role="search">
+     <label class="medal-search">Поиск<input aria-label="Поиск медали" type="search" name="q" placeholder="Название, тег или эффект" autocomplete="off"></label>
+     <label>Тег<select name="tag"><option value="">Все теги</option></select></label>
+     <label>Эффект<select name="effect"><option value="">Все эффекты</option></select></label>
+     <button type="button" data-action="reset">Сбросить</button>
+    </form>
+    <div id="results" class="medal-results"></div>
+   </div>
+   <div id="medal-saved" hidden></div>
+  </section>`;
+ const form=$('#medal-filters');
+ for(const [id,t] of Object.entries(tags).sort(([,a],[,b])=>a.name.localeCompare(b.name)))form.elements.tag.add(new Option(t.name,id));
+ for(const label of Object.keys(effects))form.elements.effect.add(new Option(label,label));
+ const notify=text=>{$('#medal-status').textContent=text;};
+ function persist(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{notify('Браузер не разрешил сохранение. Набор можно скопировать ссылкой.');return false;}}
+ function syncUrl(){
+  const url=new URL(location.href),set=slotQuery(slots);
+  if(set)url.searchParams.set('set',set);else url.searchParams.delete('set');
+  history.replaceState(history.state,'',url);
  }
- function render(){
-  const set=selected.map(id=>byId.get(id)),counts={};
-  for(const m of set)for(const t of m.tags)counts[t]=(counts[t]||0)+1;
-  const active=Object.entries(counts).filter(([,n])=>n>=2);
-  const slots=[0,1,2].map(i=>{
-   const m=set[i];
-   if(!m)return '<div class="slot empty">+ Медаль '+(i+1)+'</div>';
-   return '<div class="slot">'+image(m)+'<strong>'+esc(m.name)+'</strong><div><button data-replace="'+i+'" aria-pressed="'+(replace===i)+'">'+(replace===i?'Отмена':'Заменить')+'</button><button data-remove="'+i+'" aria-label="Убрать медаль '+(i+1)+'">×</button></div></div>';
-  });
-  const summary=active.map(([t,n])=>'<p><b>'+esc(tags[t].name)+' ×'+n+'</b> · '+esc(n===3?tags[t].trio:tags[t].pair)+'</p>').join('');
-  build.innerHTML='<div class="slots">'+slots.join('')+'</div>'+
-   (set.length?'<div class="tabs"><button data-tab="effects" aria-pressed="'+(tab==='effects')+'">Эффекты</button><button data-tab="tags" aria-pressed="'+(tab==='tags')+'">Теги · '+active.length+'</button></div>'+
-   (tab==='effects'?set.map(m=>'<p><b>'+esc(m.name)+'</b> · '+esc(m.trait)+'</p>').join(''):'<p>'+Object.entries(counts).map(([t,n])=>esc(tags[t].name)+' ×'+n).join(' · ')+'</p>')+
-   '<h3>Бонусы набора</h3>'+(summary||'<p>Нет совпадающих тегов</p>'):'');
-  $('#save').disabled=$('#share').disabled=$('#clear').disabled=!set.length;
-  cards();
+ function change(next,message){
+  if(slotQuery(next)===slotQuery(slots))return false;
+  undo.push(slots);if(undo.length>25)undo.shift();
+  slots=next;target=null;syncUrl();render();notify(message);return true;
+ }
+ function add(id,index,from=null){
+  if(!byId.has(id))return false;
+  const next=placeMedal(slots,index,id,from);
+  return change(next,from===null?'Слот '+(index+1)+': '+name(id):'Медали переставлены.');
+ }
+ function stats(){
+  const equipped=slots.filter(Boolean).map(id=>byId.get(id));
+  if(!equipped.length){$('#medal-breakdown').innerHTML='';return;}
+  const tagsCount=new Map();
+  for(const m of equipped)for(const t of new Set(m.tags))if(tags[t])tagsCount.set(t,(tagsCount.get(t)||0)+1);
+  const bonuses=[...tagsCount].filter(([,qty])=>qty>=2).sort((a,b)=>b[1]-a[1]);
+  const view=info==='tags'
+    ?'<div class="gear-tag-list">'+[...tagsCount].map(([t,n])=>'<span class="'+(n>=2?'has-bonus':'')+'">'+esc(tags[t].name)+' <b>×'+n+'</b></span>').join('')+'</div>'
+    :'<div class="gear-effects">'+equipped.map(m=>'<p><strong>'+esc(m.name)+'</strong><span>'+esc(m.trait)+'</span></p>').join('')+'</div>';
+  $('#medal-breakdown').innerHTML='<div class="gear-foot"><div class="gear-breakdown"><div class="medal-info-tabs" role="group" aria-label="Свойства набора">'+
+   ['effects','tags'].map(k=>'<button type="button" data-info="'+k+'" aria-pressed="'+(info===k)+'">'+(k==='effects'?'Эффекты':'Теги · '+tagsCount.size)+'</button>').join('')+'</div>'+view+'</div>'+
+   '<aside class="gear-bonuses"><h3>Бонусы набора <span>'+bonuses.length+'</span></h3>'+(bonuses.length?bonuses.map(([t,n])=>'<p><b>'+esc(tags[t].name)+' ×'+n+'</b><span>'+esc(n>=3?tags[t].trio:tags[t].pair)+'</span></p>').join(''):'<p class="meta">Добавь медали с общими тегами.</p>')+'</aside></div>';
+ }
+ function renderSlots(){
+  const used=slots.filter(Boolean).length;
+  $('#medal-capacity').textContent=used+' / '+SLOT_COUNT+' экипировано';
+  const targetNote=$('#medal-target-note');targetNote.hidden=target===null;targetNote.textContent=target===null?'':'Выбор медали в слот '+(target+1);
+  $('#medal-tip').textContent=target===null?'Перетащи медаль в слот или сначала выбери слот нажатием.':'Выбран слот '+(target+1)+'. Нажми «В слот» на карточке или перетащи медаль.';
+  $('#gear-slots').innerHTML=slots.map((id,i)=>'<div class="slot gear-slot'+(id?'':' empty')+'" data-drop="'+i+'" data-filled="'+(id!==null)+'"'+(target===i?' data-target="true"':'')+'>'+
+   '<span class="slot-index">0'+(i+1)+'</span>'+
+   '<button type="button" class="slot-select" data-pick="'+i+'" aria-label="'+esc('Выбрать слот '+(i+1)+(id?', '+name(id):', пустой'))+'" aria-pressed="'+(target===i)+'"'+(id?' data-drag-medal="'+id+'" data-drag-slot="'+i+'"':'')+'>'+
+    '<span class="slot-disc">'+(id?icon(id,false):'<span aria-hidden="true">+</span>')+'</span><strong>'+esc(id?name(id).replace(/ Medal$/,''):'Пустой слот')+'</strong><span class="slot-meta">'+(target===i?'Выбран':id?'Заменить / перетащить':'Выбрать слот')+'</span></button>'+
+   (id?'<button type="button" class="slot-remove" data-remove="'+i+'" aria-label="Убрать медаль из слота '+(i+1)+'">×</button>':'')+'</div>').join('');
+  for(const k of ['share','save','clear'])$('[data-action="'+k+'"]').disabled=!used;
+  $('[data-action=undo]').disabled=!undo.length;
+  stats();
  }
  function cards(){
-  if(!root.isConnected)return;
-  const {q,tag,effect}=Object.fromEntries(new FormData(form));
-  const re=effect?new RegExp(effect,'i'):null;
-  const remaining=selected.filter((_,i)=>i!==replace).map(n=>byId.get(n));
-  const common=m=>m.tags.filter(t=>remaining.some(other=>other.tags.includes(t))).length;
-  const rows=items.filter(m=>(!form.elements.fav.checked||fav.has(m.id))&&(!tag||m.tags.includes(+tag))&&(!re||re.test(m.trait))&&
-   normalized([m.name,m.trait,names(m),...m.variants].join(' ')).includes(normalized(q)));
-  if(replace>=0)rows.sort((a,b)=>common(b)-common(a));
-  $('#total').textContent=(replace>=0?'Замена для '+byId.get(selected[replace]).name:'Медали')+' · '+rows.length;
-  $('#results').innerHTML=(rows.slice(0,visible).map(m=>{
-   const chosen=selected.includes(m.id),full=selected.length===3&&replace<0;
-   return '<article style="--tone:'+(chosen?'var(--accent)':'var(--border)')+'"><div class="line">'+image(m)+'<h3>'+esc(m.name)+'</h3></div><small>'+esc(names(m))+'</small><p>'+esc(m.trait)+'</p>'+
-   (replace>=0?'<b>Общих тегов · '+common(m)+'</b>':'')+
-   '<div class="actions"><button data-select="'+m.id+'" aria-pressed="'+chosen+'" '+(full?'disabled':'')+'>'+(replace>=0?'Заменить':chosen?'+ Ещё одну':'+ В набор')+'</button><button data-fav="'+m.id+'" aria-pressed="'+fav.has(m.id)+'">'+(fav.has(m.id)?'★ В избранном':'☆ В избранное')+'</button></div></article>';
-  }).join('')||'<p>Нет совпадений</p>')+(rows.length>visible?'<button type="button" class="more-results" data-more>Показать ещё</button>':'');
+  const fields=Object.fromEntries(new FormData(form));
+  const words=normalize(fields.q).split(' ').filter(Boolean),rule=effects[fields.effect],tag=Number(fields.tag);
+  const match=searchable.filter(([m,text])=>(panel!=='fav'||fav.has(m.id))&&(!tag||m.tags.includes(tag))&&(!rule||rule.test(m.trait))&&words.every(w=>text.includes(w)));
+  const active=slots.filter((v,i)=>v&&i!==target).map(id=>byId.get(id));
+  const overlap=m=>m.tags.filter(t=>active.some(x=>x.tags.includes(t))).length;
+  if(target!==null)match.sort(([a],[b])=>overlap(b)-overlap(a));
+  $('#medal-total').textContent=match.length+' '+({one:'медаль',few:'медали',many:'медалей'}[medalPlural.select(match.length)]||'медалей');
+  const dest=target??slots.indexOf(null);
+  $('#results').innerHTML=(match.slice(0,visible).map(([m],i)=>{
+   const f=fav.has(m.id),worn=slots.filter(id=>m.id===id).length;
+   return '<article class="medal-card" data-drag-medal="'+m.id+'" style="--deal:'+Math.min(i,6)+'">'+
+    '<div class="medal-card-top"><div class="medal-card-image">'+icon(m.id)+'</div><div><h3>'+esc(m.name.replace(/ Medal$/,''))+'</h3>'+(worn?'<span class="medal-worn">В наборе ×'+worn+'</span>':'<span class="medal-grip" aria-hidden="true">⋮⋮ Перетащи в слот</span>')+'</div>'+
+    '<button type="button" class="medal-star" data-fav="'+m.id+'" aria-pressed="'+f+'" aria-label="'+(f?'Убрать из избранного: ':'В избранное: ')+esc(m.name)+'">'+(f?'★':'☆')+'</button></div>'+
+    '<p class="medal-trait">'+esc(m.trait)+'</p><div class="medal-card-tags">'+tagNames(m).slice(0,3).map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>'+
+    '<button type="button" class="medal-equip" data-equip="'+m.id+'" '+(dest<0?'disabled':'')+'>'+(dest<0?'Выбери слот для замены':target===null?'В набор':'В слот '+(dest+1))+'</button></article>';
+  }).join('')||'<p class="medal-empty">'+(panel==='fav'&&!fav.size?'Пока пусто. Нажми на звёздочку у любой медали в каталоге.':'Медалей по этим фильтрам нет.')+'</p>')+
+  (match.length>visible?'<button class="more-results" type="button" data-action="more">Показать ещё</button>':'');
  }
- function update(){
-  replace=-1;notice('');
-  const url=new URL(location.href);if(selected.length)url.searchParams.set('set',selected.join(','));else url.searchParams.delete('set');history.replaceState(history.state,'',url);
-  menu(saved.findIndex(ids=>ids.join()===selected.join()));render();
+ function savedSets(){
+  $('#medal-total').textContent=saved.length+' сохранено';
+  $('#medal-saved').innerHTML=saved.length?'<div class="medal-saved-grid">'+saved.map((a,i)=>'<article class="medal-saved-card"><h3>Набор '+(i+1)+'</h3><div class="saved-medal-row">'+a.map(id=>id?'<div>'+icon(id)+'<span>'+esc(name(id).replace(/ Medal$/,''))+'</span></div>':'<div class="saved-empty">Пустой слот</div>').join('')+'</div><div class="saved-actions"><button type="button" data-load="'+i+'">Открыть набор</button><button type="button" data-forget="'+i+'">Удалить</button></div></article>').join('')+'</div>':'<p class="medal-empty">Собери свой набор и нажми «Сохранить набор».</p>';
  }
- $('#save').onclick=()=>{
-  if(!saved.some(a=>a.join()===selected.join()))saved.push([...selected]);
-  if(persist('opbr.sets',saved))notice('Набор сохранён в браузере.');
-  menu(saved.findIndex(a=>a.join()===selected.join()));
- };
- $('#saved').onchange=e=>{if(e.target.value===''){menu();return}selected=parse(saved[+e.target.value]);update()};
- $('#forget').onclick=()=>{const i=$('#saved').value;if(i==='')return;saved.splice(+i,1);persist('opbr.sets',saved);menu();notice('Набор удалён из сохранённых. Текущий состав оставлен на экране.')};
- $('#share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);notice('Ссылка скопирована.')}catch{notice(location.href)}};
- $('#clear').onclick=()=>{selected=[];update()};
+ function library(){
+  $('#medal-panels').innerHTML=Object.entries(panels).map(([k,label])=>'<button type="button" data-panel="'+k+'" aria-controls="'+(k==='saved'?'medal-saved':'medal-browse')+'" aria-pressed="'+(panel===k)+'">'+label+' <span>'+(k==='saved'?saved.length:k==='fav'?fav.size:items.length)+'</span></button>').join('');
+  $('#medal-browse').hidden=panel==='saved';$('#medal-saved').hidden=panel!=='saved';
+  if(panel==='saved')savedSets();else cards();
+ }
+ function render(){renderSlots();library();}
+ function focus(attr,value){root.querySelector('['+attr+'="'+value+'"]')?.focus({preventScroll:true});}
+ function swapPanel(k){if(!Object.hasOwn(panels,k))return;panel=k;visible=30;library();focus('data-panel',k);}
+ form.onsubmit=e=>e.preventDefault();
+ form.oninput=()=>{visible=30;cards();};
  root.addEventListener('click',e=>{
-  const data=e.target.dataset;
-  if(data.more!=null){visible+=36;cards();return;}
-  if(data.fav){
-   const id=+data.fav;if(fav.has(id))fav.delete(id);else fav.add(id);
-   persist('opbr.medals',[...fav]);cards();
-  }else if(data.tab){tab=data.tab;render()}
-  else if(data.replace!=null){replace=replace===+data.replace?-1:+data.replace;render();if(replace>=0)form.scrollIntoView()}
-  else if(data.remove!=null){selected.splice(+data.remove,1);update()}
-  else if(data.select){
-   if(replace>=0)selected[replace]=+data.select;else if(selected.length<3)selected.push(+data.select);
-   update();notice('В наборе '+selected.length+' из 3');if(selected.length===3)build.scrollIntoView();
+  if(skipClick){e.preventDefault();skipClick=false;return;}
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.panel){swapPanel(d.panel);return;}
+  if(d.info){info=d.info;stats();focus('data-info',info);return;}
+  if(d.pick!=null){
+   target=target===+d.pick?null:+d.pick;
+   if(panel==='saved')panel='catalog';visible=30;render();
+   focus('data-pick',d.pick);return;
   }
+  if(d.remove!=null){const index=+d.remove,n=[...slots];n[index]=null;if(change(n,'Слот '+(index+1)+' освобождён.'))focus('data-pick',index);return;}
+  if(d.equip){
+   const index=target??slots.indexOf(null);
+   if(add(+d.equip,index)){
+    const btn=root.querySelector('[data-equip="'+d.equip+'"]');
+    if(btn&&!btn.disabled)btn.focus({preventScroll:true});else focus('data-pick',index);
+   }
+   return;
+  }
+  if(d.fav){
+   const id=+d.fav;
+   if(fav.has(id))fav.delete(id);else fav.add(id);
+   persist(keyFor.fav,[...fav]);library();
+   if(root.querySelector('[data-fav="'+id+'"]'))focus('data-fav',id);else focus('data-panel','fav');
+   return;
+  }
+  if(d.load!=null){
+   const n=saved[+d.load];if(!n)return;
+   change([...n],'Набор '+(+d.load+1)+' открыт.');focus('data-load',d.load);return;
+  }
+  if(d.forget!=null){
+   const i=+d.forget;if(!saved[i])return;
+   saved=saved.filter((_,j)=>j!==i);
+   if(persist(keyFor.saved,saved))notify('Набор удалён из сохранённых. Текущий состав не изменился.');
+   library();focus('data-panel','saved');return;
+  }
+  if(d.action==='save'){
+   if(!slots.some(Boolean))return;
+   if(saved.some(a=>slotQuery(a)===slotQuery(slots))){notify('Этот набор уже сохранён.');return;}
+   saved=[...saved,[...slots]];
+   if(persist(keyFor.saved,saved))notify('Набор сохранён в «Моих наборах».');
+   library();
+  }else if(d.action==='share'){
+   const url=new URL(location.href);url.hash='medals';
+   if(navigator.clipboard)navigator.clipboard.writeText(url.href).then(()=>notify('Ссылка на набор скопирована.'),()=>notify(url.href));
+   else notify(url.href);
+  }else if(d.action==='undo'&&undo.length){
+   slots=undo.pop();target=null;syncUrl();render();notify('Последнее изменение отменено.');
+  }else if(d.action==='clear'){
+   change(parse([]),'Набор очищен. Можно отменить.');
+  }else if(d.action==='more'){
+   const before=visible;visible+=30;cards();
+   $('#results').querySelectorAll('.medal-equip')[before]?.focus({preventScroll:true});
+  }else if(d.action==='reset'){form.reset();visible=30;cards();form.elements.q.focus();}
  });
- form.oninput=()=>{visible=36;cards()};form.onreset=()=>{visible=36;setTimeout(cards)};form.onsubmit=e=>e.preventDefault();
- menu();render();
-}
-await start();
+ function setHover(slot){
+  if(highlight===slot)return;
+  highlight?.removeAttribute('data-over');
+  highlight=slot;
+  if(highlight)highlight.dataset.over='true';
+ }
+ function endDrag(){
+  drag?.ghost?.remove();
+  drag=null;delete root.dataset.dragging;
+  setHover(null);
+ }
+ // Pointer capture keeps real mouse and pen drags reliable independent of the
+ // browser's native text/image drag. Touch stays scrollable and uses tap-to-place.
+ root.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!e.isPrimary||e.pointerType==='touch')return;
+  const node=e.target.closest('[data-drag-medal]');
+  if(!node||e.target.closest('.medal-star,.medal-equip,.slot-remove'))return;
+  const id=+node.dataset.dragMedal;
+  if(!byId.has(id))return;
+  drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,id,from:node.hasAttribute('data-drag-slot')?+node.dataset.dragSlot:null,ghost:null};
+ });
+ root.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.pointer)return;
+  if(!e.buttons){endDrag();return;}
+  if(!drag.ghost){
+   if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
+   drag.ghost=document.createElement('div');drag.ghost.className='medal-drag-ghost';drag.ghost.setAttribute('aria-hidden','true');
+   drag.ghost.innerHTML=icon(drag.id,false)+'<span>'+esc(name(drag.id).replace(/ Medal$/,''))+'</span>';
+   document.body.append(drag.ghost);
+   root.setPointerCapture(e.pointerId);
+   root.dataset.dragging='true';
+  }
+  e.preventDefault();
+  drag.ghost.style.transform='translate('+Math.round(e.clientX+12)+'px,'+Math.round(e.clientY+13)+'px)';
+  const slot=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]');
+  setHover(root.contains(slot)?slot:null);
+ });
+ root.addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.pointer)return;
+  const {id,from,ghost}=drag;
+  const slot=ghost?document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]'):null;
+  endDrag();
+  if(!ghost)return;
+  skipClick=true;setTimeout(()=>{skipClick=false;},0);
+  if(slot&&root.contains(slot)){const i=+slot.dataset.drop;if(add(id,i,from))focus('data-pick',i);}
+ });
+ root.addEventListener('pointerleave',()=>{if(drag&&!drag.ghost)endDrag();});
+ root.addEventListener('pointercancel',endDrag);
+ root.addEventListener('lostpointercapture',endDrag);
+ root.addEventListener('keydown',e=>{if(e.key==='Escape'){if(drag)endDrag();if(target!==null){const i=target;target=null;render();focus('data-pick',i);}}});
+ render();
 }
