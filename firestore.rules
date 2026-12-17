@@ -1,15 +1,41 @@
 rules_version = '2';
 service cloud.firestore {
  match /databases/{db}/documents {
+  function signedIn() { return request.auth != null; }
+  function profilePath(uid) { return /databases/$(db)/documents/player_profiles/$(uid); }
+  function claimPath(key) { return /databases/$(db)/documents/player_nicknames/$(key); }
+  function key(n) {
+   return n.lower().replace('А','а').replace('Б','б').replace('В','в').replace('Г','г').replace('Д','д').replace('Е','е').replace('Ё','ё').replace('Ж','ж').replace('З','з').replace('И','и').replace('Й','й').replace('К','к').replace('Л','л').replace('М','м').replace('Н','н').replace('О','о').replace('П','п').replace('Р','р').replace('С','с').replace('Т','т').replace('У','у').replace('Ф','ф').replace('Х','х').replace('Ц','ц').replace('Ч','ч').replace('Ш','ш').replace('Щ','щ').replace('Ъ','ъ').replace('Ы','ы').replace('Ь','ь').replace('Э','э').replace('Ю','ю').replace('Я','я').replace('І','і').replace('Ї','ї').replace('Є','є').replace('Ґ','ґ').replace('Ў','ў');
+  }
+  function validNick(n) {
+   return n is string && n == n.trim() && !n.matches('.*  .*')
+    && n.matches('[A-Za-zА-Яа-яЁёІіЇїЄєҐґЎў0-9][A-Za-zА-Яа-яЁёІіЇїЄєҐґЎў0-9 ._-]{0,29}');
+  }
   match /player_profiles/{uid} {
-   function owner() { return request.auth != null && request.auth.uid == uid; }
+   function owner() { return signedIn() && request.auth.uid == uid; }
    function valid() {
-    return request.resource.data.keys().hasOnly(['payload'])
-      && request.resource.data.payload is string
-      && request.resource.data.payload.size() <= 125000;
+    let data = request.resource.data;
+    return data.keys().hasOnly(['nickname','payload'])
+      && data.payload is string && data.payload.size() <= 125000
+      && validNick(data.nickname)
+      && getAfter(claimPath(key(data.nickname))).data.uid == uid;
    }
-   allow get, delete: if owner();
-   allow create, update: if owner() && valid();
+   function releasedOld() {
+    let old = key(resource.data.get('nickname',''));
+    return old == '' || old == key(request.resource.data.nickname) || !existsAfter(claimPath(old));
+   }
+   allow get: if owner();
+   allow create: if owner() && valid();
+   allow update: if owner() && valid() && releasedOld();
+   allow delete: if owner() && (resource.data.get('nickname','') == '' || !existsAfter(claimPath(key(resource.data.nickname))));
+  }
+  match /player_nicknames/{nickKey} {
+   allow get: if signedIn() && (!exists(claimPath(nickKey)) || resource.data.uid == request.auth.uid);
+   allow create: if signedIn() && request.resource.data.keys().hasOnly(['uid'])
+    && request.resource.data.uid == request.auth.uid
+    && key(getAfter(profilePath(request.auth.uid)).data.nickname) == nickKey;
+   allow delete: if signedIn() && resource.data.uid == request.auth.uid
+    && (!existsAfter(profilePath(request.auth.uid)) || key(getAfter(profilePath(request.auth.uid)).data.nickname) != nickKey);
   }
  }
 }

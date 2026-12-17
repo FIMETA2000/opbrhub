@@ -168,3 +168,7 @@
 .player-dialog-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;border-top:1px solid var(--border);padding-top:5px}.player-dialog-actions .btn,.player-dialog-actions .chip{margin:0;white-space:nowrap}.player-dialog-actions p{margin:0 auto 0 0!important;font-size:.73rem;max-width:55%}
 @media(max-width:480px){.player-editor-tabs .chip{display:grid;justify-items:center;text-align:center;min-height:54px;gap:4px;padding:4px}.player-editor-tabs .chip small{display:none}.player-tab-ico{width:21px;height:21px}.player-editor-tabs .chip strong{font-size:.81rem}.player-dialog-catalog{grid-template-columns:repeat(3,minmax(0,1fr))}.player-candidate img{height:49px}.player-candidate{min-height:83px}}
 @media(max-height:480px){.player-modal-target{min-height:56px}.player-modal-target img{height:23px;width:25px}.player-dialog-top .eyebrow{display:none}.player-slot-status{margin:2px 0}.player-candidate img{height:38px}}
+/* Keep medal art aligned even when only one caption wraps. */
+.player-medals .player-slot-filled{grid-template-rows:auto 2.6em;align-content:start;align-items:start}
+.player-medals .player-slot-filled > span{line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-height:calc(2.5em + 5px);padding:4px 5px 0}
+.player-nick-hint{color:var(--muted);font-size:.77rem;font-weight:400;line-height:1.3}

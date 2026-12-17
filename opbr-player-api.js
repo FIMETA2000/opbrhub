@@ -49,15 +49,49 @@
    })().catch(e=>{write(key,null,sessionStorage);throw e}).finally(()=>{renewal=null});
   return renewal;
  }
+ const normalizeNick=name=>String(name??'').normalize('NFC').trim().replace(/ +/g,' ');
+ function nicknameError(code,message){const e=Error(message);e.code=code;return e}
+ const taken=()=>nicknameError('NICK_TAKEN','Этот ник уже занят. Выбери другой.');
+ const nickPattern=/^[A-Za-zА-Яа-яЁёІіЇїЄєҐґЎў0-9][A-Za-zА-Яа-яЁёІіЇїЄєҐґЎў0-9 ._-]{0,29}$/u;
+ function unpack(doc){try{return {...JSON.parse(doc?.fields?.payload?.stringValue||'{}'),name:doc?.fields?.nickname?.stringValue||''}}catch{return {}}}
  async function profile(p){
-  if(!local)throw Error('Профили ещё не подключены.');
+  if(!local)throw Error('Профиль ещё не подключён.');
   const s=await valid();
   if(!s)throw Error('Сессия закончилась. Войди снова.');
-  const base=test?'/__account/profile/':'https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(c.projectId)+'/databases/(default)/documents/player_profiles/';
-  const v=await http(base+encodeURIComponent(s.id),p?
-   {method:'PATCH',headers:{Authorization:'Bearer '+s.token,'Content-Type':'application/json'},body:JSON.stringify({fields:{payload:{stringValue:JSON.stringify(p)}}})}:
-   {optional:true,headers:{Authorization:'Bearer '+s.token}});
-  try{return JSON.parse(v?.fields?.payload?.stringValue||'{}')}catch{return {}}
+  if(test){
+   const v=await http('/__account/profile/'+encodeURIComponent(s.id),p?
+    {method:'PATCH',headers:{Authorization:'Bearer '+s.token,'Content-Type':'application/json'},body:JSON.stringify({fields:{payload:{stringValue:JSON.stringify(p)}}})}:
+    {optional:true,headers:{Authorization:'Bearer '+s.token}});
+   try{return JSON.parse(v?.fields?.payload?.stringValue||'{}')}catch{return {}}
+  }
+  const db='projects/'+c.projectId+'/databases/(default)/documents';
+  const url='https://firestore.googleapis.com/v1/'+db;
+  const headers={Authorization:'Bearer '+s.token,'Content-Type':'application/json'};
+  const docPath='player_profiles/'+s.id;
+  const current=await http(url+'/'+docPath,{headers,optional:true});
+  if(!p)return unpack(current);
+  const name=normalizeNick(p.name);
+  if(!nickPattern.test(name))throw nicknameError('NICK_INVALID','Используй до 30 символов: кириллицу, латиницу, цифры, пробелы, точку, дефис и подчёркивание. Начни с буквы или цифры.');
+  const nk=name.toLowerCase();
+  const prev=current?.fields?.nickname?.stringValue?.toLowerCase()||'';
+  const nickPath=n=>'/player_nicknames/'+n;
+  const lookup=async()=>{
+   const res=await fetch(url+'/player_nicknames/'+encodeURIComponent(nk),{headers,cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
+   if(res.status===403)throw taken();
+   if(res.status===404)return null;
+   if(!res.ok)throw Error('Не удалось проверить ник. Попробуй ещё раз.');
+   return res.json();
+  };
+  const next={...p,name};
+  const writes=[{update:{name:db+'/'+docPath,fields:{nickname:{stringValue:name},payload:{stringValue:JSON.stringify(next)}}},currentDocument:current?{updateTime:current.updateTime}:{exists:false}}];
+  if(nk!==prev){
+   const claim=await lookup();
+   if(!claim)writes.push({update:{name:db+nickPath(nk),fields:{uid:{stringValue:s.id}}},currentDocument:{exists:false}});
+   if(prev)writes.push({delete:db+nickPath(prev),currentDocument:{exists:true}});
+  }
+  try{await http(url+':commit',{method:'POST',headers,body:JSON.stringify({writes})})}
+  catch(e){if(nk!==prev){try{await lookup()}catch(check){if(check.code==='NICK_TAKEN')throw check}}throw e}
+  return next;
  }
  const signedOut=()=>write(key,null,sessionStorage);
  const skip=()=>write(guest,'1',localStorage);

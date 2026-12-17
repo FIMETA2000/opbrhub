@@ -167,12 +167,12 @@
   });
   paint();
  }
- function edit(root,p,medals){
+ function edit(root,p,medals,startTab){
   const draft=clean(p);
   const options=(labels,selected)=>Object.entries(labels).map(([key,label])=>'<option value="'+key+'" '+(key===selected?'selected':'')+'>'+esc(label)+'</option>').join('');
   const selector=(key,title,labels)=>'<label>'+title+'<select name="'+key+'">'+options(labels,draft[key])+'</select></label>';
   const groups=[['design','Стиль','Обложка и аватар','heart'],['about','О себе','Ник, титул и ссылки','profile'],['favorites','Избранное','Персонажи и медали','star']];
-  root.innerHTML='<section class="player-editor"><div class="player-editor-heading"><p class="eyebrow">Настрой свою карточку</p><h1>Облик игрока</h1></div><div class="player-editor-grid"><form class="player-workbench"><div class="player-editor-tabs" role="group" aria-label="Разделы редактора">'+groups.map(([key,label,desc,glyph],i)=>'<button type="button" class="chip" data-editor-tab="'+key+'" aria-pressed="'+(i===0)+'" aria-controls="player-tab-'+key+'"><span class="player-tab-ico">'+icon(glyph)+'</span><span><strong>'+label+'</strong><small>'+desc+'</small></span></button>').join('')+'</div><section id="player-tab-design" data-editor-panel="design"><h2>Оформление</h2><div class="player-fields">'+selector('cover','Обложка',covers)+selector('frame','Рамка аватара',frames)+selector('background','Арт на обложке',backgrounds)+selector('effect','Эффект обложки',effects)+'</div><section class="player-portrait-picker"><h3>Аватар из игры</h3><p class="player-selected-portrait" data-avatar-value></p><div class="player-search-row"><input type="search" data-avatar-search aria-label="Найти персонажа для аватара" placeholder="Искать по имени или версии"><button type="button" class="chip" data-portrait="0">Выбрать авто</button></div><div class="player-avatar-results"></div><button type="button" class="chip" data-avatar-more>Показать ещё</button></section></section><section id="player-tab-about" data-editor-panel="about" hidden><h2>О себе</h2><div class="player-fields"><label>Имя<input name="name" maxlength="30" required value="'+esc(draft.name)+'" placeholder="Твой ник"></label><label>Титул<input name="tagline" maxlength="36" value="'+esc(draft.tagline)+'" placeholder="Например, Фанат Насдзюро"></label><label>ID в игре<input name="game" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" value="'+esc(draft.game)+'"></label><label>Telegram<input name="telegram" maxlength="65" value="'+esc(draft.telegram)+'" placeholder="@username или t.me/username"></label><label class="player-description">Описание<textarea name="bio" maxlength="240" rows="3">'+esc(draft.bio)+'</textarea></label></div></section><section id="player-tab-favorites" data-editor-panel="favorites" hidden><h2>Избранное</h2><p class="player-fav-instructions">Открой нужный слот, чтобы изменить подборку.</p><div class="player-fav-board" data-favorites-board></div></section><div class="player-links"><button class="btn" type="submit">Сохранить</button><button type="button" class="chip" data-back>Отмена</button></div><p class="player-status" role="status"></p></form><aside class="player-preview"><h2>Предпросмотр</h2><div data-player-preview></div></aside></div></section>';
+  root.innerHTML='<section class="player-editor"><div class="player-editor-heading"><p class="eyebrow">Настрой свою карточку</p><h1>Облик игрока</h1></div><div class="player-editor-grid"><form class="player-workbench"><div class="player-editor-tabs" role="group" aria-label="Разделы редактора">'+groups.map(([key,label,desc,glyph],i)=>'<button type="button" class="chip" data-editor-tab="'+key+'" aria-pressed="'+(i===0)+'" aria-controls="player-tab-'+key+'"><span class="player-tab-ico">'+icon(glyph)+'</span><span><strong>'+label+'</strong><small>'+desc+'</small></span></button>').join('')+'</div><section id="player-tab-design" data-editor-panel="design"><h2>Оформление</h2><div class="player-fields">'+selector('cover','Обложка',covers)+selector('frame','Рамка аватара',frames)+selector('background','Арт на обложке',backgrounds)+selector('effect','Эффект обложки',effects)+'</div><section class="player-portrait-picker"><h3>Аватар из игры</h3><p class="player-selected-portrait" data-avatar-value></p><div class="player-search-row"><input type="search" data-avatar-search aria-label="Найти персонажа для аватара" placeholder="Искать по имени или версии"><button type="button" class="chip" data-portrait="0">Выбрать авто</button></div><div class="player-avatar-results"></div><button type="button" class="chip" data-avatar-more>Показать ещё</button></section></section><section id="player-tab-about" data-editor-panel="about" hidden><h2>О себе</h2><div class="player-fields"><label>Имя<input name="name" maxlength="30" aria-describedby="player-nick-hint" required value="'+esc(draft.name)+'" placeholder="Твой ник"><small id="player-nick-hint" class="player-nick-hint">Уникальный ник: латиница, кириллица, цифры, пробел, точка, дефис и подчёркивание.</small></label><label>Титул<input name="tagline" maxlength="36" value="'+esc(draft.tagline)+'" placeholder="Например, Фанат Насдзюро"></label><label>ID в игре<input name="game" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" value="'+esc(draft.game)+'"></label><label>Telegram<input name="telegram" maxlength="65" value="'+esc(draft.telegram)+'" placeholder="@username или t.me/username"></label><label class="player-description">Описание<textarea name="bio" maxlength="240" rows="3">'+esc(draft.bio)+'</textarea></label></div></section><section id="player-tab-favorites" data-editor-panel="favorites" hidden><h2>Избранное</h2><p class="player-fav-instructions">Открой нужный слот, чтобы изменить подборку.</p><div class="player-fav-board" data-favorites-board></div></section><div class="player-links"><button class="btn" type="submit">Сохранить</button><button type="button" class="chip" data-back>Отмена</button></div><p class="player-status" role="status"></p></form><aside class="player-preview"><h2>Предпросмотр</h2><div data-player-preview></div></aside></div></section>';
   const form=$('form',root),status=$('[role=status]',root),button=$('button[type=submit]',form);
   const showTab=key=>{
    form.querySelectorAll('[data-editor-panel]').forEach(e=>e.hidden=e.dataset.editorPanel!==key);
@@ -204,6 +204,7 @@
    },slot);
   };
   board.addEventListener('click',editFavorite);preview.addEventListener('click',editFavorite);
+  if(startTab)showTab(startTab);
   paintBoard();paint();
   form.onsubmit=async e=>{
    e.preventDefault();const telegram=handle(new FormData(form).get('telegram'));const next=model();
@@ -211,7 +212,7 @@
    if(!next.name){showTab('about');status.textContent='Укажи имя.';$('[name=name]',form).focus();return}
    button.disabled=true;status.textContent='Сохраняю…';
    try{const v=clean(await api.profile(next));if(form.isConnected){view(root,v,medals);$('[data-edit]',root).focus()}}
-   catch(e){status.textContent=e.message}
+   catch(e){status.textContent=e.message;if(e.code==="NICK_TAKEN"||e.code==="NICK_INVALID"){showTab("about");$("[name=name]",form).focus()}}
    finally{button.disabled=false}
   };
  }
@@ -224,7 +225,7 @@
   }
   if(!api.session()){auth(root,mode==='register'?'register':'login');return;}
   root.innerHTML='<p class="player-auth" role="status">Загружаю профиль…</p>';
-  try{const [p,ms]=await Promise.all([api.profile(),getMedals()]);if(turn===epoch&&location.hash.startsWith('#player'))view(root,clean(p),ms)}
+  try{const [p,ms]=await Promise.all([api.profile(),getMedals()]);if(turn===epoch&&location.hash.startsWith('#player')){const profile=clean(p);if(profile.name)view(root,profile,ms);else edit(root,profile,ms,'about')}}
   catch(e){if(turn!==epoch||!location.hash.startsWith('#player'))return;if(!api.session()){auth(root,'login');return}root.innerHTML='<section class="player-auth"><h1>Профиль игрока</h1><p role="status">'+esc(e.message)+'</p><button class="btn" type="button">Повторить</button></section>';$('button',root).onclick=()=>mount(root,mode)}
  }
  globalThis.OPBRPlayer={mount,init:()=>{updateTop();welcome()}};
