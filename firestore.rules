@@ -79,7 +79,7 @@ service cloud.firestore {
   }
   match /community_feedback/{postId} {
    allow get: if siteOwner();
-   allow list: if siteOwner() && request.query.limit <= 25;
+   allow list: if siteOwner() && request.query.limit <= 100;
    allow create: if postId.matches('[0-9a-f-]{36}')
     && request.resource.data.keys().hasOnly(['uid','nick','kind','text','createdAt'])
     && request.resource.data.uid == request.auth.uid
@@ -133,12 +133,21 @@ service cloud.firestore {
   }
   match /community_mailboxes/{uid}/{box}/{id} {
    allow get: if member() && request.auth.uid == uid && box in ['inbox','sent'];
-   allow list: if member() && request.auth.uid == uid && box in ['inbox','sent'] && request.query.limit <= 25;
+   allow list: if member() && request.auth.uid == uid && box in ['inbox','sent'] && request.query.limit <= 100;
    allow create: if id.matches('[0-9a-f-]{36}') && mailBody() && mailRate(id)
     && ((box == 'inbox' && request.resource.data.toUid == uid
           && getAfter(mailPath(request.auth.uid,'sent',id)).data == request.resource.data)
        || (box == 'sent' && uid == request.auth.uid
           && getAfter(mailPath(request.resource.data.toUid,'inbox',id)).data == request.resource.data));
+  }
+  match /community_mail_reads/{uid} {
+   function access() { return member() && request.auth.uid == uid; }
+   function timing(d,k) { return !d.keys().hasAny([k]) || (d[k] is timestamp && d[k] <= request.time); }
+   function forward(d,k) { return !resource.data.keys().hasAny([k]) || (d.keys().hasAny([k]) && d[k] >= resource.data[k]); }
+   function valid(d) { return d.keys().hasOnly(['direct','bulletin','review','wish']) && timing(d,'direct') && timing(d,'bulletin') && timing(d,'review') && timing(d,'wish'); }
+   allow get: if access();
+   allow create: if access() && valid(request.resource.data);
+   allow update: if access() && valid(request.resource.data) && forward(request.resource.data,'direct') && forward(request.resource.data,'bulletin') && forward(request.resource.data,'review') && forward(request.resource.data,'wish');
   }
   function validMailRate(uid) {
    let d = request.resource.data;
@@ -154,7 +163,7 @@ service cloud.firestore {
   }
   match /community_bulletins/{id} {
    allow get: if namedMember();
-   allow list: if namedMember() && request.query.limit <= 25;
+   allow list: if namedMember() && request.query.limit <= 100;
    allow create: if siteOwner() && id.matches('[0-9a-f-]{36}')
     && request.resource.data.keys().hasOnly(['title','text','createdAt'])
     && request.resource.data.title is string && request.resource.data.title == request.resource.data.title.trim()
@@ -168,6 +177,14 @@ service cloud.firestore {
   function cardPath(id) { return /databases/$(db)/documents/community_cards/$(id); }
   function cardOwnerPath(id) { return /databases/$(db)/documents/community_card_owners/$(id); }
   function cardSettingPath(uid) { return /databases/$(db)/documents/community_card_settings/$(uid); }
+  function visualId(i) { return i is int && i >= 0 && i < 1000000000; }
+  function visualIds(a) { return a is list && a.size() == 3 && visualId(a[0]) && visualId(a[1]) && visualId(a[2]); }
+  function validCardStyle(s) {
+   return s is map && s.keys().hasOnly(['cover','frame','background','effect','characters','medals'])
+    && s.cover in ['flag','navy','storm','flame','jade'] && s.frame in ['gold','steel','violet','mint']
+    && s.background in ['portrait','lead','off'] && s.effect in ['shine','embers','charge','off']
+    && visualIds(s.characters) && visualIds(s.medals);
+  }
   function publicCardValid(id) {
    let uid = request.auth.uid;
    let p = getAfter(profilePath(uid)).data;
@@ -175,7 +192,8 @@ service cloud.firestore {
    return namedMember() && uuid(id)
     && getAfter(cardSettingPath(uid)).data.cardId == id
     && getAfter(cardOwnerPath(id)).data.uid == uid
-    && d.keys().hasOnly(['nick','avatarId']) && d.nick == p.nickname
+    && d.keys().hasOnly(['nick','avatarId','style']) && d.nick == p.nickname
+    && (!d.keys().hasAny(['style']) || validCardStyle(d.style))
     && d.avatarId is int && d.avatarId == p.get('avatarId',0);
   }
   match /community_card_settings/{uid} {

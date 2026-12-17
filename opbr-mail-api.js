@@ -80,7 +80,7 @@
   const prefix=db+parent+'/'+collection+'/';
   return data.flatMap(({document:d}={})=>{
    if(typeof d?.name!=='string'||!d.name.startsWith(prefix)||d.name.slice(prefix.length).includes('/'))return [];
-   const item={nick:options.nick?field(d,options.nick):'',text:field(d,'text'),createdAt:when(d),title:field(d,'title'),kind:field(d,'kind')};
+   const item={stamp:d.fields?.createdAt?.timestampValue,nick:options.nick?field(d,options.nick):'',text:field(d,'text'),createdAt:when(d),title:field(d,'title'),kind:field(d,'kind')};
    return item.createdAt&&item.text?[item]:[];
   });
  }
@@ -106,6 +106,45 @@
   if(!await role(s))throw denied();
   return rows(s,'','community_feedback',{ownerOnly:true,nick:'nick',fields:['nick','kind','text','createdAt']});
  }
+ const after=stamp=>({fieldFilter:{field:{fieldPath:'createdAt'},op:'GREATER_THAN',value:{timestampValue:stamp}}});
+ const fresh=(collectionId,stamp)=>({from:[{collectionId}],where:after(stamp),limit:100});
+ async function count(s,parent,collection,stamp){
+  const result=await http(parent+':runAggregationQuery',s,{structuredAggregationQuery:{structuredQuery:fresh(collection,stamp),aggregations:[{alias:'unread',count:{}}]}});
+  const found=result.find(x=>x.result)?.result?.aggregateFields?.unread?.integerValue;
+  if(found===undefined)throw reading();
+  return Number(found)||0;
+ }
+ const cursors=['direct','bulletin','review','wish'];
+ async function unreadCursors(){
+  const s=await identify();
+  const doc=await http('/community_mail_reads/'+s.id,s,undefined,{optional:true});
+  return Object.fromEntries(cursors.map(k=>[k,doc?.fields?.[k]?.timestampValue||'']));
+ }
+ async function markUnreadCursors(stamps){
+  const s=await identify();
+  const keys=cursors.filter(k=>stamps[k]);if(!keys.length)return;
+  await http(':commit',s,{writes:[{update:{name:db+'/community_mail_reads/'+s.id,fields:Object.fromEntries(keys.map(k=>[k,{timestampValue:stamps[k]}]))},updateMask:{fieldPaths:keys}}]});
+ }
+ async function unread(stamps,{owner:admin=false}={}){
+  const s=await identify(),empty='1970-01-01T00:00:00Z';
+  const f=Object.fromEntries(cursors.map(k=>[k,stamps[k]||empty]));
+  const feedbackCount=async()=>{
+   if(!admin)return 0;
+   const q=fresh('community_feedback',stampKey(f.review)<stampKey(f.wish)?f.review:f.wish);
+   q.select={fields:[{fieldPath:'kind'},{fieldPath:'createdAt'}]};
+   q.orderBy=[{field:{fieldPath:'createdAt'},direction:'DESCENDING'},{field:{fieldPath:'__name__'},direction:'DESCENDING'}];
+   let total=0;
+   for(;;){
+    const rows=(await http(':runQuery',s,{structuredQuery:q},{ownerOnly:true})).flatMap(r=>r.document?[r.document]:[]);
+    for(const d of rows){const k=field(d,'kind');if((k==='review'||k==='wish')&&d.fields?.createdAt?.timestampValue&&stampKey(d.fields.createdAt.timestampValue)>stampKey(f[k]))total++;}
+    if(total>=100||rows.length<100)return total;
+    const last=rows.at(-1);q.startAt={values:[last.fields.createdAt,{referenceValue:last.name}],before:false};
+   }
+  };
+  const totals=await Promise.all([count(s,'/community_mailboxes/'+s.id,'inbox',f.direct),count(s,'','community_bulletins',f.bulletin),feedbackCount()]);
+  return totals.reduce((a,b)=>a+b,0);
+ }
+ const stampKey=v=>String(v||'').replace(/(?:\.(\d+))?Z$/,(_,digits)=>'.'+(digits||'').padEnd(9,'0')+'Z');
  const uuid=()=>globalThis.crypto.randomUUID();
  const newDoc=(path,fields)=>({update:{name:db+path,fields},currentDocument:{exists:false},updateTransforms:[time('createdAt')]});
  async function send(input){
@@ -145,5 +184,5 @@
    return {id,createdAt:r?.writeResults?.[0]?.transformResults?.[0]?.timestampValue||r?.commitTime||''};
   }finally{publishing=false}
  }
- globalThis.OPBRMailAPI=Object.freeze({owner,inbox,sent,feedback,bulletins,send,publish});
+ globalThis.OPBRMailAPI=Object.freeze({owner,inbox,sent,unread,unreadCursors,markUnreadCursors,stampKey,feedback,bulletins,send,publish});
 })();

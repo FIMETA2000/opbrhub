@@ -63,7 +63,7 @@
   const shell=node('section','opbr-mail');shell.setAttribute('aria-labelledby',id+'-heading');
   const back=node('a','opbr-mail-back','← Назад в профиль');back.href='#player';
   const title=node('h1','opbr-mail-heading','Почта');title.id=id+'-heading';
-  const intro=node('p','opbr-mail-intro','Личные сообщения и новости OPBRBase.');
+  const intro=node('p','opbr-mail-intro','Личные сообщения и рассылки OPBRBase.');
   const head=node('header','opbr-mail-head');head.append(back,title,intro);
   const tabs=node('div','opbr-mail-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Разделы почты');
   const panel=node('div','opbr-mail-panel');panel.id=id+'-panel';panel.setAttribute('role','tabpanel');panel.tabIndex=0;
@@ -136,6 +136,7 @@
      li.append(card);items.append(li);
     }
     panel.replaceChildren(items);
+    if(key==='inbox'||feedbackKind)globalThis.OPBRMailBadge?.seen(key,records.map(r=>r.x));
    }catch(e){
     if(!alive(ticket))return;
     panel.removeAttribute('aria-busy');showFailure(failed(e,'Не удалось загрузить раздел.'),key);

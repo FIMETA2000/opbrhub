@@ -21,23 +21,30 @@
   const setting=await request('/community_card_settings/'+s.id,s,null,true);
   const currentId=setting?.fields?.cardId?.stringValue;
   if(!uuid(currentId)&&!create)return null;
-  const p=await api().profile();
-  const nick=typeof p.name==='string'?p.name:'';
+  const profile=await request('/player_profiles/'+s.id,s,null,true);
+  const nick=profile?.fields?.nickname?.stringValue||'';
+  let p={};try{p=JSON.parse(profile?.fields?.payload?.stringValue)||{}}catch{}
+  const ids=x=>Array.from({length:3},(_,i)=>Number.isSafeInteger(x?.[i])&&x[i]>0&&x[i]<1000000000?x[i]:0);
+  const option=(v,options)=>options.includes(v)?v:options[0];
+  const style={cover:sv(option(p.cover,['flag','navy','storm','flame','jade'])),frame:sv(option(p.frame,['gold','steel','violet','mint'])),background:sv(option(p.background,['portrait','lead','off'])),effect:sv(option(p.effect||'shine',['off','shine','embers','charge'])),characters:{arrayValue:{values:ids(p.characters).map(number)}},medals:{arrayValue:{values:ids(p.medals).map(number)}}};
   if(!nick)throw changed('NICK_REQUIRED','Сначала сохрани ник в профиле.');
-  const avatarId=Number.isSafeInteger(p.avatarId)&&p.avatarId>=0&&p.avatarId<1000000000?p.avatarId:0;
+  const avatar=Number(profile?.fields?.avatarId?.integerValue);
+  const avatarId=Number.isSafeInteger(avatar)&&avatar>=0&&avatar<1000000000?avatar:0;
   if(api().session()?.id!==s.id)throw changed('LOGIN_REQUIRED','Сессия закончилась. Войди снова.');
   const id=uuid(currentId)?currentId:crypto.randomUUID();
+  const fields={nick:sv(nick),avatarId:number(avatarId),style:{mapValue:{fields:style}}};
+  const canonical=d=>JSON.stringify(d,(_,value)=>value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value);
   if(currentId){
    const already=await request('/community_cards/'+id,null,null,true).catch(()=>null);
-   if(already?.fields?.nick?.stringValue===nick&&Number(already.fields.avatarId?.integerValue)===avatarId)return {id,nick,avatarId};
+   if(canonical(already?.fields)===canonical(fields))return {id,nick,avatarId};
   }
   const write=(path,fields)=>({update:{name:db+path,fields}});
-  const writes=[{...write('/player_profiles/'+s.id,{avatarId:number(avatarId)}),updateMask:{fieldPaths:['avatarId']},currentDocument:{exists:true}}];
+  const writes=[];
   if(!currentId){
    writes.push({...write('/community_card_settings/'+s.id,{cardId:sv(id)}),currentDocument:{exists:false}});
    writes.push({...write('/community_card_owners/'+id,{uid:sv(s.id)}),currentDocument:{exists:false}});
   }
-  writes.push(write('/community_cards/'+id,{nick:sv(nick),avatarId:number(avatarId)}));
+  writes.push(write('/community_cards/'+id,fields));
   try{await request(':commit',s,writes)}
   catch(e){
    if(!currentId){const other=await request('/community_card_settings/'+s.id,s,null,true).catch(()=>null);if(uuid(other?.fields?.cardId?.stringValue))return go(false)}
@@ -45,14 +52,13 @@
   }
   return {id,nick,avatarId};
  }
- async function ensure(create=true){
-  if(pending){
-   const ready=await pending;
-   if(ready||!create)return ready;
-  }
-  pending=go(create);
-  try{return await pending}finally{pending=null}
+ function ensure(create=true){
+  const job=(pending||Promise.resolve()).catch(()=>{}).then(()=>go(create));
+  pending=job;
+  const reset=()=>{if(pending===job)pending=null};job.then(reset,reset);
+  return job;
  }
+ const refresh=()=>location.hostname==='127.0.0.1'?Promise.resolve():ensure(false);
  async function muteSeconds(){
   const user=await api()?.identity();
   if(!user)return 0;
@@ -64,5 +70,5 @@
    return Math.max(0,Math.ceil((start+[0,3600000,86400000,604800000][Math.min(3,count)]-Date.now())/1000));
   }catch{return 0}
  }
- globalThis.OPBRPublicCard={ensure,muteSeconds};
+ globalThis.OPBRPublicCard={ensure,refresh,muteSeconds};
 })();

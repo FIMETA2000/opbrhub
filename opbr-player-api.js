@@ -20,6 +20,7 @@
   if(r.ok)return j;
   if(r.status===404&&options.optional)return null;
   const code=j.error?.message;
+  if(['FAILED_PRECONDITION','ABORTED'].includes(j.error?.status)||[409,412].includes(r.status))throw Object.assign(Error('Профиль изменился. Попробуй сохранить ещё раз.'),{code:'PROFILE_CONFLICT'});
   if(code==='EMAIL_EXISTS')throw Error('Этот адрес уже занят. Войди с паролем или выбери другой адрес.');
   if(['INVALID_LOGIN_CREDENTIALS','INVALID_PASSWORD','EMAIL_NOT_FOUND','INVALID_EMAIL'].includes(code))throw Error('Не удалось войти: проверь адрес и пароль.');
   if(r.status===429||code==='TOO_MANY_ATTEMPTS_TRY_LATER')throw Error('Слишком много попыток. Попробуй позже.');
@@ -54,11 +55,12 @@
  const taken=()=>nicknameError('NICK_TAKEN','Этот ник уже занят. Выбери другой.');
  const nickPattern=/^[A-Za-zА-Яа-яЁёІіЇїЄєҐґЎў0-9][A-Za-zА-Яа-яЁёІіЇїЄєҐґЎў0-9 ._-]{0,29}$/u;
  function unpack(doc){try{return {...JSON.parse(doc?.fields?.payload?.stringValue||'{}'),name:doc?.fields?.nickname?.stringValue||''}}catch{return {}}}
- async function profile(p){
+ async function profile(p,kind,attempt=0){
   if(!local)throw Error('Профиль ещё не подключён.');
   const s=await valid();
   if(!s)throw Error('Сессия закончилась. Войди снова.');
   if(test){
+   if(p&&(kind==='characters'||kind==='medals'))p={...await profile(),[kind]:p[kind]};
    const v=await http('/__account/profile/'+encodeURIComponent(s.id),p?
     {method:'PATCH',headers:{Authorization:'Bearer '+s.token,'Content-Type':'application/json'},body:JSON.stringify({fields:{payload:{stringValue:JSON.stringify(p)}}})}:
     {optional:true,headers:{Authorization:'Bearer '+s.token}});
@@ -70,6 +72,8 @@
   const docPath='player_profiles/'+s.id;
   const current=await http(url+'/'+docPath,{headers,optional:true});
   if(!p)return unpack(current);
+  if(kind==='characters'||kind==='medals')p={...unpack(current),[kind]:p[kind]};
+  if(kind==='editor'&&current){const stored=unpack(current);p={...p,characters:stored.characters??p.characters,medals:stored.medals??p.medals};}
   const name=normalizeNick(p.name);
   if(!nickPattern.test(name))throw nicknameError('NICK_INVALID','Используй до 30 символов: кириллицу, латиницу, цифры, пробелы, точку, дефис и подчёркивание. Начни с буквы или цифры.');
   const nk=name.toLowerCase();
@@ -92,8 +96,9 @@
    if(prev)writes.push({delete:db+nickPath(prev),currentDocument:{exists:true}});
   }
   try{await http(url+':commit',{method:'POST',headers,body:JSON.stringify({writes})})}
-  catch(e){if(nk!==prev){try{await lookup()}catch(check){if(check.code==='NICK_TAKEN')throw check}}throw e}
-  globalThis.OPBRPublicCard?.ensure(false).catch(()=>{});
+  catch(e){if(kind&&attempt<2&&e.code==='PROFILE_CONFLICT')return profile(p,kind,attempt+1);if(nk!==prev){try{await lookup()}catch(check){if(check.code==='NICK_TAKEN')throw check}}throw e}
+  globalThis.OPBRPublicCard?.refresh()?.catch(()=>{});
+  if(!current)window.dispatchEvent(new Event('opbr:community-auth'));
   return next;
  }
  const signedOut=()=>{write(key,null,sessionStorage);window.dispatchEvent(new Event('opbr:community-auth'))};

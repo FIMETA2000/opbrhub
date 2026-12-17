@@ -63,7 +63,10 @@
   const x=await get('/community_cards/'+cardId);
   const nick=fv(x,'nick'), avatarId=countOf(x,'avatarId');
   if(!N.test(nick))throw badCard();
-  return {id:cardId,nick,avatarId:Number.isSafeInteger(avatarId)&&avatarId>=0?avatarId:0};
+  const f=x?.fields?.style?.mapValue?.fields||{};
+  const ids=k=>(f[k]?.arrayValue?.values||[]).slice(0,3).map(v=>Number(v.integerValue));
+  const style={cover:f.cover?.stringValue,frame:f.frame?.stringValue,background:f.background?.stringValue,effect:f.effect?.stringValue,characters:ids('characters'),medals:ids('medals')};
+  return {id:cardId,nick,avatarId:Number.isSafeInteger(avatarId)&&avatarId>=0?avatarId:0,style};
  }
  async function card(id){
   const c=await rawCard(id), s=await identity(false);

@@ -37,3 +37,7 @@
 .opbr-social-report-text{white-space:pre-wrap;overflow-wrap:anywhere}
 .opbr-social-ui :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent,#96f3f8);outline-offset:3px}
 @media(max-width:480px){.opbr-social-avatar{width:66px;height:66px}.opbr-social-card-actions>.btn{flex:1 1 45%;text-align:center}.opbr-social-form .opbr-social-actions>.btn{flex:1 1 auto}}
+
+.opbr-social-ui .opbr-social-deck{grid-template-columns:minmax(0,1fr);padding:0;gap:0;overflow:hidden}
+.opbr-social-custom{min-width:0}.opbr-social-custom .player-showcase{margin:0;border:0}
+.opbr-social-deck>.opbr-social-card-actions{padding:clamp(.75rem,2vw,1.25rem);margin:0;border-top:1px solid var(--border)}

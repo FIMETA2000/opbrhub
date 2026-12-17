@@ -187,12 +187,11 @@
    const nick=typeof card?.nick==='string'?card.nick.trim():'';
    if(!nick){showMessage('Карточка игрока не найдена.');return;}
    live.textContent='';
-   const row=make('div','opbr-social-card');
-   const photo=make('div','opbr-social-avatar');avatar(nick,card.avatarId,photo);
-   const cardText=make('div','opbr-social-card-copy');
-   cardText.append(make('p','opbr-social-muted',card.own===true?'Твоя карточка':'Игрок OPBRBase'),make('h2','opbr-social-nick',nick));
-   row.append(photo,cardText);
-   view.section.insertBefore(row,live);
+   const row=make('div','opbr-social-card opbr-social-deck');
+   const skin=make('div','opbr-social-custom');
+   row.append(skin);view.section.insertBefore(row,live);
+   if(globalThis.OPBRPlayer?.publicCard)globalThis.OPBRPlayer.publicCard(skin,card);
+   else {const photo=make('div','opbr-social-avatar');avatar(nick,card.avatarId,photo);skin.append(photo,make('h2','opbr-social-nick',nick));}
    if(card.own===true)return;
    let relation={friendStatus:'none',blocked:false},signed=authenticated===true,busy=false;
    const actions=make('div','opbr-social-actions opbr-social-card-actions');row.append(actions);
