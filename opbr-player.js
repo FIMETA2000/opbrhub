@@ -14,7 +14,7 @@
  const items=x=>Array.isArray(x)?[...new Set(x.map(Number).filter(n=>Number.isSafeInteger(n)&&n>0))].slice(0,3):[];
  const clean=(p={})=>({name:String(p.name||'').trim().slice(0,30),bio:String(p.bio||'').trim().slice(0,240),telegram:/^[A-Za-z0-9_]{5,32}$/.test(p.telegram||'')?p.telegram:'',game:/^\d{1,20}$/.test(p.game||'')?p.game:'',tagline:String(p.tagline||'').trim().slice(0,36),avatarId:Math.max(0,Number.isSafeInteger(Number(p.avatarId))?Number(p.avatarId):0),cover:choice(covers,p.cover,'flag'),frame:choice(frames,p.frame,'gold'),background:choice(backgrounds,p.background,'portrait'),effect:choice(effects,p.effect,'shine'),characters:items(p.characters),medals:items(p.medals)});
  const empty=()=>clean({});
- const people=(typeof REAL_OPBR!=='undefined'?REAL_OPBR.characters:[]).map(c=>({id:Number(c.id),name:globalThis.OPBRLocale?.name(c)||c.ru||c.name,sub:globalThis.OPBRLocale?.version?.(c)||c.version,img:uri(c.img),search:c.name}));
+ const people=(typeof REAL_OPBR!=='undefined'?REAL_OPBR.characters:[]).map(c=>({id:Number(c.id),name:globalThis.OPBRLocale?.name(c)||c.ru||c.name,sub:globalThis.OPBRLocale?.version?.(c.version)||c.version,img:uri(c.img),search:c.name}));
  let medalsPromise,epoch=0;
  function getMedals(){
   return medalsPromise??=Promise.all(['medals','medal-images','medal-colors'].map((f,i)=>fetch('data/'+f+'.json').then(r=>{if(!r.ok)throw Error('Не удалось загрузить медали.');return r.json()}).catch(e=>{if(i===0)throw e;return {}})))
