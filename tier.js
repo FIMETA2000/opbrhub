@@ -1,10 +1,11 @@
-import {roster} from './database.js';
+import {roster,read} from './database.js';
 const $=s=>document.querySelector(s),role=$('#role'),board=$('#board'),pool=$('#pool');
 const ranks=['SS','S+','S','A','B','C','D'],tones=['#fb7979','#ffa05b','#ffd054','#f3ee7b','#8dd88d','#75ccff','#b69df3'];
 const key=()=>'opbr.ranks.'+role.value;
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 async function start(){
  const [{characters:all},guides]=await roster();
+ const art=await read('art'); for(const [id,a] of Object.entries(art))if(!guides[id]?.img)guides[id]={img:a.art};
  let list={},rows=[];
  function reset(){
   try{list=JSON.parse(localStorage.getItem(key()))||{}}catch{list={}}
