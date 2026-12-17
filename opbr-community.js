@@ -15,7 +15,7 @@
     const dock = element('aside', 'opbr-community-dock');
     dock.setAttribute('aria-label', 'Сообщество OPBRBase');
     const chatButton = btn('Чат', 'opbr-community-launch');
-    const feedbackButton = btn('Отзывы', 'opbr-community-launch');
+    const feedbackButton = document.getElementById('opbr-feedback-entry') || btn('Отзывы', 'opbr-community-launch');
     feedbackButton.setAttribute('aria-label', 'Пожелания и отзывы');
     for (const item of [chatButton, feedbackButton]) {
       item.setAttribute('aria-haspopup', 'dialog');
@@ -24,7 +24,9 @@
     }
     const presence = element('span', 'opbr-community-presence', 'Онлайн: —');
     presence.setAttribute('aria-live', 'off');
-    dock.append(chatButton, feedbackButton, presence);
+    dock.append(chatButton, presence);
+    if (!feedbackButton.isConnected) dock.append(feedbackButton);
+    feedbackButton.hidden = false;
     const dialog = element('dialog', 'opbr-community-dialog');
     dialog.id = 'opbr-community-dialog';
     dialog.setAttribute('aria-labelledby', 'opbr-community-title');
@@ -216,6 +218,7 @@
     function select(key) {
       if (key !== current && current === 'chat') stopChat();
       current = key;
+      dialog.dataset.communityView = key;
       for (const [candidate, [tab, panel]] of Object.entries(pairs)) {
         const active = candidate === key;
         tab.setAttribute('aria-selected', String(active));
