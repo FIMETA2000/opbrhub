@@ -36,7 +36,7 @@ export async function mountTier(root){
  const $=s=>root.querySelector(s),role=$('#role'),board=$('#board'),pool=$('#pool');
  const status=t=>{$('#tier-status').textContent=t;};
  const key=()=>'opbr.ranks.'+role.value;
- const display=c=>c.ru||c.name;
+ const locale=globalThis.OPBRLocale, display=c=>locale?.name(c)||c.ru||c.name, version=c=>locale?.version(c.version)||c.version;
  const imageFor=c=>guides[c.id]?.img||c.img||'';
  const portrait=(c,lazy=true)=>imageFor(c)?'<img draggable="false" alt="" src="'+esc(imageFor(c))+'"'+(lazy?' loading="lazy"':'')+'>':'<span class="tier-no-icon" aria-hidden="true">'+esc(display(c).slice(0,2))+'</span>';
  let rows=[],byId=new Map(),ranks={},grade='all',visible=36,drag=null,over=null,skipClick=false;
@@ -59,15 +59,15 @@ export async function mountTier(root){
  function drawBoard(){
   const groupsByRank=tierRanks.map(r=>rows.filter(c=>order(c)===r));
   $('#tier-rank-count').textContent='В рейтинге: '+groupsByRank.flat().length;
-  board.innerHTML=tierRanks.map((r,i)=>'<section class="rank tier-rank" data-rank="'+r+'" data-tier-target="'+r+'" aria-label="Ранг '+r+'" style="--rank-tone:'+tones[i]+'"><h3>'+r+'</h3><div class="rank-cards">'+(groupsByRank[i].map(c=>'<div class="tier-ranked" data-tier-drag="'+c.id+'" title="'+esc(display(c)+' · '+c.version)+'"><span class="tier-ranked-art">'+portrait(c,false)+'</span><span class="tier-ranked-name">'+esc(display(c))+'</span><button type="button" data-remove-rank="'+c.id+'" aria-label="'+esc('Убрать '+display(c)+' из ранга '+r)+'">×</button></div>').join('')||'<p class="tier-place-hint">Перетащи портрет сюда</p>')+'</div></section>').join('');
+  board.innerHTML=tierRanks.map((r,i)=>'<section class="rank tier-rank" data-rank="'+r+'" data-tier-target="'+r+'" aria-label="Ранг '+r+'" style="--rank-tone:'+tones[i]+'"><h3>'+r+'</h3><div class="rank-cards">'+(groupsByRank[i].map(c=>'<div class="tier-ranked" data-tier-drag="'+c.id+'" title="'+esc(display(c)+' · '+version(c))+'"><span class="tier-ranked-art">'+portrait(c,false)+'</span><span class="tier-ranked-name">'+esc(display(c))+'</span><button type="button" data-remove-rank="'+c.id+'" aria-label="'+esc('Убрать '+display(c)+' из ранга '+r)+'">×</button></div>').join('')||'<p class="tier-place-hint">Перетащи портрет сюда</p>')+'</div></section>').join('');
  }
  function search(){
   const q=norm($('#query').value).split(/\s+/).filter(Boolean);
-  const matching=rows.filter(c=>{const t=norm([c.name,c.ru,c.version,c.aliases,guides[c.id]?.aliases].join(' '));return q.every(w=>t.includes(w));});
+  const matching=rows.filter(c=>{const t=norm([c.name,display(c),c.version,version(c),c.aliases,guides[c.id]?.aliases].join(' '));return q.every(w=>t.includes(w));});
   const result=matching.filter(c=>grade==='all'||tierGrade(c)===grade);
   $('.tier-grade-nav').innerHTML=groups.map(([id,label])=>'<button type="button" data-tier-grade="'+id+'" aria-pressed="'+(grade===id)+'">'+label+' <span>'+(id==='all'?matching.length:matching.filter(c=>tierGrade(c)===id).length)+'</span></button>').join('');
   $('#tier-result-count').textContent='Найдено: '+result.length;
-  pool.innerHTML=(result.slice(0,visible).map(c=>'<article class="pick tier-unit" data-grade="'+tierGrade(c)+'" data-tier-drag="'+c.id+'"><div class="tier-unit-top"><span class="tier-unit-art">'+portrait(c)+'</span><div class="tier-unit-copy"><h3>'+esc(display(c))+'</h3><p>'+esc(c.version)+'</p></div><span class="tier-unit-badge">'+(tierGrade(c)==='Low'?c.stars+'★':tierGrade(c)==='Other'?'4★':tierGrade(c))+'</span></div><label class="tier-assign"><span>Ранг</span><select data-rank-pick="'+c.id+'" aria-label="'+esc('Ранг: '+display(c)+', '+c.version)+'">'+opts(c)+'</select></label></article>').join('')||'<p class="tier-empty">Нет совпадений. Попробуй другую редкость или убери фильтр.</p>')+
+  pool.innerHTML=(result.slice(0,visible).map(c=>'<article class="pick tier-unit" data-grade="'+tierGrade(c)+'" data-tier-drag="'+c.id+'"><div class="tier-unit-top"><span class="tier-unit-art">'+portrait(c)+'</span><div class="tier-unit-copy"><h3>'+esc(display(c))+'</h3><p>'+esc(version(c))+'</p></div><span class="tier-unit-badge">'+(tierGrade(c)==='Low'?c.stars+'★':tierGrade(c)==='Other'?'4★':tierGrade(c))+'</span></div><label class="tier-assign"><span>Ранг</span><select data-rank-pick="'+c.id+'" aria-label="'+esc('Ранг: '+display(c)+', '+version(c))+'">'+opts(c)+'</select></label></article>').join('')||'<p class="tier-empty">Нет совпадений. Попробуй другую редкость или убери фильтр.</p>')+
   (result.length>visible?'<button class="more-results" type="button" data-tier-more>Показать ещё</button>':'');
  }
  function render(){$('.tier-export')?.remove();drawBoard();search();}
@@ -152,7 +152,7 @@ export async function mountTier(root){
       ctx.drawImage(icon,x+7+(72-icon.naturalWidth*ratio)/2,t+7+(72-icon.naturalHeight*ratio)/2,icon.naturalWidth*ratio,icon.naturalHeight*ratio);
      }
      ctx.fillStyle='white';ctx.font='bold 20px Arial';ctx.fillText(display(c),x+85,t+34,244);
-     ctx.fillStyle='#b9c8df';ctx.font='16px Arial';ctx.fillText(c.version,x+85,t+61,244);
+     ctx.fillStyle='#b9c8df';ctx.font='16px Arial';ctx.fillText(version(c),x+85,t+61,244);
     });y+=heights[i];
    });
    let link=$('.tier-export');

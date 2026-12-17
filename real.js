@@ -1,5 +1,5 @@
 const OPBRPreview=(()=>{
- const db=REAL_OPBR.characters, a=REAL_OPBR.akainu;
+ const db=REAL_OPBR.characters, a=REAL_OPBR.akainu, locale=globalThis.OPBRLocale;
  const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
  const roles={Attacker:'Атакер',Runner:'Раннер',Defender:'Защитник'};
  const colors={Red:'Красный',Blue:'Синий',Green:'Зелёный',Dark:'Тёмный',Light:'Светлый'};
@@ -18,7 +18,7 @@ const OPBRPreview=(()=>{
  const bits=(v,map)=>v.split('-').map(k=>map[k]||k).join(' / ');
  const date=s=>s?s.split('-').reverse().join('.'):'Дата не указана';
  const simplify=s=>s.toLowerCase().replaceAll('ё','е');
- const searchable=db.map(c=>[c,simplify([c.name,c.ru,c.version,c.aliases,...c.tags].join(' '))]);
+ const searchable=db.map(c=>[c,simplify([c.name,locale.name(c),c.version,locale.version(c.version),c.aliases,...c.tags,...c.tags.map(locale.label)].join(' '))]);
  const initial=()=>({q:'',role:'',color:'',year:'',order:'new',page:1});
  const states=Object.fromEntries(Object.keys(grades).map(k=>[k,initial()]));
  const years=[...new Set(db.map(c=>c.date.slice(0,4)).filter(Boolean))].sort().reverse();
@@ -87,7 +87,7 @@ const OPBRPreview=(()=>{
  function tile(c,actions=false){
   const role=bits(c.role,roles),color=bits(c.color,colors);
   const toggles=actions?'<div class="unit-actions">'+[['fav','☆ В избранное','★ В избранном'],['compare','+ Сравнить','✓ Сравнивается']].map(([key,off,on])=>'<button type="button" data-save="'+key+'" data-id="'+c.id+'" aria-pressed="'+saved(key).has(c.id)+'">'+(saved(key).has(c.id)?on:off)+'</button>').join('')+'</div>':'';
-  return '<article class="real-unit"><a href="'+profileLink(c.id)+'"'+' class="real-unit-link"><div class="unit-art">'+(c.img?'<img alt="" src="'+esc(c.img)+'" loading="lazy" width="180" height="156" decoding="async">':'<span class="unit-no-art">'+esc(c.name.slice(0,2).toUpperCase())+'</span>')+'<span class="badge rarity-'+group(c)+'">'+esc(displayGroup(c))+'</span></div><div class="unit-copy"><h3>'+esc(c.ru||c.name)+'</h3><div class="meta">'+esc(c.version)+'</div><div class="unit-meta"><span>'+esc(role)+'</span><span>'+esc(color)+'</span></div><div class="unit-date meta">'+esc(date(c.date))+'</div></div></a>'+toggles+'</article>';
+  return '<article class="real-unit"><a href="'+profileLink(c.id)+'"'+' class="real-unit-link"><div class="unit-art">'+(c.img?'<img alt="" src="'+esc(c.img)+'" loading="lazy" width="180" height="156" decoding="async">':'<span class="unit-no-art">'+esc(c.name.slice(0,2).toUpperCase())+'</span>')+'<span class="badge rarity-'+group(c)+'">'+esc(displayGroup(c))+'</span></div><div class="unit-copy"><h3>'+esc(locale.name(c))+'</h3><div class="meta">'+esc(locale.version(c.version))+'</div><div class="unit-meta"><span>'+esc(role)+'</span><span>'+esc(color)+'</span></div><div class="unit-date meta">'+esc(date(c.date))+'</div></div></a>'+toggles+'</article>';
  }
  function catalog(key){
   if(!valid(key))return gate();
@@ -131,8 +131,6 @@ const OPBRPreview=(()=>{
  }
  const profileLink=id=>id===178?'#akainu':'#profile/'+id;
  const backGrade=c=>c.stars<4?'Low':group(c)==='Step'?'SP':group(c);
- const niceNames={'Monkey D. Luffy':'Луффи','Koby':'Коби','Hibari':'Хибари','Prince Grus':'Принц Грус'};
- const niceFactions={'Navy':'Морской дозор','Straw Hat Pirates':'Пираты Соломенной Шляпы','Red-Haired Pirates':'Пираты Красноволосого','Whitebeard Pirates':'Пираты Белоуса','Blackbeard Pirates':'Пираты Чёрной Бороды','Roger Pirates / Ex-Roger Pirates':'Пираты Роджера'};
  function profileHeader(c,p={}){
   const old=c.id===178;
   const rarity=displayGroup(c);
@@ -145,9 +143,9 @@ const OPBRPreview=(()=>{
   const release=c.date?date(c.date):'';
   const faction=old?'Navy':p.faction;
   const bio=old?a.bio:p.bio;
-  const title=old?c.ru:(niceNames[c.name]||p.name||c.ru||c.name);
+  const title=locale.name(c,p.name);
   const portrait=p.art||c.img;
-  return '<section class="fighter-banner'+(!portrait?' fighter-no-art':'')+'" data-element="'+esc((colorKeys[0]||'').toLowerCase())+'" aria-labelledby="fighter-name"><div class="fighter-copy"><p class="eyebrow fighter-version">'+esc(p.version||c.version)+'</p><h1 id="fighter-name">'+esc(title)+'</h1><div class="fighter-tokens">'+tier+types+elements+'</div>'+(bio?'<p class="fighter-bio">'+esc(bio)+'</p>':'')+'<dl class="fighter-facts">'+(release?'<div><dt>Релиз</dt><dd>'+esc(release)+'</dd></div>':'')+(faction?'<div><dt>Фракция</dt><dd>'+esc(faction)+(niceFactions[faction]?' <span>· '+esc(niceFactions[faction])+'</span>':'')+'</dd></div>':'')+'</dl></div>'+(portrait?'<figure class="fighter-stage"><img class="fighter-art" src="'+esc(portrait)+'" alt="'+esc(title)+'" width="800" height="800" fetchpriority="high"></figure>':'')+'</section>';
+  return '<section class="fighter-banner'+(!portrait?' fighter-no-art':'')+'" data-element="'+esc((colorKeys[0]||'').toLowerCase())+'" aria-labelledby="fighter-name"><div class="fighter-copy"><p class="eyebrow fighter-version">'+esc(locale.version(c.version||p.version))+'</p><h1 id="fighter-name">'+esc(title)+'</h1><div class="fighter-tokens">'+tier+types+elements+'</div>'+(bio?'<p class="fighter-bio">'+esc(bio)+'</p>':'')+'<dl class="fighter-facts">'+(release?'<div><dt>Релиз</dt><dd>'+esc(release)+'</dd></div>':'')+(faction?'<div><dt>Фракция</dt><dd>'+esc(locale.label(faction))+'</dd></div>':'')+'</dl></div>'+(portrait?'<figure class="fighter-stage"><img class="fighter-art" src="'+esc(portrait)+'" alt="'+esc(title)+'" width="800" height="800" fetchpriority="high"></figure>':'')+'</section>';
  }
  function profile(){
   const skills=a.skills.map((s,i)=>'<details class="profile-detail skill-detail" id="skill-'+(i+1)+'"><summary><img src="assets/akainu/skill'+(i+1)+'.png" width="55" height="55" alt=""><div><span class="eyebrow">Навык '+(i+1)+'</span><h3>'+esc(s.ru)+'</h3><div class="meta">'+esc(s.name)+'</div></div></summary><div class="detail-body">'+s.description.map(x=>'<p>'+x+'</p>').join('')+'<h4>Характеристики Lv. 5</h4><ul class="stats-grid">'+s.stats.map(x=>'<li>'+x+'</li>').join('')+'</ul><details class="original"><summary>English в оригинале</summary>'+s.english.map(x=>'<p lang="en">'+esc(x)+'</p>').join('')+'</details></div></details>').join('');
@@ -160,9 +158,7 @@ const OPBRPreview=(()=>{
  }
  const findProfile=id=>/^\d+$/.test(id||'')&&db.find(c=>String(c.id)===id);
  const listParas=lines=>lines.map(line=>'<p>'+esc(line)+'</p>').join('');
- const detailTitle=title=>title.replace(/Character Traits|Boost Trait|Trait [12]/g,m=>({
-  'Character Traits':'Трейты персонажа','Boost Trait':'Трейт усиления','Trait 1':'Трейт 1','Trait 2':'Трейт 2'
- })[m]||m);
+ const detailTitle=title=>title.replace(/Snakeman Traits|Bounceman Traits|Defender Traits|Attacker Traits|Character Traits?|Boost Traits?|Trait [12]/gi,m=>({'snakeman traits':'Трейты формы Снейкмен','bounceman traits':'Трейты формы Баунсмен','defender traits':'Трейты защитника','attacker traits':'Трейты атакера','character traits':'Трейты персонажа','character trait':'Трейт персонажа','boost traits':'Трейты усиления','boost trait':'Трейт усиления','trait 1':'Трейт 1','trait 2':'Трейт 2'})[m.toLowerCase()]||m);
  const detailLabel=label=>label.replace(/\bChanged Skill\b/i,'Изменённый навык').replace(/\bSkill\s*(\d+)\b/i,'Навык $1').replace(/^Normal\s+(?=Навык)/i,'Базовая форма · ').replace(/^(Snakeman|Bounceman)\s+(?=Навык)/i,'$1 · ');
  const originals=lines=>lines.length?'<details class="original"><summary>English · Оригинал</summary><div lang="en">'+listParas(lines)+'</div></details>':'';
  const section=(id,title,body)=>'<section class="profile-section" id="'+id+'"><div class="section-head"><h2>'+title+'</h2></div>'+body+'</section>';
@@ -170,7 +166,7 @@ const OPBRPreview=(()=>{
   const c=findProfile(id);
   if(!c)return '<section class="cat-head"><h1>Персонаж не найден</h1><a class="crumb" href="#catalog">К персонажам</a></section>';
   const grade=backGrade(c), category=valid(grade)?grades[grade].name:'';
-  return '<div class="crumbs"><a class="crumb" href="#catalog'+(category?'/'+grade:'')+'">'+(category?'Каталог '+category:'Персонажи')+'</a><span aria-hidden="true"> / </span><span>'+esc(niceNames[c.name]||c.ru||c.name)+'</span></div><div data-fighter-page="'+c.id+'">'+profileHeader(c)+'<p class="profile-state meta" role="status">Загрузка навыков и трейтов…</p></div>';
+  return '<div class="crumbs"><a class="crumb" href="#catalog'+(category?'/'+grade:'')+'">'+(category?'Каталог '+category:'Персонажи')+'</a><span aria-hidden="true"> / </span><span>'+esc(locale.name(c))+'</span></div><div data-fighter-page="'+c.id+'">'+profileHeader(c)+'<p class="profile-state meta" role="status">Загрузка навыков и трейтов…</p></div>';
  }
  function fullProfile(c,p){
   const skills=p.skills.map((sk,i)=>{
@@ -182,7 +178,7 @@ const OPBRPreview=(()=>{
   const traits=p.traits.map(t=>'<details class="profile-detail"><summary><h3>'+esc(detailTitle(t.title))+'</h3></summary><div class="detail-body">'+(t.ru.length?listParas(t.ru)+originals(t.en):'<div lang="en">'+listParas(t.en)+'</div>')+'</div></details>').join('');
   const set=p.medalSet, ids=set.items.map(x=>x.id).filter(Number.isInteger), medalLink=ids.length&&ids.length===set.items.length?'?set='+ids.join(',')+'#medals':'#medals';
   const medals='<div class="box"><h3>'+esc(set.title)+'</h3><div class="profile-medals">'+set.items.map(m=>'<div>'+(m.img?'<img src="'+esc(m.img)+'" width="75" height="75" alt="" loading="lazy">':'')+'<span>'+esc(m.name)+'</span></div>').join('')+'</div><div class="medal-notes">'+listParas(set.notes)+'<a class="btn alt" href="'+medalLink+'">'+(ids.length&&ids.length===set.items.length?'Открыть этот набор':'Открыть конструктор')+'</a></div></div>';
-  const about=(p.tags.length||p.boost||p.stats)?'<div class="box fighter-about">'+(p.stats?'<p>'+esc(p.stats)+'</p>':'')+(p.boost?'<p><b>Усиление:</b> '+esc(p.boost)+'</p>':'')+(p.tags.length?'<ul class="fighter-tags" aria-label="Теги персонажа">'+p.tags.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'')+'</div>':'';
+  const about=(p.tags.length||p.boost||p.stats)?'<div class="box fighter-about">'+(p.stats?'<p>'+esc(p.stats)+'</p>':'')+(p.boost?'<p><b>Усиление:</b> '+esc(locale.label(p.boost))+'</p>':'')+(p.tags.length?'<ul class="fighter-tags" aria-label="Теги персонажа">'+p.tags.map(t=>'<li>'+esc(locale.label(t))+'</li>').join('')+'</ul>':'')+'</div>':'';
   const sections=[['skills','Навыки',skills?'<div class="profile-stack">'+skills+'</div>':''],['traits','Трейты',traits?'<div class="profile-stack">'+traits+'</div>':''],['build','Медали',set.items.length?medals:''],['unit-info','О версии',about],['unit-media','Видео',p.media.map(x=>'<a class="btn alt" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a>').join('')]].filter(x=>x[2]);
   return profileHeader(c,p)+'<nav class="profile-tabs" aria-label="В этом профиле">'+sections.map(([id,title])=>'<button type="button" data-section="'+id+'">'+title+'</button>').join('')+'</nav>'+sections.map(([id,title,body])=>section(id,title,body)).join('')+(c.url?.startsWith('characters/')?'<p class="profile-source"><a class="crumb" href="'+esc(classicProfile(c))+'">Оригинальный гайд →</a></p>':'');
  }
@@ -190,7 +186,7 @@ const OPBRPreview=(()=>{
   const c=findProfile(id), root=document.querySelector('[data-fighter-page]');
   if(!c||!root)return;
   try{
-   const response=await fetch('data/profiles/'+c.id+'.json?v=1');
+   const response=await fetch('data/profiles/'+c.id+'.json?v=2');
    if(!response.ok)throw Error('Профиль не загрузился');
    const payload=await response.json();
    if(payload.medalSet?.items?.length){
@@ -199,7 +195,7 @@ const OPBRPreview=(()=>{
    }
    if(!root.isConnected)return;
    root.innerHTML=fullProfile(c,payload);
-   document.title=root.querySelector('h1').textContent+' · '+(payload.version||c.version)+' · OPBRBase';
+   document.title=root.querySelector('h1').textContent+' · '+locale.version(c.version||payload.version)+' · OPBRBase';
    bootProfile();
   }catch(e){
    const status=root.querySelector('[role=status]');
