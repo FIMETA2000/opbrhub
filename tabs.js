@@ -12,7 +12,7 @@ const LiveTabs=(()=>{
   for(const line of String(body||'').split('\n')){
    const value=line.trim();
    if(/^[•-]\s+/.test(value)){if(!open){html+='<ul>';open=true}html+='<li>'+esc(value.slice(2))+'</li>'}
-   else{if(open){html+='</ul>';open=false}if(value)html+='<p>'+esc(value)+'</p>';}
+   else{if(open){html+='</ul>';open=false}if(value)html+=/^(Что нового|Исправлено|Удалено)$/iu.test(value)?'<h3 class="opbr-update-subtitle">'+esc(value)+'</h3>':'<p>'+esc(value)+'</p>';}
   }
   return html+(open?'</ul>':'');
  }

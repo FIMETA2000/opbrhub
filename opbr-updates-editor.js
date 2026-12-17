@@ -1,5 +1,7 @@
 (() => {
  'use strict';
+ const SUBTITLES=['Что нового','Исправлено','Удалено'];
+ const SYMBOLS=[['•','Белая точка'],['✅','Готово'],['🛠️','Инструменты'],['🐞','Ошибка'],['✨','Новинка'],['🗑️','Удалено'],['⚠️','Важно'],['📌','Закрепить']];
  const cleanBody=v=>Array.isArray(v)?v.filter(x=>typeof x==='string').join('\n'):typeof v==='string'?v:'';
  const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!=null)el.textContent=String(text);return el;};
  const control=(text,click,cls='btn alt')=>{const b=make('button',cls,text);b.type='button';b.addEventListener('click',click);return b;};
@@ -59,7 +61,17 @@
    const form=make('form','opbr-updates-form');
    const title=make('input');title.type='text';title.name='title';title.maxLength=100;title.required=true;title.value=entry?.title||'';
    const date=make('input');date.type='date';date.name='date';date.required=true;date.value=entry?.date||today();
-   const body=make('textarea');body.name='body';body.maxLength=4000;body.required=true;body.rows=7;body.value=entry?.body||'';body.placeholder='Каждый пункт можно начать с новой строки';
+   const content=(entry?.body||'').replace(/\r\n?/g,'\n');
+   const [first,...tail]=content.split('\n');
+   const existing=SUBTITLES.find(s=>s.toLowerCase()===first.trim().toLowerCase());
+   const subtitle=make('select');subtitle.name='subtitle';
+   for(const v of ['',...SUBTITLES]){const opt=make('option','',v||'Без подзаголовка');opt.value=v;subtitle.append(opt);}
+   subtitle.value=entry?(existing||''):'Что нового';
+   const body=make('textarea');body.name='body';body.required=true;body.rows=7;
+   body.value=existing?tail.join('\n').trimStart():content;
+   body.placeholder='Пиши с новой строки. Кнопка • добавляет пункт списка.';
+   const updateLimit=()=>{body.maxLength=4000-(subtitle.value?subtitle.value.length+1:0);body.setCustomValidity('');};
+   subtitle.addEventListener('change',updateLimit);updateLimit();
    const field=(text,input,note)=>{
     const wrap=make('div','opbr-updates-field');const label=make('label','',text);input.id=panel.id+'-'+input.name;label.htmlFor=input.id;wrap.append(label,input);
     if(note){const small=make('small','',note);small.id=input.id+'-hint';input.setAttribute('aria-describedby',small.id);wrap.append(small);}
@@ -67,19 +79,46 @@
    };
    const inputs=make('div','opbr-updates-fields');
    inputs.append(field('Заголовок',title,'До 100 символов.'),field('Дата',date));
-   const text=field('Текст обновления',body,'До 4 000 символов.');
+   const text=field('Текст обновления',body,'Значки вставляются в текст. Нажми •, чтобы начать пункт списка.');
+   const symbols=make('div','opbr-updates-symbols');symbols.setAttribute('role','group');symbols.setAttribute('aria-label','Значки для текста');
+   const set=(value,start,end,position)=>{
+    if(body.value.length-(end-start)+value.length>body.maxLength){body.setCustomValidity('Для значка не осталось места.');body.reportValidity();return;}
+    body.focus({preventScroll:true});
+    body.setRangeText(value,start,end,'end');if(position!==undefined)body.setSelectionRange(position,position);
+    body.dispatchEvent(new Event('input',{bubbles:true}));
+   };
+   for(const [symbol,label] of SYMBOLS){
+    const mark=control(symbol,()=>{
+     const start=body.selectionStart,end=body.selectionEnd;
+     if(symbol!=='•'){set(symbol,start,end);return;}
+     const from=start===0?0:body.value.lastIndexOf('\n',start-1)+1;
+     if(/^•(?:\s|$)/u.test(body.value.slice(from)))return body.focus({preventScroll:true});
+     set('• ',from,from,start+2);
+    },'chip opbr-updates-symbol');
+    mark.title=label;mark.setAttribute('aria-label',label);symbols.append(mark);
+   }
+   text.insertBefore(symbols,body);
+   body.addEventListener('keydown',e=>{
+    if(e.key!=='Enter'||e.shiftKey||e.altKey||e.ctrlKey||e.metaKey||body.selectionStart!==body.selectionEnd)return;
+    const start=body.selectionStart,from=body.value.lastIndexOf('\n',start-1)+1;
+    const remaining=body.value.indexOf('\n',start),lineEnd=remaining<0?body.value.length:remaining;
+    if(start!==lineEnd||!/^•\s/u.test(body.value.slice(from,start)))return;
+    e.preventDefault();
+    if(body.value.slice(from+2,start).trim())set('\n• ',start,start);
+    else set('',from,start,from);
+   });
    const actions=make('div','opbr-updates-actions');
    const save=make('button','btn','Сохранить');save.type='submit';
    const cancel=control('Отмена',()=>close(true));
    actions.append(save,cancel);
    const output=make('p','opbr-updates-live');output.setAttribute('role','status');
    const record={busy:false,trigger};active=record;
-   form.append(inputs,text,actions,output);panel.replaceChildren(heading,form);
+   form.append(inputs,field('Подзаголовок',subtitle),text,actions,output);panel.replaceChildren(heading,form);
    panel.scrollIntoView({block:'nearest'});title.focus({preventScroll:true});
    form.addEventListener('submit',async e=>{
     e.preventDefault();if(record.busy||active!==record||disposed)return;
-    const payload={id:entry?.id||'',title:title.value.trim(),date:date.value,body:body.value.replace(/\r\n?/g,'\n').trim()};
-    const invalid=!payload.title||payload.title.length>100?[title,'Введи заголовок до 100 символов.']:!realDate(payload.date)?[date,'Проверь дату.']:!payload.body||payload.body.length>4000?[body,'Введи текст до 4 000 символов.']:null;
+    const payload={id:entry?.id||'',title:title.value.trim(),date:date.value,body:[subtitle.value,body.value.replace(/\r\n?/g,'\n').trim()].filter(Boolean).join('\n')};
+    const invalid=!payload.title||payload.title.length>100?[title,'Введи заголовок до 100 символов.']:!realDate(payload.date)?[date,'Проверь дату.']:!body.value.trim()||payload.body.length>4000?[body,'Введи текст до 4 000 символов.']:null;
     if(invalid){const [input,message]=invalid;input.setCustomValidity(message);input.reportValidity();return;}
     record.busy=true;save.disabled=true;cancel.disabled=true;output.textContent='Сохраняю…';delete output.dataset.error;
     try{

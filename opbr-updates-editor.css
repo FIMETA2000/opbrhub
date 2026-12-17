@@ -20,3 +20,11 @@
 .opbr-updates-tools :is(input,textarea,select,button):focus-visible,.opbr-updates-edit-slot button:focus-visible{outline:2px solid var(--accent,#85e9ee);outline-offset:2px}
 @media(max-width:700px){.opbr-updates-edit-slot{grid-column:1}}
 @media(max-width:510px){.opbr-updates-fields{grid-template-columns:1fr}.opbr-updates-pick select{max-width:100%}}
+
+.opbr-updates-field select{width:100%;min-height:38px;padding:7px 9px;border:1px solid var(--border);border-radius:5px;color:var(--ink);background:var(--bg)}
+.opbr-updates-field select:focus-visible,.opbr-updates-symbol:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.opbr-updates-symbols{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:3px 0}
+.opbr-updates-symbols .opbr-updates-symbol{display:grid;place-items:center;min-width:34px;min-height:36px;padding:3px 8px;border-radius:5px;font-size:.97rem}
+.opbr-updates-symbols .opbr-updates-symbol:first-child{color:#fff;font-size:1.25rem;line-height:1}
+.opbr-update-subtitle{font-size:1rem;margin:0 0 5px}
+.opbr-update-subtitle:not(:first-child){margin-top:12px}
