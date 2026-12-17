@@ -1,2 +1,1 @@
-// Public Firebase web configuration only. Leave blank until Hosting and rules are verified.
-globalThis.OPBRPlayerConfig = Object.freeze({ accountSite: '', projectId: '', apiKey: '' });
+globalThis.OPBRPlayerConfig = Object.freeze({accountSite: 'https://opbrbase.web.app', projectId: 'opbrbase', apiKey: 'AIzaSyBKjMX5ObHbsrUqvddkC0nC0vnKvGThVL8'});
