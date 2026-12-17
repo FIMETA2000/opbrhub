@@ -126,3 +126,6 @@
  #medal-filters .medal-search{grid-column:1/-1}
  .medal-card-actions{flex-wrap:wrap}
 }
+.filter-header-actions{display:flex;justify-content:flex-end;align-items:center;gap:7px;flex:none}
+.tool-surface.medal-workshop .filter-header-actions .filter-language{min-width:42px;min-height:34px;padding:4px 7px;border-color:var(--gear-line);background:var(--bg);color:var(--gold);font-size:.81rem;font-weight:900;letter-spacing:.04em}
+.tool-surface.medal-workshop .filter-header-actions .filter-language:hover{border-color:var(--gold);color:var(--ink)}

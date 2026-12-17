@@ -27,3 +27,20 @@ for(const item of items){
  colours++;
 }
 console.log('Verified filter groups, '+colours+' color icons, '+events+' preserved event icons');
+const {filterConditionLabel,filterTagLabel,filterLocale,englishEffects,englishGroups}=await import('../medal-filter-language.js');
+const {effectGroups,tagGroups}=await import('../medal-filters.js');
+const {tags}=JSON.parse(fs.readFileSync(new URL('../data/medals.json',import.meta.url)));
+const cyr=/[А-Яа-яЁё]/;
+for(const key of new Set(items.flatMap(m=>[...medalTraits(m.trait).conditions]))){
+ assert(!cyr.test(filterConditionLabel(key,'en',tags)), 'English condition: '+key);
+ assert(cyr.test(filterConditionLabel(key,'ru',tags)), 'Russian condition: '+key);
+}
+for(const [id,t] of Object.entries(tags)){
+ assert.equal(filterTagLabel(id,t.name,'en'),t.name);
+ assert(cyr.test(filterTagLabel(id,t.name,'ru')), 'Russian tag: '+t.name);
+}
+for(const [id] of effectGroups)assert(englishEffects[id]);
+for(const [id] of tagGroups)assert(englishGroups[id]);
+assert.equal(filterLocale.en.apply,'Apply');
+assert.equal(filterLocale.ru.apply,'Применить');
+console.log('English and Russian labels verified for every current condition, tag and effect group');

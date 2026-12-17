@@ -1,6 +1,7 @@
 import {medalData,read} from './preview-db.js';
 import {parseSlots,placeMedal,slotQuery,SLOT_COUNT} from './medal-slots.js?v=1';
-import {blankFilters,conditionLabel,effectGroups,tagGroups,medalTraits,matchMedalFilters} from './medal-filters.js?v=1';
+import {blankFilters,effectGroups,tagGroups,medalTraits,matchMedalFilters} from './medal-filters.js?v=1';
+import {filterLocale,englishEffects,englishGroups,filterJumps,filterConditionLabel,filterTagLabel} from './medal-filter-language.js?v=1';
 
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
@@ -19,11 +20,14 @@ export async function mountMedals(root){
  const icon=(id,lazy=true)=>images[id]?'<img'+(lazy?' loading="lazy"':'')+' decoding="async" draggable="false" src="'+esc(images[id])+'" alt="">':'';
  const tagNames=medal=>medal.tags.map(id=>tags[id]?.name).filter(Boolean);
  const searchable=items.map(m=>[m,normalize([m.name,m.trait,...tagNames(m),...(m.variants||[])].join(' ')),medalTraits(m.trait)]);
- const catalogConditions=[...new Set(searchable.flatMap(([, ,t])=>[...t.conditions]))].sort((a,b)=>conditionLabel(a).localeCompare(conditionLabel(b),'ru'));
+ const catalogConditions=[...new Set(searchable.flatMap(([, ,t])=>[...t.conditions]))].sort((a,b)=>filterConditionLabel(a,'en').localeCompare(filterConditionLabel(b,'en'),'en'));
  const usedEffects=effectGroups;
  const usedTags=Object.entries(tags).filter(([id])=>items.some(m=>m.tags.includes(+id)));
  const isEvent=m=>String(m.id).startsWith('3102');
- let filters=blankFilters(),modalDraft=blankFilters();
+ let filters=blankFilters(),modalDraft=blankFilters(),filterLanguage='en';
+ try{if(localStorage.getItem('opbr.medals.filter-language')==='ru')filterLanguage='ru';}catch{}
+ const words=()=>filterLocale[filterLanguage];
+ const nextLanguage=()=>filterLanguage==='en'?'ru':'en';
  const fav=new Set(restore(keyFor.fav).map(Number).filter(id=>byId.has(id)));
  const owned=new Set(restore(keyFor.owned).map(Number).filter(id=>byId.has(id)));
  let saved=restore(keyFor.saved).map(parse).filter(a=>a.some(Boolean));
@@ -55,21 +59,26 @@ export async function mountMedals(root){
    </div>
    <div id="medal-saved" hidden></div>
   </section>
-  <dialog id="medal-filter-dialog" class="medal-filter-dialog" aria-labelledby="medal-filter-title">
-   <div class="filter-dialog-head"><div><p class="eyebrow">ТОЧНЫЙ ПОДБОР</p><h2 id="medal-filter-title">Фильтры медалей</h2></div><button type="button" data-action="filter-close" aria-label="Закрыть фильтры">×</button></div>
-   <div class="filter-jumps" id="medal-filter-jumps" aria-label="Перейти к группе фильтров"></div>
+  <dialog id="medal-filter-dialog" class="medal-filter-dialog" aria-labelledby="medal-filter-title" lang="${filterLanguage}">
+   <div class="filter-dialog-head"><div><p id="medal-filter-eyebrow" class="eyebrow"></p><h2 id="medal-filter-title"></h2></div><div class="filter-header-actions"><button type="button" data-action="filter-language" class="filter-language"></button><button type="button" data-action="filter-close">×</button></div></div>
+   <div class="filter-jumps" id="medal-filter-jumps"></div>
    <div id="medal-filter-fields" class="filter-fields"></div>
    <div class="filter-dialog-foot"><span id="medal-filter-matches" aria-live="polite"></span><button type="button" data-action="filter-reset">Сбросить</button><button type="button" data-action="filter-apply">Применить</button></div>
   </dialog>`;
  const form=$('#medal-filters');
  const dialog=$('#medal-filter-dialog');
  const counts=f=>f.conditions.length+f.effects.length+f.tags.length+f.types.length+Number(f.favorite)+Number(f.owned);
- const types=[['color','Цветные'],['event','Ивентовые']];
+ const types=()=>['color','event'].map(k=>[k,words()[k]]);
+ const effectsLabels=()=>usedEffects.map(([key,ru])=>[key,filterLanguage==='en'?englishEffects[key]:ru]);
+ const tagLabel=(id,name)=>filterTagLabel(id,name,filterLanguage);
+ const condLabel=key=>filterConditionLabel(key,filterLanguage,tags);
  const groupTitles=Object.fromEntries(tagGroups.map(([id,label])=>[id,label]));
  const groupId=t=>tagGroups.find(([, ,pat])=>pat.test(t.pair))?.[0]||'other';
  const groupedTags=Object.fromEntries(tagGroups.map(([id])=>[id,usedTags.filter(([,t])=>groupId(t)===id).map(([n,t])=>[n,t.name])]));
- const filterNames={conditions:new Map(catalogConditions.map(c=>[c,conditionLabel(c)])),effects:new Map(usedEffects.map(([e,label])=>[e,label])),tags:new Map(usedTags.map(([id,t])=>[id,t.name])),types:new Map(types)};
- const entries=f=>[...['conditions','effects','tags','types'].flatMap(k=>f[k].map(v=>[k,String(v),filterNames[k].get(String(v))||String(v)])),...(f.favorite?[['favorite','true','Избранные']]:[]),...(f.owned?[['owned','true','У меня есть']]:[])];
+ function entries(f){
+  const names={conditions:new Map(catalogConditions.map(c=>[c,condLabel(c)])),effects:new Map(effectsLabels()),tags:new Map(usedTags.map(([id,t])=>[id,tagLabel(id,t.name)])),types:new Map(types())};
+  return [...['conditions','effects','tags','types'].flatMap(k=>f[k].map(v=>[k,String(v),names[k].get(String(v))||String(v)])),...(f.favorite?[['favorite','true',words().favorite]]:[]),...(f.owned?[['owned','true',words().owned]]:[])];
+ }
  function results(f){
   const words=normalize(form.elements.q.value).split(' ').filter(Boolean);
   return searchable.filter(([m,text,t])=>(panel!=='fav'||fav.has(m.id))&&words.every(w=>text.includes(w))&&matchMedalFilters(m,t,f,{type:isEvent(m)?'event':'color',favorite:fav.has(m.id),owned:owned.has(m.id)}));
@@ -77,22 +86,33 @@ export async function mountMedals(root){
  function filterBar(){
   const tally=$('#medal-filter-count'), active=entries(filters);
   tally.hidden=!active.length;tally.textContent=active.length;
-  $('#medal-active-filters').innerHTML=active.map(([key,value,label])=>'<button type="button" class="filter-chip" data-filter-remove="'+key+'" data-value="'+esc(value)+'" aria-label="'+esc('Убрать фильтр: '+label)+'">'+esc(label)+' <span aria-hidden="true">×</span></button>').join('');
+  $('#medal-active-filters').lang=filterLanguage;
+  $('#medal-active-filters').innerHTML=active.map(([key,value,label])=>'<button type="button" class="filter-chip" data-filter-remove="'+key+'" data-value="'+esc(value)+'" aria-label="'+esc(words().remove+': '+label)+'">'+esc(label)+' <span aria-hidden="true">×</span></button>').join('');
  }
  function drawFilterDialog(){
   const section=(id,label,body)=>'<section id="medal-filter-'+id+'" class="filter-group"><h3>'+label+'</h3>'+body+'</section>';
   const checkbox=(key,value,label)=>'<label class="filter-check"><input type="checkbox" name="'+key+'" value="'+esc(value)+'" '+(Array.isArray(modalDraft[key])?modalDraft[key].map(String).includes(String(value))?'checked':'':modalDraft[key]?'checked':'')+'><span>'+esc(label)+'</span></label>';
   const list=(key,values)=>'<div class="filter-checks">'+values.map(([value,label])=>checkbox(key,value,label)).join('')+'</div>';
-  $('#medal-filter-fields').innerHTML=section('conditions','Условие активации',list('conditions',catalogConditions.map(c=>[c,conditionLabel(c)])))+
-    section('effects','Тип эффекта',list('effects',usedEffects.map(([key,label])=>[key,label])))+
-    section('tags','Теги медалей',tagGroups.filter(([id])=>groupedTags[id].length).map(([id])=>'<div class="filter-tag-group" id="medal-filter-tag-'+id+'"><h4>'+groupTitles[id]+'</h4>'+list('tags',groupedTags[id])+'</div>').join(''))+
-    section('types','Тип медали и коллекция',list('types',types)+'<div class="filter-checks">'+checkbox('favorite','true','Избранные')+checkbox('owned','true','У меня есть')+'</div>');
-  $('#medal-filter-jumps').innerHTML=[['conditions','Условия'],['effects','Эффекты'],['tag-skill1','Навык 1'],['tag-skill2','Навык 2'],['tag-capture','Захват'],['tag-dodge','Уклонение'],['tag-damage-up-less','Урон ↑'],['tag-damage-down-less','Урон ↓'],['types','Тип и коллекция']].map(([id,label])=>'<button type="button" data-filter-jump="'+id+'">'+label+'</button>').join('');
+  const l=words(),en=filterLanguage==='en';
+  dialog.lang=filterLanguage;
+  $('#medal-filter-eyebrow').textContent=l.eyebrow;
+  $('#medal-filter-title').textContent=l.heading;
+  $('[data-action="filter-close"]').setAttribute('aria-label',l.close);
+  $('[data-action="filter-reset"]').textContent=l.reset;
+  const toggle=$('[data-action="filter-language"]');
+  toggle.textContent=nextLanguage().toUpperCase();toggle.setAttribute('aria-label',l.language);
+  toggle.setAttribute('title',l.language);
+  $('#medal-filter-jumps').setAttribute('aria-label',l.jump);
+  $('#medal-filter-fields').innerHTML=section('conditions',l.conditions,list('conditions',catalogConditions.map(c=>[c,condLabel(c)])))+
+    section('effects',l.effects,list('effects',effectsLabels()))+
+    section('tags',l.tags,tagGroups.filter(([id])=>groupedTags[id].length).map(([id])=>'<div class="filter-tag-group" id="medal-filter-tag-'+id+'"><h4>'+(en?englishGroups[id]:groupTitles[id])+'</h4>'+list('tags',groupedTags[id].map(([key,name])=>[key,tagLabel(key,name)]))+'</div>').join(''))+
+    section('types',l.types,list('types',types())+'<div class="filter-checks">'+checkbox('favorite','true',l.favorite)+checkbox('owned','true',l.owned)+'</div>');
+  $('#medal-filter-jumps').innerHTML=filterJumps.map(([id,english,russian])=>'<button type="button" data-filter-jump="'+id+'">'+(en?english:russian)+'</button>').join('');
   showFilterCount();
  }
  function showFilterCount(){
-  $('#medal-filter-matches').textContent='Найдено: '+results(modalDraft).length;
-  $('[data-action="filter-apply"]').textContent=counts(modalDraft)?'Применить · '+counts(modalDraft):'Применить';
+  $('#medal-filter-matches').textContent=words().matches+': '+results(modalDraft).length;
+  $('[data-action="filter-apply"]').textContent=words().apply+(counts(modalDraft)?' · '+counts(modalDraft):'');
  }
  dialog.addEventListener('change',e=>{
   const {name,value,checked}=e.target;if(!Object.hasOwn(modalDraft,name))return;
@@ -196,6 +216,12 @@ export async function mountMedals(root){
    const button=$('[data-owned="'+id+'"]');if(button)button.focus({preventScroll:true});else $('#medal-filter-toggle').focus({preventScroll:true});return;
   }
   if(d.action==='filters'){modalDraft=structuredClone(filters);drawFilterDialog();dialog.showModal();$('#medal-filter-fields').scrollTop=0;return;}
+  if(d.action==='filter-language'){
+   const fields=$('#medal-filter-fields'),scroll=fields.scrollTop;
+   filterLanguage=nextLanguage();
+   try{localStorage.setItem('opbr.medals.filter-language',filterLanguage);}catch{}
+   drawFilterDialog();fields.scrollTop=scroll;filterBar();b.focus({preventScroll:true});return;
+  }
   if(d.action==='filter-close'){dialog.close();return;}
   if(d.action==='filter-reset'){modalDraft=blankFilters();drawFilterDialog();return;}
   if(d.action==='filter-apply'){filters=structuredClone(modalDraft);visible=30;dialog.close();cards();return;}
