@@ -20,5 +20,7 @@ assert.deepEqual(Array.from(k.map(c=>d.details[c.id].skills.map(s=>s.id))),[[185
 const gate=vm.runInContext('OPBRPreview.catalog()',ctx);
 assert.equal((gate.match(/class="grade-card /g)||[]).length,4);
 assert.match(gate,/#catalog\/Extra/);
+for(const key of ['EX','BF','SP','Low','Extra']){const section=vm.runInContext('OPBRPreview.catalog('+JSON.stringify(key)+')',ctx);assert.match(section,/real-filters/);assert.doesNotMatch(section,/Расширенный поиск|Избранное|Сравнение|data-save=/iu);}
+assert.doesNotMatch(gate,/Расширенный поиск|Избранное|Сравнение|data-save=/iu);
 assert.match(vm.runInContext("OPBRPreview.catalog('Extra')",ctx),/real-filters/);
 console.log('Gunko art/skills and 5 Kumacy elements verified; four main category cards preserved.');

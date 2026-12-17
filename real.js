@@ -70,8 +70,6 @@ const OPBRPreview=(()=>{
    watchGrade={ro,mo};
   }
  }
- const saved=(key)=>{try{return new Set(JSON.parse(localStorage.getItem('opbr.'+key)||'[]').map(Number))}catch{return new Set()}};
- const catalogueTools=(key='')=>'<div class="catalog-tools"><a class="btn alt" href="catalog.html'+(key&&key!=='Extra'?'?group='+(key==='SP'?'Step':key):'')+'">Расширенный поиск</a><a class="btn alt" href="catalog.html?fav=1">★ Избранное</a><a class="btn alt compare-link" href="catalog.html?mode=compare">Сравнение ('+saved('compare').size+')</a></div>';
  function classicProfile(c){
   if(!c.url||c.url.startsWith('#'))return 'characters/ex/akainu-fleet-admiral.html?classic=1';
   const u=new URL(c.url,location.href);u.searchParams.set('classic','1');return u.href;
@@ -81,21 +79,19 @@ const OPBRPreview=(()=>{
    const img=g.art||db.find(c=>c.id===g.image)?.img;
    const card='<a class="grade-card grade-'+k+'" href="#catalog/'+k+'"><div class="grade-art">'+(img?'<img src="'+esc(img)+'" alt="" decoding="async">':'')+'</div><div class="grade-copy"><span class="eyebrow">'+esc(g.sub)+'</span><h2>'+esc(g.name)+'</h2><p>'+esc(g.note)+'</p><span class="grade-count">'+plural(db.filter(c=>inGrade(c,k)).length)+'</span></div>'+gradeEffect(k)+'</a>';
    return k==='EX'?'<div class="grade-ex-wrap">'+card+exLightning()+'</div>':card;
-  }).join('')+'</div><p><a class="crumb" href="#catalog/Extra">Другие версии · '+plural(db.filter(c=>inGrade(c,'Extra')).length)+'</a></p>'+catalogueTools();
+  }).join('')+'</div><p><a class="crumb" href="#catalog/Extra">Другие версии · '+plural(db.filter(c=>inGrade(c,'Extra')).length)+'</a></p>';
  }
  const rowsPerPage=24;
  const opts=(values,current)=>Object.entries(values).map(([key,label])=>'<option value="'+esc(key)+'"'+(current===key?' selected':'')+'>'+esc(label)+'</option>').join('');
- function tile(c,actions=false){
+ function tile(c){
   const role=bits(c.role,roles),color=bits(c.color,colors);
-  const toggles=actions?'<div class="unit-actions">'+[['fav','☆ В избранное','★ В избранном'],['compare','+ Сравнить','✓ Сравнивается']].map(([key,off,on])=>'<button type="button" data-save="'+key+'" data-id="'+c.id+'" aria-pressed="'+saved(key).has(c.id)+'">'+(saved(key).has(c.id)?on:off)+'</button>').join('')+'</div>':'';
-  return '<article class="real-unit"><a href="'+profileLink(c.id)+'"'+' class="real-unit-link"><div class="unit-art">'+(c.img?'<img alt="" src="'+esc(c.img)+'" loading="lazy" width="180" height="156" decoding="async">':'<span class="unit-no-art">'+esc(c.name.slice(0,2).toUpperCase())+'</span>')+'<span class="badge rarity-'+group(c)+'">'+esc(displayGroup(c))+'</span></div><div class="unit-copy"><h3>'+esc(locale.name(c))+'</h3><div class="meta">'+esc(locale.version(c.version))+'</div><div class="unit-meta"><span>'+esc(role)+'</span><span>'+esc(color)+'</span></div><div class="unit-date meta">'+esc(date(c.date))+'</div></div></a>'+toggles+'</article>';
+  return '<article class="real-unit"><a href="'+profileLink(c.id)+'"'+' class="real-unit-link"><div class="unit-art">'+(c.img?'<img alt="" src="'+esc(c.img)+'" loading="lazy" width="180" height="156" decoding="async">':'<span class="unit-no-art">'+esc(c.name.slice(0,2).toUpperCase())+'</span>')+'<span class="badge rarity-'+group(c)+'">'+esc(displayGroup(c))+'</span></div><div class="unit-copy"><h3>'+esc(locale.name(c))+'</h3><div class="meta">'+esc(locale.version(c.version))+'</div><div class="unit-meta"><span>'+esc(role)+'</span><span>'+esc(color)+'</span></div><div class="unit-date meta">'+esc(date(c.date))+'</div></div></a></article>';
  }
  function catalog(key){
   if(!valid(key))return gate();
   const g=grades[key],state=states[key];
   return '<div class="crumbs"><a class="crumb" href="#catalog">Все категории</a><span> / '+esc(g.name)+'</span></div><section class="cat-head roster-heading"><p class="eyebrow">'+esc(g.sub)+'</p><h1>Персонажи '+esc(g.name)+'</h1><p class="sub">Поиск и фильтры внутри категории.</p></section>'
    +'<form id="real-filters" role="search" class="real-filters"><label class="search-line"><span>Поиск персонажа</span><input name="q" type="search" placeholder="Например, Акаину, Shanks или Gear 5" value="'+esc(state.q)+'" autocomplete="off"></label><div class="filter-grid"><label>Роль<select name="role"><option value="">Все</option>'+opts(roles,state.role)+'</select></label><label>Цвет<select name="color"><option value="">Все</option>'+opts(colors,state.color)+'</select></label><label>Год релиза<select name="year"><option value="">Все</option>'+opts(Object.fromEntries(years.map(y=>[y,y])),state.year)+'</select></label><label>Сортировка<select name="order">'+opts({new:'Сначала новые',old:'Сначала старые',name:'По имени'},state.order)+'</select></label></div></form>'
-   +catalogueTools(key)
    +'<div id="opbr-results-top" class="section-head"><h2 id="real-count" aria-live="polite"></h2><button type="button" class="chip" id="real-reset" hidden>Сбросить фильтры</button></div><p class="meta catalog-note">Открой карточку, чтобы посмотреть навыки, трейты и набор медалей.</p><div id="real-results" class="real-grid"></div><nav aria-label="Страницы каталога" id="real-pages" class="real-pages"></nav>';
  }
  function bootCatalog(key){
@@ -105,28 +101,18 @@ const OPBRPreview=(()=>{
   function draw(){
    const q=simplify(state.q.trim()).split(/\s+/).filter(Boolean);
    const list=searchable.filter(([c,s])=>q.every(w=>s.includes(w))&&inGrade(c,key)&&(!state.role||c.role.split('-').includes(state.role))&&(!state.color||c.color.split('-').includes(state.color))&&(!state.year||c.date.startsWith(state.year))).map(x=>x[0]);
-   list.sort((x,y)=>state.order==='name'?(x.ru||x.name).localeCompare(y.ru||y.name,'ru')||x.id-y.id:!x.date&&y.date?1:x.date&&!y.date?-1:((x.date.localeCompare(y.date)||x.id-y.id)*(state.order==='old'?1:-1)));
+   list.sort((x,y)=>state.order==='name'?locale.name(x).localeCompare(locale.name(y),'ru')||x.id-y.id:!x.date&&y.date?1:x.date&&!y.date?-1:((x.date.localeCompare(y.date)||x.id-y.id)*(state.order==='old'?1:-1)));
    const n=Math.max(1,Math.ceil(list.length/rowsPerPage));
    state.page=Math.max(1,Math.min(n,state.page));
    count.textContent='Найдено: '+list.length;
    reset.hidden=!(state.q||state.role||state.color||state.year||state.order!=='new');
-   output.innerHTML=list.length?list.slice((state.page-1)*rowsPerPage,state.page*rowsPerPage).map(c=>tile(c,true)).join(''):'<p class="no-results">Нет совпадений. Попробуй убрать фильтр или сократить запрос.</p>';
+   output.innerHTML=list.length?list.slice((state.page-1)*rowsPerPage,state.page*rowsPerPage).map(c=>tile(c)).join(''):'<p class="no-results">Нет совпадений. Попробуй убрать фильтр или сократить запрос.</p>';
    nav.innerHTML=n>1?'<button type="button" class="chip" data-page="'+(state.page-1)+'" '+(state.page===1?'disabled':'')+'>Назад</button><span aria-live="polite">Страница '+state.page+' из '+n+'</span><button type="button" class="chip" data-page="'+(state.page+1)+'" '+(state.page===n?'disabled':'')+'>Дальше</button>':'';
   }
   function onInput(){Object.assign(state,Object.fromEntries(new FormData(form)),{page:1});draw();}
   form.addEventListener('input',onInput);
   form.addEventListener('submit',e=>{e.preventDefault();onInput()});
   reset.onclick=()=>{for(const name of ['q','role','color','year','order'])form.elements[name].value=name==='order'?'new':'';onInput();form.elements.q.focus();};
-  output.addEventListener('click',e=>{
-   const b=e.target.closest('[data-save]');if(!b)return;
-   const key=b.dataset.save,id=+b.dataset.id,set=saved(key),on=!set.has(id);
-   if(on)set.add(id);else set.delete(id);
-   try{localStorage.setItem('opbr.'+key,JSON.stringify([...set]));}catch(e){return;}
-   b.setAttribute('aria-pressed',String(on));
-   b.textContent=key==='fav'?(on?'★ В избранном':'☆ В избранное'):(on?'✓ Сравнивается':'+ Сравнить');
-   const n=document.querySelector('.compare-link');
-   if(n&&key==='compare')n.textContent='Сравнение ('+set.size+')';
-  });
   nav.onclick=e=>{const b=e.target.closest('[data-page]');if(!b)return;state.page=Number(b.dataset.page);draw();count.scrollIntoView({block:'start'});};
   draw();
  }

@@ -1,32 +1,11 @@
 <!doctype html>
-<html lang="ru" data-theme="ocean" data-style="arcade">
+<html lang="ru">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="images/opbrbase-logo.png"><title>Каталог персонажей · OPBRBase</title>
-<link rel="stylesheet" href="style.css?release=1"><link rel="stylesheet" href="catalog.css">
-<link rel="stylesheet" href="rank.css"><link rel="stylesheet" href="catalog-redesign.css?release=1"><header><nav><a class="brand" href="index.html"><img src="assets/opbr-flag.svg" alt="">OPBR<b>Base</b></a><a href="characters.html">Персонажи</a><a href="catalog.html">Все версии</a><a href="?group=EX">EX</a><a href="?group=BF">BF</a><a href="?group=Step">SP</a><a href="?group=Low">2–3★</a><a href="?fav=1">★ Избранное</a><a href="medals.html">Медали</a><a href="tier.html">Тир-лист</a><a id="compare" href="?mode=compare">Сравнение</a></nav></header>
-<main>
-<section id="filters"><p class="catalog-eyebrow">Расширенный каталог OPBRBase</p>
-<h1>Хронология <b>релизов</b></h1>
-<div id="years"></div>
-<div id="quick"><button data-color="">Все</button><button data-color="Red">Красный</button><button data-color="Green">Зелёный</button><button data-color="Blue">Синий</button><button data-color="Light">Светлый</button><button data-color="Dark">Тёмный</button><button id="fold">Скрыть фильтры</button></div>
-<style>#quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}#quick button{font-size:14px;padding:7px 12px}#quick [data-color]:not([data-color=""])::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--dot);margin-right:7px}#fold{margin-left:auto}[data-color=Red]{--dot:#ff6262}[data-color=Blue]{--dot:#60afff}[data-color=Green]{--dot:#56d398}[data-color=Light]{--dot:white}[data-color=Dark]{--dot:#b096f6}form[hidden]{display:none}</style>
-<form>
-<input type="search" name="q" placeholder="Имя, версия или тег" aria-label="Поиск">
-<select name="group" aria-label="Категория"><option value="">Все категории</option><option value="EX">EX</option><option value="BF">BF + Limited BF</option><option value="Step">SP · Step-Up</option><option value="Low">2–3 ★</option><option value="Free">Бесплатные</option><option>Cola</option></select>
-<select name="role" aria-label="Класс"><option value="">Все классы</option><option>Runner</option><option>Defender</option><option>Attacker</option></select>
-<select name="color" aria-label="Цвет"><option value="">Все цвета</option><option value="Red">Красный</option><option value="Green">Зелёный</option><option value="Blue">Синий</option><option value="Light">Светлый</option><option value="Dark">Тёмный</option></select>
-<select name="month" aria-label="Месяц"><option value="">Все месяцы</option></select>
-<select name="tag" aria-label="Тег"><option value="">Все теги</option></select>
-<select name="mechanic" aria-label="Механика персонажа"><option value="">Все механики</option></select>
-<select name="order" aria-label="Сортировка"><option value="">Сначала новые</option><option value="asc">Сначала старые</option></select>
-<a href="catalog.html">Сбросить</a>
-</form>
-</section>
-<h2 id="total" aria-live="polite">Загрузка…</h2>
-<div id="results"></div>
-
-</main>
-<script>try{const theme=localStorage.getItem('opbr.theme.palette'),layout=localStorage.getItem('opbr.theme.layout');if(['ocean','violet','red'].includes(theme))document.documentElement.dataset.theme=theme;if(['arcade','clean'].includes(layout))document.documentElement.dataset.style=layout}catch{}</script>
-<script type="module" src="catalog.js?v=locale2"></script>
-</html>
+<title>Персонажи · OPBRBase</title>
+<link rel="stylesheet" href="style.css?release=1">
+<script src="opbr-route.js?v=3" data-route="catalog-legacy" data-base="" defer></script>
+</head><body><main><h1>Персонажи OPBRBase</h1>
+<p><a href="index.html#catalog">Открыть каталог персонажей</a></p>
+</main></body></html>
