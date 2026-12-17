@@ -1,7 +1,7 @@
 (() => {
  const node=document.currentScript;
  const route=node.dataset.route;
- if((new URLSearchParams(location.search).has('classic')||location.hash)&&route!=='catalog-legacy')return;
+ if((new URLSearchParams(location.search).has('classic')||location.hash)&&!['catalog-legacy','updates'].includes(route))return;
  const dest=new URL(node.dataset.base+'index.html',location.href);
  const source=new URLSearchParams(location.search);
  if(route==='profile-query'||(route==='catalog-legacy'&&source.has('id'))){

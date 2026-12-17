@@ -18,6 +18,7 @@ function redirect(path,route,base=''){
  return dest;
 }
 const base='https://fimeta2000.github.io/opbrhub/index.html';
+assert.equal(redirect('news.html?classic=1','updates'),base+'#updates');
 assert.equal(redirect('catalog.html?fav=1','catalog-legacy'),base+'#catalog');
 assert.equal(redirect('catalog.html?mode=compare','catalog-legacy'),base+'#catalog');
 assert.equal(redirect('catalog.html?group=Step','catalog-legacy'),base+'#catalog/SP');

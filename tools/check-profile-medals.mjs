@@ -21,5 +21,7 @@ for(const id of [365,364,95]){
  if(id===365||id===364)assert.match(root.innerHTML,/\?set=310100201,310100136,310100093#medals/);
  if(id===364)assert.match(root.innerHTML,/<h1[^>]*>Юпитер<\/h1>/u);
 }
-assert.doesNotMatch(read('real.js'),/О версии/u);
+assert.doesNotMatch(read('real.js'),/О версии|classicProfile|Оригинальный гайд|Открыть исходный профиль/u);
+assert.doesNotMatch(read('tabs.js'),/news-archive|Архив новостей|classic=1/u);
+assert(JSON.parse(read('data/news.json')).some(row=>row.date==='2026-12-17'));
 console.log('Gunko medal links, Jupiter rename and no About Version tab verified.');

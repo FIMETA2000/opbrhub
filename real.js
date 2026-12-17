@@ -70,10 +70,6 @@ const OPBRPreview=(()=>{
    watchGrade={ro,mo};
   }
  }
- function classicProfile(c){
-  if(!c.url||c.url.startsWith('#'))return 'characters/ex/akainu-fleet-admiral.html?classic=1';
-  const u=new URL(c.url,location.href);u.searchParams.set('classic','1');return u.href;
- }
  function gate(){
   return '<section class="cat-head roster-heading"><p class="eyebrow">КАТАЛОГ OPBRBASE</p><h1>Персонажи</h1><p class="sub">Выбери редкость. Внутри каждой категории есть поиск и фильтры.</p></section><div class="grade-grid">'+Object.entries(grades).map(([k,g])=>{
    const img=g.art||db.find(c=>c.id===g.image)?.img;
@@ -171,8 +167,8 @@ const OPBRPreview=(()=>{
   const traits=p.traits.map(t=>'<details class="profile-detail"><summary><h3>'+esc(detailTitle(t.title))+'</h3></summary><div class="detail-body">'+(t.ru.length?listParas(t.ru)+originals(t.en):'<div lang="en">'+listParas(t.en)+'</div>')+'</div></details>').join('');
   const set=p.medalSet, ids=set.items.map(x=>x.id).filter(Number.isInteger), medalLink=ids.length&&ids.length===set.items.length?'?set='+ids.join(',')+'#medals':'#medals';
   const medals='<div class="box"><h3>'+esc(set.title)+'</h3><div class="profile-medals">'+set.items.map(m=>'<div>'+(m.img?'<img src="'+esc(m.img)+'" width="75" height="75" alt="" loading="lazy">':'')+'<span>'+esc(m.name)+'</span></div>').join('')+'</div><div class="medal-notes">'+listParas(set.notes)+'<a class="btn alt" href="'+medalLink+'">'+(ids.length&&ids.length===set.items.length?'Открыть этот набор':'Открыть конструктор')+'</a></div></div>';
-  const sections=[['skills','Навыки',skills?'<div class="profile-stack">'+skills+'</div>':''],['traits','Трейты',traits?'<div class="profile-stack">'+traits+'</div>':''],['build','Медали',set.items.length?medals:''],['unit-media','Видео',p.media.map(x=>'<a class="btn alt" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a>').join('')]].filter(x=>x[2]);
-  return profileHeader(c,p)+'<nav class="profile-tabs" aria-label="В этом профиле">'+sections.map(([id,title])=>'<button type="button" data-section="'+id+'">'+title+'</button>').join('')+'</nav>'+sections.map(([id,title,body])=>section(id,title,body)).join('')+(c.url?.startsWith('characters/')?'<p class="profile-source"><a class="crumb" href="'+esc(classicProfile(c))+'">Оригинальный гайд →</a></p>':'');
+  const sections=[['skills','Навыки',skills?'<div class="profile-stack">'+skills+'</div>':''],['traits','Трейты',traits?'<div class="profile-stack">'+traits+'</div>':''],['build','Медали',set.items.length?medals:''],['unit-media','Видео',p.media.filter(x=>{try{const u=new URL(x.url);return u.protocol==='https:'&&u.hostname!=='fimeta2000.github.io';}catch{return false;}}).map(x=>'<a class="btn alt" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a>').join('')]].filter(x=>x[2]);
+  return profileHeader(c,p)+'<nav class="profile-tabs" aria-label="В этом профиле">'+sections.map(([id,title])=>'<button type="button" data-section="'+id+'">'+title+'</button>').join('')+'</nav>'+sections.map(([id,title,body])=>section(id,title,body)).join('');
  }
  async function mountProfile(id){
   const c=findProfile(id), root=document.querySelector('[data-fighter-page]');
@@ -191,7 +187,10 @@ const OPBRPreview=(()=>{
    bootProfile();
   }catch(e){
    const status=root.querySelector('[role=status]');
-   if(root.isConnected&&status)status.innerHTML='Не удалось загрузить детали. <a class="crumb" href="'+esc(classicProfile(c))+'">Открыть исходный профиль</a>';
+   if(root.isConnected&&status){
+    status.innerHTML='Не удалось загрузить детали. <button type="button" class="chip">Повторить загрузку</button>';
+    status.querySelector('button').onclick=e=>{e.currentTarget.disabled=true;mountProfile(id);};
+   }
    console.error(e);
   }
  }
@@ -238,7 +237,6 @@ const OPBRPreview=(()=>{
   if(window.OPBRExperience){window.OPBRExperience.profile();return;}
   document.querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.section).scrollIntoView({block:'start'}));
  }
- const altLink=id=>db.find(c=>c.id===id)?.url||'#catalog';
  const featured=()=>[178,296,310].map(id=>db.find(c=>c.id===id)).filter(Boolean).map(c=>tile(c)).join("");
- return {catalog,bootCatalog,profile,bootProfile,profileView,mountProfile,altLink,featured};
+ return {catalog,bootCatalog,profile,bootProfile,profileView,mountProfile,featured};
 })();
