@@ -39,22 +39,11 @@
     const close = btn('×', 'opbr-community-close');
     close.setAttribute('aria-label', 'Закрыть сообщество');
     head.append(headText, close);
-    const tabs = element('div', 'opbr-community-tabs'); tabs.setAttribute('role', 'tablist');
-    tabs.setAttribute('aria-label', 'Разделы сообщества');
-    const chatTab = btn('Чат', 'opbr-community-tab');
-    const feedbackTab = btn('Пожелания и отзывы', 'opbr-community-tab');
     const chatPanel = element('section', 'opbr-community-panel');
     const feedbackPanel = element('section', 'opbr-community-panel');
-    const pairs = { chat: [chatTab, chatPanel], feedback: [feedbackTab, feedbackPanel] };
-    for (const [key, [tab, panel]] of Object.entries(pairs)) {
-      tab.id = 'opbr-community-tab-' + key;
-      panel.id = 'opbr-community-panel-' + key;
-      tab.setAttribute('role', 'tab');
-      tab.setAttribute('aria-controls', panel.id);
-      panel.setAttribute('role', 'tabpanel');
-      panel.setAttribute('aria-labelledby', tab.id);
-      tabs.append(tab);
-    }
+    chatPanel.id='opbr-community-panel-chat';
+    feedbackPanel.id='opbr-community-panel-feedback';
+    for(const panel of [chatPanel,feedbackPanel])panel.setAttribute('aria-labelledby',heading.id);
     const chatSub = element('p', 'opbr-community-copy', 'Общий чат для игроков OPBRBase.');
     const chatState = element('p', 'opbr-community-state');
     chatState.setAttribute('role', 'status');
@@ -100,7 +89,7 @@
     const chat = makeForm(true), feedback = makeForm(false);
     chatPanel.append(chatSub, chatState, messages, chat.guest, chat.form, chat.status);
     feedbackPanel.append(feedSub, feedback.guest, feedback.form, feedback.status);
-    dialog.append(head, tabs, chatPanel, feedbackPanel);
+    dialog.append(head, chatPanel, feedbackPanel);
     document.body.append(dock, dialog);
     let current = 'chat', trigger = null, api = null, unsubscribeChat = null, unsubscribePresence = null;
     let listenToken = 0, authToken = 0, chatListening = false, chatPopulated = false;
@@ -219,12 +208,9 @@
       if (key !== current && current === 'chat') stopChat();
       current = key;
       dialog.dataset.communityView = key;
-      for (const [candidate, [tab, panel]] of Object.entries(pairs)) {
-        const active = candidate === key;
-        tab.setAttribute('aria-selected', String(active));
-        tab.tabIndex = active ? 0 : -1;
-        panel.hidden = !active;
-      }
+      chatPanel.hidden = key !== 'chat';
+      feedbackPanel.hidden = key !== 'feedback';
+      heading.textContent = key === 'feedback' ? 'Пожелания и отзывы' : 'Чат';
       if (dialog.open) {
         chatButton.setAttribute('aria-expanded', String(key === 'chat'));
         feedbackButton.setAttribute('aria-expanded', String(key === 'feedback'));
@@ -273,19 +259,11 @@
       chatButton.setAttribute('aria-expanded', String(key === 'chat'));
       feedbackButton.setAttribute('aria-expanded', String(key === 'feedback'));
       refreshApi();
-      pairs[key][0].focus();
+      close.focus();
     }
     chatButton.addEventListener('click', () => open('chat', chatButton));
     feedbackButton.addEventListener('click', () => open('feedback', feedbackButton));
-    for (const [key, [tab]] of Object.entries(pairs)) {
-      tab.addEventListener('click', () => select(key));
-      tab.addEventListener('keydown', event => {
-        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-        event.preventDefault();
-        const next = event.key === 'Home' ? 'chat' : event.key === 'End' ? 'feedback' : key === 'chat' ? 'feedback' : 'chat';
-        select(next); pairs[next][0].focus();
-      });
-    }
+    window.OPBRCommunityOpen = () => chatButton.click();
     function afterClose() {
       stopChat();
       chatButton.setAttribute('aria-expanded', 'false');

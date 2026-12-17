@@ -7,7 +7,7 @@
   return medals??=Promise.all([get('data/medals.json',{items:[]}),get('data/medal-colors.json',{}),get('data/medal-images.json',{})]).then(([m,colors,images])=>new Map(m.items.map(x=>[Number(x.id),{name:x.name,img:colors[x.id]||images[x.id]||''}])));
  }
  async function load(id){
-  const data=await (guide??=get('data/kamigame-guides.json?v=2',{}));
+  const data=await (guide??=get('data/character-guides.json?v=1',{}));
   const entry=data[id];
   if(!entry)return {};
   return entry.sets?.length ? {...entry,medals:await getMedals()} : entry;
@@ -20,7 +20,7 @@
   if(Number.isFinite(extra.initialCooldown))values.push(['Стартовая перезарядка: '+extra.initialCooldown+' сек.','Initial cooldown: '+extra.initialCooldown+' s']);
   if(!hasCD&&Number.isFinite(extra.changedCooldown))values.push(['После смены формы: '+extra.changedCooldown+' сек.','After transforming: '+extra.changedCooldown+' s']);
   if(!hasCD&&extra.noIndependentCooldown)values.push(['Продолжение без своей перезарядки','Follow-up skill without a separate cooldown']);
-  if(!hasPower&&Array.isArray(extra.powerStages))for(const s of extra.powerStages){
+  if((!hasPower||extra.showPowerStages)&&Array.isArray(extra.powerStages))for(const s of extra.powerStages){
    if(!Number.isFinite(s.power))continue;
    const prefix=/^\d+(?:[–-]\d+)?$/.test(String(s.stage));
    values.push([(prefix?'Этап '+s.stage+' · ':'')+'сила навыка: '+s.power+(s.ru?' '+s.ru:''),(prefix?'Stage '+s.stage+' · ':'')+'skill power: '+s.power+(s.en?' '+s.en:'')]);
@@ -34,12 +34,22 @@
    const stage=/^\d+(?:[–-]\d+)?$/.test(String(s.stage));
    values.push([(stage?'Этап '+s.stage+' · ':'')+'фиксированный урон: '+s.percent+(s.basis==='enemyCurrentHp'?'% от текущего HP цели':'% от макс. HP цели')+(s.ru?' '+s.ru:'')+(s.maxHits?' (до '+s.maxHits+' попаданий)':''),(stage?'Stage '+s.stage+' · ':'')+'fixed damage: '+s.percent+(s.basis==='enemyCurrentHp'?'% of target current HP':'% of target max HP')+(s.en?' '+s.en:'')+(s.maxHits?' (up to '+s.maxHits+' hits)':'')]);
   }
+  if(Array.isArray(extra.absoluteDamageStages))for(const s of extra.absoluteDamageStages){
+   if(!Number.isFinite(s.amount))continue;
+   const stage=/^\d+(?:[–-]\d+)?$/.test(String(s.stage));
+   values.push([(stage?'Этап '+s.stage+' · ':'')+'Фиксированный урон: '+s.amount+(s.ru?' '+s.ru:'')+(s.maxHits?' (до '+s.maxHits+' попаданий)':''),(stage?'Stage '+s.stage+' · ':'')+'Fixed damage: '+s.amount+(s.en?' '+s.en:'')+(s.maxHits?' (up to '+s.maxHits+' hits)':'')]);
+  }
+  if(extra.nonDamage)values.push(['Прямой урон: навык не наносит','Direct damage: none']);
+  else if(extra.damageUnspecified&&!hasPower&&!extra.powerStages?.length&&!extra.fixedDamageStages?.length&&!extra.absoluteDamageStages?.length)
+   values.push(['Урон: точное число не подтверждено','Damage: exact value not confirmed']);
   return values;
  }
  function builds(entry){
   const sets=(entry.sets||[]).filter(s=>s.ids.length>=2&&s.ids.length<=3&&s.ids.every(id=>entry.medals?.has(id)));
-  if(!sets.length)return '';
-  return '<div class="kamigame-builds"><h3>Дополнительные комплекты</h3>'+(entry.medalVariant?'<p class="meta">'+'Этот комплект можно примерить и на другие цвета Кумаси.'+'</p>':'')+'<div class="kamigame-build-grid">'+sets.map(s=>'<article class="box"><h4>'+esc(s.title)+'</h4><div class="profile-medals">'+s.ids.map(id=>{const m=entry.medals.get(id);return '<div>'+(m.img?'<img alt="" width="65" height="65" loading="lazy" src="'+esc(m.img)+'">':'')+'<span>'+esc(m.name)+'</span></div>'}).join('')+'</div><a class="btn alt" href="?set='+s.ids.join(',')+'#medals">Собрать комплект</a></article>').join('')+'</div></div>';
+  const set=sets.find(s=>s.ids.length===3)||sets[0];
+  if(!set)return '';
+  const cards=set.ids.map(id=>{const m=entry.medals.get(id);return '<div>'+(m.img?'<img alt="" width="65" height="65" loading="lazy" src="'+esc(m.img)+'">':'')+'<span>'+esc(m.name)+'</span></div>'}).join('');
+  return '<div class="guide-builds"><article class="box guide-single-build"><h3>'+esc(set.title)+'</h3>'+(entry.medalVariant?'<p class="meta">Этот комплект можно примерить и на другие цвета Кумаси.</p>':'')+'<div class="profile-medals">'+cards+'</div><a class="btn alt" href="?set='+set.ids.join(',')+'#medals">Собрать комплект</a></article></div>';
  }
  const edgeLabels=['Очень сложно','Сложно','Небольшой минус','','Небольшое преимущество','Выгодный матчап','Большое преимущество'];
  let matchupGroup=0;
@@ -89,7 +99,7 @@
   const summary=facts.length?'<p class="meta">Оценки даны для справки и не являются официальным рейтингом игры.'+(entry.rosterUpdated?' Мета-ранг на '+esc(entry.rosterUpdated)+'.':'')+'</p><dl>'+facts.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>':'';
   const panels='<h3>Матчапы</h3><p class="meta opbr-matchup-intro">Откройте список, чтобы посмотреть конкретные версии противников.</p><div class="opbr-matchup-board">'+markupMatchupSide('Контрит',wins,'is-positive',key)+markupMatchupSide('Его контрпики',losses,'is-negative',key)+'</div>';
   const situations=notes.length?'<details class="opbr-matchup-notes"><summary>Ситуативные советы</summary><p class="meta">Эти ситуации не определяют исход матчапа.</p><ul class="opbr-matchup-list">'+notes.map(e=>'<li class="opbr-matchup-item">'+e.card+'<p>'+esc(e.ru)+'</p></li>').join('')+'</ul></details>':'';
-  return '<div class="box kamigame-meta opbr-matchup-meta">'+summary+panels+situations+'</div>';
+  return '<div class="box guide-meta opbr-matchup-meta">'+summary+panels+situations+'</div>';
  }
 
  window.OPBRGuide={load,statsRows,builds,meta};

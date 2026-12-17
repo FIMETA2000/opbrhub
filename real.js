@@ -143,7 +143,7 @@ const OPBRPreview=(()=>{
    +'<nav class="profile-tabs" aria-label="В этом профиле"><button type="button" data-section="skills">Навыки</button><button type="button" data-section="traits">Трейты</button><button type="button" data-section="build">Медали</button></nav>'
    +'<section class="profile-section" id="skills"><div class="section-head"><h2>Навыки</h2><span class="meta">Нажми на навык, чтобы развернуть</span></div><div class="profile-stack">'+skills+'</div></section>'
    +'<section class="profile-section" id="traits"><div class="section-head"><h2>Трейты</h2></div><div class="profile-stack">'+traits+'</div></section>'
-   +'<section class="profile-section" id="build"><div class="section-head"><h2>Рекомендуемые медали</h2></div><div class="box"><div class="profile-medals">'+a.medals.map(n=>'<div><img alt="" width="80" height="80" src="assets/akainu/koby.png"><span>'+esc(n)+'</span></div>').join('')+'</div><div class="medal-notes">'+a.notes.map(x=>'<p>'+x+'</p>').join('')+'<a href="#medals" class="btn alt">Открыть конструктор</a></div></div></section>';
+   +'<section class="profile-section" id="build"><div class="section-head"><h2>Медали</h2></div><div class="box" data-legacy-build><p class="meta" role="status">Загружаем комплект…</p></div></section>';
  }
  const findProfile=id=>/^\d+$/.test(id||'')&&db.find(c=>String(c.id)===id);
  const listParas=lines=>lines.map(line=>'<p>'+esc(line)+'</p>').join('');
@@ -169,7 +169,7 @@ const OPBRPreview=(()=>{
   const set=p.medalSet, ids=set.items.map(x=>x.id).filter(Number.isInteger), medalLink=ids.length&&ids.length===set.items.length?'?set='+ids.join(',')+'#medals':'#medals';
   const medals='<div class="box"><h3>'+esc(set.title)+'</h3><div class="profile-medals">'+set.items.map(m=>'<div>'+(m.img?'<img src="'+esc(m.img)+'" width="75" height="75" alt="" loading="lazy">':'')+'<span>'+esc(m.name)+'</span></div>').join('')+'</div><div class="medal-notes">'+listParas(set.notes)+'<a class="btn alt" href="'+medalLink+'">'+(ids.length&&ids.length===set.items.length?'Открыть этот набор':'Открыть конструктор')+'</a></div></div>';
   const guideBuild=kg?.builds(guide)||'',meta=kg?.meta(guide,profileLink)||'';
-  const sections=[['skills','Навыки',skills?'<div class="profile-stack">'+skills+'</div>':''],['traits','Трейты',traits?'<div class="profile-stack">'+traits+'</div>':''],['build','Медали',(set.items.length?medals:'')+guideBuild],['matchups','Оценка и матчапы',meta],['unit-media','Видео',p.media.filter(x=>{try{const u=new URL(x.url);return u.protocol==='https:'&&u.hostname!=='fimeta2000.github.io';}catch{return false;}}).map(x=>'<a class="btn alt" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a>').join('')]].filter(x=>x[2]);
+  const sections=[['skills','Навыки',skills?'<div class="profile-stack">'+skills+'</div>':''],['traits','Трейты',traits?'<div class="profile-stack">'+traits+'</div>':''],['build','Медали',([364,365].includes(c.id)&&set.items.length?medals:guideBuild||(set.items.length?medals:''))],['matchups','Оценка и матчапы',meta],['unit-media','Видео',p.media.filter(x=>{try{const u=new URL(x.url);return u.protocol==='https:'&&u.hostname!=='fimeta2000.github.io';}catch{return false;}}).map(x=>'<a class="btn alt" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a>').join('')]].filter(x=>x[2]);
   return profileHeader(c,p)+'<nav class="profile-tabs" aria-label="В этом профиле">'+sections.map(([id,title])=>'<button type="button" data-section="'+id+'">'+title+'</button>').join('')+'</nav>'+sections.map(([id,title,body])=>section(id,title,body)).join('');
  }
  async function mountProfile(id){
@@ -240,7 +240,8 @@ const OPBRPreview=(()=>{
   const guide=await kg.load(178);
   if(!nav.isConnected||!medals.isConnected)return;
   const builds=kg.builds(guide);
-  if(builds)medals.insertAdjacentHTML('beforeend',builds);
+  const place=medals.querySelector('[data-legacy-build]');
+  if(place){if(builds)place.outerHTML=builds;else place.innerHTML='<p>Комплект не загрузился.</p><a class="btn alt" href="#medals">Открыть конструктор</a>';}
   const meta=kg.meta(guide,profileLink);
   if(meta){
    nav.insertAdjacentHTML('beforeend','<button type="button" data-section="matchups">Оценка и матчапы</button>');

@@ -21,6 +21,23 @@
   if(match&&/[a-z]/i.test(match[1])&&/[а-яё]/iu.test(match[2]))return language==='ru'?match[2]:match[1];
   return language==='en'?enLabel(b):b;
  }
+ function hitLabel(label,raw,lang){
+  if(lang==='ru'){
+   if(/^(?:сила (?:попадания|навыка|атаки))$/iu.test(label))return 'Урон (сила навыка)';
+   if(/(?:сил[аы] (?:попадания|навыка|атаки|[12]-го этапа|без зарядки|с зарядкой)|\bskill power\b)/iu.test(raw))
+    return /^этап\s/iu.test(label)?label.replace(/сила навыка/iu,'урон (сила навыка)'):'Урон · '+label;
+  }else{
+   if(/^skill power$/i.test(label))return 'Damage (skill power)';
+   if(/(?:\bskill power\b|сила (?:попадания|навыка|атаки))/iu.test(raw))
+    return /^stage\s/i.test(label)?label.replace(/skill power/i,'damage (skill power)'):'Damage · '+label;
+  }
+  return label;
+ }
+ function isRepeatedBasePower(line,extra){
+  if(!extra?.showPowerStages||!Array.isArray(extra.powerStages))return false;
+  const m=/^(?:Сила попадания|Сила навыка|Skill Power(?: \(Сила навыка\))?)\s*(?::|·)\s*(\d+)\s*$/iu.exec(line);
+  return m&&extra.powerStages.some(stage=>stage.power===Number(m[1]));
+ }
  function parse(value,language){
   const row=trim(value);
   const colon=row.indexOf(':');
@@ -28,7 +45,7 @@
   // A stage label belongs to the stat, so its numeric colon has priority over the decorative dot.
   const pos=colon>0?colon:bullet;
   if(pos<1)return [language==='ru'?'Эффект':'Effect',localLabel(row,language)];
-  const label=localLabel(row.slice(0,pos),language);
+  const label=hitLabel(localLabel(row.slice(0,pos),language),row.slice(0,pos),language);
   const field=trim(row.slice(pos+(pos===colon?1:3)));
   return [label,language==='en'?field.replace(/(\d)\s*(?:секунд(?:ы|у)?|сек\.)/giu,'$1 s'):field];
  }
@@ -43,7 +60,7 @@
  function render(skill,extra,legacy=false){
   const ru=(skill.ru||[]).map(s=>legacy?plain(s):trim(s));
   const en=(skill.en||[]).map(s=>legacy?plain(s):trim(s));
-  const base=(skill.stats||[]).map(s=>legacy?plain(s):trim(s)).filter(Boolean);
+  const base=(skill.stats||[]).map(s=>legacy?plain(s):trim(s)).filter(Boolean).filter(s=>!isRepeatedBasePower(s,extra));
   const good=globalThis.OPBRGuide?.statsRows?.(skill,extra)||[];
   const select=lang=>{
    const values=[...base.map(x=>parse(x,lang)),...good.map(x=>parse(x[lang==='ru'?0:1],lang))];
