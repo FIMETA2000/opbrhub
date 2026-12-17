@@ -20,7 +20,7 @@ const LiveTabs=(()=>{
     const {mountMedals}=await import('./medals-view.js?v=8');
     if(root.isConnected)await mountMedals(root);
    }else{
-    const {mountTier}=await import('./tier-view.js?v=8');if(root.isConnected)await mountTier(root);
+    const {mountTier}=await import('./tier-view.js?v=9');if(root.isConnected)await mountTier(root);
    }
   }catch(e){if(root?.isConnected)root.innerHTML='<p role="alert">Не удалось загрузить раздел. Обнови страницу.</p>';console.error(e);}
  }

@@ -74,7 +74,7 @@ export async function mountTier(root){
   const counts=layout.order.map(r=>rows.filter(c=>order(c)===r));
   $('#tier-rank-count').textContent='В рейтинге: '+counts.flat().length;
   const controls=(r,i)=>'<div class="tier-row-actions"><button type="button" data-tier-label="'+r+'" aria-label="Переименовать '+esc(label(r))+'" title="Переименовать">'+glyph('settings')+'</button><button type="button" data-tier-move="'+r+'" data-direction="-1" aria-label="Поднять '+esc(label(r))+'" '+(i===0?'disabled':'')+'>'+glyph('up')+'</button><button type="button" data-tier-move="'+r+'" data-direction="1" aria-label="Опустить '+esc(label(r))+'" '+(i===layout.order.length-1?'disabled':'')+'>'+glyph('down')+'</button></div>';
-  board.innerHTML=layout.order.map((r,i)=>'<section class="rank tier-rank" data-rank="'+r+'" data-tier-target="'+r+'" aria-label="Ранг '+esc(label(r))+'" style="--rank-tone:'+tone(r)+'"><h3>'+esc(label(r))+'</h3><div class="rank-cards">'+(counts[i].map(c=>'<div class="tier-ranked"'+elementAttr(c)+' data-tier-drag="'+c.id+'" title="'+esc(display(c)+' · '+version(c))+'"><span class="tier-ranked-art">'+portrait(c,false)+'</span><span class="tier-ranked-name">'+esc(display(c))+'</span><button type="button" data-remove-rank="'+c.id+'" aria-label="'+esc('Убрать '+display(c)+' из ранга '+label(r))+'">×</button></div>').join('')||'<p class="tier-place-hint">Перетащи портрет сюда</p>')+'</div>'+controls(r,i)+'</section>').join('');
+  board.innerHTML=layout.order.map((r,i)=>'<section class="rank tier-rank" data-rank="'+r+'" data-tier-target="'+r+'" aria-label="Ранг '+esc(label(r))+'" style="--rank-tone:'+tone(r)+'"><h3>'+esc(label(r))+'</h3><div class="rank-cards">'+(counts[i].map(c=>'<div class="tier-ranked"'+elementAttr(c)+' data-tier-drag="'+c.id+'" title="'+esc(display(c)+' · '+version(c))+'"><span class="tier-ranked-art">'+portrait(c,false)+'</span><button type="button" data-remove-rank="'+c.id+'" aria-label="'+esc('Убрать '+display(c)+' из ранга '+label(r))+'">×</button></div>').join('')||'<p class="tier-place-hint">Перетащи портрет сюда</p>')+'</div>'+controls(r,i)+'</section>').join('');
  }
  function search(){
   const q=norm($('#query').value).split(/\s+/).filter(Boolean);
@@ -143,7 +143,7 @@ export async function mountTier(root){
   if(!drag.ghost){
    if(Math.hypot(drag.x-e.clientX,drag.y-e.clientY)<7)return;
    const c=byId.get(drag.id);if(!c){cleanupDrag();return;}
-   drag.ghost=document.createElement('div');drag.ghost.className='tier-drag-ghost';drag.ghost.setAttribute('aria-hidden','true');drag.ghost.innerHTML=portrait(c,false)+'<span>'+esc(display(c))+'</span>';document.body.append(drag.ghost);
+   drag.ghost=document.createElement('div');drag.ghost.className='tier-drag-ghost';drag.ghost.setAttribute('aria-hidden','true');drag.ghost.innerHTML=portrait(c,false);document.body.append(drag.ghost);
    root.setPointerCapture(e.pointerId);root.dataset.tierDragging='true';
    if(order(c))$('.tier-return').hidden=false;
   }
@@ -173,7 +173,7 @@ export async function mountTier(root){
     try{await img.decode();return [c.id,img]}catch{return [c.id,null]}
    })));
    if(!root.isConnected)return;
-   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),heights=ranked.map(g=>Math.max(1,Math.ceil(g.length/4))*92);
+   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),cols=15,tile=92,heights=ranked.map(g=>Math.max(1,Math.ceil(g.length/cols))*tile);
    canvas.width=1490;canvas.height=96+heights.reduce((a,b)=>a+b,0);
    ctx.fillStyle='#0f172a';ctx.fillRect(0,0,canvas.width,canvas.height);
    ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#62eadf';ctx.font='bold 32px Arial';ctx.fillText('OPBRBase   /   Мой тир-лист   /   '+roleNames[activeMode],24,53);
@@ -182,14 +182,12 @@ export async function mountTier(root){
     ctx.fillStyle=tone(plan[i].r);ctx.fillRect(10,y,78,heights[i]-5);
     ctx.fillStyle='#111a2a';ctx.font='bold 30px Arial';ctx.fillText(plan[i].label,17,y+53,64);
     g.forEach((c,j)=>{
-     const x=96+j%4*347,t=y+Math.floor(j/4)*92,icon=icons.get(c.id);
-     ctx.fillStyle='#1c293e';ctx.fillRect(x,t,341,87);
+     const x=96+j%cols*tile,t=y+Math.floor(j/cols)*tile,icon=icons.get(c.id);
+     ctx.fillStyle='#1c293e';ctx.fillRect(x,t,88,88);
      if(icon){
-      const ratio=72/Math.max(icon.naturalWidth,icon.naturalHeight);
-      ctx.drawImage(icon,x+7+(72-icon.naturalWidth*ratio)/2,t+7+(72-icon.naturalHeight*ratio)/2,icon.naturalWidth*ratio,icon.naturalHeight*ratio);
+      const ratio=83/Math.max(icon.naturalWidth,icon.naturalHeight);
+      ctx.drawImage(icon,x+(88-icon.naturalWidth*ratio)/2,t+(88-icon.naturalHeight*ratio)/2,icon.naturalWidth*ratio,icon.naturalHeight*ratio);
      }
-     ctx.fillStyle='white';ctx.font='bold 20px Arial';ctx.fillText(display(c),x+85,t+34,244);
-     ctx.fillStyle='#b9c8df';ctx.font='16px Arial';ctx.fillText(version(c),x+85,t+61,244);
     });y+=heights[i];
    });
    let link=$('.tier-export');

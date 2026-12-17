@@ -1,0 +1,30 @@
+/* Arcade accents and a decorative roll of local roster portraits. */
+.arcade-backdrop,.arcade-showcase,#arcade-motion{display:none}
+[data-style=arcade] body{isolation:isolate}
+[data-style=arcade] .arcade-backdrop{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+[data-style=arcade] .arcade-speedfield{position:absolute;inset:0;background:
+ linear-gradient(152deg,transparent 0 18%,color-mix(in srgb,var(--accent2) 35%,transparent) 18% 18.14%,transparent 18.14% 75%,color-mix(in srgb,var(--accent) 31%,transparent) 75% 75.15%,transparent 75.15%),
+ linear-gradient(37deg,transparent 0 15%,color-mix(in srgb,var(--accent) 22%,transparent) 15% 15.12%,transparent 15.12% 60%,color-mix(in srgb,var(--accent2) 19%,transparent) 60% 60.12%,transparent 60.12%),
+ linear-gradient(152deg,transparent 0 48%,color-mix(in srgb,var(--accent2) 9%,transparent) 48% 54%,transparent 54% 80%,color-mix(in srgb,var(--accent) 12%,transparent) 80% 84%,transparent 84%)}
+.arcade-speckles{position:absolute;inset:0;background:radial-gradient(circle,color-mix(in srgb,var(--accent2) 43%,transparent) 2px,transparent 2.6px) 0 0/15px 15px;mask-image:radial-gradient(ellipse 32% 39% at 100% 19%,#000,transparent 91%),radial-gradient(ellipse 35% 41% at 0 88%,#000,transparent 94%)}
+.arcade-rings i{position:absolute;display:block;border:2px solid color-mix(in srgb,var(--accent) 31%,transparent);border-radius:100%;width:var(--ring);height:var(--ring)}
+.arcade-rings i:nth-child(1){--ring:48px;right:3.4%;top:22%}.arcade-rings i:nth-child(2){--ring:14px;right:8%;top:32%;background:color-mix(in srgb,var(--accent2) 19%,transparent)}
+.arcade-rings i:nth-child(3){--ring:35px;left:3.5%;bottom:20%}.arcade-rings i:nth-child(4){--ring:12px;left:7%;bottom:32%;background:color-mix(in srgb,var(--accent) 20%,transparent)}
+.arcade-ambient-parade{position:absolute;left:-8vw;right:-8vw;bottom:-7vh;height:clamp(150px,31vh,330px);transform:rotate(-8deg);opacity:.23;mask-image:linear-gradient(transparent 0%,#000 38%,#000 70%,transparent 100%);overflow:hidden}
+[data-arcade-view=home] .arcade-ambient-parade{display:none}
+.arcade-portrait-track{display:flex;width:max-content;height:100%;will-change:transform;animation:opbr-portrait-loop 78s linear infinite}
+.arcade-portrait-set{display:flex;align-items:stretch;flex:none;height:100%;padding-right:0}
+.arcade-portrait{flex:0 0 max(91px,11vw);width:max(91px,11vw);height:100%;background:linear-gradient(135deg,#262b33,#14171e 74%);overflow:hidden;border-inline-end:2px solid #a8acb34a}
+.arcade-portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 24%;filter:grayscale(1) saturate(0) contrast(1.12) brightness(.83)}
+@keyframes opbr-portrait-loop{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+[data-style=arcade] .arcade-showcase{display:block;position:relative;isolation:isolate;overflow:hidden;pointer-events:none;height:clamp(90px,13.5vw,165px);margin:clamp(7px,1.5vw,16px) 0;clip-path:polygon(0 19%,100% 0,100% 81%,0 100%);background:linear-gradient(120deg,var(--arc-shade),var(--hi));border-block:1px solid var(--border)}
+.arcade-showcase .arcade-portrait-track{opacity:.63}
+.arcade-showcase::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,var(--bg) 0%,transparent 19%,transparent 79%,var(--bg) 100%),linear-gradient(165deg,transparent 0 61%,color-mix(in srgb,var(--accent) 41%,transparent) 61% 61.4%,transparent 61.4% 72%,color-mix(in srgb,var(--accent2) 40%,transparent) 72% 72.4%,transparent 72.4%);pointer-events:none}
+[data-style=arcade] .shell>header::before{content:"";position:absolute;inset:0 0 0 40%;pointer-events:none;background:radial-gradient(circle,var(--dot) 1.4px,transparent 2px) 0 0/11px 11px;mask-image:linear-gradient(90deg,transparent 0%,#0006 68%,transparent)}
+[data-style=arcade] .shell>header nav{position:relative}
+[data-style=arcade] .section-head h2::after{content:"";display:inline-block;vertical-align:middle;margin-inline-start:7px;width:35px;height:8px;background:repeating-linear-gradient(127deg,var(--accent) 0 4px,transparent 4px 9px,var(--accent2) 9px 13px,transparent 13px 17px);opacity:.54}
+[data-style=arcade] .preview-controls #arcade-motion{display:inline-flex;align-items:center;justify-content:center;min-height:35px;padding:4px 8px;font-size:.78rem;white-space:nowrap;border-radius:6px}
+#arcade-motion svg{width:14px;height:14px;margin-inline-end:4px}
+[data-arcade-paused=true] .arcade-portrait-track,[data-arcade-inactive=true] .arcade-portrait-track{animation-play-state:paused}
+@media(max-width:700px){.arcade-speedfield{opacity:.68}.arcade-ambient-parade{opacity:.16;bottom:-3vh}.arcade-showcase .arcade-portrait-track{opacity:.57}}
+@media(prefers-reduced-motion:reduce){.arcade-portrait-track{animation:none;transform:none;will-change:auto}[data-style=arcade] .preview-controls #arcade-motion{display:none}}

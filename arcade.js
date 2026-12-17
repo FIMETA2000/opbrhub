@@ -4,7 +4,7 @@
  const tools=document.createElement('div');tools.className='preview-controls';
  const palettes=panel.querySelector('.themes');palettes.before(tools);
  tools.innerHTML='<div class="style-picker" role="group" aria-label="Оформление сайта"><button type="button" data-style-choice="arcade">Аркада</button><button type="button" data-style-choice="clean">Спокойный</button></div>';
- tools.append(palettes);
+ tools.append(palettes);const motion=panel.querySelector('#arcade-motion');if(motion)tools.append(motion);
  function select(value,save){
   const mode=value==='clean'?'clean':'arcade';
   document.documentElement.dataset.style=mode;
