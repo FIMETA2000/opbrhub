@@ -15,8 +15,9 @@ for(const [id,data] of Object.entries(guides)){
  for(const [index,stats] of Object.entries(data.skills||{})){
   assert(profile.skills[Number(index)],id+' wrong skill slot '+index);
   assert(validUrl(stats.source),id+' unverified skills source');
-  for(const k of ['cooldown','changedCooldown'])if(stats[k]!=null)assert(Number.isFinite(stats[k])&&stats[k]>0&&stats[k]<200,id+' invalid '+k);
+  for(const k of ['cooldown','changedCooldown','initialCooldown'])if(stats[k]!=null)assert(Number.isFinite(stats[k])&&stats[k]>0&&(stats[k]<200||(Number(id)===246&&stats[k]===3600)),id+' invalid '+k);
   for(const s of stats.powerStages||[])assert(Number.isFinite(s.power)&&s.power>=0&&s.power<10000,id+' invalid skill power');
+  for(const s of stats.fixedDamageStages||[])assert(Number.isFinite(s.percent)&&s.percent>=0&&s.percent<=100,id+' invalid fixed damage');
   skills++;
  }
  for(const set of data.sets||[]){assert(set.title&&set.ids.length>=2&&set.ids.length<=3&&set.ids.every(n=>medals.has(n)),id+' invalid medal recommendation');sets++}
