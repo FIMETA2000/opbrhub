@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const read=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
+const context=vm.createContext({console,document:{querySelector(){return null}}});
+vm.runInContext(read('real-data.js')+'\n'+read('character-locale.js')+'\n'+read('real.js'),context);
+const data=vm.runInContext('REAL_OPBR.characters',context);
+const ids=data.filter(c=>/Bartholomew Kuma/.test(c.name)).map(c=>c.id);
+assert(ids.length>0);
+const markup=vm.runInContext('OPBRPreview.profileView("'+ids[0]+'")',context);
+assert.match(markup,/Бартоломью Кума/u);
+assert.doesNotMatch(read('fighter.css'),/\.fighter-copy h1\{[^}]*overflow-wrap:anywhere/u);
+assert.match(read('fighter.css'),/word-break:normal;hyphens:none;text-wrap:balance/u);
+assert.match(read('real.js'),/fitProfileHeading\(\);/u);
+console.log('Profile name wrapping and Kuma label verified.');

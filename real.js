@@ -190,7 +190,46 @@ const OPBRPreview=(()=>{
    console.error(e);
   }
  }
+ let nameFitObserver;
+ function fitProfileHeading(){
+  nameFitObserver?.disconnect();
+  const heading=document.querySelector('.fighter-copy h1');
+  if(!heading)return;
+  const canvas=document.createElement('canvas');
+  const measure=canvas.getContext('2d');
+  if(!measure)return;
+  let lastWidth=-1;
+  const apply=(force=false)=>{
+   const width=heading.clientWidth;
+   if(!heading.isConnected||!width||(!force&&width===lastWidth))return;
+   lastWidth=width;
+   heading.style.removeProperty('--fighter-name-fit');
+   const css=getComputedStyle(heading), base=parseFloat(css.fontSize);
+   if(!Number.isFinite(base)||base<=0)return;
+   measure.font=css.fontStyle+' '+css.fontWeight+' '+base+'px '+css.fontFamily;
+   const letter=parseFloat(css.letterSpacing)||0;
+   const advance=text=>Math.max(1,measure.measureText(text).width+Array.from(text).length*letter);
+   const text=heading.textContent.trim().replace(/\s+/g,' ');
+   if(!text)return;
+   const longest=Math.max(...text.split(' ').map(advance));
+   const padding=Math.ceil(base*.075)+3, budget=Math.max(1,width-padding);
+   const full=advance(text), floor=Math.max(23,base*(width<470?.63:.54));
+   const oneLine=base*budget/full;
+   const keepWords=base*budget/longest;
+   // Prefer one compact line where it stays legible, otherwise wrap whole words.
+   const target=Math.min(base,keepWords,Math.max(floor,oneLine));
+   if(target<base-.2)heading.style.setProperty('--fighter-name-fit',(Math.floor(target*10)/10)+'px');
+  };
+  apply(true);
+  if(typeof ResizeObserver==='function'){
+   nameFitObserver=new ResizeObserver(()=>apply());
+   nameFitObserver.observe(heading);
+  }
+  document.fonts?.ready.then(()=>apply(true));
+ }
+
  function bootProfile(){
+  fitProfileHeading();
   if(window.OPBRExperience){window.OPBRExperience.profile();return;}
   document.querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.section).scrollIntoView({block:'start'}));
  }
