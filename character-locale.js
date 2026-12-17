@@ -211,7 +211,7 @@ globalThis.OPBRLocale=(()=>{
  "Yosaku": "Ёсаку",
  "Zeff": "Зефф",
  "Zorojuro": "Зородзюро",
- "St. Shepherd Ju Peter": "Святой Шепард Джу Питер",
+ "St. Shepherd Ju Peter": "Юпитер",
  "St. Topman Warcury": "Святой Топман Уоркури",
  "St. Marcus Mars": "Святой Маркус Марс",
  "Zoro & Sanji": "Зоро и Санджи",

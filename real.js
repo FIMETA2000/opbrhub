@@ -165,15 +165,14 @@ const OPBRPreview=(()=>{
   const traits=p.traits.map(t=>'<details class="profile-detail"><summary><h3>'+esc(detailTitle(t.title))+'</h3></summary><div class="detail-body">'+(t.ru.length?listParas(t.ru)+originals(t.en):'<div lang="en">'+listParas(t.en)+'</div>')+'</div></details>').join('');
   const set=p.medalSet, ids=set.items.map(x=>x.id).filter(Number.isInteger), medalLink=ids.length&&ids.length===set.items.length?'?set='+ids.join(',')+'#medals':'#medals';
   const medals='<div class="box"><h3>'+esc(set.title)+'</h3><div class="profile-medals">'+set.items.map(m=>'<div>'+(m.img?'<img src="'+esc(m.img)+'" width="75" height="75" alt="" loading="lazy">':'')+'<span>'+esc(m.name)+'</span></div>').join('')+'</div><div class="medal-notes">'+listParas(set.notes)+'<a class="btn alt" href="'+medalLink+'">'+(ids.length&&ids.length===set.items.length?'Открыть этот набор':'Открыть конструктор')+'</a></div></div>';
-  const about=(p.tags.length||p.boost||p.stats)?'<div class="box fighter-about">'+(p.stats?'<p>'+esc(p.stats)+'</p>':'')+(p.boost?'<p><b>Усиление:</b> '+esc(locale.label(p.boost))+'</p>':'')+(p.tags.length?'<ul class="fighter-tags" aria-label="Теги персонажа">'+p.tags.map(t=>'<li>'+esc(locale.label(t))+'</li>').join('')+'</ul>':'')+'</div>':'';
-  const sections=[['skills','Навыки',skills?'<div class="profile-stack">'+skills+'</div>':''],['traits','Трейты',traits?'<div class="profile-stack">'+traits+'</div>':''],['build','Медали',set.items.length?medals:''],['unit-info','О версии',about],['unit-media','Видео',p.media.map(x=>'<a class="btn alt" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a>').join('')]].filter(x=>x[2]);
+  const sections=[['skills','Навыки',skills?'<div class="profile-stack">'+skills+'</div>':''],['traits','Трейты',traits?'<div class="profile-stack">'+traits+'</div>':''],['build','Медали',set.items.length?medals:''],['unit-media','Видео',p.media.map(x=>'<a class="btn alt" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a>').join('')]].filter(x=>x[2]);
   return profileHeader(c,p)+'<nav class="profile-tabs" aria-label="В этом профиле">'+sections.map(([id,title])=>'<button type="button" data-section="'+id+'">'+title+'</button>').join('')+'</nav>'+sections.map(([id,title,body])=>section(id,title,body)).join('')+(c.url?.startsWith('characters/')?'<p class="profile-source"><a class="crumb" href="'+esc(classicProfile(c))+'">Оригинальный гайд →</a></p>':'');
  }
  async function mountProfile(id){
   const c=findProfile(id), root=document.querySelector('[data-fighter-page]');
   if(!c||!root)return;
   try{
-   const response=await fetch('data/profiles/'+c.id+'.json?v=3');
+   const response=await fetch('data/profiles/'+c.id+'.json?v=4');
    if(!response.ok)throw Error('Профиль не загрузился');
    const payload=await response.json();
    if(payload.medalSet?.items?.length){
