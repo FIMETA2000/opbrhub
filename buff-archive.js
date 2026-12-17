@@ -25,7 +25,7 @@
   const load=root.querySelector('[data-buff-results]'), search=root.querySelector('[data-buff-search]'), years=root.querySelector('[data-buff-years]');
   if(!load||!search||!years)return;
   try{
-   const response=await fetch('data/buffs.json?v=1');
+   const response=await fetch('data/buffs.json?v=2');
    if(!response.ok)throw Error('archive unavailable');
    const raw=await response.json();
    if(!load.isConnected)return;
