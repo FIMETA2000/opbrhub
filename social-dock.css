@@ -1,0 +1,7 @@
+.opbr-social-dock{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:8px;isolation:isolate}
+.opbr-social-link{--brand-glow:#ff566b;display:grid;place-items:center;width:45px;height:45px;border:1px solid color-mix(in srgb,var(--brand-glow) 62%,var(--border));border-radius:50%;color:var(--brand-glow);background:color-mix(in srgb,var(--panel) 86%,var(--brand-glow));box-shadow:0 4px 18px #0006;transition:transform .16s ease,color .16s ease,background .16s ease}
+.opbr-social-link[data-network=telegram]{--brand-glow:#63c7ff}
+.opbr-social-link svg{width:21px;height:21px}
+.opbr-social-link:is(:hover,:focus-visible){color:#fff;background:color-mix(in srgb,var(--brand-glow) 46%,var(--bg));border-color:var(--brand-glow);transform:translateY(-3px)}
+@media(max-width:900px){.opbr-social-dock{position:static;justify-content:flex-end;margin:0 auto 22px;width:calc(100% - 28px);max-width:1260px}.opbr-social-link{width:43px;height:43px}}
+@media(prefers-reduced-motion:reduce){.opbr-social-link{transition:none}.opbr-social-link:is(:hover,:focus-visible){transform:none}}
