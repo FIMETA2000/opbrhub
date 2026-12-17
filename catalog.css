@@ -15,3 +15,7 @@ footer{padding:30px 0}.profile img{width:min(28vw,170px);height:auto}.profile h3
 @media(max-width:600px){nav{font-size:14px;gap:10px 16px}.brand{width:100%}#years{gap:6px}#years button{padding:7px 8px;font-size:14px}article{padding:12px}select{width:45%}}
 #build{background:#152137;padding:15px;margin-top:20px;border-top:2px solid #ff9a30}
 #build h2{margin:0 0 10px}#build h3{margin:15px 0 5px}button:disabled{opacity:.4;cursor:default}
+details{border-top:1px solid #3b4b64;padding-top:10px}
+summary{cursor:pointer;font-weight:bold;color:#ffc071}
+article p[lang]{margin:8px 0;white-space:pre-line;line-height:1.6}
+article p[lang]+p[lang]{border-top:1px dashed #40526c;padding-top:10px}

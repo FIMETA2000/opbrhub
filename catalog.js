@@ -14,8 +14,28 @@ const load=async name=>{
  if(!r.ok)throw Error(r.status);
  return r.json();
 };
+const patterns={
+ 'Игнорирование защиты':/(?:ignor(?:e[sd]?|ing)|disregard(?:ed|s)?) (?:the )?(?:enem(?:y|ies)(?:.s)? )?(?:DEF\b|defense)/i,
+ 'Игнорирование снижения урона':/(?:ignor(?:e[sd]?|ing)|disregard(?:ed|s)?) (?:the )?(?:enemy.s? )?damage reduction/i,
+ 'Восстановление HP':/recover.{0,40}HP/i,
+ 'Перезарядка':/cooldown/i,
+ 'Отбрасывание':/knockback/i,
+ 'Щит':/shield/i,
+ 'Неуязвимость':/invincib/i,
+ 'Идеальное уклонение':/perfect dodge/i,
+ 'Контратака':/counter attack|counterattack/i,
+ 'Захват':/captur/i,
+ 'Оглушение':/\bstun\b/i,
+ 'Заморозка':/freeze/i,
+ 'Шок':/\bshock\b/i,
+ 'Окаменение':/entrance|petrif/i,
+ 'Горение':/aflame|incinerate/i,
+ 'Тремор':/tremor/i
+};
+const headings=['Character Traits','Trait 1','Trait 2','Boost 1','Boost 2'];
 async function start(){
- const [{characters,sources},guides,{details,extra}]=await Promise.all([load('characters'),load('guides'),load('details')]);
+ const [{characters,sources},guides,{details,extra},{profiles,traits}]=await Promise.all([load('characters'),load('guides'),load('details'),load('mechanics')]);
+ for(const label of Object.keys(patterns))form.elements.mechanic.add(new Option(label,label));
  characters.push(...extra);
  for(const c of characters)Object.assign(c,details[c.id]);
  const names=new Map(characters.filter(c=>guides[c.id]).map(c=>[c.name,guides[c.id].ru]));
@@ -26,6 +46,10 @@ async function start(){
  $('#filters').hidden=single||compare;
  $('footer').innerHTML='Источник · <a href="'+escape(sources.sheet)+'">OPBR Characters Database</a> · <a href="https://www.pickmeup.pro/database/characters">PickMeUp — навыки, теги и названия</a> · Импорт '+escape(characters[0].updated)+'. Старт — версия доступна с запуска игры, точная дата в таблице не указана. Избранное и сравнение сохраняются в этом браузере.';
  function card(c){
+  const profile=profiles[c.id];
+  const sections=single||compare?profile.groups.map((ids,i)=>ids.length?'<details '+(single?'open':'')+'><summary>'+headings[i]+'</summary>'+ids.map(id=>'<p lang="en">'+escape(traits[id])+'</p>').join('')+'</details>':'').join(''):'';
+  const filter=patterns[form.elements.mechanic.value];
+  const hit=filter&&!single&&!compare?[...profile.skills.map((s,i)=>filter.test(s)?c.skills[i].name:null),...profile.groups.map((ids,i)=>ids.some(k=>filter.test(traits[k]))?headings[i]:null)].filter(Boolean):[];
   const g=guides[c.id]||{},ru=g.ru||names.get(c.name),date=c.date?c.date.split('-').reverse().join('.'):c.source==='pick'?'Без даты':'Старт игры';
   const button=(key,label)=>'<button data-key="'+key+'" data-id="'+c.id+'" aria-pressed="'+saved[key].has(c.id)+'">'+label+'</button>';
   const image=g.img?'<img loading="lazy" alt="" src="'+escape(g.img)+'">':'<span class="number">#'+c.id+'</span>';
@@ -33,18 +57,21 @@ async function start(){
   return '<article class="'+(single?'profile':'')+'" style="--tone:'+colors[c.color.split('-')[0]][1]+'">'+
    '<a class="line" href="?id='+c.id+'">'+image+'<div><small><b>'+escape(c.category)+'</b> · '+date+'</small><h3>'+escape(c.name)+'</h3>'+escape(c.version)+'</div></a>'+
    '<p>'+c.stars+' ★ · '+c.color.split('-').map(x=>colors[x][0]).join(' / ')+' · '+escape(c.role)+'</p>'+
-   (ru?'<strong>'+escape(ru)+'</strong>':'')+
-   (single||compare?'<p>Командный бонус · '+escape(c.boost||'—')+'</p>'+c.skills.map((s,i)=>'<div><b>Skill '+(i+1)+'</b> · '+escape(s.name)+(s.power?.some(v=>v!=null)?'<p>Сила попадания по уровням · '+s.power.map(v=>escape(v??'—')).join(' / ')+'</p>':'')+'</div>').join('')+'<div class="actions">'+(tags||'Теги не указаны')+'</div>':'')+
-   (single?'<p>Базовый профиль №'+c.id+'. '+(g.guide?'Навыки и трейты см. в гайде.':'Подробные характеристики, описания навыков и трейты ещё не добавлены.')+'</p>':'')+
+   (hit.length?'<small>Упоминание · '+escape(hit.join(' · '))+'</small>':'')+(ru?'<strong>'+escape(ru)+'</strong>':'')+
+   (single||compare?'<p>Командный бонус · '+escape(c.boost||'—')+'</p>'+c.skills.map((s,i)=>'<div><b>Skill '+(i+1)+'</b> · '+escape(s.name)+'<p lang="en">'+escape(profile.skills[i])+'</p>'+(s.power?.some(v=>v!=null)?'<p>Сила попадания по уровням (не общий урон) · '+s.power.map(v=>escape(v??'—')).join(' / ')+'</p>':'')+'</div>').join('')+'<div class="actions">'+(tags||'Теги не указаны')+'</div>':'')+
+   sections+(single?'<p>Базовый профиль №'+c.id+'. '+(g.guide?'Навыки и трейты см. в гайде.':'Статистики и полного перевода пока нет.')+'</p>':'')+
    '<div class="actions">'+(g.guide?'<a class="more" href="'+escape(g.guide)+'">Гайд</a>':'')+
    button('fav',saved.fav.has(c.id)?'★ В избранном':'☆ В избранное')+button('compare',saved.compare.has(c.id)?'Убрать из сравнения':'+ Сравнить')+'</div></article>';
  }
  function draw(){
   const {q='',group:k,role,color,month,tag,order}=Object.fromEntries(new FormData(form));
   const year=params.get('year');
+  const pattern=patterns[form.elements.mechanic.value];
   const rows=characters.filter(c=>{
    if(single)return String(c.id)===params.get('id');
    if(compare)return saved.compare.has(c.id);
+   const profile=profiles[c.id];
+   if(pattern&&![...profile.skills,...profile.groups.flat().map(k=>traits[k])].some(t=>pattern.test(t)))return false;
    const words=[c.name,c.version,c.category,...c.tags,...c.skills.map(s=>s.name),names.get(c.name),guides[c.id]?.aliases].join(' ').toLowerCase();
    return (!favorites||saved.fav.has(c.id))&&(!k||group[k](c))&&c.role.includes(role)&&c.color.includes(color)&&
     (!month||c.date?.slice(5,7)===month)&&(!tag||c.tags.includes(tag))&&q.trim().toLowerCase().split(/\s+/).every(w=>words.includes(w));

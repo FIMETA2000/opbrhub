@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 const get=async(name,file)=>file?JSON.parse(fs.readFileSync(file)):await fetch('https://www.pickmeup.pro/opbr/data/'+name+'.json').then(r=>r.json());
 const hero=await get('characters',process.argv[2]), medals=await get('medals',process.argv[3]);
@@ -16,6 +17,19 @@ for(const x of hero){
  details[id]={gameId:x.chara_id,name:x.name,version:x.nickname,tags:a.tags.map(t=>t.name),boost:a.teamSkill?.name,skills:[a.skill1,a.skill2].map(s=>({id:s.skill_id,name:s.name,power:s._resolved?.levels?.map(l=>l.upperAttackHit?._derived?.skillPower??null)}))};
 }
 if(sheet.some(c=>!details[c.id]))throw Error('Missing match');
+const traits={},profiles={};
+for(const [id,c] of Object.entries(details)){
+ const a=hero.find(x=>x.chara_id===c.gameId)._resolved;
+ const groups=[0,1,2].map(n=>a.abilities['abillity'+n+'_id']);
+ groups.push(a.potentialAbilities?.potential_ability_id1,a.potentialAbilities?.potential_ability_id2);
+ const blocks=groups.map(group=>(group?.affects||[]).map(v=>v.detail?.trim()).filter(Boolean).map(text=>{
+  const key=createHash('sha256').update(text).digest('hex').slice(0,16);
+  if(traits[key]&&traits[key]!==text)throw Error('Trait collision');
+  traits[key]=text;
+  return key;
+ }));
+ profiles[id]={groups:blocks,skills:[a.skill1.detail,a.skill2.detail]};
+}
 const tags={},unique=new Map();
 for(const m of medals){
  const a=m._resolved;
@@ -32,4 +46,4 @@ for(const m of medals){
  unique.get(key).variants.push(m.medal_id);
 }
 console.log(extra,unique.size,Object.keys(tags).length);
-for(const [name,obj] of Object.entries({details:{updated,details,extra},medals:{updated,tags,items:[...unique.values()]}}))fs.writeFileSync('data/'+name+'.json',JSON.stringify(obj)+'\n');
+for(const [name,obj] of Object.entries({mechanics:{updated,traits,profiles},details:{updated,details,extra},medals:{updated,tags,items:[...unique.values()]}}))fs.writeFileSync('data/'+name+'.json',JSON.stringify(obj)+'\n');
