@@ -20,3 +20,11 @@
 .opbr-trait-list li strong{font-weight:750}
 [data-style=arcade] .opbr-trait-group,[data-style=arcade] .opbr-trait-group>summary{border-radius:0}
 .opbr-trait-group:not([open])>.opbr-trait-body{display:none}
+
+.opbr-trait-group h3{display:flex;min-width:0;align-items:center;gap:.6rem;overflow-wrap:anywhere}
+.opbr-trait-mark{width:7px;height:7px;border-radius:50%;flex:0 0 7px;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 19%,transparent);margin-inline:3px}
+.opbr-trait-mark[data-mark=form]{border-radius:1px;transform:rotate(45deg)}
+.opbr-trait-mark[data-mark=level]{background:none;border:1.4px solid currentColor;box-shadow:none}
+.opbr-trait-mark[data-mark=boost]{background:none;border-radius:0;box-shadow:none;position:relative}
+.opbr-trait-mark[data-mark=boost]::before,.opbr-trait-mark[data-mark=boost]::after{content:"";position:absolute;inset:calc(50% - 1px) -1px;background:currentColor;border-radius:1px}
+.opbr-trait-mark[data-mark=boost]::after{transform:rotate(90deg)}

@@ -24,7 +24,8 @@
   const hasEnglish=sorted.some(g=>g.ru.length&&g.en.length);
   const controls=hasEnglish?'<div class="opbr-trait-tools"><button class="opbr-trait-language" type="button" aria-pressed="false">English</button></div>':'';
   return '<div class="opbr-traits">'+controls+sorted.map(g=>{
-   return '<details class="opbr-trait-group" data-trait-group="'+g.index+'" data-scope="'+g.scope+'"><summary><h3>'+esc(g.title)+'</h3></summary><div class="opbr-trait-body">'+(g.ru.length?'<div'+(g.en.length?' data-trait-lang="ru"':'')+'>'+list(g.ru)+'</div>':'')+(g.en.length?'<div lang="en"'+(g.ru.length?' data-trait-lang="en" hidden':'')+'>'+list(g.en)+'</div>':'')+'</div></details>';
+   const mark=g.scope!=='shared'?'form':g.title==='Трейты усиления'?'boost':/^Трейт [12]$/.test(g.title)?'level':'common';
+   return '<details class="opbr-trait-group" data-trait-group="'+g.index+'" data-scope="'+g.scope+'"><summary><h3><span class="opbr-trait-mark" data-mark="'+mark+'" aria-hidden="true"></span>'+esc(g.title)+'</h3></summary><div class="opbr-trait-body">'+(g.ru.length?'<div'+(g.en.length?' data-trait-lang="ru"':'')+'>'+list(g.ru)+'</div>':'')+(g.en.length?'<div lang="en"'+(g.ru.length?' data-trait-lang="en" hidden':'')+'>'+list(g.en)+'</div>':'')+'</div></details>';
   }).join('')+'</div>';
  }
  function mount(root=document){

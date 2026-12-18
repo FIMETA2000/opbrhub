@@ -127,3 +127,8 @@
 .tier-preview-actions{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:flex-end;border-top:1px solid var(--border);align-items:center}
 .tier-preview-actions .btn{display:inline-flex;align-items:center;gap:.35rem}
 @media(max-width:490px){.tier-preview-actions{justify-content:flex-start}.tier-preview-actions .chip,.tier-preview-actions .btn{font-size:.82rem}}
+
+.tier-reset-dialog p{margin:.2rem 0 1rem;color:var(--muted);line-height:1.45}
+.tier-reset-dialog #tier-reset-confirm{border-color:#e28d8d;color:#ffd1ca}
+.tier-reset-dialog #tier-reset-confirm:hover{background:#a3484538}
+#tier-reset:disabled{opacity:.5;cursor:not-allowed}

@@ -1,4 +1,5 @@
 import {roster} from './preview-db.js';
+import {renderTierPoster} from './tier-export-art.js?v=1';
 export const tierRanks=['SS','S+','S','A','B','C','D'];
 export function tierGrade(c){
  if(c.stars<4)return 'Low';
@@ -29,7 +30,7 @@ export async function mountTier(root){
  <section class="tier-board-area" aria-labelledby="tier-board-title">
   <div class="tier-section-bar"><div><p class="eyebrow">ТАБЛИЦА РАНГОВ</p><h2 id="tier-board-title">Мой тир-лист</h2></div><div class="tier-board-toolbar"><label>Список <select id="tier-board-mode" aria-label="Сохранённый тир-лист"><option value="">Общий</option><option value="Attacker">Атакеры</option><option value="Defender">Защитники</option><option value="Runner">Раннеры</option></select></label><span id="tier-rank-count" class="tier-count"></span></div></div>
   <div id="board" aria-label="Строки рейтинга"></div>
-  <div class="tier-board-actions"><button id="save" type="button">${glyph('download')}Предпросмотр PNG</button><button id="tier-show-library" type="button" class="chip">${glyph('catalog')}К портретам</button><span id="tier-status" role="status" aria-live="polite"></span></div>
+  <div class="tier-board-actions"><button id="save" type="button">${glyph('download')}Предпросмотр PNG</button><button id="tier-reset" type="button" class="chip">${glyph('undo')}Сбросить всё</button><button id="tier-show-library" type="button" class="chip">${glyph('catalog')}К портретам</button><span id="tier-status" role="status" aria-live="polite"></span></div>
  </section>
  <section class="tier-library" aria-labelledby="tier-library-title">
   <div class="tier-section-bar"><div><p class="eyebrow">КАТАЛОГ</p><h2 id="tier-library-title">Персонажи</h2></div><div class="tier-library-actions"><button type="button" id="tier-pin" aria-pressed="false">${glyph('pin')}<span>Закрепить портреты</span></button><span id="tier-result-count" class="tier-count" aria-live="polite"></span></div></div>
@@ -42,6 +43,11 @@ export async function mountTier(root){
   <div class="tier-return" data-tier-target="" aria-hidden="true" hidden>Сюда, чтобы убрать персонажа из рейтинга</div>
   <div id="pool"></div>
  </section>
+ <dialog class="tier-dialog tier-reset-dialog" id="tier-reset-dialog" aria-labelledby="tier-reset-title" aria-describedby="tier-reset-copy">
+  <h3 id="tier-reset-title">Очистить этот тир-лист?</h3>
+  <p id="tier-reset-copy">Все персонажи вернутся в подборку. Названия и порядок рангов не изменятся.</p>
+  <div class="tier-rank-choices"><button type="button" data-tier-close="tier-reset-dialog" autofocus>Отмена</button><button id="tier-reset-confirm" type="button">Сбросить персонажей</button></div>
+ </dialog>
  <dialog class="tier-dialog tier-preview-dialog" id="tier-preview" aria-labelledby="tier-preview-title" aria-describedby="tier-preview-dimensions">
   <header class="tier-preview-header"><h3 id="tier-preview-title">Предпросмотр тир-листа</h3><p id="tier-preview-dimensions"></p></header>
   <div class="tier-preview-image" tabindex="0" aria-label="Изображение тир-листа"><img alt="Готовый тир-лист OPBRBase"></div>
@@ -77,7 +83,9 @@ export async function mountTier(root){
  }
  function drawBoard(){
   const counts=layout.order.map(r=>rows.filter(c=>order(c)===r));
-  $('#tier-rank-count').textContent='В рейтинге: '+counts.flat().length;
+  const placed=counts.reduce((n,row)=>n+row.length,0);
+  $('#tier-rank-count').textContent='В рейтинге: '+placed;
+  $('#tier-reset').disabled=placed===0;
   const controls=(r,i)=>'<div class="tier-row-actions"><button type="button" data-tier-label="'+r+'" aria-label="Переименовать '+esc(label(r))+'" title="Переименовать">'+glyph('settings')+'</button><button type="button" data-tier-move="'+r+'" data-direction="-1" aria-label="Поднять '+esc(label(r))+'" '+(i===0?'disabled':'')+'>'+glyph('up')+'</button><button type="button" data-tier-move="'+r+'" data-direction="1" aria-label="Опустить '+esc(label(r))+'" '+(i===layout.order.length-1?'disabled':'')+'>'+glyph('down')+'</button></div>';
   board.innerHTML=layout.order.map((r,i)=>'<section class="rank tier-rank" data-rank="'+r+'" data-tier-target="'+r+'" aria-label="Ранг '+esc(label(r))+'" style="--rank-tone:'+tone(r)+'"><h3>'+esc(label(r))+'</h3><div class="rank-cards">'+(counts[i].map(c=>'<div class="tier-ranked"'+elementAttr(c)+' data-tier-drag="'+c.id+'" title="'+esc(display(c)+' · '+version(c))+'"><span class="tier-ranked-art">'+portrait(c,false)+'</span><button type="button" data-remove-rank="'+c.id+'" aria-label="'+esc('Убрать '+display(c)+' из ранга '+label(r))+'">×</button></div>').join('')||'<p class="tier-place-hint">Перетащи портрет сюда</p>')+'</div>'+controls(r,i)+'</section>').join('');
  }
@@ -97,7 +105,17 @@ export async function mountTier(root){
  $('#query').oninput=()=>{visible=60;search();};
  const focus=(selector)=>$(selector)?.focus({preventScroll:true});
  const saveLayout=()=>{try{localStorage.setItem(layoutKey(),JSON.stringify(layout));}catch{status('Не удалось сохранить оформление.');}render();};
- const chooser=$('#tier-choose'), rename=$('#tier-rename');
+ const chooser=$('#tier-choose'), rename=$('#tier-rename'), resetDialog=$('#tier-reset-dialog');
+ let resetMode=null;
+ $('#tier-reset').onclick=()=>{resetMode=mode.value;resetDialog.showModal();};
+ $('#tier-reset-confirm').onclick=()=>{
+  if(resetMode!==mode.value){resetDialog.close();return;}
+  try{localStorage.removeItem(key());}
+  catch{status('Не удалось очистить сохранённый тир-лист. Попробуй ещё раз.');resetDialog.close();return;}
+  ranks={};resetDialog.close();render();
+  status('Тир-лист очищен. Можно собрать его заново.');
+  $('#save').focus({preventScroll:true});
+ };
  function choose(id){
   const c=byId.get(Number(id));if(!c)return;choiceId=c.id;
   $('#tier-choose-title').textContent=display(c);
@@ -219,43 +237,50 @@ export async function mountTier(root){
   const expanded=preview.dataset.zoom==='true';preview.dataset.zoom=String(!expanded);
   zoom.setAttribute('aria-pressed',String(!expanded));zoom.textContent=expanded?'Увеличить':'Вписать в окно';
  };
+ function exportImage(src){
+  return new Promise(resolve=>{
+   const img=new Image();
+   const done=ok=>{clearTimeout(timer);img.onload=null;img.onerror=null;resolve(ok&&img.naturalWidth?img:null);};
+   const timer=setTimeout(()=>done(false),2400);
+   img.onload=()=>done(true);img.onerror=()=>done(false);img.src=src;
+  });
+ }
+ function exportFont(){
+  if(!document.fonts)return Promise.resolve();
+  return new Promise(resolve=>{
+   const timer=setTimeout(resolve,1500);
+   document.fonts.load('30px "OPBR Display"','Мой тир-лист SS S+').catch(()=>{}).then(()=>{clearTimeout(timer);resolve();});
+  });
+ }
  $('#save').onclick=async()=>{
   const btn=$('#save');btn.disabled=true;status('Готовлю предпросмотр…');
   try{
-   const plan=layout.order.map(r=>({r,label:label(r)})), activeMode=mode.value;
+   const plan=layout.order.map(r=>({r,label:label(r),tone:tone(r)})), activeMode=mode.value;
    const ranked=plan.map(({r})=>rows.filter(c=>order(c)===r));
-   const accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#62eadf';
+   const palette=getComputedStyle(document.documentElement);
+   const theme={accent:palette.getPropertyValue('--accent').trim(),secondary:palette.getPropertyValue('--accent2').trim(),bg:palette.getPropertyValue('--bg').trim()};
+   const lead=ranked.flat()[0];
+   const featured=(async()=>{
+    for(const src of [...(lead?['images/db/'+lead.id+'-art.webp']:[]),'assets/351.webp']){
+     const img=await exportImage(src);if(img)return img;
+    }
+    return null;
+   })();
+   const fontReady=exportFont();
    const icons=new Map(await Promise.all(ranked.flat().map(async c=>{
     for(const src of new Set([imageFor(c),c.img])){
      try{
       if(!src||new URL(src,location.href).origin!==location.origin)continue;
-      const img=new Image();img.src=src;await img.decode();
-      if(img.naturalWidth&&img.naturalHeight)return [c.id,img];
+      const img=await exportImage(src);if(img)return [c.id,img];
      }catch{}
     }
     return [c.id,null];
    })));
    if(!root.isConnected)return;
-   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),cols=15,tile=92,heights=ranked.map(g=>Math.max(1,Math.ceil(g.length/cols))*tile);
-   canvas.width=1490;canvas.height=96+heights.reduce((a,b)=>a+b,0);
-   ctx.fillStyle='#0f172a';ctx.fillRect(0,0,canvas.width,canvas.height);
-   ctx.fillStyle=accent;ctx.font='bold 32px Arial';ctx.fillText('OPBRBase   /   Мой тир-лист   /   '+roleNames[activeMode],24,53);
-   let y=80;
-   ranked.forEach((g,i)=>{
-    ctx.fillStyle=tone(plan[i].r);ctx.fillRect(10,y,78,heights[i]-5);
-    ctx.fillStyle='#111a2a';ctx.font='bold 30px Arial';ctx.fillText(plan[i].label,17,y+53,64);
-    g.forEach((c,j)=>{
-     const x=96+j%cols*tile,t=y+Math.floor(j/cols)*tile,icon=icons.get(c.id);
-     ctx.fillStyle='#1c293e';ctx.fillRect(x,t,88,88);
-     if(icon){
-      const ratio=83/Math.max(icon.naturalWidth,icon.naturalHeight);
-      ctx.drawImage(icon,x+(88-icon.naturalWidth*ratio)/2,t+(88-icon.naturalHeight*ratio)/2,icon.naturalWidth*ratio,icon.naturalHeight*ratio);
-     }else{
-      ctx.fillStyle='#e4eefb';ctx.font='bold 19px Arial';
-      ctx.fillText(display(c),x+6,t+51,76);
-     }
-    });y+=heights[i];
-   });
+   const canvas=document.createElement('canvas');
+   const [hero]=await Promise.all([featured,fontReady]);
+   if(!root.isConnected)return;
+   renderTierPoster(canvas,{plan,ranked,icons,featured:hero,theme,role:roleNames[activeMode],display});
    const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
    if(!png)throw Error('PNG unavailable.');
    if(!root.isConnected)return;

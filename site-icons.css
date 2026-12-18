@@ -56,3 +56,6 @@
  transform:none;
  mask-image:linear-gradient(90deg,transparent 0%,#0002 12%,#0009 26%,#000 49%,#000 87%,#0009 96%,transparent 100%)
 }
+
+#player-entry .opbr-nav-mark,#opbr-feedback-entry .opbr-nav-mark{width:1.13em;height:1.13em;color:var(--accent)}
+#opbr-feedback-entry .opbr-nav-mark{vertical-align:-.15em}
