@@ -94,7 +94,8 @@ service cloud.firestore {
       && get(cardPath(request.resource.data.authorId)).data.nick == request.resource.data.nick
       && request.resource.data.avatarId is int
       && request.resource.data.avatarId == get(cardPath(request.resource.data.authorId)).data.avatarId));
-   allow delete: if siteOwner();
+   allow delete: if siteOwner() || (member() && uuid(resource.data.get('authorId',''))
+    && get(cardOwnerPath(resource.data.authorId)).data.uid == request.auth.uid);
   }
   function chatPinPath() { return /databases/$(db)/documents/community_chat_pin/current; }
   match /community_chat_pin/{slot} {

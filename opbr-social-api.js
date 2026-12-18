@@ -222,6 +222,13 @@
   await http('/community_chat/'+id,{s,method:'DELETE',optional:true});
   return true;
  }
+ async function removeOwnChat(id){
+  if(typeof id!=='string'||!GUID.test(id))throw fail('MESSAGE_INVALID','Сообщение не найдено.');
+  const s=await identity();
+  sameSession(s);
+  await http('/community_chat/'+id,{s,method:'DELETE',optional:true});
+  return true;
+ }
  async function mute(id){
   const s=await ownerSession(),{uid}=await resolve(id,s);
   if(uid===s.id)throw fail('SELF','Нельзя ограничить собственный аккаунт.');
@@ -251,5 +258,5 @@
   const [incoming,outgoing]=await Promise.all([load('toUid'),load('fromUid')]);
   return [...incoming,...outgoing].sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt));
  }
- globalThis.OPBRSocialAPI=Object.freeze({card,relation,requestFriend,answerFriend,block,blockedCards,report,reports,moderation,mute,removeChat,friends});
+ globalThis.OPBRSocialAPI=Object.freeze({card,relation,requestFriend,answerFriend,block,blockedCards,report,reports,moderation,mute,removeChat,removeOwnChat,friends});
 })();
