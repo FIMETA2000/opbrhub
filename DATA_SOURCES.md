@@ -21,3 +21,5 @@
 ### Form-specific skills
 
 `skillForms` on a profile can reference a zero-based existing skill or contain a separately verified, localized skill. Named alternative skills use their actual in-game slot. Full forms, partner sets, EV stages, and conditional replacements are separate; visual transformations, charging phases, changed classes or normal attacks alone do not imply another skill set. Current balance tables take priority over older catalogue data.
+
+Alternate-skill icons match the original in-game skill IDs in the public game asset manifest, or the exact labeled skill card when the manifest is older than the unit. The same icon is reused only when the game keeps the same skill icon (for example, Bonney’s Solo Boost finisher). Temporary replacements are explicitly marked in the profile data.

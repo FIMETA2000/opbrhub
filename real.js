@@ -175,7 +175,8 @@ const OPBRPreview=(()=>{
   const skillForms=Array.isArray(p.skillForms)?p.skillForms:[];
   const skills=skillForms.length?'<div class="opbr-skill-forms">'+skillForms.map((group,i)=>{
    const heading='skill-form-title-'+i, label=english?group.en:group.ru, note=english?group.noteEn:group.noteRu;
-   return '<section class="opbr-skill-form" aria-labelledby="'+heading+'"><h3 class="opbr-skill-form-title" id="'+heading+'">'+esc(label)+'</h3>'+(note?'<p class="opbr-skill-form-note">'+esc(note)+'</p>':'')+'<div class="profile-stack">'+group.skills.map((sk,j)=>skillCard(sk,j,'form-'+i)).join('')+'</div></section>';
+   const badge=group.temporary?'<span class="opbr-skill-temporary">'+(english?(group.skills.length>1?'Temporary skills':'Temporary skill'):(group.skills.length>1?'Временные навыки':'Временный навык'))+'</span>':'';
+   return '<section class="opbr-skill-form"'+(group.temporary?' data-temporary="true"':'')+' aria-labelledby="'+heading+'"><div class="opbr-skill-form-head"><h3 class="opbr-skill-form-title" id="'+heading+'">'+esc(label)+'</h3>'+badge+'</div>'+(note?'<p class="opbr-skill-form-note">'+esc(note)+'</p>':'')+'<div class="profile-stack">'+group.skills.map((sk,j)=>skillCard(sk,j,'form-'+i)).join('')+'</div></section>';
   }).join('')+'</div>':'<div class="profile-stack">'+p.skills.map((_,i)=>skillCard(i,i)).join('')+'</div>';
   const traits=globalThis.OPBRTraits?.render(p.traits)||'';
   const set=p.medalSet, ids=set.items.map(x=>x.id).filter(Number.isInteger), medalLink=ids.length&&ids.length===set.items.length?'?set='+ids.join(',')+'#medals':'#medals';
@@ -188,7 +189,7 @@ const OPBRPreview=(()=>{
   const c=findProfile(id), root=document.querySelector('[data-fighter-page]');
   if(!c||!root)return;
   try{
-   const [response,guide]=await Promise.all([fetch('data/profiles/'+c.id+'.json?v=8'),globalThis.OPBRGuide?.load(c.id)]);
+   const [response,guide]=await Promise.all([fetch('data/profiles/'+c.id+'.json?v=9'),globalThis.OPBRGuide?.load(c.id)]);
    if(!response.ok)throw Error('Профиль не загрузился');
    const payload=await response.json();
    if(payload.medalSet?.items?.length){

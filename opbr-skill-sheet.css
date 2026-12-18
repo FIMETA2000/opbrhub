@@ -24,3 +24,9 @@
 .opbr-skill-form h3.opbr-skill-form-title{margin:0 0 .65rem;color:var(--accent);font-size:clamp(1rem,1.8vw,1.22rem);line-height:1.22;overflow-wrap:anywhere}
 .opbr-skill-form-note{margin:-.3rem 0 .72rem;color:var(--muted);font-size:.86rem;line-height:1.5}
 .opbr-skill-form .profile-stack{gap:7px}
+
+.opbr-skill-form-head{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .65rem;margin:0 0 .65rem}
+.opbr-skill-form-head h3.opbr-skill-form-title{margin:0}
+.opbr-skill-temporary{display:inline-flex;align-items:center;gap:.32rem;padding:.17rem .45rem;border:1px solid color-mix(in srgb,var(--accent) 48%,var(--border));border-radius:4px;background:color-mix(in srgb,var(--accent) 11%,var(--bg));color:var(--ink);font-size:.68rem;line-height:1.32;font-weight:750}
+.opbr-skill-temporary::before{content:"";width:.49rem;height:.49rem;border:1px solid var(--accent);border-radius:50%;box-shadow:inset 1.5px -1px 0 0 var(--accent)}
+.opbr-skill-form[data-temporary=true]{border-inline-start-style:dashed}
