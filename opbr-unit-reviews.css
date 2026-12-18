@@ -25,3 +25,15 @@
 .opbr-review-card .opbr-review-actions{margin-top:.48rem}
 .opbr-review-card .opbr-review-actions .btn{min-height:30px;padding:.16rem .48rem;font-size:.76rem}
 @media(max-width:560px){.opbr-review-card,.opbr-review-form{padding:.62rem .72rem}.opbr-review-card-head{gap:.25rem .6rem}}
+
+.opbr-review-thread{margin-top:.55rem}
+.opbr-review-thread-actions,.opbr-review-reactions{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.opbr-review-vote{border:1px solid var(--border);background:var(--panel);color:var(--ink);border-radius:6px;min-height:33px;padding:.22rem .47rem;cursor:pointer;font:inherit;font-size:.78rem}
+.opbr-review-vote:not(:disabled):hover,.opbr-review-vote[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.opbr-review-vote:disabled{cursor:default;opacity:.68}
+.opbr-review-thread-content{margin-top:.55rem;padding:.45rem .55rem .3rem .7rem;border-inline-start:2px solid var(--accent)}
+.opbr-review-reply-form,.opbr-review-replies{display:grid;gap:.42rem;margin-bottom:.5rem}
+.opbr-review-reply-form textarea{width:100%;min-height:2.8rem;padding:.45rem;border:1px solid var(--border);background:var(--bg);color:var(--ink);border-radius:6px;font:inherit;resize:vertical}
+.opbr-review-answer{min-width:0;padding:.4rem .52rem;border:1px solid var(--border);border-radius:6px;background:var(--bg);scroll-margin-top:110px}
+.opbr-review-answer .opbr-review-reactions{margin-top:.35rem}
+.opbr-review-card{scroll-margin-top:110px}

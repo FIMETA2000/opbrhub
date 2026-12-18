@@ -164,7 +164,7 @@ service cloud.firestore {
    let d = request.resource.data;
    let rate = getAfter(ratePath('community_character_review_rate',request.auth.uid)).data;
    return characterKey(character) && reviewAuthor(card) && notMuted()
-    && d.keys().hasOnly(['nick','text','pros','cons','createdAt','updatedAt'])
+    && d.keys().hasOnly(['nick','text','pros','cons','createdAt','updatedAt','notice'])
     && d.nick == get(profilePath(request.auth.uid)).data.nickname
     && reviewField(d.text,3,1200) && reviewField(d.pros,0,300) && reviewField(d.cons,0,300)
     && d.updatedAt == request.time && rate.lastAt == request.time
@@ -173,8 +173,10 @@ service cloud.firestore {
   match /community_character_reviews/{character}/entries/{card} {
    allow get: if characterKey(character);
    allow list: if characterKey(character) && request.query.limit <= 25;
-   allow create: if characterReviewValid(character,card) && request.resource.data.createdAt == request.time;
-   allow update: if characterReviewValid(character,card) && request.resource.data.createdAt == resource.data.createdAt;
+   allow create: if characterReviewValid(character,card) && request.resource.data.createdAt == request.time
+    && ownerReviewEvent(character,card,'review',card,'comment',request.resource.data.notice);
+   allow update: if characterReviewValid(character,card) && request.resource.data.createdAt == resource.data.createdAt
+    && request.resource.data.get('notice','') == resource.data.get('notice','');
    allow delete: if reviewAuthor(card) || siteOwner();
   }
   match /community_character_review_rate/{uid} {
@@ -189,6 +191,155 @@ service cloud.firestore {
    allow update: if cooled(60) && validReviewRate();
   }
 
+
+  function reviewEvents(id) { return /databases/$(db)/documents/community_review_events/$(id); }
+  function reviewReply(c,p,r) { return /databases/$(db)/documents/community_character_reviews/$(c)/entries/$(p)/replies/$(r); }
+  function reviewSubject(c,p,s) { return s == 'review' ? characterReviewPath(c,p) : reviewReply(c,p,s); }
+  function reactionBox(c,p,s) { return /databases/$(db)/documents/community_character_reviews/$(c)/entries/$(p)/choices/$(s); }
+  function reviewVote(c,p,s,a) { return /databases/$(db)/documents/community_character_reviews/$(c)/entries/$(p)/choices/$(s)/votes/$(a); }
+  function reactionAuthor(c,p,s) { return s == 'review' ? p : get(reviewReply(c,p,s)).data.author; }
+  function reviewEpoch(c,p,s) { return get(reviewSubject(c,p,s)).data.createdAt; }
+  function validReviewSubject(c,p,s) {
+   return characterKey(c) && uuid(p) && (s == 'review' ||
+    (uuid(s) && get(reviewReply(c,p,s)).data.parentAt == get(characterReviewPath(c,p)).data.createdAt));
+  }
+  function reviewEventCore(n,c,p,s,actor,action) {
+   return n.character == c && n.review == p && n.subject == s && n.actor == actor && n.event == action && n.createdAt == request.time;
+  }
+  function ownerReviewEvent(c,p,s,actor,action,eventId) {
+   return uuid(eventId) && reviewEventCore(getAfter(reviewEvents(eventId)).data,c,p,s,actor,action);
+  }
+  function roleIsOwner(uid) {
+   let ref = /databases/$(db)/documents/site_roles/$(uid);
+   return exists(ref) && get(ref).data.owner == true;
+  }
+  function mustNotifyReply(parent) {
+   let uid = get(cardOwnerPath(parent)).data.uid;
+   return uid != request.auth.uid && !roleIsOwner(uid);
+  }
+  function reviewNotice(c,p,s,a,kind,id,target) {
+   let dest = get(cardOwnerPath(target)).data.uid;
+   let r = getAfter(mailPath(dest,'inbox','review-'+id)).data;
+   return uuid(id) && r.kind == 'character' && reviewEventCore(r,c,p,s,a,kind);
+  }
+  function replyRate(c,p,r) {
+   let d = getAfter(ratePath('community_review_reply_rate',request.auth.uid)).data;
+   return d.character == c && d.review == p && d.reply == r && d.lastAt == request.time;
+  }
+  match /community_character_reviews/{c}/entries/{p}/replies/{r} {
+   function replyValid() {
+    let d = request.resource.data;
+    return characterKey(c) && uuid(p) && uuid(r) && reviewAuthor(d.author) && notMuted()
+     && d.keys().hasOnly(['author','nick','text','createdAt','parentAt'])
+     && d.nick == get(profilePath(request.auth.uid)).data.nickname && reviewField(d.text,3,1000)
+     && d.createdAt == request.time && d.parentAt == get(characterReviewPath(c,p)).data.createdAt
+     && replyRate(c,p,r) && ownerReviewEvent(c,p,r,d.author,'reply',r)
+     && (!mustNotifyReply(p) || reviewNotice(c,p,r,d.author,'reply',r,p));
+   }
+   allow get: if resource.data.parentAt == get(characterReviewPath(c,p)).data.createdAt;
+   allow list: if request.query.limit <= 25 && resource.data.parentAt == get(characterReviewPath(c,p)).data.createdAt;
+   allow create: if replyValid();
+   allow delete: if siteOwner() || reviewAuthor(resource.data.author);
+  }
+  match /community_review_reply_rate/{uid} {
+   function rateValid() {
+    let d = request.resource.data;
+    return member() && request.auth.uid == uid && d.keys().hasOnly(['character','review','reply','lastAt'])
+     && characterKey(d.character) && uuid(d.review) && uuid(d.reply) && d.lastAt == request.time
+     && getAfter(reviewReply(d.character,d.review,d.reply)).data.createdAt == request.time
+     && get(cardOwnerPath(getAfter(reviewReply(d.character,d.review,d.reply)).data.author)).data.uid == uid;
+   }
+   allow create: if rateValid();
+   allow update: if cooled(20) && rateValid();
+  }
+  match /community_review_events/{id} {
+   function ownerEventValid() {
+    let d = request.resource.data;
+    let review = getAfter(characterReviewPath(d.character,d.review)).data;
+    return namedMember() && uuid(id) && uuid(d.review) && characterKey(d.character) && reviewAuthor(d.actor)
+     && d.keys().hasOnly(['character','review','subject','actor','event','createdAt'])
+     && d.createdAt == request.time &&
+       ((d.event == 'comment' && d.subject == 'review' && d.review == d.actor && review.createdAt == request.time && review.notice == id)
+        || (d.event == 'reply' && d.subject == id && getAfter(reviewReply(d.character,d.review,id)).data.author == d.actor
+            && getAfter(reviewReply(d.character,d.review,id)).data.createdAt == request.time));
+   }
+   allow list: if siteOwner() && request.query.limit <= 100;
+   allow create: if ownerEventValid();
+  }
+  function activeVote(d,epoch) {
+   return d.get('epoch',null) == epoch ? d.get('value','none') : 'none';
+  }
+  function priorVote(c,p,s,a) {
+   let path = reviewVote(c,p,s,a);
+   return exists(path) ? get(path).data : {};
+  }
+  function priorBox(c,p,s) {
+   let path = reactionBox(c,p,s);
+   return exists(path) ? get(path).data : {};
+  }
+  function countDelta(before,after,type) {
+   return (after == type ? 1 : 0) - (before == type ? 1 : 0);
+  }
+  function boxMatches(c,p,s,a,v,b,previous) {
+   let epoch = v.epoch;
+   let old = priorBox(c,p,s);
+   let before = activeVote(previous,epoch);
+   return b.actor == a && b.epoch == epoch && b.updatedAt == request.time
+    && b.up == (old.get('epoch',null) == epoch ? old.get('up',0) : 0) + countDelta(before,v.value,'like')
+    && b.down == (old.get('epoch',null) == epoch ? old.get('down',0) : 0) + countDelta(before,v.value,'dislike');
+  }
+  function voteValid(c,p,s,a,previous) {
+   let d = request.resource.data;
+   let epoch = reviewEpoch(c,p,s);
+   let fresh = previous.get('epoch',null) != epoch;
+   let up = !fresh && previous.get('sentUp',false);
+   let down = !fresh && previous.get('sentDown',false);
+   let alert = (d.value == 'like' && !up) || (d.value == 'dislike' && !down);
+   return validReviewSubject(c,p,s) && namedMember() && uuid(a) && get(cardOwnerPath(a)).data.uid == request.auth.uid && notMuted() && a != reactionAuthor(c,p,s)
+    && d.keys().hasOnly(['value','epoch','eventId','sentUp','sentDown','updatedAt'])
+    && d.value in ['like','dislike','none'] && d.value != activeVote(previous,epoch)
+    && d.epoch == epoch && epoch is timestamp && d.updatedAt == request.time
+    && (fresh || request.time >= previous.updatedAt + duration.value(2,'s'))
+    && d.sentUp == (up || d.value == 'like') && d.sentDown == (down || d.value == 'dislike')
+    && ((alert && reviewNotice(c,p,s,a,d.value,d.eventId,reactionAuthor(c,p,s))) || (!alert && d.eventId == ''))
+    && boxMatches(c,p,s,a,d,getAfter(reactionBox(c,p,s)).data,previous);
+  }
+  match /community_character_reviews/{c}/entries/{p}/choices/{s} {
+   function validBox() {
+    let d = request.resource.data;
+    let v = getAfter(reviewVote(c,p,s,d.actor)).data;
+    let epoch = reviewEpoch(c,p,s);
+    return validReviewSubject(c,p,s) && namedMember() && uuid(d.actor) && get(cardOwnerPath(d.actor)).data.uid == request.auth.uid && v.updatedAt == request.time && v.epoch == epoch
+     && d.keys().hasOnly(['up','down','epoch','actor','updatedAt'])
+     && d.up is int && d.down is int && d.up >= 0 && d.down >= 0
+     && boxMatches(c,p,s,d.actor,v,d,priorVote(c,p,s,d.actor));
+   }
+   allow get: if characterKey(c) && uuid(p) && (s == 'review' || uuid(s));
+   allow create, update: if validBox();
+  }
+  match /community_character_reviews/{c}/entries/{p}/choices/{s}/votes/{a} {
+   allow get: if reviewAuthor(a);
+   allow create, update: if voteValid(c,p,s,a,resource == null ? {} : resource.data);
+  }
+  function validCharacterNotice(uid,id) {
+   let d = request.resource.data;
+   let c = d.character;
+   let p = d.review;
+   let s = d.subject;
+   let actor = d.actor;
+   return d.keys().hasOnly(['kind','event','character','review','subject','actor','createdAt'])
+    && d.kind == 'character' && d.createdAt == request.time && namedMember()
+    && characterKey(c) && uuid(p) && reviewAuthor(actor) && uid != request.auth.uid
+    && ((d.event == 'reply' && uuid(s) && id == 'review-'+s
+         && uid == get(cardOwnerPath(p)).data.uid
+         && getAfter(reviewReply(c,p,s)).data.author == actor
+         && getAfter(reviewReply(c,p,s)).data.createdAt == request.time)
+        || (d.event in ['like','dislike'] && validReviewSubject(c,p,s) && uid == get(cardOwnerPath(reactionAuthor(c,p,s))).data.uid
+          && id == 'review-'+getAfter(reviewVote(c,p,s,actor)).data.eventId
+          && getAfter(reviewVote(c,p,s,actor)).data.updatedAt == request.time
+          && getAfter(reviewVote(c,p,s,actor)).data.value == d.event
+          && uuid(getAfter(reviewVote(c,p,s,actor)).data.eventId)));
+  }
   match /community_feedback_rate/{uid} {
    allow create: if validRate('community_feedback',uid);
    allow update: if cooled(60) && validRate('community_feedback',uid);
@@ -238,6 +389,7 @@ service cloud.firestore {
    allow get: if member() && request.auth.uid == uid && box in ['inbox','sent'];
    allow list: if member() && request.auth.uid == uid && box in ['inbox','sent'] && request.query.limit <= 100;
    allow create: if box == 'inbox' && id.matches('wish-[0-9a-f-]{36}-(review|answer)') && validWishNotice(uid,id);
+   allow create: if box == 'inbox' && id.matches('review-[0-9a-f-]{36}') && validCharacterNotice(uid,id);
    allow create: if id.matches('[0-9a-f-]{36}') && mailBody() && mailRate(id)
     && ((box == 'inbox' && request.resource.data.toUid == uid
           && getAfter(mailPath(request.auth.uid,'sent',id)).data == request.resource.data)

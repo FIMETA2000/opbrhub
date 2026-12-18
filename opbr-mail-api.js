@@ -88,8 +88,8 @@
   const docs=data.flatMap(r=>r.document?[r.document]:[]);
   records.push(...docs.flatMap(d=>{
    if(typeof d?.name!=='string'||!d.name.startsWith(prefix)||d.name.slice(prefix.length).includes('/'))return [];
-   const item={id:d.name.slice(prefix.length),stamp:d.fields?.createdAt?.timestampValue,nick:options.nick?field(d,options.nick):'',text:field(d,'text'),createdAt:when(d),title:field(d,'title'),kind:field(d,'kind'),event:field(d,'event'),uid:options.ownerOnly?field(d,'uid'):'',answer:field(d,'answer'),reviewed:!!d.fields?.reviewedAt?.timestampValue};
-   return item.createdAt&&(item.text||item.kind==='wish'&&item.event==='review')&&(!options.kind||item.kind===options.kind)?[item]:[];
+   const item={id:d.name.slice(prefix.length),stamp:d.fields?.createdAt?.timestampValue,nick:options.nick?field(d,options.nick):'',text:field(d,'text'),createdAt:when(d),title:field(d,'title'),kind:field(d,'kind'),event:field(d,'event'),character:field(d,'character'),review:field(d,'review'),subject:field(d,'subject'),uid:options.ownerOnly?field(d,'uid'):'',answer:field(d,'answer'),reviewed:!!d.fields?.reviewedAt?.timestampValue};
+   return item.createdAt&&(item.text||item.kind==='character'||options.characterEvents||item.kind==='wish'&&item.event==='review')&&(!options.kind||item.kind===options.kind)?[item]:[];
   }));
    if(options.onlyMine){
     if(docs.length<100)return records.sort((a,b)=>stampKey(b.stamp).localeCompare(stampKey(a.stamp))).slice(0,50);
@@ -102,11 +102,15 @@
  }
  async function inbox(){
   const s=await identify();
-  const [messages,announcements]=await Promise.all([
-   rows(s,'/community_mailboxes/'+s.id,'inbox',{nick:'fromNick',fields:['fromNick','text','createdAt','kind','event']}),
-   bulletinRows(s)
+  const isOwner=await role(s).catch(()=>false);
+  const [messages,announcements,ownerEvents]=await Promise.all([
+   rows(s,'/community_mailboxes/'+s.id,'inbox',{nick:'fromNick',fields:['fromNick','text','createdAt','kind','event','character','review','subject']}),
+   bulletinRows(s),
+   isOwner?rows(s,'','community_review_events',{ownerOnly:true,characterEvents:true,fields:['event','character','review','subject','createdAt']}).catch(()=>[]):[]
   ]);
-  return [...messages,...announcements].sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt));
+  const feed=new Map([...messages,...announcements].map(x=>[x.kind+'-'+x.id,x]));
+  for(const entry of ownerEvents)feed.set('character-review-'+entry.id,{...entry,kind:'character',id:'review-'+entry.id,ownerNotice:true});
+  return [...feed.values()].sort((a,b)=>stampKey(b.stamp).localeCompare(stampKey(a.stamp)));
  }
  async function sent(){
   const s=await identify();
@@ -181,8 +185,8 @@
     q.startAt={values:[last.fields.createdAt,{referenceValue:last.name}],before:false};
    }
   };
-  const [direct,bulletin,feedback]=await Promise.all([count(s,'/community_mailboxes/'+s.id,'inbox',f.direct),count(s,'','community_bulletins',f.bulletin),feedbackCount()]);
-  return {inbox:direct+bulletin,...feedback};
+  const [direct,bulletin,feedback,ownerActivity]=await Promise.all([count(s,'/community_mailboxes/'+s.id,'inbox',f.direct),count(s,'','community_bulletins',f.bulletin),feedbackCount(),admin?count(s,'','community_review_events',f.direct).catch(()=>0):0]);
+  return {inbox:direct+bulletin+ownerActivity,...feedback};
  }
  const stampKey=v=>String(v||'').replace(/(?:\.(\d+))?Z$/,(_,digits)=>'.'+(digits||'').padEnd(9,'0')+'Z');
  const uuid=()=>globalThis.crypto.randomUUID();

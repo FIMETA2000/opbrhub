@@ -139,12 +139,21 @@
      const nick=typeof x.nick==='string'?x.nick.trim():'';
      const bulletin=key==='inbox'&&x.kind==='bulletin';
      const wishNotice=key==='inbox'&&x.kind==='wish';
-     const label=wishNotice?(x.event==='answer'?'Ответ на твоё пожелание':'Пожелание рассмотрено'):key==='myWishes'?'Пожелание':bulletin?(typeof x.title==='string'&&x.title.trim()?x.title:'Рассылка OPBRBase'):nick||'Игрок OPBRBase';
+     const charNotice=key==='inbox'&&x.kind==='character';
+     const charLabel={comment:'Новый комментарий о персонаже',reply:x.ownerNotice?'Новый ответ под персонажем':'Ответ на твой комментарий',like:'Твой комментарий получил лайк',dislike:'Твой комментарий получил дизлайк'}[x.event]||'Уведомление о комментарии';
+     const label=charNotice?charLabel:wishNotice?(x.event==='answer'?'Ответ на твоё пожелание':'Пожелание рассмотрено'):key==='myWishes'?'Пожелание':bulletin?(typeof x.title==='string'&&x.title.trim()?x.title:'Рассылка OPBRBase'):nick||'Игрок OPBRBase';
      cardHead.append(node('h2','opbr-mail-message-title',label));
      if(bulletin)cardHead.append(node('span','opbr-mail-time','Рассылка'));
      if(date){const time=node('time','opbr-mail-time',dateFormatter.format(date));time.dateTime=date.toISOString();cardHead.append(time);}
      card.append(cardHead);
      if(typeof x.text==='string'&&x.text.trim())card.append(node('p','opbr-mail-text',x.text));
+     if(charNotice&&/^[1-9][0-9]{0,8}$/.test(x.character||'')){
+      const c=typeof REAL_OPBR==='object'?REAL_OPBR.characters.find(item=>String(item.id)===x.character):null;
+      if(c)card.append(node('p','opbr-mail-text',globalThis.OPBRLocale?.name(c)||c.name));
+      const slug=/^[0-9a-f-]{36}$/.test(x.review||'')?'/'+x.review:'';
+      const reply=slug&&/^[0-9a-f-]{36}$/.test(x.subject||'')?'/'+x.subject:'';
+      const link=node('a','btn alt opbr-mail-reply','К комментарию');link.href='#profile/'+x.character+'/reviews'+slug+reply;card.append(link);
+     }
      if(wishNotice){
       if(x.event==='review')card.append(node('p','opbr-mail-text','Владелец OPBRBase рассмотрел твоё пожелание.'));
       const link=node('button','btn alt opbr-mail-reply','Мои пожелания');link.type='button';
@@ -156,7 +165,7 @@
       if(x.answer){const answer=node('div','opbr-wish-answer');answer.append(node('strong','','Ответ владельца'),node('p','opbr-mail-text',x.answer));card.append(answer);}
       if(owner&&key==='wish'&&(!x.reviewed||!x.answer))wishActions(card,x,ticket);
      }
-     if(key==='inbox'&&!bulletin&&!wishNotice&&nick){
+     if(key==='inbox'&&!bulletin&&!wishNotice&&!charNotice&&nick){
       const reply=node('button','btn alt opbr-mail-reply','Ответить');reply.type='button';
       reply.onclick=()=>{composeState.to=nick;select('compose');panel.querySelector('textarea')?.focus();};
       card.append(reply);
