@@ -81,7 +81,9 @@
    holder.append(n);return [holder,n];
   }
   const [textLabel,text]=field('Комментарий','text',1200,true),[plusLabel,pros]=field('Плюсы · необязательно','pros',300,false),[minusLabel,cons]=field('Минусы · необязательно','cons',300,false);
-  const extra=el('div','opbr-review-extra');extra.append(plusLabel,minusLabel);
+  const extra=el('details','opbr-review-optional');
+  const extraFields=el('div','opbr-review-extra');extraFields.append(plusLabel,minusLabel);
+  extra.append(el('summary','','Добавить плюсы и минусы'),extraFields);
   const formActions=el('div','opbr-review-actions'), send=btn('Опубликовать','btn');send.type='submit';
   const cancel=btn('Отмена'), note=el('p','opbr-review-note');note.setAttribute('role','status');formActions.append(send,cancel);
   form.append(textLabel,extra,formActions);
@@ -109,10 +111,12 @@
     const created=el('time','',date.format(new Date(row.updated)));created.dateTime=row.updated;
     head.append(who,created);card.append(head,el('p','opbr-review-text',row.text));
     if(row.pros||row.cons){
-     const bits=el('dl','opbr-review-extra');
+     const details=el('details','opbr-review-breakdown');
+     const summary=el('summary','',row.pros&&row.cons?'Плюсы и минусы':row.pros?'Плюсы':'Минусы');
+     const bits=el('dl','opbr-review-points');
      for(const [label,value] of [['Плюсы',row.pros],['Минусы',row.cons]])if(value){
       const block=el('div','opbr-review-point');block.append(el('dt','',label),el('dd','',value));bits.append(block);
-     }card.append(bits);
+     }details.append(summary,bits);card.append(details);
     }
     if(signed()&&(mine===row.card||owner)){
      const actions=el('div','opbr-review-actions');
@@ -133,7 +137,7 @@
   function editForm(row){
    if(!signed()||writing)return;
    form.hidden=false;open.setAttribute('aria-expanded','true');
-   text.value=row?.text||'';pros.value=row?.pros||'';cons.value=row?.cons||'';
+   text.value=row?.text||'';pros.value=row?.pros||'';cons.value=row?.cons||'';extra.open=Boolean(row?.pros||row?.cons);
    send.textContent=row?'Сохранить изменения':'Опубликовать';note.textContent='';text.focus();
   }
   open.onclick=async()=>{

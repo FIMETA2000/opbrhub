@@ -116,7 +116,16 @@
   const name=normalizeNick(p.name);
   if(!nickPattern.test(name))throw nicknameError('NICK_INVALID','Используй до 30 символов: кириллицу, латиницу, цифры, пробелы, точку, дефис и подчёркивание. Начни с буквы или цифры.');
   const nk=name.toLowerCase();
-  const prev=current?.fields?.nickname?.stringValue?.toLowerCase()||'';
+  const oldName=current?.fields?.nickname?.stringValue||'';
+  const prev=oldName.toLowerCase();
+  const naming=oldName!==name;
+  const changePath='/player_nickname_changes/'+s.id;
+  const checkTime=doc=>{
+   const nextTime=Date.parse(doc?.fields?.lastAt?.timestampValue)+7*86400000;
+   if(nextTime>Date.now())throw nicknameError('NICK_COOLDOWN','Ник можно менять раз в 7 дней. Следующая смена: '+new Intl.DateTimeFormat('ru',{dateStyle:'medium',timeStyle:'short'}).format(new Date(nextTime))+'.');
+  };
+  const lastChange=naming?await http(url+changePath,{headers,optional:true}):null;
+  if(naming)checkTime(lastChange);
   const nickPath=n=>'/player_nicknames/'+n;
   const lookup=async()=>{
    const res=await fetch(url+'/player_nicknames/'+encodeURIComponent(nk),{headers,cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
@@ -129,14 +138,15 @@
   };
   const next={...p,name};
   const writes=[{update:{name:db+'/'+docPath,fields:{nickname:{stringValue:name},payload:{stringValue:JSON.stringify(next)},avatarId:{integerValue:String(Number.isSafeInteger(next.avatarId)&&next.avatarId>=0&&next.avatarId<1000000000?next.avatarId:0)}}},currentDocument:current?{updateTime:current.updateTime}:{exists:false}}];
+  if(naming)writes.push({update:{name:db+changePath,fields:{nick:{stringValue:name}}},currentDocument:lastChange?{updateTime:lastChange.updateTime}:{exists:false},updateTransforms:[{fieldPath:'lastAt',setToServerValue:'REQUEST_TIME'}]});
   if(nk!==prev){
    const claim=await lookup();
    if(!claim)writes.push({update:{name:db+nickPath(nk),fields:{uid:{stringValue:s.id}}},currentDocument:{exists:false}});
    if(prev)writes.push({delete:db+nickPath(prev),currentDocument:{exists:true}});
   }
   try{await http(url+':commit',{method:'POST',headers,body:JSON.stringify({writes})})}
-  catch(e){if(kind&&attempt<2&&e.code==='PROFILE_CONFLICT')return profile(p,kind,attempt+1);if(nk!==prev){try{await lookup()}catch(check){if(check.code==='NICK_TAKEN')throw check}}throw e}
-  globalThis.OPBRPublicCard?.refresh()?.catch(()=>{});
+  catch(e){if(kind&&attempt<2&&e.code==='PROFILE_CONFLICT')return profile(p,kind,attempt+1);if(naming){const latest=await http(url+changePath,{headers,optional:true}).catch(()=>null);checkTime(latest);}if(nk!==prev){try{await lookup()}catch(check){if(check.code==='NICK_TAKEN')throw check}}throw e}
+  globalThis.OPBRPublicCard?.refresh?.()?.then(()=>window.dispatchEvent(new Event('opbr:card-updated'))).catch(()=>{});
   if(!current)window.dispatchEvent(new Event('opbr:community-auth'));
   return next;
  }

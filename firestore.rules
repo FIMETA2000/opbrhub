@@ -26,9 +26,27 @@ service cloud.firestore {
     return old == '' || old == key(request.resource.data.nickname) || !existsAfter(claimPath(old));
    }
    allow get: if owner();
-   allow create: if owner() && valid();
-   allow update: if owner() && valid() && releasedOld();
+   allow create: if owner() && valid() && nicknameChange(uid,request.resource.data.nickname);
+   allow update: if owner() && valid() && releasedOld()
+    && (request.resource.data.nickname == resource.data.nickname || nicknameChange(uid,request.resource.data.nickname));
    allow delete: if owner() && (resource.data.get('nickname','') == '' || !existsAfter(claimPath(key(resource.data.nickname))));
+  }
+  function nicknameChangePath(uid) { return /databases/$(db)/documents/player_nickname_changes/$(uid); }
+  function nicknameChange(uid,nick) {
+   let d = getAfter(nicknameChangePath(uid)).data;
+   return d.nick == nick && d.lastAt == request.time;
+  }
+  match /player_nickname_changes/{uid} {
+   function self() { return signedIn() && request.auth.uid == uid; }
+   function validChange() {
+    let d = request.resource.data;
+    return self() && d.keys().hasOnly(['nick','lastAt']) && validNick(d.nick)
+     && d.lastAt == request.time && getAfter(profilePath(uid)).data.nickname == d.nick
+     && (!exists(profilePath(uid)) || get(profilePath(uid)).data.nickname != d.nick);
+   }
+   allow get: if self();
+   allow create: if validChange();
+   allow update: if validChange() && request.time >= resource.data.lastAt + duration.value(7,'d');
   }
   match /player_nicknames/{nickKey} {
    allow get: if signedIn() && (!exists(claimPath(nickKey)) || resource.data.uid == request.auth.uid || namedMember());
@@ -62,8 +80,10 @@ service cloud.firestore {
   function cooled(seconds) { return request.time >= resource.data.lastAt + duration.value(seconds,'s'); }
   match /community_chat/{postId} {
    allow list: if request.query.limit <= 30;
+   allow get: if get(chatPinPath()).data.messageId == postId;
    allow create: if postId.matches('[0-9a-f-]{36}')
-    && request.resource.data.keys().hasOnly(['nick','text','createdAt','authorId','avatarId','replyTo'])
+    && request.resource.data.keys().hasOnly(['nick','text','createdAt','authorId','avatarId','replyTo','color'])
+    && (!request.resource.data.keys().hasAny(['color']) || (siteOwner() && request.resource.data.color in ['gold','mint','sky','rose','lilac','peach']))
     && (!request.resource.data.keys().hasAny(['replyTo'])
       || (uuid(request.resource.data.replyTo) && request.resource.data.replyTo != postId
        && exists(postPath('community_chat',request.resource.data.replyTo))))
@@ -75,6 +95,15 @@ service cloud.firestore {
       && request.resource.data.avatarId is int
       && request.resource.data.avatarId == get(cardPath(request.resource.data.authorId)).data.avatarId));
    allow delete: if siteOwner();
+  }
+  function chatPinPath() { return /databases/$(db)/documents/community_chat_pin/current; }
+  match /community_chat_pin/{slot} {
+   allow get: if slot == 'current';
+   allow create, update: if slot == 'current' && siteOwner()
+    && request.resource.data.keys().hasOnly(['messageId','pinnedAt'])
+    && uuid(request.resource.data.messageId) && request.resource.data.pinnedAt == request.time
+    && exists(postPath('community_chat',request.resource.data.messageId));
+   allow delete: if slot == 'current' && siteOwner();
   }
   match /community_chat_rate/{uid} {
    allow create: if validRate('community_chat',uid);

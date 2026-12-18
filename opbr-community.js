@@ -52,6 +52,7 @@
     const rules = element('a','opbr-community-rules','Правила сайта');rules.href='#player/rules';rules.addEventListener('click',()=>closePanel());chatSub.append(rules);
     const chatState = element('p', 'opbr-community-state');
     chatState.setAttribute('role', 'status');
+    const pinBox=element('aside','opbr-chat-pin');pinBox.hidden=true;pinBox.setAttribute('aria-label','Закреплённое сообщение');
     const messages = element('div', 'opbr-community-messages');
     messages.setAttribute('role', 'log');
     messages.setAttribute('aria-label', 'Сообщения чата');
@@ -104,8 +105,8 @@
       replyDraftText.textContent=row?'Ответ для '+row.nick+': '+row.text:'';
     }
     clearReply.addEventListener('click',()=>{chooseReply(null);chat.input.focus();});
-    const retryKey=(text,replyTo)=>JSON.stringify([text,replyTo||'']);
-    chatPanel.append(chatSub, chatState, messages, chat.guest, chat.form, chat.status);
+    const retryKey=(text,replyTo,color)=>JSON.stringify([text,replyTo||'',color||'']);
+    chatPanel.append(chatSub, pinBox, chatState, messages, chat.guest, chat.form, chat.status);
     feedbackPanel.append(feedSub, feedback.guest, feedback.form, feedback.status,myWishes);
     dialog.append(head, chatPanel, feedbackPanel);
     document.body.append(dock, dialog);
@@ -114,6 +115,92 @@
     let listenToken = 0, authToken = 0, chatListening = false, chatPopulated = false, lastRows = [], blocked = new Set();
     const localMessages = new Map(), retryIds = new Map();
     let localAuthor = '', restoredId = '';
+    let owner=false, ownerKey='', ownerReadAt=0, ownerPending=false, pinned=null, pinTimer=null, pinReadToken=0, pinBusy=false;
+    const appColor=element('select','opbr-chat-color');
+    const labelColor=element('label','','Цвет текста');appColor.id='opbr-chat-color';labelColor.htmlFor=appColor.id;
+    for(const [value,label]of [['','Обычный'],['gold','Золотой'],['mint','Мятный'],['sky','Голубой'],['rose','Розовый'],['lilac','Сиреневый'],['peach','Персиковый']]){
+      const o=element('option','',label);o.value=value;appColor.append(o);
+    }
+    const adminTools=element('div','opbr-chat-admin-tools');adminTools.hidden=true;
+    const picker=element('details','opbr-chat-emoji-picker');picker.append(element('summary','','😊 Эмодзи'));
+    const emojiGrid=element('div','opbr-chat-emoji-grid');
+    for(const emoji of ['😀','😂','🤣','❤️','🔥','👍','👎','😎','💀','😭','🙌','🤔','😅','👀','💯','✨','🏴‍☠️','⚓','⚔️','🏆','🎉','💬','🚀','⚡','👑','🫡','🤝','✅','❗','🍖','🌊','💥']){
+      const button=btn(emoji,'opbr-chat-emoji');button.setAttribute('aria-label','Вставить '+emoji);
+      button.addEventListener('click',()=>{
+        const input=chat.input,start=input.selectionStart,end=input.selectionEnd;
+        const next=input.value.slice(0,start)+emoji+input.value.slice(end);
+        if(Array.from(next).length>280){setStatus(chat.status,'Максимум 280 символов.','error');return;}
+        input.setRangeText(emoji,start,end,'end');input.dispatchEvent(new Event('input',{bubbles:true}));picker.open=false;input.focus();
+      });emojiGrid.append(button);
+    }
+    picker.append(emojiGrid);adminTools.append(labelColor,appColor,picker);
+    chat.input.before(adminTools);
+    const colorValue=v=>['gold','mint','sky','rose','lilac','peach'].includes(v)?v:'';
+    const visiblePin=()=>pinned?.row&&!blocked.has(pinned.row.authorId)&&!blocked.has(pinned.row.nick.toLowerCase());
+    function jumpToMessage(id){
+      const target=[...messages.children].find(n=>n.dataset.chatId===id);
+      if(target){target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'});}
+    }
+    function paintPin(){
+      const row=visiblePin()?api?.currentIdentity?.(pinned.row)||pinned.row:null;
+      if(!row&&(!owner||!pinned)){pinBox.hidden=true;pinBox.replaceChildren();return;}
+      const copy=element('div','opbr-chat-pin-copy');
+      copy.append(element('strong','','📌 Закреплено'+(row?' · '+row.nick:'')));
+      const quote=element('p','',row?row.text:'Сообщение удалено или недоступно');
+      if(row?.color)quote.dataset.chatColor=colorValue(row.color);
+      copy.append(quote);pinBox.replaceChildren(copy);
+      if(row&&lastRows.some(m=>m.id===pinned.id)){
+        const jump=btn('К сообщению','opbr-chat-pin-button');
+        jump.onclick=()=>jumpToMessage(pinned.id);pinBox.append(jump);
+      }
+      if(owner){
+        const remove=btn('Открепить','opbr-chat-pin-button');
+        remove.disabled=pinBusy;remove.onclick=()=>void changePin(null);
+        pinBox.append(remove);
+      }
+      pinBox.hidden=false;
+    }
+    function schedulePin(){
+      clearTimeout(pinTimer);
+      if(chatListening&&dialog.open&&current==='chat'&&!document.hidden)pinTimer=setTimeout(()=>void syncPin(),22000);
+    }
+    async function syncPin(){
+      if(!chatListening||!dialog.open||current!=='chat'||document.hidden)return;
+      const key=++pinReadToken;
+      try{
+        const next=await api?.readPin?.();
+        if(key!==pinReadToken)return;
+        const previous=pinned?.id; pinned=next||null;
+        if(previous!==pinned?.id&&chatPopulated&&owner)readMessages(lastRows);
+        else paintPin();
+      }catch{}finally{if(key===pinReadToken)schedulePin();}
+    }
+    async function changePin(id){
+      if(!owner||pinBusy)return;
+      pinBusy=true;paintPin();
+      try{
+        await api.setPin(id,pinned);
+        await syncPin();
+        setStatus(chat.status,id?'Сообщение закреплено.':'Сообщение откреплено.','success');
+      }catch{
+        await syncPin();setStatus(chat.status,'Не удалось изменить закреп. Попробуй ещё раз.','error');
+      }finally{pinBusy=false;paintPin();}
+    }
+    async function syncOwner(){
+      const uid=memberId();
+      if(ownerKey!==uid){ownerKey=uid;owner=false;ownerReadAt=0;ownerPending=false;appColor.value='';adminTools.hidden=true;}
+      if(!uid||ownerPending||Date.now()-ownerReadAt<60000)return;
+      ownerPending=true;
+      try{
+        const isOwner=await globalThis.OPBRMailAPI?.owner?.();
+        if(uid!==ownerKey)return;
+        ownerReadAt=Date.now();
+        if(owner!==(isOwner===true)){
+          owner=isOwner===true;adminTools.hidden=!owner;
+          if(chatPopulated)readMessages(lastRows);else paintPin();
+        }
+      }catch{}finally{if(uid===ownerKey)ownerPending=false;}
+    }
     const findApi = () => window.OPBRCommunityAPI ?? null;
     const accountUrl = () => {
       const fallback = '#player/login';
@@ -139,7 +226,7 @@
     }
     function release(fn) { try { if (typeof fn === 'function') fn(); } catch {} }
     function stopChat() {
-      ++listenToken;
+      ++listenToken; ++pinReadToken;clearTimeout(pinTimer);pinTimer=null;
       release(unsubscribeChat); unsubscribeChat = null;
       chatListening = false;
     }
@@ -164,7 +251,7 @@
           if(restoredId===row.id)restoredId='';
           if(!chat.pending&&chat.status.dataset.status==='error')setStatus(chat.status,'Сообщение отправлено.','success');
         }
-        const key=retryKey(row.text,row.replyTo);
+        const key=retryKey(row.text,row.replyTo,row.color);
         if(retryIds.get(key)===row.id)retryIds.delete(key);
       }
       const rows=[...list,...localMessages.values()];
@@ -200,6 +287,9 @@
         if(!row.localState&&memberId()&&/^[0-9a-f-]{36}$/.test(row.id||'')){
           const reply=btn('↩ Ответить','opbr-chat-reply');
           reply.addEventListener('click',()=>{chooseReply(row);chat.input.focus();});meta.append(reply);
+          if(owner&&pinned?.id!==row.id){
+            const pin=btn('📌','opbr-chat-pin-button');pin.title='Закрепить';pin.setAttribute('aria-label','Закрепить сообщение '+row.nick);pin.onclick=()=>void changePin(row.id);meta.append(pin);
+          }
         }
         item.append(meta);
         if(row.replyTo){
@@ -214,14 +304,16 @@
           }else quote.textContent='Ответ на более раннее или недоступное сообщение';
           item.append(quote);
         }
-        item.append(element('p', '', row.text.slice(0, 2000)));
+        const text=element('p','opbr-chat-message-text',row.text.slice(0,2000));
+        if(row.color)text.dataset.chatColor=colorValue(row.color);
+        item.append(text);
         frag.append(item);
       }
       messages.replaceChildren(frag);
       chatPopulated = true;
       setStatus(chatState, valid.length ? '' : 'Пока нет сообщений.');
       messages.scrollTop = atEnd ? messages.scrollHeight : previousScroll;
-      consumeVisibleChat();
+      paintPin();consumeVisibleChat();
     }
     function startChat() {
       if (!dialog.open || current !== 'chat' || chatListening) return;
@@ -229,6 +321,7 @@
         setStatus(chatState, 'Чат пока недоступен.', 'error'); return;
       }
       chatListening = true;
+      void syncOwner();void syncPin();
       const callbackToken = ++listenToken;
       setStatus(chatState, chatPopulated ? '' : 'Подключение к чату…');
       try {
@@ -305,6 +398,7 @@
       const author=memberId();
       if(author!==localAuthor){
         localAuthor=author;localMessages.clear();retryIds.clear();restoredId='';chooseReply(null);
+        if(chatListening){void syncOwner();paintPin();}
         if(chatPopulated)readMessages(lastRows);
       }
       syncBackground();
@@ -338,12 +432,12 @@
         const isChat=state===chat, author=isChat?memberId():'';
         let preview;
         const replyTarget=isChat?selectedReply:null;
-        const replyTo=replyTarget?.id||'', key=retryKey(value,replyTo);
+        const replyTo=replyTarget?.id||'', color=isChat&&owner?colorValue(appColor.value):'', key=retryKey(value,replyTo,color);
         if(isChat&&author){
           for(const [id,row] of localMessages)if(row.localState==='failed')localMessages.delete(id);
           const card=window.OPBRPublicCard?.peek();
           const id=retryIds.get(key)||window.crypto.randomUUID();
-          preview={id,nick:card?.nick||'Ты',text:value,time:new Date().toISOString(),authorId:card?.id,avatarId:card?.avatarId,replyTo,localState:'pending'};
+          preview={id,nick:card?.nick||'Ты',text:value,time:new Date().toISOString(),authorId:card?.id,avatarId:card?.avatarId,replyTo,color,localState:'pending'};
           localMessages.set(id,preview);
           restoredId='';state.input.value='';chooseReply(null);
           readMessages(lastRows,true);
@@ -354,7 +448,7 @@
           if (typeof worker?.canPost !== 'function' || await worker.canPost() !== true) {
             throw new Error('Для отправки нужно войти в аккаунт.');
           }
-          const result = state === chat ? await worker.sendChat(value,preview?.id,replyTo) :
+          const result = state === chat ? await worker.sendChat(value,preview?.id,replyTo,color) :
             await worker.sendFeedback({ kind: state.kind.value === 'wish' ? 'wish' : 'review', text: value });
           if (result === false || result?.ok === false || result?.error) throw new Error('send');
           if(preview&&author!==memberId())return;
@@ -431,6 +525,8 @@
     window.addEventListener('opbr:community-ready', refreshApi);
     window.addEventListener('opbr:community-auth', refreshApi);
     window.addEventListener('focus', refreshApi);
+    window.addEventListener('opbr:card-updated',()=>{api?.refreshIdentity?.();if(chatListening)paintPin();});
+    document.addEventListener('visibilitychange',()=>{if(chatListening&&!document.hidden){void syncOwner();void syncPin();}});
     select('chat');
     refreshApi();
   };

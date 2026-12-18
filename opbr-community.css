@@ -87,3 +87,16 @@ button.opbr-chat-quote{cursor:pointer;width:100%}.opbr-chat-quote>span,.opbr-cha
 .opbr-chat-reply-cancel{background:none;border:0;color:inherit;cursor:pointer;font:inherit;font-size:1.25rem;min-width:32px;min-height:32px}
 .opbr-community-message:focus{outline:2px solid var(--accent,#9bdcff);outline-offset:-2px}
 #opbr-community-panel-feedback>a:last-child{display:inline-flex;margin-block-start:.7rem}
+
+.opbr-chat-pin{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;border:1px solid var(--border,#66849f);border-inline-start:3px solid #e7b76f;border-radius:7px;background:#aa824321;padding:.55rem .6rem;min-width:0}
+.opbr-chat-pin[hidden],.opbr-chat-admin-tools[hidden]{display:none}
+.opbr-chat-pin-copy{min-width:0;flex:1 1 155px}.opbr-chat-pin-copy strong{font-size:.78rem}
+.opbr-chat-pin-copy p{margin:.16rem 0 0;font-size:.86rem;max-height:4em;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.opbr-chat-pin-button{background:transparent;border:1px solid var(--border,#66849f);color:inherit;border-radius:6px;font:inherit;font-size:.75rem;padding:.18rem .38rem;min-width:28px;min-height:28px;cursor:pointer}
+.opbr-chat-pin-button:hover,.opbr-chat-pin-button:focus-visible{border-color:#e7b76f}
+.opbr-chat-admin-tools{display:flex;flex-wrap:wrap;gap:.38rem .55rem;align-items:center;font-size:.8rem}
+.opbr-chat-color,.opbr-chat-emoji-picker summary{font:inherit;background:var(--panel,#19283b);color:var(--text,#fff);border:1px solid var(--border,#688097);border-radius:6px;padding:.26rem .44rem;cursor:pointer}
+.opbr-chat-emoji-picker[open]{flex-basis:100%}.opbr-chat-emoji-grid{display:flex;flex-wrap:wrap;gap:3px;padding:.3rem 0}
+.opbr-chat-emoji{font:inherit;font-size:1.05rem;background:var(--panel,#19283b);border:1px solid var(--border,#688097);border-radius:5px;width:34px;height:33px;cursor:pointer}
+.opbr-community-message-meta{flex-wrap:wrap}.opbr-chat-reply{margin-inline-start:auto}
+[data-chat-color=gold]{color:#ffdb88!important}[data-chat-color=mint]{color:#99f0c8!important}[data-chat-color=sky]{color:#a2d9ff!important}[data-chat-color=rose]{color:#ffb1c9!important}[data-chat-color=lilac]{color:#e2c3ff!important}[data-chat-color=peach]{color:#ffc5a5!important}

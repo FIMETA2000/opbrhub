@@ -8,6 +8,8 @@
  const db=project?'projects/'+project+'/databases/(default)/documents':'';
  const apiBase=db?'https://firestore.googleapis.com/v1/'+db:'';
  const validUid=id=>typeof id==='string'&&/^[\w-]{1,128}$/.test(id);
+ const validId=id=>typeof id==='string'&&/^[0-9a-f-]{36}$/.test(id);
+ const palette=new Set(['gold','mint','sky','rose','lilac','peach']);
  function portalOrigin(){
   try{
    const u=new URL(account()?.portal||cfg.accountSite);
@@ -62,7 +64,7 @@
   if(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(text))throw fault('TEXT_INVALID','В сообщении есть недопустимые символы.');
   return text;
  }
- async function send(collection,text,kind,id,replyTo){
+ async function send(collection,text,kind,id,replyTo,color){
   if(!onProfileHost())throw fault('LOGIN_REQUIRED','Чтобы отправить сообщение, войди на сайте профиля.');
   if(lock.has(collection))throw fault('PENDING','Предыдущее сообщение ещё отправляется.');
   lock.add(collection);
@@ -86,6 +88,7 @@
    const messageId=/^[0-9a-f-]{36}$/.test(id||'')?id:globalThis.crypto.randomUUID();
    const fields={nick:asString(nick),text:asString(text)};
    if(collection===CHAT&&replyTo)fields.replyTo=asString(replyTo);
+   if(collection===CHAT&&palette.has(color))fields.color=asString(color);
    if(kind!==undefined){fields.uid=asString(uid);fields.kind=asString(kind);}
    else{fields.authorId=asString(card.id);fields.avatarId={integerValue:String(card.avatarId)};}
    const writes=[
@@ -102,12 +105,12 @@
     throw e;
    }
    const time=result?.writeResults?.[0]?.transformResults?.[0]?.timestampValue||result?.commitTime||null;
-   return card?{id:messageId,time,nick,text,authorId:card.id,avatarId:card.avatarId,replyTo:replyTo||''}:{id:messageId,time};
+   return card?{id:messageId,time,nick,text,authorId:card.id,avatarId:card.avatarId,replyTo:replyTo||'',color:palette.has(color)?color:''}:{id:messageId,time};
   }finally{lock.delete(collection)}
  }
- async function sendChat(text,id,replyTo){
+ async function sendChat(text,id,replyTo,color){
   if(replyTo&&!/^[0-9a-f-]{36}$/.test(replyTo))throw fault('REPLY_INVALID','Это сообщение больше недоступно.');
-  return send(CHAT,validateText(text,1,280),undefined,id,replyTo);
+  return send(CHAT,validateText(text,1,280),undefined,id,replyTo,color);
  }
  async function sendFeedback(input){
   const kind=input?.kind;
@@ -121,7 +124,7 @@
  function queryBody(reset){
   const direction=cursor&&!reset?'ASCENDING':'DESCENDING';
   const structuredQuery={
-   select:{fields:['nick','text','createdAt','authorId','avatarId','replyTo'].map(fieldPath=>({fieldPath}))},
+   select:{fields:['nick','text','createdAt','authorId','avatarId','replyTo','color'].map(fieldPath=>({fieldPath}))},
    from:[{collectionId:CHAT}],
    orderBy:['createdAt','__name__'].map(fieldPath=>({field:{fieldPath},direction})),
    limit:LIMIT
@@ -136,9 +139,70 @@
   const authorId=/^[0-9a-f-]{36}$/.test(f?.authorId?.stringValue||'')?f.authorId.stringValue:'';
   const avatarId=Number(f?.avatarId?.integerValue)||0;
   const replyTo=/^[0-9a-f-]{36}$/.test(f?.replyTo?.stringValue||'')?f.replyTo.stringValue:'';
-  return {name:doc.name,timestamp,nick,text,time:new Date(timestamp).toISOString(),authorId,avatarId,replyTo};
+  const color=palette.has(f?.color?.stringValue)?f.color.stringValue:'';
+  return {name:doc.name,timestamp,nick,text,time:new Date(timestamp).toISOString(),authorId,avatarId,replyTo,color};
  }
- const output=()=>rows.map(({name,nick,text,time,authorId,avatarId,replyTo})=>({id:name.split('/').at(-1),nick,text,time,authorId,avatarId,replyTo}));
+ const profiles=new Map();
+ let lookup=null, lookupAfter=0, extraAuthor='';
+ function currentIdentity(row){
+  const self=globalThis.OPBRPublicCard?.peek();
+  const live=self?.id===row.authorId?self:profiles.get(row.authorId);
+  return live?.nick?{...row,nick:live.nick,avatarId:live.avatarId}:row;
+ }
+ const output=()=>rows.map(({name,timestamp,...rest})=>currentIdentity({id:name.split('/').at(-1),...rest}));
+ function hydrate(){
+  if(lookup||!listeners.size||!visible()||Date.now()<lookupAfter)return;
+  const ids=[...new Set([...rows.map(r=>r.authorId),extraAuthor].filter(validId))].filter(id=>!(profiles.get(id)?.until>Date.now())).slice(0,32);
+  if(!ids.length)return;
+  const prefix=db+'/community_cards/';
+  lookup=request('batchGet',{documents:ids.map(id=>prefix+id),mask:{fieldPaths:['nick','avatarId']}}).then(data=>{
+   if(!Array.isArray(data))return;
+   const docs=new Map(data.flatMap(x=>{
+    const f=x?.found, id=f?.name?.startsWith(prefix)?f.name.slice(prefix.length):'';
+    const nick=f?.fields?.nick?.stringValue, avatarId=Number(f?.fields?.avatarId?.integerValue)||0;
+    return ids.includes(id)&&typeof nick==='string'&&nick.trim()&&nick.length<=30&&Number.isSafeInteger(avatarId)&&avatarId>=0&&avatarId<1000000000?[[id,{nick,avatarId}]]:[];
+   }));
+   let changed=false;const now=Date.now();
+   for(const id of ids){
+    const before=profiles.get(id), next=docs.get(id)||before||{};
+    if(next.nick&&(before?.nick!==next.nick||before?.avatarId!==next.avatarId))changed=true;
+    profiles.set(id,{...next,until:now+(docs.has(id)?45000:30000)});
+   }
+   if(changed&&listeners.size&&visible())notify('cb',output());
+   while(profiles.size>80)profiles.delete(profiles.keys().next().value);
+  }).catch(()=>{lookupAfter=Date.now()+30000;}).finally(()=>{lookup=null;});
+ }
+ function refreshIdentity(){
+  const card=globalThis.OPBRPublicCard?.peek();
+  if(validId(card?.id))profiles.set(card.id,{nick:card.nick,avatarId:card.avatarId,until:Date.now()+45000});
+  if(listeners.size&&visible()){notify('cb',output());hydrate();}
+ }
+ async function publicDoc(path){
+  const r=await fetch(apiBase+path,{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(TIMEOUT_MS)});
+  if(r.status===404)return null;
+  if(!r.ok)throw timeoutFault();
+  return r.json();
+ }
+ const pinPath='/community_chat_pin/current';
+ async function readPin(){
+  const pin=await publicDoc(pinPath), id=pin?.fields?.messageId?.stringValue;
+  if(!validId(id)){extraAuthor='';return null}
+  const d=decode(await publicDoc('/'+CHAT+'/'+id));
+  if(!d){extraAuthor='';return {id,updateTime:pin.updateTime};}
+  const {name,timestamp,...rest}=d;
+  extraAuthor=rest.authorId;hydrate();
+  return {id,updateTime:pin.updateTime,row:currentIdentity({id,...rest})};
+ }
+ async function setPin(id,current){
+  if(!onProfileHost())throw fault('LOGIN_REQUIRED','Войди в профиль.');
+  const s=await account()?.identity();
+  if(!s?.token||s.id!==account()?.session()?.id)throw fault('LOGIN_REQUIRED','Войди в профиль.');
+  if(id!=null&&!validId(id))throw fault('PIN_INVALID','Сообщение недоступно.');
+  const target=db+pinPath;
+  const currentDocument=current?.updateTime?{updateTime:current.updateTime}:{exists:false};
+  const write=id?{update:{name:target,fields:{messageId:asString(id)}},updateTransforms:[serverTime('pinnedAt')],currentDocument}:{delete:target,currentDocument};
+  await request('commit',{writes:[write]},s.token);
+ }
  const notify=(key,val)=>{
   for(const sub of [...listeners]){
    if(!listeners.has(sub)||typeof sub[key]!=='function')continue;
@@ -173,7 +237,8 @@
     const latest=additions.at(-1);
     cursor={name:latest.name,timestamp:latest.timestamp};
    }
-   if((reset?oldIds!==rows.map(r=>r.name).join(' '):additions.length)||!sentSnapshot||hadError){sentSnapshot=true;hadError=false;notify('cb',output())}
+    if((reset?oldIds!==rows.map(r=>r.name).join(' '):additions.length)||!sentSnapshot||hadError){sentSnapshot=true;hadError=false;notify('cb',output())}
+   hydrate();
   }catch(e){
    if(pending===ctrl&&listeners.size&&visible()){hadError=true;notify('onError',e)}
   }finally{
@@ -204,6 +269,6 @@
   };
  }
  globalThis.OPBRCommunityCore=Object.freeze({
-  onChat,sendChat,sendFeedback,canPost,get portal(){const origin=portalOrigin();return origin?origin+'/#player/login':''}
+  onChat,sendChat,sendFeedback,canPost,readPin,setPin,currentIdentity,refreshIdentity,get portal(){const origin=portalOrigin();return origin?origin+'/#player/login':''}
  });
 })();
