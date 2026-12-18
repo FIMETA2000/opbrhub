@@ -18,6 +18,7 @@
  };
  const pool=(character,id)=>validate(character,id)+'/sets/'+id;
  const votes=(character,id,uid)=>pool(character,id)+'/votes/'+uid;
+ const retired=(character,id)=>validate(character,id)+'/retired/'+id;
  const str=(stringValue)=>({stringValue}), int=integerValue=>({integerValue:String(integerValue)});
  const val=(d,key)=>d?.fields?.[key]?.stringValue||'';
  const stamp=(d,key)=>d?.fields?.[key]?.timestampValue||'';
@@ -71,13 +72,17 @@
    const id=d?.name?.startsWith(prefix)?d.name.slice(prefix.length):'';
    const medals=array(d),author=val(d,'author'),created=stamp(d,'createdAt');
    return cardId.test(id)&&cardId.test(author)&&medals.length===3&&medals.every(Number.isSafeInteger)&&created?
-    [{id,author,nick:val(d,'nick'),title:val(d,'title'),description:val(d,'description'),medals,created,up:count(d,'up'),down:count(d,'down'),ownVote:'none'}]:[];
+    [{id,author,nick:val(d,'nick'),title:val(d,'title'),description:val(d,'description'),medals,created,up:count(d,'up'),down:count(d,'down'),ownVote:'none',isOwner:false}]:[];
   });
   if(!result.length||!viewer())return result;
   try {
    const s=await session(), documents=result.map(row=>db+votes(character,row.id,s.id));
-   const found=await request(':batchGet',{token:s.token,data:{documents}});
-   if(Array.isArray(found)&&s.id===account()?.session?.()?.id){
+   const cached=globalThis.OPBRPublicCard?.peek?.()?.id;
+   const [found,ownCard]=await Promise.all([request(':batchGet',{token:s.token,data:{documents}}).catch(()=>null),
+    cardId.test(cached||'')?cached:request('/community_card_settings/'+s.id,{token:s.token,missing:true}).then(d=>val(d,'cardId')).catch(()=>null)]);
+   if(s.id!==account()?.session?.()?.id)return result;
+   result.forEach(row=>{row.isOwner=cardId.test(ownCard||'')&&row.author===ownCard;});
+   if(Array.isArray(found)){
     const lookup=new Map(found.filter(x=>x.found).map(x=>[x.found.name,val(x.found,'value')]));
     result.forEach((row,i)=>{const v=lookup.get(documents[i]);if(kinds.has(v))row.ownVote=v;});
    }
@@ -98,6 +103,13 @@
    update(setRatePath(s.id),{character:str(c),setId:str(id)},{clock:'lastAt'})
   ]);
   return id;
+ }
+ async function deleteSet(character,id){
+  const subject=pool(character,id), s=await session();
+  await commit(s,[
+   update(retired(character,id),{},{clock:'deletedAt',pre:{exists:false}}),
+   {delete:db+subject,currentDocument:{exists:true}}
+  ]);
  }
  async function vote(character,id,pick){
   if(!['like','dislike'].includes(pick))throw reason('Неизвестная оценка.','Unknown reaction.');
@@ -135,5 +147,5 @@
   ]);
   return id;
  }
- globalThis.OPBRPlayerMedalSetsAPI=Object.freeze({viewer,loginUrl,list,create,vote,comments,comment});
+ globalThis.OPBRPlayerMedalSetsAPI=Object.freeze({viewer,loginUrl,list,create,deleteSet,vote,comments,comment});
 })();

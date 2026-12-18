@@ -288,6 +288,32 @@ function mount(root,explicitId){
    actions.append(a);
   }
   details.append(buildComments(row));card.append(actions,status,details);
+  if(row.isOwner===true&&signed()){
+   const delText=en?'Delete set':'Удалить сет', cancelText=en?'Cancel':'Отмена';
+   const del=button(delText,'opbr-ms-delete'), confirm=make('div','opbr-ms-delete-confirm');
+   const text=make('p','',en?'Remove this set and its comments from the page?':'Удалить этот сет вместе с его комментариями со страницы?');
+   const yes=button(en?'Delete':'Удалить','opbr-ms-delete'),no=button(cancelText,'chip');
+   let deleting=false;
+   confirm.hidden=true;confirm.id='opbr-ms-confirm-'+row.id;
+   del.setAttribute('aria-controls',confirm.id);del.setAttribute('aria-expanded','false');
+   const toggle=shown=>{confirm.hidden=!shown;del.setAttribute('aria-expanded',String(shown));(shown?no:del).focus();};
+   del.onclick=()=>{if(!deleting)toggle(confirm.hidden);};
+   no.onclick=()=>{if(!deleting)toggle(false);};
+   yes.onclick=async()=>{
+    if(deleting)return;
+    deleting=true;yes.disabled=no.disabled=del.disabled=true;status.textContent=t.wait;
+    try{
+     await api().deleteSet(id,row.id);
+     if(!alive()||!card.isConnected)return;
+     card.remove();
+     if(!list.querySelector('.opbr-ms-card'))msg(list,t.empty);
+     topStatus.textContent=en?'Set deleted.':'Сет удалён.';
+     top.querySelector('button,a')?.focus({preventScroll:true});
+    }catch(err){if(alive()&&card.isConnected)error(status,err);}
+    finally{deleting=false;yes.disabled=no.disabled=del.disabled=false;}
+   };
+   actions.append(del);confirm.append(text,no,yes);card.insertBefore(confirm,details);
+  }
   return card;
  }
  async function refresh(){

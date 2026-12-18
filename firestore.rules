@@ -590,6 +590,7 @@ service cloud.firestore {
 
 
   // Community medal sets. Public card identity is exposed; auth UIDs stay in private vote/rate paths.
+  function medalSetRetiredPath(c,s) { return /databases/$(db)/documents/community_medal_sets/$(c)/retired/$(s); }
   function medalSetPath(c,s) { return /databases/$(db)/documents/community_medal_sets/$(c)/sets/$(s); }
   function medalSetCommentPath(c,s,r) { return /databases/$(db)/documents/community_medal_sets/$(c)/sets/$(s)/comments/$(r); }
   function medalSetVotePath(c,s,u) { return /databases/$(db)/documents/community_medal_sets/$(c)/sets/$(s)/votes/$(u); }
@@ -637,10 +638,18 @@ service cloud.firestore {
    }
    allow get: if characterKey(c) && uuid(s);
    allow list: if characterKey(c) && request.query.limit <= 20;
-   allow create: if validSet();
+   allow create: if validSet() && !exists(medalSetRetiredPath(c,s));
+   allow delete: if characterKey(c) && uuid(s) && reviewAuthor(resource.data.author)
+    && getAfter(medalSetRetiredPath(c,s)).data.deletedAt == request.time;
    allow update: if characterKey(c) && uuid(s) && namedMember() && notMuted()
     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['up','down'])
     && medalVoteTransition(c,s,request.auth.uid);
+  }
+  // Preserve the retired ID so old votes/comments cannot reappear if someone tries to reuse it.
+  match /community_medal_sets/{c}/retired/{s} {
+   allow create: if characterKey(c) && uuid(s)
+    && request.resource.data.keys().hasOnly(['deletedAt']) && request.resource.data.deletedAt == request.time
+    && reviewAuthor(get(medalSetPath(c,s)).data.author) && !existsAfter(medalSetPath(c,s));
   }
   match /community_medal_sets/{c}/sets/{s}/votes/{uid} {
    function validVote() {
@@ -656,7 +665,7 @@ service cloud.firestore {
   match /community_medal_sets/{c}/sets/{s}/comments/{r} {
    function validComment() {
     let d = request.resource.data;
-    return characterKey(c) && uuid(s) && uuid(r) && exists(medalSetPath(c,s))
+    return characterKey(c) && uuid(s) && uuid(r) && existsAfter(medalSetPath(c,s))
      && reviewAuthor(d.author) && notMuted() && d.keys().hasOnly(['author','nick','text','createdAt'])
      && d.nick == get(profilePath(request.auth.uid)).data.nickname && reviewField(d.text,3,600)
      && d.createdAt == request.time && medalCommentRate(c,s,r);

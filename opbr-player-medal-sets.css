@@ -103,3 +103,9 @@
  .opbr-ms-editor .opbr-ms-selected .opbr-ms-art{width:29px;height:29px}
  .opbr-ms-card .opbr-ms-medal{justify-content:start}
 }
+
+.opbr-ms-delete{margin-inline-start:auto;padding:.2rem .48rem;min-height:30px;border:1px solid var(--border,#38536c);border-radius:6px;background:transparent;color:inherit;cursor:pointer;font-size:.78rem!important}
+.opbr-ms-delete:hover,.opbr-ms-delete:focus-visible{color:#ffb9c2;border-color:#ff9da9}
+.opbr-ms-delete-confirm{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:.38rem .5rem;background:#c64b6225;border-radius:6px}
+.opbr-ms-delete-confirm>p{flex:1 1 140px;margin:0;font-size:.82rem}
+.opbr-ms-delete-confirm>.opbr-ms-delete{margin:0;color:#ffb9c2;border-color:#ff9da9}
