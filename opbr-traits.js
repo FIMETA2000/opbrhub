@@ -22,14 +22,14 @@
   const main=shared.filter(g=>g.title.startsWith('Общие трейты')),other=shared.filter(g=>!main.includes(g));
   const sorted=[...main,...styles,...other];
   const hasEnglish=sorted.some(g=>g.ru.length&&g.en.length);
-  const controls='<div class="opbr-trait-tools">'+(styles.length?'<nav aria-label="Трейты по формам" class="opbr-trait-jumps">'+[...main.slice(0,1),...styles].map(g=>'<button type="button" data-trait-jump="'+g.index+'">'+esc(g.scope==='shared'?'Общие':g.title)+'</button>').join('')+'</nav>':'')+(hasEnglish?'<button class="opbr-trait-language" type="button" aria-pressed="false">English</button>':'')+'</div>';
+  const controls=hasEnglish?'<div class="opbr-trait-tools"><button class="opbr-trait-language" type="button" aria-pressed="false">English</button></div>':'';
   return '<div class="opbr-traits">'+controls+sorted.map(g=>{
-   return '<section class="opbr-trait-group" data-trait-group="'+g.index+'" data-scope="'+g.scope+'" tabindex="-1"><h3>'+esc(g.title)+'</h3>'+(g.ru.length?'<div'+(g.en.length?' data-trait-lang="ru"':'')+'>'+list(g.ru)+'</div>':'')+(g.en.length?'<div lang="en"'+(g.ru.length?' data-trait-lang="en" hidden':'')+'>'+list(g.en)+'</div>':'')+'</section>';
+   return '<details class="opbr-trait-group" data-trait-group="'+g.index+'" data-scope="'+g.scope+'"><summary><h3>'+esc(g.title)+'</h3></summary><div class="opbr-trait-body">'+(g.ru.length?'<div'+(g.en.length?' data-trait-lang="ru"':'')+'>'+list(g.ru)+'</div>':'')+(g.en.length?'<div lang="en"'+(g.ru.length?' data-trait-lang="en" hidden':'')+'>'+list(g.en)+'</div>':'')+'</div></details>';
   }).join('')+'</div>';
  }
  function mount(root=document){
   for(const panel of root.querySelectorAll('.opbr-traits')){
-   if(panel.dataset.traitsReady)return;
+   if(panel.dataset.traitsReady)continue;
    panel.dataset.traitsReady='true';
    panel.addEventListener('click',e=>{
     const button=e.target.closest('button');if(!button)return;
@@ -38,9 +38,6 @@
      button.setAttribute('aria-pressed',String(useEnglish));
      button.textContent=useEnglish?'Русский':'English';
      panel.querySelectorAll('[data-trait-lang]').forEach(x=>{x.hidden=x.dataset.traitLang!==(useEnglish?'en':'ru')});
-    }else if(button.dataset.traitJump!==undefined){
-     const target=panel.querySelector('[data-trait-group="'+button.dataset.traitJump+'"]');
-     if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start'});}
     }
    });
   }
