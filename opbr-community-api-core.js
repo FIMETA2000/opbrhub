@@ -203,6 +203,13 @@
   const write=id?{update:{name:target,fields:{messageId:asString(id)}},updateTransforms:[serverTime('pinnedAt')],currentDocument}:{delete:target,currentDocument};
   await request('commit',{writes:[write]},s.token);
  }
+ const removedIds=new Set();
+ function forgetChat(id){
+  if(!validId(id))return;
+  removedIds.add(id);if(removedIds.size>60)removedIds.delete(removedIds.values().next().value);
+  rows=rows.filter(r=>!r.name.endsWith('/'+id));
+  if(listeners.size&&visible()){notify('cb',output());interrupt();void poll(true);}
+ }
  const notify=(key,val)=>{
   for(const sub of [...listeners]){
    if(!listeners.has(sub)||typeof sub[key]!=='function')continue;
@@ -218,9 +225,9 @@
   timer=setTimeout(()=>{timer=null;poll()},POLL_MS);
  }
  let rounds=0;
- async function poll(){
+ async function poll(force=false){
   if(pending||!listeners.size||!visible())return;
-  const ctrl=new AbortController(), isInitial=!cursor, reset=isInitial||(++rounds%5===0);
+  const ctrl=new AbortController(), isInitial=!cursor, reset=force||isInitial||(++rounds%5===0);
   pending=ctrl;
   try{
    const result=await request('runQuery',queryBody(reset),null,ctrl.signal);
@@ -228,7 +235,7 @@
    if(!Array.isArray(result))throw fault('REQUEST_FAILED','Не удалось прочитать чат. Попробуем ещё раз.');
    const docs=result.flatMap(item=>{const value=decode(item?.document);return value?[value]:[]});
    // Firestore returns verified order already. Reverse the initial newest-first page only.
-   const additions=reset?docs.reverse():docs;
+   const additions=(reset?docs.reverse():docs).filter(row=>!removedIds.has(row.name.split('/').at(-1)));
    const oldIds=reset?rows.map(r=>r.name).join(' '):'';
    if(reset){rows=[];cursor=null;}
    if(additions.length){
@@ -269,6 +276,6 @@
   };
  }
  globalThis.OPBRCommunityCore=Object.freeze({
-  onChat,sendChat,sendFeedback,canPost,readPin,setPin,currentIdentity,refreshIdentity,get portal(){const origin=portalOrigin();return origin?origin+'/#player/login':''}
+  onChat,sendChat,sendFeedback,canPost,readPin,setPin,forgetChat,currentIdentity,refreshIdentity,get portal(){const origin=portalOrigin();return origin?origin+'/#player/login':''}
  });
 })();

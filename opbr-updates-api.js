@@ -16,9 +16,9 @@
   const d=new Date(value+'T00:00:00Z');
   return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;
  }
- function cleanRow(id,title,date,body){
+ function cleanRow(id,title,date,body,updated=''){
   const t=lf(title);
-  return id&&t&&validDate(date)?{id,title:t,date,body:lf(body)}:null;
+  return id&&t&&validDate(date)?{id,title:t,date,body:lf(body),updated:typeof updated==='string'?updated:''}:null;
  }
  async function staticRows(){
   const r=await fetch('data/news.json',{cache:'no-cache'});
@@ -64,27 +64,29 @@
    throw e('NETWORK','Нет ответа от сервера. Проверь соединение и попробуй ещё раз.');
   }finally{clearTimeout(timer)}
  }
- async function remoteRows(){
-  const query={from:[{collectionId:collection}],orderBy:[{field:{fieldPath:'date'},direction:'DESCENDING'}],limit:35,select:{fields:['title','date','body'].map(fieldPath=>({fieldPath}))}};
+ async function remoteRows(limit=35){
+  const query={from:[{collectionId:collection}],orderBy:[{field:{fieldPath:'date'},direction:'DESCENDING'}],limit,select:{fields:['title','date','body','updatedAt'].map(fieldPath=>({fieldPath}))}};
   const rows=await http(':runQuery',{body:{structuredQuery:query}});
   if(!Array.isArray(rows))throw unavailable();
   const prefix=base+'/'+collection+'/';
   return rows.flatMap(x=>{
    const d=x?.document;
    if(typeof d?.name!=='string'||!d.name.startsWith(prefix))return [];
-   const row=cleanRow(docId(d.name.slice(prefix.length)),field(d,'title'),field(d,'date'),field(d,'body'));
+   const row=cleanRow(docId(d.name.slice(prefix.length)),field(d,'title'),field(d,'date'),field(d,'body'),d.fields?.updatedAt?.timestampValue||d.updateTime);
    return row?[row]:[];
   });
  }
- async function list(){
-  if(!endpoint)return staticRows();
-  const [st,db]=await Promise.allSettled([staticRows(),remoteRows()]);
+ async function list({limit=35}={}){
+  if(!endpoint)return (await staticRows()).sort(compare);
+  const [st,db]=await Promise.allSettled([staticRows(),remoteRows(limit)]);
   if(st.status==='rejected'&&db.status==='rejected')throw unavailable();
   const merged=new Map();
   if(st.status==='fulfilled')for(const x of st.value)merged.set(x.id,x);
   if(db.status==='fulfilled')for(const x of db.value)merged.set(x.id,x);
-  return [...merged.values()].sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id));
+  return [...merged.values()].sort(compare);
  }
+ const compare=(a,b)=>b.date.localeCompare(a.date)||(Date.parse(b.updated||'1970-01-01')-Date.parse(a.updated||'1970-01-01')||0)||a.id.localeCompare(b.id);
+ const latest=async()=> (await list({limit:12}))[0]||null;
  function onApprovedOrigin(){
   try{
    const u=new URL(acct()?.portal||cfg.accountSite);
@@ -120,5 +122,5 @@
    return {id};
   }finally{saving=false}
  }
- globalThis.OPBRUpdatesAPI=Object.freeze({list,save});
+ globalThis.OPBRUpdatesAPI=Object.freeze({list,latest,save});
 })();

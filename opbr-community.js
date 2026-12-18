@@ -115,6 +115,7 @@
     let listenToken = 0, authToken = 0, chatListening = false, chatPopulated = false, lastRows = [], blocked = new Set();
     const localMessages = new Map(), retryIds = new Map();
     let localAuthor = '', restoredId = '';
+    let deleteTarget='', deleting='';
     let owner=false, ownerKey='', ownerReadAt=0, ownerPending=false, pinned=null, pinTimer=null, pinReadToken=0, pinBusy=false;
     const appColor=element('select','opbr-chat-color');
     const labelColor=element('label','','Цвет текста');appColor.id='opbr-chat-color';labelColor.htmlFor=appColor.id;
@@ -186,9 +187,35 @@
         await syncPin();setStatus(chat.status,'Не удалось изменить закреп. Попробуй ещё раз.','error');
       }finally{pinBusy=false;paintPin();}
     }
+    async function deleteChat(row){
+      if(!owner||deleting||deleteTarget!==row.id)return;
+      const remover=globalThis.OPBRSocialAPI?.removeChat;
+      if(typeof remover!=='function')return;
+      const ownerAt=memberId();
+      deleting=row.id;readMessages(lastRows);
+      try{
+        await remover(row.id);
+        localMessages.delete(row.id);
+        const oldPin=pinned?.id===row.id?pinned:null;
+        lastRows=lastRows.filter(r=>r.id!==row.id);
+        if(selectedReply?.id===row.id)chooseReply(null);
+        if(deleteTarget===row.id)deleteTarget='';
+        api?.forgetChat?.(row.id);
+        if(oldPin&&ownerAt===memberId()&&owner){
+          pinned=null;
+          if(oldPin.updateTime)await api?.setPin?.(null,oldPin).catch(()=>{});
+        }
+        readMessages(lastRows);void syncPin();
+        setStatus(chat.status,'Сообщение удалено.','success');
+      }catch(e){
+        setStatus(chat.status,e?.message||'Не удалось удалить сообщение.','error');
+      }finally{
+        deleting='';if(deleteTarget===row.id)deleteTarget='';if(chatPopulated)readMessages(lastRows);
+      }
+    }
     async function syncOwner(){
       const uid=memberId();
-      if(ownerKey!==uid){ownerKey=uid;owner=false;ownerReadAt=0;ownerPending=false;appColor.value='';adminTools.hidden=true;}
+      if(ownerKey!==uid){ownerKey=uid;owner=false;ownerReadAt=0;ownerPending=false;deleteTarget='';appColor.value='';adminTools.hidden=true;}
       if(!uid||ownerPending||Date.now()-ownerReadAt<60000)return;
       ownerPending=true;
       try{
@@ -290,6 +317,16 @@
           if(owner&&pinned?.id!==row.id){
             const pin=btn('📌','opbr-chat-pin-button');pin.title='Закрепить';pin.setAttribute('aria-label','Закрепить сообщение '+row.nick);pin.onclick=()=>void changePin(row.id);meta.append(pin);
           }
+          if(owner&&typeof globalThis.OPBRSocialAPI?.removeChat==='function'){
+            const remove=btn('Удалить','opbr-chat-delete');remove.setAttribute('aria-label','Удалить сообщение '+row.nick);
+            remove.setAttribute('aria-expanded',String(deleteTarget===row.id));remove.disabled=!!deleting;
+            remove.onclick=()=>{
+              deleteTarget=deleteTarget===row.id?'':row.id;readMessages(lastRows);
+              const active=[...messages.children].find(el=>el.dataset.chatId===row.id);
+              active?.querySelector(deleteTarget===row.id?'.opbr-chat-delete-confirm button':'.opbr-chat-delete')?.focus({preventScroll:true});
+            };
+            meta.append(remove);
+          }
         }
         item.append(meta);
         if(row.replyTo){
@@ -307,6 +344,14 @@
         const text=element('p','opbr-chat-message-text',row.text.slice(0,2000));
         if(row.color)text.dataset.chatColor=colorValue(row.color);
         item.append(text);
+        if(owner&&deleteTarget===row.id){
+          const confirm=element('div','opbr-chat-delete-confirm');
+          const yes=btn(deleting?'Удаляю…':'Удалить у всех','opbr-chat-delete');
+          const no=btn('Отмена','opbr-chat-pin-button');yes.disabled=no.disabled=!!deleting;
+          yes.onclick=()=>void deleteChat(row);
+          no.onclick=()=>{deleteTarget='';readMessages(lastRows);[...messages.children].find(el=>el.dataset.chatId===row.id)?.querySelector('.opbr-chat-delete')?.focus({preventScroll:true});};
+          confirm.append(yes,no);item.append(confirm);
+        }
         frag.append(item);
       }
       messages.replaceChildren(frag);
@@ -504,6 +549,7 @@
     feedbackButton.addEventListener('click', () => open('feedback', feedbackButton));
     window.OPBRCommunityOpen = () => chatButton.click();
     function afterClose() {
+      deleteTarget='';
       stopChat();
       window.OPBRChatUnread?.setOpen(false);
       chatButton.setAttribute('aria-expanded', 'false');

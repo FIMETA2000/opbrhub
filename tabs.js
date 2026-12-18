@@ -16,27 +16,31 @@ const LiveTabs=(()=>{
   }
   return html+(open?'</ul>':'');
  }
- async function renderUpdates(root){
+ async function renderUpdates(root,selected){
   const [entries,owner]=await Promise.all([
    globalThis.OPBRUpdatesAPI.list(),
    globalThis.OPBRMailAPI?.owner().catch(()=>false)
   ]);
   if(!root.isConnected)return;
-  root.innerHTML='<div class="news-timeline">'+entries.map((item,i)=>'<article class="news-entry" data-update-id="'+esc(item.id)+'"><time datetime="'+esc(item.date)+'">'+esc(item.date.split('-').reverse().join('.'))+'</time><details'+(i===0?' open':'')+'><summary><h2>'+esc(item.title)+'</h2></summary><div class="news-contents">'+releaseBody(item.body)+'</div></details></article>').join('')+'</div>';
+  root.innerHTML='<div class="news-timeline">'+entries.map((item,i)=>'<article class="news-entry" data-update-id="'+esc(item.id)+'"><time datetime="'+esc(item.date)+'">'+esc(item.date.split('-').reverse().join('.'))+'</time><details'+((selected?item.id===selected:i===0)?' open':'')+'><summary><h2>'+esc(item.title)+'</h2></summary><div class="news-contents">'+releaseBody(item.body)+'</div></details></article>').join('')+'</div>';
+  if(selected){
+   const entry=[...root.querySelectorAll('[data-update-id]')].find(el=>el.dataset.updateId===selected);
+   if(entry){entry.tabIndex=-1;entry.focus({preventScroll:true});entry.scrollIntoView({block:'start'});}
+  }
   if(owner===true)globalThis.OPBRUpdatesEditor?.mount(root,{entries,owner:true,onSave:async input=>{
    const result=await globalThis.OPBRUpdatesAPI.save(input);
    setTimeout(()=>{if(root.isConnected)void renderUpdates(root).catch(()=>{})},150);
    return result;
   }});
  }
- async function boot(key){
+ async function boot(key,selected){
   const root=document.querySelector('[data-tool="'+key+'"]');
   if(root)window.OPBRExperience?.tool(root);
   try{
    if(key==='news'){
     const {mountGameNews}=await import('./opbr-news-view.js?v=4');if(root.isConnected)await mountGameNews(root);
    }else if(key==='updates'){
-    await renderUpdates(root);
+    await renderUpdates(root,selected);
    }else if(key==='medals'){
     const {mountMedals}=await import('./medals-view.js?v=9');
     if(root.isConnected)await mountMedals(root);

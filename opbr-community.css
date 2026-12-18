@@ -100,3 +100,8 @@ button.opbr-chat-quote{cursor:pointer;width:100%}.opbr-chat-quote>span,.opbr-cha
 .opbr-chat-emoji{font:inherit;font-size:1.05rem;background:var(--panel,#19283b);border:1px solid var(--border,#688097);border-radius:5px;width:34px;height:33px;cursor:pointer}
 .opbr-community-message-meta{flex-wrap:wrap}.opbr-chat-reply{margin-inline-start:auto}
 [data-chat-color=gold]{color:#ffdb88!important}[data-chat-color=mint]{color:#99f0c8!important}[data-chat-color=sky]{color:#a2d9ff!important}[data-chat-color=rose]{color:#ffb1c9!important}[data-chat-color=lilac]{color:#e2c3ff!important}[data-chat-color=peach]{color:#ffc5a5!important}
+
+.opbr-chat-delete{background:transparent;border:1px solid color-mix(in srgb,#ff9caa 65%,var(--border,#688097));color:#ffb5c0;border-radius:6px;padding:.16rem .45rem;min-height:28px;font:inherit;font-size:.75rem;cursor:pointer}
+.opbr-chat-delete:hover,.opbr-chat-delete:focus-visible{background:#d52b502b}
+.opbr-chat-delete:disabled{opacity:.6;cursor:wait}
+.opbr-chat-delete-confirm{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.35rem;padding:.35rem .42rem;background:#d52b5020;border-radius:5px}
