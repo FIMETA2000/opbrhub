@@ -1,4 +1,4 @@
-import {mountEditorial,localNewsTime} from './opbr-editorial-view.js?v=2';
+import {mountEditorial,localNewsTime} from './opbr-editorial-view.js?v=3';
 export const developerProfile='https://x.com/OPBR_global';
 export const gameSite='https://opbr-en.bn-ent.net/';
 export function safePostRefs(data){

@@ -14,7 +14,7 @@
   [/^восстановление HP$/iu,'HP recovery'],[/^длительность$/iu,'Duration'],
   [/^шанс (.*)$/iu,'Chance: $1']
  ];
- const enLabel=s=>englishTerms.reduce((v,[re,en])=>v===s?s.replace(re,en):v,s);
+ const enLabel=s=>{const raw=englishTerms.reduce((v,[re,en])=>v===s?s.replace(re,en):v,s);return globalThis.OPBRLang?.t(raw)||raw;};
  function localLabel(value,language){
   const b=trim(value);
   const match=/^(.*?)\s+\(([^()]*)\)$/u.exec(b);
@@ -49,7 +49,7 @@
   const field=trim(row.slice(pos+(pos===colon?1:3)));
   return [label,language==='en'?field.replace(/(\d)\s*(?:секунд(?:ы|у)?|сек\.)/giu,'$1 s'):field];
  }
- let preference='ru';
+ let preference=globalThis.OPBRLang?.english?'en':'ru';
  const markup=(lang,p,rows,active)=>{
   const ru=lang==='ru';
   const description=(p||[]).map(trim).filter(Boolean).join(' ');

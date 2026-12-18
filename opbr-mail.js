@@ -52,7 +52,7 @@
   const d=new Date(value);
   return Number.isFinite(d.getTime())?d:null;
  };
- const dateFormatter=new Intl.DateTimeFormat('ru',{dateStyle:'medium',timeStyle:'short'});
+ const dateFormatter=new Intl.DateTimeFormat(globalThis.OPBRLang?.language||'ru',{dateStyle:'medium',timeStyle:'short'});
  const unreadTabs=['inbox','review','wish'];
  function paintUnread(tabs,counts={}){
   for(const dot of tabs.querySelectorAll('[data-mail-unread]')){
@@ -142,6 +142,7 @@
      const charNotice=key==='inbox'&&x.kind==='character';
      const charLabel={comment:'Новый комментарий о персонаже',reply:x.ownerNotice?'Новый ответ под персонажем':'Ответ на твой комментарий',like:'Твой комментарий получил лайк',dislike:'Твой комментарий получил дизлайк'}[x.event]||'Уведомление о комментарии';
      const label=charNotice?charLabel:wishNotice?(x.event==='answer'?'Ответ на твоё пожелание':'Пожелание рассмотрено'):key==='myWishes'?'Пожелание':bulletin?(typeof x.title==='string'&&x.title.trim()?x.title:'Рассылка OPBRBase'):nick||'Игрок OPBRBase';
+     if(charNotice||wishNotice||key==='myWishes')card.dataset.systemNotice='true';
      cardHead.append(node('h2','opbr-mail-message-title',label));
      if(bulletin)cardHead.append(node('span','opbr-mail-time','Рассылка'));
      if(date){const time=node('time','opbr-mail-time',dateFormatter.format(date));time.dateTime=date.toISOString();cardHead.append(time);}
@@ -155,7 +156,7 @@
       const link=node('a','btn alt opbr-mail-reply','К комментарию');link.href='#profile/'+x.character+'/reviews'+slug+reply;card.append(link);
      }
      if(wishNotice){
-      if(x.event==='review')card.append(node('p','opbr-mail-text','Владелец OPBRBase рассмотрел твоё пожелание.'));
+      if(x.event==='review'){const notice=node('p','opbr-mail-text','Владелец OPBRBase рассмотрел твоё пожелание.');notice.dataset.opbrUi='1';card.append(notice);}
       const link=node('button','btn alt opbr-mail-reply','Мои пожелания');link.type='button';
       link.onclick=()=>select('myWishes');card.append(link);
      }

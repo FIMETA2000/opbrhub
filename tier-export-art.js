@@ -1,6 +1,7 @@
 
 const HEAD='OPBR Display';
 const INK='#f8fbff';
+const L=(ru,en)=>globalThis.OPBRLang?.english?en:ru;
 export function tierPosterLayout(ranked){
  const occupied=Math.max(0,...ranked.map(g=>g.length));
  const columns=Math.max(7,Math.min(12,occupied));
@@ -86,7 +87,7 @@ function rankLabel(ctx,label,x,y,w,h,color,count){
  const n=Array.from(rank).length;
  const size=n<=3?37:n<=9?24:18;
  text(ctx,rank,x+15,y+h/2-(count?9:0),{size,display:true,color,max:w-24});
- if(count)text(ctx,String(count).padStart(2,'0')+'  В РАНГЕ',x+16,y+h/2+23,{size:10,color:alpha(color,.79),max:w-24});
+ if(count)text(ctx,String(count).padStart(2,'0')+L('  В РАНГЕ','  IN TIER'),x+16,y+h/2+23,{size:10,color:alpha(color,.79),max:w-24});
 }
 export function renderTierPoster(canvas,{plan,ranked,icons,featured,theme,role,display}){
  const g=tierPosterLayout(ranked), {width:w,height:h,scale,pad,rankWidth,tile,gutter,lanePad,gap,header,columns,heights}=g;
@@ -96,9 +97,9 @@ export function renderTierPoster(canvas,{plan,ranked,icons,featured,theme,role,d
  const accent=tone(theme.accent),secondary=tone(theme.secondary,'#84aaff');
  background(ctx,w,h,theme,featured);
  text(ctx,'OPBRBASE  /  ONE PIECE BOUNTY RUSH',pad,39,{size:13,color:accent,max:w-80});
- text(ctx,'Мой тир-лист',pad,83,{size:49,display:true,max:w*.64});
+ text(ctx,L('Мой тир-лист','My tier list'),pad,83,{size:49,display:true,max:w*.64});
  const total=ranked.reduce((a,g)=>a+g.length,0);
- text(ctx,String(role||'Все классы').toUpperCase()+'   /   В СПИСКЕ: '+total,pad+2,124,{size:13,color:'#d2dbea'});
+ text(ctx,String(role||L('Все классы','All classes')).toUpperCase()+L('   /   В СПИСКЕ: ','   /   RANKED: ')+total,pad+2,124,{size:13,color:'#d2dbea'});
  const divider=ctx.createLinearGradient(pad,0,w-pad,0);divider.addColorStop(0,accent);divider.addColorStop(.44,alpha(secondary,.65));divider.addColorStop(1,alpha(accent,.11));
  fill(ctx,divider,pad,140,w-pad*2,2);
  let y=header;

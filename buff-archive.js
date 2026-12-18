@@ -2,7 +2,7 @@
  'use strict';
  const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
  const norm=s=>String(s||'').toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
- const fmt=new Intl.DateTimeFormat('ru-RU',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
+ const fmt=new Intl.DateTimeFormat(globalThis.OPBRLang?.english?'en-GB':'ru-RU',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
  const icon=k=>globalThis.OPBRIcons?.icon(k)||'';
  const label=c=>globalThis.OPBRLocale?.name(c)||c.ru||c.name;
  const versionText=s=>typeof s==='string'?s.trim():'';

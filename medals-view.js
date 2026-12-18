@@ -45,6 +45,7 @@ export async function mountMedals(root){
   if(localStorage.getItem('opbr.medals.filter-language')==='ru')filterLanguage='ru';
   if(localStorage.getItem('opbr.medals.effect-language')==='ru')effectLanguage='ru';
  }catch{}
+ if(globalThis.OPBRLang?.english)filterLanguage=effectLanguage='en';
  const words=()=>filterLocale[filterLanguage];
  const nextLanguage=()=>filterLanguage==='en'?'ru':'en';
  const fav=new Set(restore(keyFor.fav).map(Number).filter(id=>byId.has(id)));

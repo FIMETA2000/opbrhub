@@ -518,9 +518,10 @@ globalThis.OPBRLocale=(()=>{
  "EX Attack Boost": "EX-усиление атаки",
  "Recovery Boost": "Усиление восстановления"
 };
+ const english=globalThis.OPBRLang?.english===true;
  const get=(dict,key)=>Object.hasOwn(dict,key)?dict[key]:'';
- const version=value=>{const src=String(value??'').trim(),direct=get(versions,src);if(direct)return direct.charAt(0).toUpperCase()+direct.slice(1);return src.split(/\s*\/\s*/).map(x=>get(versions,x)||x).join(' / ');};
- const name=(c,fallback='')=>c.ru||get(names,String(c.name??'').trim())||fallback||c.name;
- const label=value=>get(tags,value)||get(versions,value)||value;
+ const version=value=>{const src=String(value??'').trim(),direct=get(versions,src);if(english)return src;if(direct)return direct.charAt(0).toUpperCase()+direct.slice(1);return src.split(/\s*\/\s*/).map(x=>get(versions,x)||x).join(' / ');};
+ const name=(c,fallback='')=>english?(c.name||fallback||c.ru):c.ru||get(names,String(c.name??'').trim())||fallback||c.name;
+ const label=value=>english?value:get(tags,value)||get(versions,value)||value;
  return Object.freeze({name,version,label});
 })();

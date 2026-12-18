@@ -1,0 +1,10 @@
+.opbr-language{display:inline-flex;align-items:center;align-self:center;gap:2px;padding:2px;border:1px solid var(--border);background:var(--panel);border-radius:6px;flex:none}
+.opbr-language button{border:0;min-width:30px;min-height:30px;padding:2px 5px;color:var(--muted);font-size:.74rem;font-weight:850;line-height:1;background:transparent;border-radius:4px;cursor:pointer}
+.opbr-language button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.opbr-language button:focus-visible{outline:2px solid var(--accent2);outline-offset:1px}
+.opbr-comment-translate{display:flex;flex-wrap:wrap;gap:.36rem .6rem;align-items:center;margin:.4rem 0}
+.opbr-comment-translate [hidden]{display:none!important}
+.opbr-comment-translate .opbr-comment-translation{flex:0 0 100%;min-width:0;margin:.16rem 0 .25rem;padding:.4rem .65rem;border-inline-start:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent);line-height:1.49}
+.opbr-comment-translate a{text-decoration:underline}
+.opbr-review-point-translation{margin:0}
+@media(max-width:600px){.opbr-language button{min-width:29px;min-height:28px}}

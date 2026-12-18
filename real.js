@@ -1,5 +1,6 @@
 const OPBRPreview=(()=>{
  const db=REAL_OPBR.characters, a=REAL_OPBR.akainu, locale=globalThis.OPBRLocale, ui=globalThis.OPBRIcons;
+ const english=globalThis.OPBRLang?.english===true;
  const mark=(kind,key)=>ui?.[kind]?.(key)||'';
  const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
  const roles={Attacker:'Атакер',Runner:'Раннер',Defender:'Защитник'};
@@ -102,7 +103,7 @@ const OPBRPreview=(()=>{
   function draw(){
    const q=simplify(state.q.trim()).split(/\s+/).filter(Boolean);
    const list=searchable.filter(([c,s])=>q.every(w=>s.includes(w))&&inGrade(c,key)&&(!state.role||c.role.split('-').includes(state.role))&&(!state.color||c.color.split('-').includes(state.color))&&(!state.year||c.date.startsWith(state.year))).map(x=>x[0]);
-   list.sort((x,y)=>state.order==='name'?locale.name(x).localeCompare(locale.name(y),'ru')||x.id-y.id:!x.date&&y.date?1:x.date&&!y.date?-1:((x.date.localeCompare(y.date)||x.id-y.id)*(state.order==='old'?1:-1)));
+   list.sort((x,y)=>state.order==='name'?locale.name(x).localeCompare(locale.name(y),english?'en':'ru')||x.id-y.id:!x.date&&y.date?1:x.date&&!y.date?-1:((x.date.localeCompare(y.date)||x.id-y.id)*(state.order==='old'?1:-1)));
    const n=Math.max(1,Math.ceil(list.length/rowsPerPage));
    state.page=Math.max(1,Math.min(n,state.page));
    count.textContent='Найдено: '+list.length;
@@ -137,7 +138,7 @@ const OPBRPreview=(()=>{
   return '<section class="fighter-banner'+(!portrait?' fighter-no-art':'')+'" '+(ui?.attributes(c.color)||' data-element="'+esc((colorKeys[0]||'').toLowerCase())+'"')+' aria-labelledby="fighter-name"><div class="fighter-copy"><p class="eyebrow fighter-version">'+esc(locale.version(c.version||p.version))+'</p><h1 id="fighter-name">'+esc(title)+'</h1><div class="fighter-tokens">'+tier+types+elements+'</div>'+(bio?'<p class="fighter-bio">'+esc(bio)+'</p>':'')+'<dl class="fighter-facts">'+(release?'<div><dt>Релиз</dt><dd>'+esc(release)+'</dd></div>':'')+(faction?'<div><dt>Фракция</dt><dd>'+esc(locale.label(faction))+'</dd></div>':'')+'</dl></div>'+(portrait?'<figure class="fighter-stage"><img class="fighter-art" src="'+esc(portrait)+'" alt="'+esc(title)+'" width="800" height="800" fetchpriority="high"></figure>':'')+'</section>';
  }
  function profile(){
-  const skills=a.skills.map((s,i)=>'<details class="profile-detail skill-detail" id="skill-'+(i+1)+'"><summary><img src="assets/akainu/skill'+(i+1)+'.png" width="55" height="55" alt=""><div><span class="eyebrow">Навык '+(i+1)+'</span><h3>'+esc(s.ru)+'</h3><div class="meta">'+esc(s.name)+'</div></div></summary><div class="detail-body">'+OPBRSkillSheet.render({ru:s.description,en:s.english,stats:s.stats},null,true)+'</div></details>').join('');
+  const skills=a.skills.map((s,i)=>'<details class="profile-detail skill-detail" id="skill-'+(i+1)+'"><summary><img src="assets/akainu/skill'+(i+1)+'.png" width="55" height="55" alt=""><div><span class="eyebrow">Навык '+(i+1)+'</span><h3>'+esc(english?s.name:s.ru)+'</h3><div class="meta">'+esc(english?s.ru:s.name)+'</div></div></summary><div class="detail-body">'+OPBRSkillSheet.render({ru:s.description,en:s.english,stats:s.stats},null,true)+'</div></details>').join('');
   const traits=globalThis.OPBRTraits?.render(a.traits)||'';
   return '<div class="crumbs"><a class="crumb" href="#catalog/EX">Каталог EX</a><span aria-hidden="true"> / </span><span>Акаину</span></div>'+profileHeader(db.find(c=>c.id===178))+reviewJump
    +'<nav class="profile-tabs" aria-label="В этом профиле"><button type="button" data-section="skills">Навыки</button><button type="button" data-section="traits">Трейты</button><button type="button" data-section="build">Медали</button><button type="button" data-section="character-reviews">Отзывы игроков</button></nav>'
@@ -161,10 +162,10 @@ const OPBRPreview=(()=>{
  function fullProfile(c,p,guide={}){
   const kg=globalThis.OPBRGuide;
   const skills=p.skills.map((sk,i)=>{
-   const title=sk.title||sk.name;
+   const title=english?(sk.name||sk.title):(sk.title||sk.name);
    const extra=guide.skills?.[i];
    const content=OPBRSkillSheet.render(sk,extra);
-   return '<details class="profile-detail skill-detail" id="skill-'+(i+1)+'"><summary>'+(sk.img?'<img src="'+esc(sk.img)+'" width="55" height="55" alt="" loading="lazy">':'<span class="skill-number" aria-hidden="true">'+(i+1)+'</span>')+'<div><span class="eyebrow">'+esc(detailLabel(sk.label))+'</span><h3>'+esc(title)+'</h3>'+(sk.title&&sk.title!==sk.name?'<p class="meta">'+esc(sk.name)+'</p>':'')+'</div></summary><div class="detail-body">'+content+'</div></details>';
+   return '<details class="profile-detail skill-detail" id="skill-'+(i+1)+'"><summary>'+(sk.img?'<img src="'+esc(sk.img)+'" width="55" height="55" alt="" loading="lazy">':'<span class="skill-number" aria-hidden="true">'+(i+1)+'</span>')+'<div><span class="eyebrow">'+esc(detailLabel(sk.label))+'</span><h3>'+esc(title)+'</h3>'+(!english&&sk.title&&sk.title!==sk.name?'<p class="meta">'+esc(sk.name)+'</p>':'')+'</div></summary><div class="detail-body">'+content+'</div></details>';
   }).join('');
   const traits=globalThis.OPBRTraits?.render(p.traits)||'';
   const set=p.medalSet, ids=set.items.map(x=>x.id).filter(Number.isInteger), medalLink=ids.length&&ids.length===set.items.length?'?set='+ids.join(',')+'#medals':'#medals';

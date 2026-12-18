@@ -1,5 +1,5 @@
 import {roster} from './preview-db.js';
-import {renderTierPoster} from './tier-export-art.js?v=1';
+import {renderTierPoster} from './tier-export-art.js?v=2';
 export const tierRanks=['SS','S+','S','A','B','C','D'];
 export function tierGrade(c){
  if(c.stars<4)return 'Low';
@@ -20,6 +20,7 @@ export const tierFilterGrade=c=>{const grade=tierGrade(c);return grade==='Other'
 const groups=[['all','Все'],['EX','EX'],['BF','BF'],['SP','SP'],['Low','2–3★']];
 const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const norm=s=>s.toLowerCase().replaceAll('ё','е').trim();
+const lang=()=>globalThis.OPBRLang;
 const roleNames={'':'Все классы',Attacker:'Атакеры',Defender:'Защитники',Runner:'Раннеры'};
 export async function mountTier(root){
  const ui=globalThis.OPBRIcons, glyph=k=>ui?.icon(k)||'', elementAttr=c=>ui?.attributes(c.color)||'';
@@ -278,9 +279,9 @@ export async function mountTier(root){
    })));
    if(!root.isConnected)return;
    const canvas=document.createElement('canvas');
-   const [hero]=await Promise.all([featured,fontReady]);
+   const [hero]=await Promise.all([featured,fontReady,lang()?.ready]);
    if(!root.isConnected)return;
-   renderTierPoster(canvas,{plan,ranked,icons,featured:hero,theme,role:roleNames[activeMode],display});
+   renderTierPoster(canvas,{plan,ranked,icons,featured:hero,theme,role:lang()?.t(roleNames[activeMode])||roleNames[activeMode],display});
    const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
    if(!png)throw Error('PNG unavailable.');
    if(!root.isConnected)return;

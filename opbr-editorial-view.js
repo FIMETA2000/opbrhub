@@ -29,7 +29,12 @@ export async function mountEditorial(root){
     meta.append(node('span','opbr-story-tag',p.category),time);
     const link=node('a','btn alt','Оригинал в X ↗');link.href=profile+'/status/'+p.id;link.target='_blank';link.rel='noopener noreferrer';
     const actions=node('div','opbr-story-actions');actions.append(link);
-    card.append(meta,node('h3','',p.title),node('p','opbr-story-summary',p.summary),actions);
+    const localize=globalThis.OPBRLang?.t||((text)=>text);
+    card.append(meta,node('h3','',localize(p.title)),node('p','opbr-story-summary',localize(p.summary)),actions);
+    if(globalThis.OPBRLang?.english&&/[А-Яа-яЁё]/u.test(localize(p.title)+' '+localize(p.summary))){
+     const translate=globalThis.OPBRCommentTranslation?.control(p.title+'\n\n'+p.summary);
+     if(translate)card.append(translate);
+    }
     if(utcStamp(p.event?.start)){
      const start=new Date(p.event.start), end=utcStamp(p.event.end)?new Date(p.event.end):null;
      const label=typeof p.event.label==='string'&&p.event.label.trim()?p.event.label:'Время события';

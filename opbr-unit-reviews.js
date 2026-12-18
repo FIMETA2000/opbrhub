@@ -167,7 +167,7 @@
  }
  const el=(type,cls,text)=>{const n=document.createElement(type);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
  const btn=(label,cls='btn alt')=>{const b=el('button',cls,label);b.type='button';return b;};
- const date=new Intl.DateTimeFormat('ru',{dateStyle:'medium',timeStyle:'short'});
+ const date=new Intl.DateTimeFormat(globalThis.OPBRLang?.language||'ru',{dateStyle:'medium',timeStyle:'short'});
  function mount(root,id){
   id=String(id);
   if(!root||!C.test(id)||root.dataset.reviewMounted)return;
@@ -310,7 +310,7 @@
      const h=el('header','opbr-review-card-head');
      const a=el('a','opbr-review-author',row.nick);a.href='#player/card/'+row.card;
      const time=el('time','',date.format(new Date(row.created)));time.dateTime=row.created;
-     h.append(a,time);reply.append(h,el('p','opbr-review-text',row.text),actionsFor(targetFor(rootReview,row)));
+     h.append(a,time);reply.append(h,el('p','opbr-review-text',row.text));const tl=globalThis.OPBRCommentTranslation?.control(row.text);if(tl)reply.append(tl);reply.append(actionsFor(targetFor(rootReview,row)));
      replies.append(reply);
     }container.append(replies);
    }else if(state.rows&&!state.loading)container.append(el('p','opbr-review-note','Ответов пока нет.'));
@@ -338,12 +338,13 @@
     const who=el('a','opbr-review-author',row.nick);who.href='#player/card/'+row.card;
     const created=el('time','',date.format(new Date(row.updated)));created.dateTime=row.updated;
     head.append(who,created);card.append(head,el('p','opbr-review-text',row.text));
+    const translation=globalThis.OPBRCommentTranslation?.control(row.text);if(translation)card.append(translation);
     if(row.pros||row.cons){
      const details=el('details','opbr-review-breakdown');
      const summary=el('summary','',row.pros&&row.cons?'Плюсы и минусы':row.pros?'Плюсы':'Минусы');
      const bits=el('dl','opbr-review-points');
      for(const [label,value] of [['Плюсы',row.pros],['Минусы',row.cons]])if(value){
-      const block=el('div','opbr-review-point');block.append(el('dt','',label),el('dd','',value));bits.append(block);
+      const block=el('div','opbr-review-point');const p=el('dd','',value);block.append(el('dt','',label),p);const translation=globalThis.OPBRCommentTranslation?.control(value);if(translation){const region=el('dd','opbr-review-point-translation');region.append(translation);block.append(region);}bits.append(block);
      }details.append(summary,bits);card.append(details);
     }
     const thread=threadUI(row);if(thread)card.append(thread);
