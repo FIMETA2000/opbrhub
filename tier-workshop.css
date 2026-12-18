@@ -114,3 +114,16 @@
 
 /* The artwork is the touch drag handle; the rest of the tile still scrolls. */
 .tier-workshop :is(.tier-unit-art,.tier-ranked-art,.tier-unit-art img,.tier-ranked-art img){touch-action:none;-webkit-touch-callout:none;user-select:none;cursor:grab}
+
+.tier-preview-dialog{width:min(1100px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0;overflow:hidden}
+.tier-preview-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.tier-preview-header,.tier-preview-actions{padding:.75rem clamp(.75rem,2vw,1.15rem);background:var(--panel)}
+.tier-preview-header{border-bottom:1px solid var(--border)}
+.tier-preview-header h3{margin:0;font-size:1.1rem;color:var(--accent)}
+.tier-preview-header p{margin:.15rem 0 0;color:var(--muted);font-size:.8rem}
+.tier-preview-image{overflow:auto;min-height:0;background:var(--bg);overscroll-behavior:contain;padding:.65rem}
+.tier-preview-image img{display:block;width:100%;height:auto;margin:0 auto;box-shadow:0 3px 16px #0007}
+.tier-preview-dialog[data-zoom=true] img{width:auto;max-width:none;margin:0}
+.tier-preview-actions{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:flex-end;border-top:1px solid var(--border);align-items:center}
+.tier-preview-actions .btn{display:inline-flex;align-items:center;gap:.35rem}
+@media(max-width:490px){.tier-preview-actions{justify-content:flex-start}.tier-preview-actions .chip,.tier-preview-actions .btn{font-size:.82rem}}

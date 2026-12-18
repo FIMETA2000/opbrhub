@@ -29,7 +29,7 @@ export async function mountTier(root){
  <section class="tier-board-area" aria-labelledby="tier-board-title">
   <div class="tier-section-bar"><div><p class="eyebrow">ТАБЛИЦА РАНГОВ</p><h2 id="tier-board-title">Мой тир-лист</h2></div><div class="tier-board-toolbar"><label>Список <select id="tier-board-mode" aria-label="Сохранённый тир-лист"><option value="">Общий</option><option value="Attacker">Атакеры</option><option value="Defender">Защитники</option><option value="Runner">Раннеры</option></select></label><span id="tier-rank-count" class="tier-count"></span></div></div>
   <div id="board" aria-label="Строки рейтинга"></div>
-  <div class="tier-board-actions"><button id="save" type="button">${glyph('download')}Скачать PNG</button><button id="tier-show-library" type="button" class="chip">${glyph('catalog')}К портретам</button><span id="tier-status" role="status" aria-live="polite"></span></div>
+  <div class="tier-board-actions"><button id="save" type="button">${glyph('download')}Предпросмотр PNG</button><button id="tier-show-library" type="button" class="chip">${glyph('catalog')}К портретам</button><span id="tier-status" role="status" aria-live="polite"></span></div>
  </section>
  <section class="tier-library" aria-labelledby="tier-library-title">
   <div class="tier-section-bar"><div><p class="eyebrow">КАТАЛОГ</p><h2 id="tier-library-title">Персонажи</h2></div><div class="tier-library-actions"><button type="button" id="tier-pin" aria-pressed="false">${glyph('pin')}<span>Закрепить портреты</span></button><span id="tier-result-count" class="tier-count" aria-live="polite"></span></div></div>
@@ -42,6 +42,11 @@ export async function mountTier(root){
   <div class="tier-return" data-tier-target="" aria-hidden="true" hidden>Сюда, чтобы убрать персонажа из рейтинга</div>
   <div id="pool"></div>
  </section>
+ <dialog class="tier-dialog tier-preview-dialog" id="tier-preview" aria-labelledby="tier-preview-title" aria-describedby="tier-preview-dimensions">
+  <header class="tier-preview-header"><h3 id="tier-preview-title">Предпросмотр тир-листа</h3><p id="tier-preview-dimensions"></p></header>
+  <div class="tier-preview-image" tabindex="0" aria-label="Изображение тир-листа"><img alt="Готовый тир-лист OPBRBase"></div>
+  <div class="tier-preview-actions"><button type="button" class="chip" data-tier-close="tier-preview">Назад к списку</button><button type="button" class="chip" data-tier-zoom aria-pressed="false">Увеличить</button><a class="btn tier-preview-save">${glyph('download')}Скачать PNG</a></div>
+ </dialog>
  <dialog class="tier-dialog" id="tier-choose" aria-labelledby="tier-choose-title"><h3 id="tier-choose-title"></h3><div class="tier-rank-choices"></div><button type="button" data-tier-close="tier-choose">Закрыть</button></dialog>
  <dialog class="tier-dialog" id="tier-rename" aria-labelledby="tier-rename-title"><h3 id="tier-rename-title">Название строки</h3><form id="tier-rename-form"><label>Название <input type="text" maxlength="18" name="label" required></label><div class="tier-rank-choices"><button type="submit">Сохранить</button><button type="button" data-tier-close="tier-rename">Отмена</button></div></form></dialog>
 `;
@@ -85,7 +90,7 @@ export async function mountTier(root){
   pool.innerHTML=(result.slice(0,visible).map(c=>{const assigned=order(c),gradeKey=tierGrade(c),rare=gradeKey==='Low'?c.stars+'★':gradeKey==='Other'?'4★':gradeKey;return '<article class="pick tier-unit"'+elementAttr(c)+' data-grade="'+gradeKey+'" data-tier-drag="'+c.id+'" data-pick-unit="'+c.id+'" role="button" tabindex="0" aria-pressed="'+!!assigned+'" aria-label="'+esc(display(c)+', '+version(c)+(assigned?', ранг '+label(assigned):', без ранга'))+'" title="'+esc(display(c)+' · '+version(c))+'"><div class="tier-unit-top"><span class="tier-unit-art">'+portrait(c)+'</span><span class="tier-unit-badge">'+rare+'</span>'+(assigned?'<span class="tier-assigned-badge">'+esc(label(assigned))+'</span>':'')+'</div><div class="tier-unit-copy"><h3>'+esc(display(c))+'</h3></div></article>';}).join('')||'<p class="tier-empty">Нет совпадений. Попробуй другую редкость или фильтр.</p>')+
   (result.length>visible?'<button class="more-results" type="button" data-tier-more>Показать ещё</button>':'');
  }
- function render(){$('.tier-export')?.remove();drawBoard();search();}
+ function render(){drawBoard();search();}
  $('.tier-find').onsubmit=e=>e.preventDefault();
  for(const b of root.querySelectorAll('[data-role-pick]'))b.onclick=()=>{role.value=b.dataset.rolePick;for(const x of root.querySelectorAll('[data-role-pick]'))x.setAttribute('aria-pressed',String(x===b));visible=60;search();};
  mode.onchange=()=>{role.value='';for(const b of root.querySelectorAll('[data-role-pick]'))b.setAttribute('aria-pressed',String(!b.dataset.rolePick));reset();};
@@ -194,21 +199,47 @@ export async function mountTier(root){
  root.addEventListener('lostpointercapture',e=>{if(e.target===root)cancelPointer(e);});
  root.addEventListener('contextmenu',e=>{if(drag&&e.target.closest('.tier-unit-art,.tier-ranked-art'))e.preventDefault();});
  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag)cleanupDrag();});
+ const preview=$('#tier-preview'), previewImage=preview.querySelector('img'), previewSave=preview.querySelector('.tier-preview-save'), zoom=preview.querySelector('[data-tier-zoom]');
+ let previewURL='';
+ function clearPreview(){
+  if(previewURL)URL.revokeObjectURL(previewURL);
+  previewURL='';previewImage.removeAttribute('src');previewSave.removeAttribute('href');
+  preview.dataset.zoom='false';zoom.textContent='Увеличить';zoom.setAttribute('aria-pressed','false');
+ }
+ function disposePreview(){
+  if(root.isConnected)return;
+  clearPreview();window.removeEventListener('hashchange',disposePreview);
+ }
+ window.addEventListener('hashchange',disposePreview);
+ preview.addEventListener('close',()=>{
+  clearPreview();
+  if(root.isConnected)$('#save').focus({preventScroll:true});
+ });
+ zoom.onclick=()=>{
+  const expanded=preview.dataset.zoom==='true';preview.dataset.zoom=String(!expanded);
+  zoom.setAttribute('aria-pressed',String(!expanded));zoom.textContent=expanded?'Увеличить':'Вписать в окно';
+ };
  $('#save').onclick=async()=>{
-  const btn=$('#save');btn.disabled=true;
+  const btn=$('#save');btn.disabled=true;status('Готовлю предпросмотр…');
   try{
    const plan=layout.order.map(r=>({r,label:label(r)})), activeMode=mode.value;
    const ranked=plan.map(({r})=>rows.filter(c=>order(c)===r));
+   const accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#62eadf';
    const icons=new Map(await Promise.all(ranked.flat().map(async c=>{
-    const src=imageFor(c);if(!src||new URL(src,location.href).origin!==location.origin)return [c.id,null];
-    const img=new Image();img.src=src;
-    try{await img.decode();return [c.id,img]}catch{return [c.id,null]}
+    for(const src of new Set([imageFor(c),c.img])){
+     try{
+      if(!src||new URL(src,location.href).origin!==location.origin)continue;
+      const img=new Image();img.src=src;await img.decode();
+      if(img.naturalWidth&&img.naturalHeight)return [c.id,img];
+     }catch{}
+    }
+    return [c.id,null];
    })));
    if(!root.isConnected)return;
    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),cols=15,tile=92,heights=ranked.map(g=>Math.max(1,Math.ceil(g.length/cols))*tile);
    canvas.width=1490;canvas.height=96+heights.reduce((a,b)=>a+b,0);
    ctx.fillStyle='#0f172a';ctx.fillRect(0,0,canvas.width,canvas.height);
-   ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#62eadf';ctx.font='bold 32px Arial';ctx.fillText('OPBRBase   /   Мой тир-лист   /   '+roleNames[activeMode],24,53);
+   ctx.fillStyle=accent;ctx.font='bold 32px Arial';ctx.fillText('OPBRBase   /   Мой тир-лист   /   '+roleNames[activeMode],24,53);
    let y=80;
    ranked.forEach((g,i)=>{
     ctx.fillStyle=tone(plan[i].r);ctx.fillRect(10,y,78,heights[i]-5);
@@ -219,13 +250,26 @@ export async function mountTier(root){
      if(icon){
       const ratio=83/Math.max(icon.naturalWidth,icon.naturalHeight);
       ctx.drawImage(icon,x+(88-icon.naturalWidth*ratio)/2,t+(88-icon.naturalHeight*ratio)/2,icon.naturalWidth*ratio,icon.naturalHeight*ratio);
+     }else{
+      ctx.fillStyle='#e4eefb';ctx.font='bold 19px Arial';
+      ctx.fillText(display(c),x+6,t+51,76);
      }
     });y+=heights[i];
    });
-   let link=$('.tier-export');
-   if(!link){link=document.createElement('a');link.className='tier-export';link.textContent='Сохранить готовый PNG';btn.after(link);}
-   link.download='OPBRBase-'+(activeMode||'all')+'.png';
-   link.href=canvas.toDataURL('image/png');link.click();
+   const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+   if(!png)throw Error('PNG unavailable.');
+   if(!root.isConnected)return;
+   clearPreview();
+   previewURL=URL.createObjectURL(png);
+   previewImage.src=previewURL;
+   previewImage.width=canvas.width;
+   previewImage.height=canvas.height;
+   previewSave.download='OPBRBase-'+(activeMode||'all')+'.png';
+   previewSave.href=previewURL;
+   $('#tier-preview-dimensions').textContent=canvas.width+' × '+canvas.height+' · PNG';
+   preview.querySelector('.tier-preview-image').scrollTo(0,0);
+   preview.showModal();
+   status('');
   }catch(e){status('Не удалось создать PNG. Попробуй ещё раз.');console.error(e);}
   finally{btn.disabled=false;}
  };
