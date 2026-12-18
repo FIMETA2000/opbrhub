@@ -13,3 +13,7 @@
 `data/character-guides.json` is a supplemental dataset keyed by the local variant ID, never the character name alone. Internal records in the hidden source manifest retain attribution. The public dataset keeps the editor's dated meta grade separate from official combat data. An empty matchup or medal list means no exact verified entry, not an unfavorable matchup. Don't copy editorial prose or illustrations; use factual numbers, source links, and short original bilingual tactical summaries.
 
 `skills` keys are zero-based indices into the exact variant's `data/profiles/<id>.json`. Extra stats fill gaps, not existing game values. `powerStages` means the named attack stage or hit from the Japanese article, not the skill level; never treat a percentage effect or the total across several hits as a power value. Only record a cooldown when the source distinguishes it from effect duration and initial lockout. Run `node tools/check-character-guides.mjs` after changing the dataset.
+
+### Profile medal search
+
+`data/medal-owners.json` stores factual character/medal ID links checked against the public Ace Kyle medal builder, with locally curated aliases and directly identified variants. An unlinked medal still remains searchable by its title or ID; matching related tags is not proof of who owns a medal.

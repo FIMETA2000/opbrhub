@@ -19,10 +19,19 @@
  const clean=(p={})=>({name:String(p.name||'').trim().slice(0,30),bio:String(p.bio||'').trim().slice(0,240),telegram:/^[A-Za-z0-9_]{5,32}$/.test(p.telegram||'')?p.telegram:'',game:/^\d{1,20}$/.test(p.game||'')?p.game:'',tagline:String(p.tagline||'').trim().slice(0,36),avatarId:Math.max(0,Number.isSafeInteger(Number(p.avatarId))?Number(p.avatarId):0),cover:choice(covers,p.cover,'flag'),frame:choice(frames,p.frame,'gold'),background:choice(backgrounds,p.background,'portrait'),effect:choice(effects,p.effect,p.effect?'off':'shine'),characters:items(p.characters),medals:items(p.medals)});
  const empty=()=>clean({});
  const people=(typeof REAL_OPBR!=='undefined'?REAL_OPBR.characters:[]).map(c=>({id:Number(c.id),name:globalThis.OPBRLocale?.name(c)||c.ru||c.name,sub:globalThis.OPBRLocale?.version?.(c.version)||c.version,img:uri(c.img),search:c.name}));
- let medalsPromise,epoch=0;
+ const english=globalThis.OPBRLang?.english===true;
+ let medalsPromise,medalSearch,epoch=0;
+ const safeMedalArt=s=>typeof s==='string'&&/^images\/[\w/ .-]+\.(png|webp|jpe?g)$/i.test(s)&&!s.includes('..')?encodeURI(s):uri(s);
  function getMedals(){
   return medalsPromise??=Promise.all(['medals','medal-images','medal-colors'].map((f,i)=>fetch('data/'+f+'.json').then(r=>{if(!r.ok)throw Error('Не удалось загрузить медали.');return r.json()}).catch(e=>{if(i===0)throw e;return {}})))
-  .then(([data,images,colors])=>data.items.map(m=>({id:Number(m.id),name:m.name,img:uri(colors[m.id]||images[m.id])})))
+  .then(async ([data,images,colors])=>{
+   const files={...images,...colors};
+   try{
+    const [mod,owners]=await Promise.all([import('./profile-medal-search.js?v=1'),fetch('data/medal-owners.json?v=1').then(r=>{if(!r.ok)throw Error();return r.json()}).catch(()=>({}))]);
+    medalSearch=mod;
+    return mod.build(data,owners,files,english,safeMedalArt);
+   }catch{return data.items.map(m=>({id:Number(m.id),name:m.name,img:safeMedalArt(files[m.id])}));}
+  })
   .catch(e=>{medalsPromise=null;throw e});
  }
  function image(src,alt='',cls=''){return src?'<img class="'+cls+'" src="'+esc(src)+'" alt="'+esc(alt)+'" decoding="async">':''}
@@ -97,10 +106,13 @@
  function favoriteDialog(type,ids,library,initial,apply,opener){
   const dlg=document.createElement('dialog'),char=type==='characters', chosen=items(ids);
   let active=initial,saving=false,current=library,rendered=0;
+  const config=char?null:medalSearch?.options(library,english);
+  const filterSelect=(key,label,rows)=>'<label>'+esc(label)+'<select data-player-medal-filter="'+key+'"><option value="">'+esc(config.words.all)+'</option>'+rows.map(([v,text])=>'<option value="'+esc(v)+'">'+esc(text)+'</option>').join('')+'</select></label>';
+  const filterMarkup=config?'<div class="player-medal-refine" role="group" aria-label="'+esc(config.words.label)+'">'+filterSelect('type',config.words.type,[['character',config.words.char],['event',config.words.event]])+filterSelect('tag',config.words.tag,config.tags)+filterSelect('effect',config.words.effect,config.effects)+'<button class="chip" type="button" data-player-medal-reset>'+esc(config.words.reset)+'</button></div><p class="player-medal-count" data-player-medal-count aria-live="polite"></p>':'';
   const tabTitle=char?'Выбери персонажей':'Выбери медали';
   dlg.className='player-dialog player-favorite-dialog';
   dlg.setAttribute('aria-labelledby','player-favorite-title');
-  dlg.innerHTML='<div class="player-dialog-top"><div><p class="eyebrow">Твоя подборка</p><h2 id="player-favorite-title">'+tabTitle+'</h2></div><button class="chip player-dialog-close" type="button" aria-label="Закрыть" data-dialog-cancel>×</button></div><div><div class="player-modal-slots" role="group" aria-label="Три слота избранного"></div><p class="player-slot-status" role="status"></p><label class="player-library-search">'+icon('search')+'Поиск<input type="search" placeholder="'+(char?'Имя или версия персонажа':'Название медали')+'"></label></div><div class="player-results-scroll"><div class="player-dialog-catalog"></div><button class="chip player-more-favorites" type="button">Показать ещё</button></div><div class="player-dialog-actions"><p role="alert"></p><button type="button" class="chip" data-dialog-cancel>Отмена</button><button type="button" class="btn" data-dialog-done>Готово</button></div>';
+  dlg.innerHTML='<div class="player-dialog-top"><div><p class="eyebrow">Твоя подборка</p><h2 id="player-favorite-title">'+tabTitle+'</h2></div><button class="chip player-dialog-close" type="button" aria-label="Закрыть" data-dialog-cancel>×</button></div><div><div class="player-modal-slots" role="group" aria-label="Три слота избранного"></div><p class="player-slot-status" role="status"></p><label class="player-library-search">'+icon('search')+'Поиск<input type="search" placeholder="'+(char?'Имя или версия персонажа':(english?'Medal or character name':'Медаль или имя персонажа'))+'" autocomplete="off"></label>'+filterMarkup+'</div><div class="player-results-scroll"><div class="player-dialog-catalog"></div><button class="chip player-more-favorites" type="button">Показать ещё</button></div><div class="player-dialog-actions"><p role="alert"></p><button type="button" class="chip" data-dialog-cancel>Отмена</button><button type="button" class="btn" data-dialog-done>Готово</button></div>';
   const bar=$('.player-modal-slots',dlg),status=$('.player-slot-status',dlg),search=$('input',dlg),list=$('.player-dialog-catalog',dlg),scroll=$('.player-results-scroll',dlg),more=$('.player-more-favorites',dlg),done=$('[data-dialog-done]',dlg),notice=$('[role=alert]',dlg);
   const row=v=>image(v.img,'')+'<span>'+esc(v.name)+(v.sub?'<small>'+esc(v.sub)+'</small>':'')+'</span>';
   const lookup=new Map(library.map(x=>[x.id,x]));
@@ -123,10 +135,21 @@
   }
   function filter(){
    const needle=search.value.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
-   current=needle?library.filter(v=>(v.name+' '+(v.sub||'')+' '+(v.search||'')).toLocaleLowerCase('ru').replace(/ё/g,'е').includes(needle)):library;
+   const controls=config?[...dlg.querySelectorAll('[data-player-medal-filter]')]:[];
+   const filters=Object.fromEntries(controls.map(e=>[e.dataset.playerMedalFilter,e.value]));
+   current=config?medalSearch.search(library,needle,filters):needle?library.filter(v=>(v.name+' '+(v.sub||'')+' '+(v.search||'')).toLocaleLowerCase('ru').replace(/ё/g,'е').includes(needle)):library;
+   if(config){
+    $('[data-player-medal-count]',dlg).textContent=config.words.count+': '+current.length;
+    $('[data-player-medal-reset]',dlg).disabled=!needle&&!controls.some(x=>x.value);
+   }
    rendered=0;list.innerHTML=current.length?'':'<p>Ничего не найдено.</p>';scroll.scrollTop=0;next();
   }
   search.addEventListener('input',filter);more.onclick=next;
+  if(config){
+   const controls=[...dlg.querySelectorAll('[data-player-medal-filter]')];
+   controls.forEach(x=>x.addEventListener('change',filter));
+   $('[data-player-medal-reset]',dlg).onclick=()=>{search.value='';controls.forEach(x=>x.value='');filter();search.focus();};
+  }
   scroll.addEventListener('scroll',()=>{if(!more.hidden&&scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<155)next()},{passive:true});
   function quit(){if(!saving)dlg.close();}
   dlg.addEventListener('click',e=>{
