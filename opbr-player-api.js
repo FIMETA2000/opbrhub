@@ -5,7 +5,7 @@
  const hosted=!!(portal&&portal===origin&&typeof c.apiKey==='string'&&c.apiKey.length>18&&/^[a-z][a-z0-9-]{5,29}$/.test(c.projectId||''));
  const test=location.hostname==='127.0.0.1'&&c.emulator===true;
  const local=hosted||test;
- const key='opbr.player.session.v1', remembered='opbr.player.remembered.v1', guest='opbr.player.guest.v1';
+ const key='opbr.player.session.v1', remembered='opbr.player.remembered.v1';
  function read(k,storage){try{return window[storage].getItem(k)}catch{return null}}
  function write(k,v,storage){try{v==null?window[storage].removeItem(k):window[storage].setItem(k,v)}catch{}}
  function parse(value){
@@ -140,6 +140,5 @@
   if(!current)window.dispatchEvent(new Event('opbr:community-auth'));
   return next;
  }
- const skip=()=>write(guest,'1','localStorage');
- globalThis.OPBRAccountAPI={local,portal,session,authenticate,profile,identity:async()=>{if(!local)return null;const s=await valid();return s?{id:s.id,token:s.token}:null},signedOut,skip,hasGuest:()=>read(guest,'localStorage')==='1'};
+ globalThis.OPBRAccountAPI={local,portal,session,authenticate,profile,identity:async()=>{if(!local)return null;const s=await valid();return s?{id:s.id,token:s.token}:null},signedOut};
 })();

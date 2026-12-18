@@ -31,19 +31,9 @@
   if(t){t.hidden=!(api.local||api.portal);t.href=api.local?'#player':(api.portal?api.portal+'/#player':'#player');}
   if(mail){mail.hidden=!(api.local||api.portal);mail.href=api.local?'#player/mail':(api.portal?api.portal+'/#player/mail':'#player/mail');}
  }
- function welcome(){
-  if(!(api.local||api.portal)||api.session()||api.hasGuest()||location.hash.startsWith('#player')||$('#player-prompt'))return;
-  const dlg=document.createElement('dialog');dlg.id='player-prompt';dlg.className='player-dialog';dlg.setAttribute('aria-labelledby','player-welcome-title');
-  const base=api.local?'':api.portal+'/';
-  dlg.innerHTML='<p class="eyebrow">OPBRBase · Профиль игрока</p><h2 id="player-welcome-title">Собери свою команду</h2><p>Создай профиль с любимыми персонажами и медалями или продолжи как гость.</p><div class="player-welcome-actions"><a class="btn" href="'+esc(base)+'#player/register">Зарегистрироваться</a><button type="button" class="chip" data-guest>Войти гостем</button></div><a class="player-signin" href="'+esc(base)+'#player/login">Уже есть профиль? Войти</a>';
-  document.body.append(dlg);dlg.addEventListener('click',e=>{if(e.target.closest('[data-guest]'))api.skip();if(e.target.closest('a,[data-guest]'))dlg.close()});
-  dlg.addEventListener('cancel',()=>api.skip());dlg.addEventListener('close',()=>dlg.remove());
-  dlg.showModal();
- }
  function auth(root,mode){
   const sign=mode==='register', title=sign?'Создать профиль':'Войти в профиль';
-  root.innerHTML='<section class="player-auth"><p class="eyebrow">OPBRBase · Профиль игрока</p><h1>'+title+'</h1><p>'+(sign?'Можно указать выдуманный адрес. Мы не отправляем письма и SMS. Запомни адрес и пароль: восстановление по почте не предусмотрено.':'Введи адрес и пароль. На этом устройстве вход запомнится, пока ты сам не выйдешь.')+'</p><form><label>Почта<input name="email" type="email" autocomplete="username" required maxlength="160" placeholder="pirate@example.com"></label><label>Пароль<input name="password" type="password" autocomplete="'+(sign?'new-password':'current-password')+'" minlength="'+(sign?'8':'1')+'" maxlength="72" required></label><button class="btn" type="submit">'+title+'</button><p class="player-status" role="status"></p></form><p><a class="player-signin" href="#player/'+(sign?'login':'register')+'">'+(sign?'Уже есть профиль? Войти':'Создать новый профиль')+'</a> · <a href="#home" data-guest>Продолжить как гость</a></p></section>';
-  $('[data-guest]',root).onclick=api.skip;
+  root.innerHTML='<section class="player-auth"><p class="eyebrow">OPBRBase · Профиль игрока</p><h1>'+title+'</h1><p>'+(sign?'Можно указать выдуманный адрес. Мы не отправляем письма и SMS. Запомни адрес и пароль: восстановление по почте не предусмотрено.':'Введи адрес и пароль. На этом устройстве вход запомнится, пока ты сам не выйдешь.')+'</p><form><label>Почта<input name="email" type="email" autocomplete="username" required maxlength="160" placeholder="pirate@example.com"></label><label>Пароль<input name="password" type="password" autocomplete="'+(sign?'new-password':'current-password')+'" minlength="'+(sign?'8':'1')+'" maxlength="72" required></label><button class="btn" type="submit">'+title+'</button><p class="player-status" role="status"></p></form><p><a class="player-signin" href="#player/'+(sign?'login':'register')+'">'+(sign?'Уже есть профиль? Войти':'Создать новый профиль')+'</a> · <a href="#home">На главную</a></p></section>';
   const form=$('form',root);
   form.addEventListener('submit',async e=>{
    e.preventDefault(); const b=$('button',form),status=$('[role=status]',form);
@@ -78,7 +68,7 @@
  const logoutButton='<button type="button" class="chip" data-logout>Выйти из аккаунта</button>';
  function bindLogout(root){
   $('[data-logout]',root).onclick=()=>{
-   api.skip();api.signedOut();
+   api.signedOut();
    if(location.hash==='#player/login')mount(root,'login');else location.hash='player/login';
   };
  }
@@ -228,11 +218,17 @@
  }
  async function mount(root,mode){
   const turn=++epoch;
-  $('#player-prompt')?.close();
   if(mode==='rules'){globalThis.OPBRSocialView?.rules(root);return;}
   if(/^card\/[0-9a-f-]{36}$/.test(mode||'')){globalThis.OPBRSocialView?.mount(root,{id:mode.slice(5),authenticated:api.local&&!!api.session()});return;}
   if(!api.local){
-   root.innerHTML=api.portal?'<section class="player-auth"><h1>Профиль игрока</h1><a class="btn" href="'+esc(api.portal)+'/#player">Открыть профиль</a></section>':'<section class="player-auth"><h1>Профиль игрока</h1><p>Регистрация ещё не подключена. Остальные разделы открыты гостям.</p><a class="btn" href="#home">На главную</a></section>';
+   if(api.portal){
+    // Accounts are scoped to the Firebase origin. Never carry credentials between hosts.
+    const destination=new URL('/',api.portal);
+    destination.hash=location.hash;
+    location.replace(destination.href);
+    return;
+   }
+   root.innerHTML='<section class="player-auth"><h1>Профиль игрока</h1><p>Регистрация ещё не подключена. Остальные разделы открыты гостям.</p><a class="btn alt" href="#home">На главную</a></section>';
    return;
   }
   if(!api.session()){auth(root,mode==='register'?'register':'login');return;}
@@ -286,5 +282,5 @@
   $('dialog.player-favorite-dialog[open]')?.close();
   const root=$('#page');if(root)mount(root,mode);
  });
- globalThis.OPBRPlayer={mount,publicCard,init:()=>{updateTop();welcome()}};
+ globalThis.OPBRPlayer={mount,publicCard,init:updateTop};
 })();
