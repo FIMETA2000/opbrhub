@@ -18,3 +18,9 @@
 .skill-sheet-lang button[aria-pressed=true]{color:var(--ink);border-color:var(--accent);background:var(--hi)}
 .skill-sheet-lang button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:520px){.skill-sheet col:first-child{width:46%}.skill-sheet table{font-size:.83rem}.skill-sheet :is(th,td){padding:7px 8px}}
+
+.opbr-skill-forms{display:grid;gap:16px}
+.opbr-skill-form{padding:clamp(.55rem,1.6vw,1rem);border:1px solid var(--border);border-inline-start:3px solid var(--accent);background:color-mix(in srgb,var(--panel) 68%,var(--bg));min-width:0}
+.opbr-skill-form h3.opbr-skill-form-title{margin:0 0 .65rem;color:var(--accent);font-size:clamp(1rem,1.8vw,1.22rem);line-height:1.22;overflow-wrap:anywhere}
+.opbr-skill-form-note{margin:-.3rem 0 .72rem;color:var(--muted);font-size:.86rem;line-height:1.5}
+.opbr-skill-form .profile-stack{gap:7px}

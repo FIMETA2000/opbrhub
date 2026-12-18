@@ -17,3 +17,7 @@
 ### Profile medal search
 
 `data/medal-owners.json` stores factual character/medal ID links checked against the public Ace Kyle medal builder, with locally curated aliases and directly identified variants. An unlinked medal still remains searchable by its title or ID; matching related tags is not proof of who owns a medal.
+
+### Form-specific skills
+
+`skillForms` on a profile can reference a zero-based existing skill or contain a separately verified, localized skill. Named alternative skills use their actual in-game slot. Full forms, partner sets, EV stages, and conditional replacements are separate; visual transformations, charging phases, changed classes or normal attacks alone do not imply another skill set. Current balance tables take priority over older catalogue data.

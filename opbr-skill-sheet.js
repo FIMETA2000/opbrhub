@@ -61,13 +61,14 @@
   const ru=(skill.ru||[]).map(s=>legacy?plain(s):trim(s));
   const en=(skill.en||[]).map(s=>legacy?plain(s):trim(s));
   const base=(skill.stats||[]).map(s=>legacy?plain(s):trim(s)).filter(Boolean).filter(s=>!isRepeatedBasePower(s,extra));
+  const enRows=(skill.statsEn||[]).map(trim).filter(Boolean);
   const good=globalThis.OPBRGuide?.statsRows?.(skill,extra)||[];
   const select=lang=>{
-   const values=[...base.map(x=>parse(x,lang)),...good.map(x=>parse(x[lang==='ru'?0:1],lang))];
+   const values=[...(lang==='en'&&enRows.length?enRows:base).map(x=>parse(x,lang)),...good.map(x=>parse(x[lang==='ru'?0:1],lang))];
    const seen=new Set();
    return values.filter(([key,value])=>{const k=key.toLowerCase()+'\u0000'+value.toLowerCase();if(seen.has(k))return false;seen.add(k);return true});
   };
-  const available=ru.some(Boolean)||en.some(Boolean)||base.length||good.length;
+  const available=ru.some(Boolean)||en.some(Boolean)||base.length||enRows.length||good.length;
   const global=preference==='en'&&en.length?'en':!ru.length&&en.length?'en':'ru';
   const langs=ru.length&&en.length?'<div class="skill-sheet-lang" role="group" aria-label="Язык навыка"><button type="button" data-sheet-lang="ru" aria-pressed="'+(global==='ru')+'">RU</button><button type="button" data-sheet-lang="en" aria-pressed="'+(global==='en')+'">EN</button></div>':'';
   return '<div class="skill-sheet">'+langs+'<table aria-label="Описание и параметры навыка"><colgroup><col><col></colgroup>'+(
