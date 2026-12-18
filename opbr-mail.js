@@ -140,9 +140,11 @@
      const bulletin=key==='inbox'&&x.kind==='bulletin';
      const wishNotice=key==='inbox'&&x.kind==='wish';
      const charNotice=key==='inbox'&&x.kind==='character';
+     const medalNotice=key==='inbox'&&x.kind==='medal-set'&&x.ownerNotice===true;
+     const english=globalThis.OPBRLang?.language==='en';
      const charLabel={comment:'Новый комментарий о персонаже',reply:x.ownerNotice?'Новый ответ под персонажем':'Ответ на твой комментарий',like:'Твой комментарий получил лайк',dislike:'Твой комментарий получил дизлайк'}[x.event]||'Уведомление о комментарии';
-     const label=charNotice?charLabel:wishNotice?(x.event==='answer'?'Ответ на твоё пожелание':'Пожелание рассмотрено'):key==='myWishes'?'Пожелание':bulletin?(typeof x.title==='string'&&x.title.trim()?x.title:'Рассылка OPBRBase'):nick||'Игрок OPBRBase';
-     if(charNotice||wishNotice||key==='myWishes')card.dataset.systemNotice='true';
+     const label=medalNotice?(english?'New player medal set':'Новый сет медалей от игрока'):charNotice?charLabel:wishNotice?(x.event==='answer'?'Ответ на твоё пожелание':'Пожелание рассмотрено'):key==='myWishes'?'Пожелание':bulletin?(typeof x.title==='string'&&x.title.trim()?x.title:'Рассылка OPBRBase'):nick||'Игрок OPBRBase';
+     if(medalNotice||charNotice||wishNotice||key==='myWishes')card.dataset.systemNotice='true';
      cardHead.append(node('h2','opbr-mail-message-title',label));
      if(bulletin)cardHead.append(node('span','opbr-mail-time','Рассылка'));
      if(date){const time=node('time','opbr-mail-time',dateFormatter.format(date));time.dateTime=date.toISOString();cardHead.append(time);}
@@ -154,6 +156,14 @@
       const slug=/^[0-9a-f-]{36}$/.test(x.review||'')?'/'+x.review:'';
       const reply=slug&&/^[0-9a-f-]{36}$/.test(x.subject||'')?'/'+x.subject:'';
       const link=node('a','btn alt opbr-mail-reply','К комментарию');link.href='#profile/'+x.character+'/reviews'+slug+reply;card.append(link);
+     }
+     if(medalNotice&&/^[1-9][0-9]{0,8}$/.test(x.character||'')&&/^[0-9a-f-]{36}$/.test(x.subject||'')){
+      const c=typeof REAL_OPBR==='object'?REAL_OPBR.characters.find(item=>String(item.id)===x.character):null;
+      const displayName=c?(globalThis.OPBRLocale?.name(c)||c.name):'';
+      const summary=[displayName,x.title].filter(Boolean).join(' · ');
+      if(summary)card.append(node('p','opbr-mail-text',summary));
+      const link=node('a','btn alt opbr-mail-reply',english?'Open medal set':'Открыть сет');
+      link.href='#profile/'+x.character+'/medal-sets/'+x.subject;card.append(link);
      }
      if(wishNotice){
       if(x.event==='review'){const notice=node('p','opbr-mail-text','Владелец OPBRBase рассмотрел твоё пожелание.');notice.dataset.opbrUi='1';card.append(notice);}

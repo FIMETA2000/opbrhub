@@ -64,16 +64,25 @@
  }
  const commit=(s,writes)=>{checkSession(s);return request(':commit',{token:s.token,data:{writes},write:true});};
  const ordering=(field)=>[{field:{fieldPath:field},direction:'DESCENDING'},{field:{fieldPath:'__name__'},direction:'DESCENDING'}];
- async function list(character){
+ function setRow(d,id){
+   const medals=array(d),author=val(d,'author'),created=stamp(d,'createdAt');
+   return cardId.test(id)&&cardId.test(author)&&medals.length===3&&medals.every(Number.isSafeInteger)&&created?
+    {id,author,nick:val(d,'nick'),title:val(d,'title'),description:val(d,'description'),medals,created,up:count(d,'up'),down:count(d,'down'),ownVote:'none',isOwner:false}:null;
+ }
+ async function list(character,focus){
   const c=validate(character), prefix=db+c+'/sets/';
   const response=await request(c+':runQuery',{data:{structuredQuery:{from:[{collectionId:'sets'}],orderBy:ordering('createdAt'),limit:20}}});
   if(!Array.isArray(response))return [];
   const result=response.flatMap(({document:d})=>{
    const id=d?.name?.startsWith(prefix)?d.name.slice(prefix.length):'';
-   const medals=array(d),author=val(d,'author'),created=stamp(d,'createdAt');
-   return cardId.test(id)&&cardId.test(author)&&medals.length===3&&medals.every(Number.isSafeInteger)&&created?
-    [{id,author,nick:val(d,'nick'),title:val(d,'title'),description:val(d,'description'),medals,created,up:count(d,'up'),down:count(d,'down'),ownVote:'none',isOwner:false}]:[];
-  });
+    const row=setRow(d,id);
+    return row?[row]:[];
+   });
+   if(cardId.test(focus||'')&&!result.some(x=>x.id===focus)){
+    const d=await request(pool(character,focus),{missing:true});
+    const pinned=setRow(d,focus);
+    if(pinned)result.unshift(pinned);
+   }
   if(!result.length||!viewer())return result;
   try {
    const s=await session(), documents=result.map(row=>db+votes(character,row.id,s.id));
@@ -100,7 +109,8 @@
   const [s,a]=await author(),id=crypto.randomUUID();
   await commit(s,[
    update(pool(c,id),{author:str(a.id),nick:str(a.nick),title:str(title),description:str(description),medals:{arrayValue:{values:medals.map(int)}},up:int(0),down:int(0)},{clock:'createdAt',pre:{exists:false}}),
-   update(setRatePath(s.id),{character:str(c),setId:str(id)},{clock:'lastAt'})
+   update(setRatePath(s.id),{character:str(c),setId:str(id)},{clock:'lastAt'}),
+   update('/community_review_events/medal-'+id,{character:str(c),subject:str(id),actor:str(a.id),event:str('medal-set'),title:str(title)},{clock:'createdAt',pre:{exists:false}})
   ]);
   return id;
  }

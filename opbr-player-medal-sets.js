@@ -70,6 +70,9 @@ function mount(root,explicitId){
  const topStatus=make('p','opbr-ms-status');topStatus.setAttribute('role','status');
  root.replaceChildren(note,top,topStatus,list);
  let active=true,started=false,seq=0,io,cat,submitting=false;
+ const route=location.hash.match(/^#profile\/([1-9][0-9]{0,8})\/medal-sets\/([0-9a-f-]{36})$/);
+ const target=route?.[1]===id?route[2]:null;
+ let jump=target;
  const alive=()=>active&&root.isConnected;
  function signed(){return Boolean(api()?.viewer?.());}
  const login=()=>{const a=make('a','opbr-ms-login',t.login);a.href=api()?.loginUrl?.()||'#player/login';return a;};
@@ -247,6 +250,7 @@ function mount(root,explicitId){
  }
  function buildCard(row){
   const card=make('article','opbr-ms-card');
+  if(row.id===target)card.id='opbr-medal-set-'+row.id;
   const heading=make('div','opbr-ms-card-head');
   heading.append(original('h3','opbr-ms-title',row.title),metadata(row.author,row.nick,row.created));
   card.append(heading);
@@ -320,10 +324,17 @@ function mount(root,explicitId){
   const turn=++seq;
   msg(list,t.loading);
   try{
-   const items=await api().list(id);
+   const items=await api().list(id,target);
    if(!alive()||turn!==seq)return;
    if(items.length)list.replaceChildren(...items.map(buildCard));
    else msg(list,t.empty);
+   if(jump){
+    const card=document.getElementById('opbr-medal-set-'+jump);
+    if(!card)topStatus.textContent=en?'This medal set is no longer available.':'Этот сет больше недоступен.';
+    const focus=card||root;
+    focus.tabIndex=-1;focus.focus({preventScroll:true});focus.scrollIntoView({block:'center'});
+    jump=null;
+   }
   }catch{
    if(!alive()||turn!==seq)return;
    msg(list,t.listError);const retry=button(t.retry);retry.onclick=refresh;list.append(retry);
@@ -344,7 +355,8 @@ function mount(root,explicitId){
  }
  root.opbrMedalSetsStart=start;
  root.opbrMedalSetsDispose=()=>{active=false;io?.disconnect();for(const d of root.querySelectorAll('dialog[open]'))d.close();delete root.opbrMedalSetsStart;delete root.opbrMedalSetsDispose;};
- if(typeof IntersectionObserver==='function'){
+ if(target)start();
+ else if(typeof IntersectionObserver==='function'){
   io=new IntersectionObserver(entries=>{if(!alive()){io.disconnect();return;}if(entries.some(e=>e.isIntersecting))start();},{rootMargin:'160px'});
   io.observe(root);
  }else start();

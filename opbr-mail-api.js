@@ -106,10 +106,13 @@
   const [messages,announcements,ownerEvents]=await Promise.all([
    rows(s,'/community_mailboxes/'+s.id,'inbox',{nick:'fromNick',fields:['fromNick','text','createdAt','kind','event','character','review','subject']}),
    bulletinRows(s),
-   isOwner?rows(s,'','community_review_events',{ownerOnly:true,characterEvents:true,fields:['event','character','review','subject','createdAt']}).catch(()=>[]):[]
+   isOwner?rows(s,'','community_review_events',{ownerOnly:true,characterEvents:true,fields:['event','character','review','subject','title','createdAt']}).catch(()=>[]):[]
   ]);
   const feed=new Map([...messages,...announcements].map(x=>[x.kind+'-'+x.id,x]));
-  for(const entry of ownerEvents)feed.set('character-review-'+entry.id,{...entry,kind:'character',id:'review-'+entry.id,ownerNotice:true});
+  for(const entry of ownerEvents){
+   const isMedal=entry.event==='medal-set';
+   feed.set((isMedal?'owner-':'character-review-')+entry.id,{...entry,kind:isMedal?'medal-set':'character',id:isMedal?entry.id:'review-'+entry.id,ownerNotice:true});
+  }
   return [...feed.values()].sort((a,b)=>stampKey(b.stamp).localeCompare(stampKey(a.stamp)));
  }
  async function sent(){

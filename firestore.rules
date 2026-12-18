@@ -264,7 +264,16 @@ service cloud.firestore {
             && getAfter(reviewReply(d.character,d.review,id)).data.createdAt == request.time));
    }
    allow list: if siteOwner() && request.query.limit <= 100;
-   allow create: if ownerEventValid();
+   function medalEventValid() {
+    let d = request.resource.data;
+    let set = getAfter(medalSetPath(d.character,d.subject)).data;
+    return d.keys().hasOnly(['character','subject','actor','event','title','createdAt'])
+     && d.event == 'medal-set' && characterKey(d.character) && uuid(d.subject)
+     && id == 'medal-'+d.subject && d.createdAt == request.time && reviewAuthor(d.actor)
+     && !exists(medalSetPath(d.character,d.subject))
+     && set.author == d.actor && set.createdAt == request.time && set.title == d.title;
+   }
+   allow create: if request.resource.data.event == 'medal-set' ? medalEventValid() : ownerEventValid();
   }
   function activeVote(d,epoch) {
    return d.get('epoch',null) == epoch ? d.get('value','none') : 'none';
