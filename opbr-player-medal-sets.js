@@ -11,13 +11,33 @@ const dictionary={
 const safeArt=s=>typeof s==='string'&&/^images\/[\w. /-]+$/.test(s)&&!s.split('/').includes('..')?encodeURI(s):'';
 const isId=id=>typeof id==='string'&&/^[0-9a-f-]{36}$/i.test(id);
 const get=async url=>{const r=await fetch(url);if(!r.ok)throw Error('Catalog');return r.json();};
+const pickerWords=en=>en?{filter:'Filters',conditions:'Activation condition',effects:'Effect',tags:'Set tag',types:'Medal type',favorite:'Favorites only',owned:'Owned only',color:'Character medals',event:'Event medals',add:'Add a filter',reset:'Reset search and filters',results:'Found',cancel:'Close',desc:'Set description'}:{filter:'Фильтры',conditions:'Условие активации',effects:'Эффект',tags:'Тег набора',types:'Тип медали',favorite:'Только избранное',owned:'Только мои медали',color:'Медали персонажей',event:'Ивентовые медали',add:'Добавить фильтр',reset:'Сбросить поиск и фильтры',results:'Найдено',cancel:'Закрыть',desc:'Описание сета'};
+const savedMedals=key=>{try{const x=JSON.parse(localStorage.getItem(key)||'[]');return new Set(Array.isArray(x)?x.map(Number):[]);}catch{return new Set();}};
+function catalogFilters(data,all,en,r,l){
+ const lang=en?'en':'ru',labels=pickerWords(en),usedTags=new Set(all.flatMap(x=>x.tags));
+ const raw=new Map(data.items.map(m=>[Number(m.id),{item:m,traits:r.medalTraits(m.trait)}]));
+ const cond=new Set([...raw.values()].flatMap(x=>[...x.traits.conditions]));
+ const effectUsed=new Set([...raw.values()].flatMap(x=>[...x.traits.kinds]));
+ const sort=items=>items.sort((a,b)=>a[1].localeCompare(b[1],lang));
+ const pairs={
+  conditions:sort([...cond].map(x=>[x,l.filterConditionLabel(x,lang,data.tags)])),
+  effects:[['cooldown-skill1',en?'Skill 1 cooldown':'Откат навыка 1'],['cooldown-skill2',en?'Skill 2 cooldown':'Откат навыка 2'],...r.effectGroups.map(([k,ru])=>[k,en?l.englishEffects[k]||ru:ru])].filter(([x])=>effectUsed.has(x)),
+  tags:sort([...usedTags].map(x=>[x,l.filterTagLabel(x,data.tags[x]?.name||x,lang)])),
+  types:[['color',labels.color],['event',labels.event]]
+ };
+ return {labels,pairs,blank:r.blankFilters,match:(medal,f,fav,owned)=>{
+  const m=raw.get(medal.id);if(!m)return false;
+  return r.matchMedalFilters(m.item,m.traits,{...f,tags:f.tags.map(Number)},{type:medal.type==='event'?'event':'color',favorite:fav.has(medal.id),owned:owned.has(medal.id)});
+ }};
+}
+
 let catalogPending;
 function getCatalog(en){
  return catalogPending??=Promise.all([
   get('data/medals.json'),get('data/medal-owners.json?v=1').catch(()=>({})),
   get('data/medal-images.json').catch(()=>({})),get('data/medal-colors.json').catch(()=>({})),
-  import('./profile-medal-search.js?v=1')
- ]).then(([d,p,i,c,s])=>{const all=s.build(d,p,{...i,...c},en,safeArt);return{all,byId:new Map(all.map(x=>[x.id,x])),search:s.search};}).catch(e=>{catalogPending=null;throw e});
+  import('./profile-medal-search.js?v=1'),import('./medal-filters.js?v=2'),import('./medal-filter-language.js?v=1')
+ ]).then(([d,p,i,c,s,r,l])=>{const all=s.build(d,p,{...i,...c},en,safeArt);return{all,byId:new Map(all.map(x=>[x.id,x])),search:s.search,filters:catalogFilters(d,all,en,r,l)};}).catch(e=>{catalogPending=null;throw e});
 }
 function medalArt(m){
  const i=make(m?.img?'img':'span','opbr-ms-art',m?.img?undefined:'✦');
@@ -70,73 +90,114 @@ function mount(root,explicitId){
  function composer(){
   top.replaceChildren();
   if(!signed()){top.append(login());return;}
-  const panel=make('details','opbr-ms-compose');
-  const toggle=make('summary','btn',t.submitSet);panel.append(toggle);
-  const form=make('form','opbr-ms-form');
-  const [titleLabel,title]=namedInput('input',t.setTitle,60,3);
-  const [descLabel,desc]=namedInput('textarea',t.desc,600);
-  const field=make('fieldset','opbr-ms-fieldset');
-  const legend=make('legend','',t.chosen(0));legend.setAttribute('aria-live','polite');
-  const selected=make('div','opbr-ms-medals opbr-ms-selected');
-  const searchLabel=make('label','opbr-ms-field',t.search);
-  const search=make('input');search.type='search';search.autocomplete='off';search.spellcheck=false;search.maxLength=90;searchLabel.append(search);
-  const results=make('div','opbr-ms-options');
-  const more=button(t.more,'btn alt opbr-ms-more');
-  field.append(legend,selected,searchLabel,results,more);
-  const status=make('p','opbr-ms-status');status.setAttribute('role','status');
-  const publish=button(t.publish,'btn');publish.type='submit';publish.disabled=true;
-  form.append(titleLabel,descLabel,field,publish,status);
-  panel.append(form);top.append(panel);
-  const chosen=[];
-  let visible=12;
-  const paint=()=>{
-   legend.textContent=t.chosen(chosen.length);
-   publish.disabled=submitting||chosen.length!==3;
-   const focused=document.activeElement?.dataset?.medalChoice;
-   selected.replaceChildren(...[0,1,2].map(i=>{
-    const id=chosen[i],m=cat.byId.get(id),x=make('div','opbr-ms-medal');
-    if(m){
-     x.append(medalArt(m),make('span','',m.name));
-     const remove=button('×','opbr-ms-remove');
-     remove.setAttribute('aria-label',t.remove+' '+m.name);
-     remove.onclick=()=>{chosen.splice(i,1);paint();search.focus();};
-     x.append(remove);
-    }else{x.classList.add('opbr-ms-placeholder');x.append(make('span','',t.slot+' '+(i+1)));}
-    return x;
-   }));
-   const hits=cat.search(cat.all,search.value);
-   results.replaceChildren();
-   if(!hits.length)msg(results,t.none);
-   for(const m of hits.slice(0,visible)){
-    const used=chosen.includes(m.id),b=button('','opbr-ms-option');
-    b.dataset.medalChoice=String(m.id);
-    b.setAttribute('aria-pressed',String(used));b.disabled=chosen.length>=3&&!used;
-    b.append(medalArt(m),make('span','',m.name));
-    if(used)b.append(make('span','opbr-ms-check','✓'));
-    b.onclick=()=>{const i=chosen.indexOf(m.id);if(i>=0)chosen.splice(i,1);else if(chosen.length<3)chosen.push(m.id);paint();};
-    results.append(b);
-    if(focused===String(m.id))b.focus({preventScroll:true});
+  const c=cat.filters.labels, opener=button(t.submitSet,'btn opbr-ms-open');
+  opener.setAttribute('aria-haspopup','dialog');top.append(opener);
+  let panel;
+  opener.onclick=()=>{
+   if(panel?.open)return;
+   panel=make('dialog','opbr-ms-editor');
+   const h=make('div','opbr-ms-editor-head'), caption=make('h3','',t.submitSet);
+   caption.id='opbr-ms-editor-title-'+id;panel.setAttribute('aria-labelledby',caption.id);
+   const close=button('×','opbr-ms-remove');close.setAttribute('aria-label',c.cancel);
+   h.append(caption,close);
+   const form=make('form','opbr-ms-form');
+   const body=make('div','opbr-ms-editor-body'),fields=make('div','opbr-ms-editor-fields');
+   const [titleLabel,title]=namedInput('input',t.setTitle,60,3);
+   const [descLabel,desc]=namedInput('textarea',t.desc,600);desc.rows=2;fields.append(titleLabel,descLabel);
+   const field=make('fieldset','opbr-ms-fieldset');
+   const legend=make('legend','',t.chosen(0));legend.setAttribute('aria-live','polite');
+   const selected=make('div','opbr-ms-medals opbr-ms-selected');
+   const searchLabel=make('label','opbr-ms-field',t.search);
+   const search=make('input');search.type='search';search.autocomplete='off';search.spellcheck=false;search.maxLength=90;searchLabel.append(search);
+   const bar=make('div','opbr-ms-picker-toolbar'), filter=make('details','opbr-ms-filter');
+   const filterToggle=make('summary','chip',c.filter);
+   const formFilters=make('div','opbr-ms-filter-fields'), choices=make('div','opbr-ms-filter-choices'), chips=make('div','opbr-ms-filter-chips');
+   const count=make('p','opbr-ms-muted');count.setAttribute('aria-live','polite');
+   const clear=button(c.reset,'chip');
+   const results=make('div','opbr-ms-options');
+   results.tabIndex=0;results.setAttribute('role','region');results.setAttribute('aria-label',t.search);
+   const filters=cat.filters.blank(), groups=['types','effects','conditions','tags'], toggles=new Map(), menus=new Map();
+   const fav=savedMedals('opbr.medals'),owned=savedMedals('opbr.medals.owned');
+   for(const kind of groups){
+    const label=make('label','opbr-ms-field',c[kind]),select=make('select');select.dataset.medalFilter=kind;
+    select.append(new Option(c.add,''));
+    for(const [value,text] of cat.filters.pairs[kind])select.append(new Option(text,value));
+    select.onchange=()=>{
+     if(select.value&&!filters[kind].includes(select.value)){filters[kind].push(select.value);drawResults();}
+     select.value='';
+    };
+    label.append(select);formFilters.append(label);menus.set(kind,select);
    }
-   more.hidden=hits.length<=visible;
+   for(const kind of ['favorite','owned']){
+    const label=make('label','',c[kind]),input=make('input');input.type='checkbox';input.dataset.medalFilter=kind;
+    label.prepend(input);choices.append(label);toggles.set(kind,input);
+    input.onchange=()=>{filters[kind]=input.checked;drawResults();};
+   }
+   filter.append(filterToggle,formFilters,choices,clear);
+   bar.append(searchLabel,filter);
+   field.append(legend,selected,bar,chips,count,results);
+   const status=make('p','opbr-ms-status');status.setAttribute('role','status');
+   const publish=button(t.publish,'btn');publish.type='submit';publish.disabled=true;
+   const footer=make('div','opbr-ms-editor-foot');footer.append(status,publish);
+   body.append(fields,field);form.append(body,footer);panel.append(h,form);top.append(panel);
+   const chosen=[];
+   const sync=()=>{
+    legend.textContent=t.chosen(chosen.length);publish.disabled=submitting||chosen.length!==3;
+    selected.replaceChildren(...[0,1,2].map(i=>{
+     const id=chosen[i],m=cat.byId.get(id),x=make('div','opbr-ms-medal');
+     if(m){
+      x.append(medalArt(m),make('span','',m.name));
+      const remove=button('×','opbr-ms-remove');remove.setAttribute('aria-label',t.remove+' '+m.name);
+      remove.onclick=()=>{chosen.splice(i,1);sync();search.focus();};x.append(remove);
+     }else{x.classList.add('opbr-ms-placeholder');x.append(make('span','',t.slot+' '+(i+1)));}
+     return x;
+    }));
+    for(const b of results.querySelectorAll('[data-medal-choice]')){
+     const used=chosen.includes(Number(b.dataset.medalChoice));b.disabled=chosen.length>=3&&!used;b.setAttribute('aria-pressed',String(used));
+    }
+   };
+   const drawResults=()=>{
+    const active=groups.flatMap(kind=>filters[kind].map(value=>[kind,value,cat.filters.pairs[kind].find(([k])=>k===value)?.[1]||value]));
+    const activeCount=active.length+Number(filters.favorite)+Number(filters.owned);
+    filterToggle.textContent=c.filter+(activeCount?' · '+activeCount:'');
+    chips.replaceChildren(...active.map(([kind,value,text])=>{
+     const b=button(text+' ×','chip');b.setAttribute('aria-label',t.remove+' '+text);
+     b.onclick=()=>{filters[kind]=filters[kind].filter(k=>k!==value);drawResults();filterToggle.focus();};return b;
+    }));
+    for(const [kind,select] of menus)for(const opt of select.options)opt.disabled=filters[kind].includes(opt.value);
+    const hits=cat.search(cat.all,search.value).filter(m=>!activeCount||cat.filters.match(m,filters,fav,owned));
+    count.textContent=c.results+': '+hits.length;
+    clear.disabled=!search.value&&!activeCount;
+    const frag=document.createDocumentFragment();
+    if(!hits.length)frag.append(make('p','opbr-ms-muted',t.none));
+    for(const m of hits){
+     const b=button('','opbr-ms-option');b.dataset.medalChoice=String(m.id);
+     b.append(medalArt(m),make('span','',m.name));
+     b.onclick=()=>{const i=chosen.indexOf(m.id);if(i>=0)chosen.splice(i,1);else if(chosen.length<3)chosen.push(m.id);sync();};
+     frag.append(b);
+    }
+    results.replaceChildren(frag);results.scrollTop=0;sync();
+   };
+   search.oninput=drawResults;
+   clear.onclick=()=>{search.value='';Object.assign(filters,cat.filters.blank());for(const input of toggles.values())input.checked=false;drawResults();search.focus();};
+   close.onclick=()=>{if(!submitting)panel.close();};
+   panel.addEventListener('cancel',e=>{if(submitting)e.preventDefault();});
+   panel.addEventListener('close',()=>{panel.remove();panel=null;if(opener.isConnected)opener.focus({preventScroll:true});},{once:true});
+   form.onsubmit=async e=>{
+    e.preventDefault();
+    if(submitting)return;
+    if(chosen.length!==3){status.textContent=t.need;return;}
+    if([...title.value.trim()].length<3){status.textContent=t.invalid;title.focus();return;}
+    submitting=true;publish.disabled=true;close.disabled=true;status.textContent=t.wait;
+    try{
+     await api().create(id,{title:title.value.trim(),description:desc.value.trim(),medals:[...chosen]});
+     if(!alive())return;
+     panel?.close();topStatus.textContent=t.saved;await refresh();
+    }catch(err){if(alive())error(status,err);}
+    finally{submitting=false;close.disabled=false;if(alive()&&panel?.open)sync();}
+   };
+   drawResults();panel.showModal();
   };
-  search.oninput=()=>{visible=12;paint();};
-  more.onclick=()=>{visible+=12;paint();};
-  panel.addEventListener('toggle',()=>{if(panel.open)paint();});
-  form.onsubmit=async e=>{
-   e.preventDefault();
-   if(submitting)return;
-   if(chosen.length!==3){status.textContent=t.need;return;}
-   if([...title.value.trim()].length<3){status.textContent=t.invalid;title.focus();return;}
-   submitting=true;publish.disabled=true;status.textContent=t.wait;
-   try{
-    await api().create(id,{title:title.value.trim(),description:desc.value.trim(),medals:[...chosen]});
-    if(!alive())return;
-    chosen.length=0;title.value='';desc.value='';search.value='';visible=12;panel.open=false;status.textContent='';topStatus.textContent=t.saved;
-    await refresh();
-   }catch(err){if(alive())error(status,err);}
-   finally{submitting=false;if(alive())paint();}
-  };
-  // The browser only needs result thumbnails once the chooser opens.
  }
  function buildComments(row){
   const pane=make('details','opbr-ms-comments'),summary=make('summary','',t.comment);
@@ -196,7 +257,12 @@ function mount(root,explicitId){
    item.append(medalArt(m),make('span','',m?.name||t.unknown+' #'+i));medals.append(item);
   }
   card.append(medals);
-  if(row.description)card.append(original('p','opbr-ms-usertext',row.description));
+  const details=make('div','opbr-ms-card-details');
+  if(row.description){
+   const description=make('details','opbr-ms-card-description');
+   description.append(make('summary','',pickerWords(en).desc),original('p','opbr-ms-usertext',row.description));
+   details.append(description);
+  }
   const actions=make('div','opbr-ms-actions');
   const y=button('','opbr-ms-vote'),n=button('','opbr-ms-vote');
   const update=()=>{
@@ -221,7 +287,7 @@ function mount(root,explicitId){
    a.href=url.pathname+url.search+url.hash;
    actions.append(a);
   }
-  card.append(actions,status,buildComments(row));
+  details.append(buildComments(row));card.append(actions,status,details);
   return card;
  }
  async function refresh(){
@@ -251,7 +317,7 @@ function mount(root,explicitId){
   }
  }
  root.opbrMedalSetsStart=start;
- root.opbrMedalSetsDispose=()=>{active=false;io?.disconnect();delete root.opbrMedalSetsStart;delete root.opbrMedalSetsDispose;};
+ root.opbrMedalSetsDispose=()=>{active=false;io?.disconnect();for(const d of root.querySelectorAll('dialog[open]'))d.close();delete root.opbrMedalSetsStart;delete root.opbrMedalSetsDispose;};
  if(typeof IntersectionObserver==='function'){
   io=new IntersectionObserver(entries=>{if(!alive()){io.disconnect();return;}if(entries.some(e=>e.isIntersecting))start();},{rootMargin:'160px'});
   io.observe(root);

@@ -54,3 +54,52 @@
  .opbr-ms-placeholder{display:grid;}
  .opbr-ms-art{width:39px;height:39px;}
 }
+
+/* The published list stays small; the editor opens in the top layer. */
+.opbr-ms{gap:9px}
+.opbr-ms-list{gap:8px}
+.opbr-ms-card{gap:6px;padding:clamp(8px,1.1vw,14px)}
+.opbr-ms-card-head{gap:2px}
+.opbr-ms-card .opbr-ms-title{font-size:1rem;line-height:1.22}
+.opbr-ms-card .opbr-ms-medal{min-height:39px;padding:3px 5px;font-size:.74rem;gap:.27rem}
+.opbr-ms-card .opbr-ms-art{width:31px;height:31px}
+.opbr-ms-card .opbr-ms-vote{min-height:30px;min-width:44px;padding:.12rem .37rem}
+.opbr-ms-card-details{display:flex;flex-wrap:wrap;gap:5px 12px;align-items:start}
+.opbr-ms-card-details>details{min-width:0;border:0;padding:0}
+.opbr-ms-card-details>details[open]{flex:1 0 100%}
+.opbr-ms-card-details>details>summary{font-size:.79rem;font-weight:700;color:var(--accent,#61d8f5);cursor:pointer}
+.opbr-ms-card-description[open]>.opbr-ms-usertext{margin-top:4px}
+.opbr-ms-editor{box-sizing:border-box;width:min(880px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 18px);height:min(720px,calc(100dvh - 18px));padding:0;overflow:hidden;color:var(--text,#edf5ff);background:var(--panel,#122139);border:1px solid var(--border,#38536c);border-top:3px solid var(--accent,#61d8f5);border-radius:12px}
+.opbr-ms-editor[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.opbr-ms-editor::backdrop{background:#060b13d9}
+.opbr-ms-editor-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border,#38536c)}
+.opbr-ms-editor-head h3{margin:0;font-size:1.03rem}
+.opbr-ms-editor-head .opbr-ms-remove{position:static;width:36px;height:36px}
+.opbr-ms-editor .opbr-ms-form{border:0;padding:0;margin:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:0;min-height:0}
+.opbr-ms-editor-body{display:grid;grid-template-rows:auto auto;align-content:start;min-height:0;gap:9px;overflow:auto;overscroll-behavior:contain;padding:10px 13px}
+.opbr-ms-editor-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px}
+.opbr-ms-editor .opbr-ms-field textarea,.opbr-ms-editor .opbr-ms-field input{padding:.42rem .55rem}
+.opbr-ms-editor .opbr-ms-fieldset{gap:6px;padding:8px}
+.opbr-ms-editor-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;border-top:1px solid var(--border,#38536c);padding:8px 13px}
+.opbr-ms-editor-foot>p{margin-inline-end:auto}
+.opbr-ms-picker-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:end}
+.opbr-ms-filter[open]{grid-column:1/-1}
+.opbr-ms-filter summary{cursor:pointer;width:max-content}
+.opbr-ms-filter-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0}
+.opbr-ms-filter-fields select{box-sizing:border-box;min-width:0;width:100%;min-height:35px;color:inherit;background:var(--bg,#0d1827);border:1px solid var(--border,#38536c);border-radius:5px;padding:.31rem;font:inherit}
+.opbr-ms-filter-choices,.opbr-ms-filter-chips{display:flex;flex-wrap:wrap;gap:6px 10px;margin-block:6px;font-size:.81rem}
+.opbr-ms-filter-choices label{display:inline-flex;align-items:center;gap:4px}
+.opbr-ms-filter-chips:empty{display:none}
+.opbr-ms-filter-chips .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.opbr-ms-editor .opbr-ms-options{grid-template-columns:repeat(auto-fill,minmax(min(142px,100%),1fr));max-height:clamp(146px,39dvh,320px);scrollbar-gutter:stable;overscroll-behavior:auto}
+.opbr-ms-editor .opbr-ms-options:focus-visible{outline:2px solid var(--accent,#61d8f5);outline-offset:2px}
+@media(max-width:580px){
+ .opbr-ms-editor-fields{grid-template-columns:1fr;gap:6px}
+ .opbr-ms-filter-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .opbr-ms-editor .opbr-ms-options{max-height:clamp(135px,32dvh,255px)}
+ .opbr-ms-editor .opbr-ms-medal{min-height:45px}
+ .opbr-ms-editor .opbr-ms-selected .opbr-ms-medal:not(.opbr-ms-placeholder){padding-top:4px;padding-inline-end:19px}
+ .opbr-ms-editor .opbr-ms-selected .opbr-ms-remove{width:19px;height:20px}
+ .opbr-ms-editor .opbr-ms-selected .opbr-ms-art{width:29px;height:29px}
+ .opbr-ms-card .opbr-ms-medal{justify-content:start}
+}
