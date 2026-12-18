@@ -118,6 +118,47 @@ service cloud.firestore {
     && ((d.event == 'review' && d.text == '' && f.reviewedAt == request.time)
      || (d.event == 'answer' && d.text == f.answer && f.answeredAt == request.time));
   }
+  function characterReviewPath(character,card) {
+   return /databases/$(db)/documents/community_character_reviews/$(character)/entries/$(card);
+  }
+  function characterKey(character) { return character.matches('[1-9][0-9]{0,8}'); }
+  function reviewAuthor(card) {
+   return namedMember() && uuid(card)
+    && get(cardSettingPath(request.auth.uid)).data.cardId == card
+    && get(cardOwnerPath(card)).data.uid == request.auth.uid;
+  }
+  function reviewField(value,min,max) {
+   return value is string && value == value.trim() && value.size() >= min && value.size() <= max;
+  }
+  function characterReviewValid(character,card) {
+   let d = request.resource.data;
+   let rate = getAfter(ratePath('community_character_review_rate',request.auth.uid)).data;
+   return characterKey(character) && reviewAuthor(card) && notMuted()
+    && d.keys().hasOnly(['nick','text','pros','cons','createdAt','updatedAt'])
+    && d.nick == get(profilePath(request.auth.uid)).data.nickname
+    && reviewField(d.text,3,1200) && reviewField(d.pros,0,300) && reviewField(d.cons,0,300)
+    && d.updatedAt == request.time && rate.lastAt == request.time
+    && rate.card == card && rate.character == character;
+  }
+  match /community_character_reviews/{character}/entries/{card} {
+   allow get: if characterKey(character);
+   allow list: if characterKey(character) && request.query.limit <= 25;
+   allow create: if characterReviewValid(character,card) && request.resource.data.createdAt == request.time;
+   allow update: if characterReviewValid(character,card) && request.resource.data.createdAt == resource.data.createdAt;
+   allow delete: if reviewAuthor(card) || siteOwner();
+  }
+  match /community_character_review_rate/{uid} {
+   function validReviewRate() {
+    let d = request.resource.data;
+    return member() && request.auth.uid == uid && d.keys().hasOnly(['card','character','lastAt'])
+     && uuid(d.card) && d.character is string && characterKey(d.character) && d.lastAt == request.time
+     && get(cardOwnerPath(d.card)).data.uid == uid
+     && getAfter(characterReviewPath(d.character,d.card)).data.updatedAt == request.time;
+   }
+   allow create: if validReviewRate();
+   allow update: if cooled(60) && validReviewRate();
+  }
+
   match /community_feedback_rate/{uid} {
    allow create: if validRate('community_feedback',uid);
    allow update: if cooled(60) && validRate('community_feedback',uid);

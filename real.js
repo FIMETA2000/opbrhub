@@ -138,18 +138,19 @@ const OPBRPreview=(()=>{
  }
  function profile(){
   const skills=a.skills.map((s,i)=>'<details class="profile-detail skill-detail" id="skill-'+(i+1)+'"><summary><img src="assets/akainu/skill'+(i+1)+'.png" width="55" height="55" alt=""><div><span class="eyebrow">Навык '+(i+1)+'</span><h3>'+esc(s.ru)+'</h3><div class="meta">'+esc(s.name)+'</div></div></summary><div class="detail-body">'+OPBRSkillSheet.render({ru:s.description,en:s.english,stats:s.stats},null,true)+'</div></details>').join('');
-  const traits=a.traits.map(t=>'<details class="profile-detail"><summary><h3>'+esc(detailTitle(t.title))+'</h3></summary><div class="detail-body">'+t.ru.map(x=>'<p>'+x+'</p>').join('')+'<details class="original"><summary>English в оригинале</summary>'+t.en.map(x=>'<p lang="en">'+x+'</p>').join('')+'</details></div></details>').join('');
-  return '<div class="crumbs"><a class="crumb" href="#catalog/EX">Каталог EX</a><span aria-hidden="true"> / </span><span>Акаину</span></div>'+profileHeader(db.find(c=>c.id===178))+''
-   +'<nav class="profile-tabs" aria-label="В этом профиле"><button type="button" data-section="skills">Навыки</button><button type="button" data-section="traits">Трейты</button><button type="button" data-section="build">Медали</button></nav>'
+  const traits=globalThis.OPBRTraits?.render(a.traits)||'';
+  return '<div class="crumbs"><a class="crumb" href="#catalog/EX">Каталог EX</a><span aria-hidden="true"> / </span><span>Акаину</span></div>'+profileHeader(db.find(c=>c.id===178))+reviewJump
+   +'<nav class="profile-tabs" aria-label="В этом профиле"><button type="button" data-section="skills">Навыки</button><button type="button" data-section="traits">Трейты</button><button type="button" data-section="build">Медали</button><button type="button" data-section="character-reviews">Отзывы игроков</button></nav>'
    +'<section class="profile-section" id="skills"><div class="section-head"><h2>Навыки</h2><span class="meta">Нажми на навык, чтобы развернуть</span></div><div class="profile-stack">'+skills+'</div></section>'
    +'<section class="profile-section" id="traits"><div class="section-head"><h2>Трейты</h2></div><div class="profile-stack">'+traits+'</div></section>'
-   +'<section class="profile-section" id="build"><div class="section-head"><h2>Медали</h2></div><div class="box" data-legacy-build><p class="meta" role="status">Загружаем комплект…</p></div></section>';
+   +'<section class="profile-section" id="build"><div class="section-head"><h2>Медали</h2></div><div class="box" data-legacy-build><p class="meta" role="status">Загружаю сборки…</p></div></section>'+section('character-reviews','Отзывы игроков',reviewBody(178));
  }
  const findProfile=id=>/^\d+$/.test(id||'')&&db.find(c=>String(c.id)===id);
  const listParas=lines=>lines.map(line=>'<p>'+esc(line)+'</p>').join('');
- const detailTitle=title=>title.replace(/Snakeman Traits|Bounceman Traits|Defender Traits|Attacker Traits|Character Traits?|Boost Traits?|Trait [12]/gi,m=>({'snakeman traits':'Трейты формы Снейкмен','bounceman traits':'Трейты формы Баунсмен','defender traits':'Трейты защитника','attacker traits':'Трейты атакера','character traits':'Трейты персонажа','character trait':'Трейт персонажа','boost traits':'Трейты усиления','boost trait':'Трейт усиления','trait 1':'Трейт 1','trait 2':'Трейт 2'})[m.toLowerCase()]||m);
  const detailLabel=label=>label.replace(/\bChanged Skill\b/i,'Изменённый навык').replace(/\bSkill\s*(\d+)\b/i,'Навык $1').replace(/^Normal\s+(?=Навык)/i,'Базовая форма · ').replace(/^(Snakeman|Bounceman)\s+(?=Навык)/i,'$1 · ');
  const originals=lines=>lines.length?'<details class="original"><summary>English · Оригинал</summary><div lang="en">'+listParas(lines)+'</div></details>':'';
+ const reviewJump='<button class="btn alt opbr-review-jump" type="button" data-review-jump>Отзывы игроков ↓</button>';
+ const reviewBody=id=>'<div class="opbr-character-reviews" data-character-reviews="'+id+'"></div>';
  const section=(id,title,body)=>'<section class="profile-section" id="'+id+'"><div class="section-head"><h2>'+title+'</h2></div>'+body+'</section>';
  function profileView(id){
   const c=findProfile(id);
@@ -165,18 +166,18 @@ const OPBRPreview=(()=>{
    const content=OPBRSkillSheet.render(sk,extra);
    return '<details class="profile-detail skill-detail" id="skill-'+(i+1)+'"><summary>'+(sk.img?'<img src="'+esc(sk.img)+'" width="55" height="55" alt="" loading="lazy">':'<span class="skill-number" aria-hidden="true">'+(i+1)+'</span>')+'<div><span class="eyebrow">'+esc(detailLabel(sk.label))+'</span><h3>'+esc(title)+'</h3>'+(sk.title&&sk.title!==sk.name?'<p class="meta">'+esc(sk.name)+'</p>':'')+'</div></summary><div class="detail-body">'+content+'</div></details>';
   }).join('');
-  const traits=p.traits.map(t=>'<details class="profile-detail"><summary><h3>'+esc(detailTitle(t.title))+'</h3></summary><div class="detail-body">'+(t.ru.length?listParas(t.ru)+originals(t.en):'<div lang="en">'+listParas(t.en)+'</div>')+'</div></details>').join('');
+  const traits=globalThis.OPBRTraits?.render(p.traits)||'';
   const set=p.medalSet, ids=set.items.map(x=>x.id).filter(Number.isInteger), medalLink=ids.length&&ids.length===set.items.length?'?set='+ids.join(',')+'#medals':'#medals';
   const medals='<div class="box"><h3>'+esc(set.title)+'</h3><div class="profile-medals">'+set.items.map(m=>'<div>'+(m.img?'<img src="'+esc(m.img)+'" width="75" height="75" alt="" loading="lazy">':'')+'<span>'+esc(m.name)+'</span></div>').join('')+'</div><div class="medal-notes">'+listParas(set.notes)+'<a class="btn alt" href="'+medalLink+'">'+(ids.length&&ids.length===set.items.length?'Открыть этот набор':'Открыть конструктор')+'</a></div></div>';
   const guideBuild=kg?.builds(guide)||'',meta=kg?.meta(guide,profileLink)||'',support=globalThis.OPBRSupportSection?.render(guide,profileLink)||'';
-  const sections=[['skills','Навыки',skills?'<div class="profile-stack">'+skills+'</div>':''],['traits','Трейты',traits?'<div class="profile-stack">'+traits+'</div>':''],['build','Медали',([364,365].includes(c.id)&&set.items.length?medals:guideBuild||(set.items.length?medals:''))],['support','Рекомендуемый саппорт',support],['matchups','Оценка и матчапы',meta],['unit-media','Видео',p.media.filter(x=>{try{const u=new URL(x.url);return u.protocol==='https:'&&u.hostname!=='fimeta2000.github.io';}catch{return false;}}).map(x=>'<a class="btn alt" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a>').join('')]].filter(x=>x[2]);
-  return profileHeader(c,p)+'<nav class="profile-tabs" aria-label="В этом профиле">'+sections.map(([id,title])=>'<button type="button" data-section="'+id+'">'+title+'</button>').join('')+'</nav>'+sections.map(([id,title,body])=>section(id,title,body)).join('');
+  const sections=[['skills','Навыки',skills?'<div class="profile-stack">'+skills+'</div>':''],['traits','Трейты',traits?'<div class="profile-stack">'+traits+'</div>':''],['build','Медали',([364,365].includes(c.id)&&set.items.length?medals:guideBuild||(set.items.length?medals:''))],['support','Рекомендуемый саппорт',support],['matchups','Оценка и матчапы',meta],['unit-media','Видео',p.media.filter(x=>{try{const u=new URL(x.url);return u.protocol==='https:'&&u.hostname!=='fimeta2000.github.io';}catch{return false;}}).map(x=>'<a class="btn alt" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a>').join('')] ,['character-reviews','Отзывы игроков',reviewBody(c.id)]].filter(x=>x[2]);
+  return profileHeader(c,p)+reviewJump+'<nav class="profile-tabs" aria-label="В этом профиле">'+sections.map(([id,title])=>'<button type="button" data-section="'+id+'">'+title+'</button>').join('')+'</nav>'+sections.map(([id,title,body])=>section(id,title,body)).join('');
  }
  async function mountProfile(id){
   const c=findProfile(id), root=document.querySelector('[data-fighter-page]');
   if(!c||!root)return;
   try{
-   const [response,guide]=await Promise.all([fetch('data/profiles/'+c.id+'.json?v=6'),globalThis.OPBRGuide?.load(c.id)]);
+   const [response,guide]=await Promise.all([fetch('data/profiles/'+c.id+'.json?v=7'),globalThis.OPBRGuide?.load(c.id)]);
    if(!response.ok)throw Error('Профиль не загрузился');
    const payload=await response.json();
    if(payload.medalSet?.items?.length){
@@ -252,10 +253,23 @@ const OPBRPreview=(()=>{
    nav.insertAdjacentHTML('beforeend','<button type="button" data-section="matchups">Оценка и матчапы</button>');
    (document.getElementById('support')||medals).insertAdjacentHTML('afterend',section('matchups','Оценка и матчапы',meta));
   }
+  const reviewButton=nav.querySelector('[data-section="character-reviews"]');
+  if(reviewButton)nav.append(reviewButton);
   if(builds||meta||support)bootProfile();
  }
  function bootProfile(){
   fitProfileHeading();
+  globalThis.OPBRTraits?.mount();
+  const reviews=document.querySelector('[data-character-reviews]');
+  if(reviews)globalThis.OPBRUnitReviews?.mount(reviews,reviews.dataset.characterReviews);
+  const jump=document.querySelector('[data-review-jump]');
+  if(jump)jump.onclick=()=>{
+   reviews?.opbrReviewStart?.();
+   const target=document.getElementById('character-reviews');
+   target?.setAttribute('tabindex','-1');target?.focus({preventScroll:true});
+   const scope=document.querySelector('.profile-tabs [data-section="character-reviews"]');
+   if(scope)scope.click();else target?.scrollIntoView({block:'start'});
+  };
   if(window.OPBRExperience){window.OPBRExperience.profile();return;}
   document.querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.section).scrollIntoView({block:'start'}));
  }

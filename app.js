@@ -25,6 +25,7 @@ function render(){
  markup=LiveTabs.page(view);
  }else if(view==='buffs'){markup=OPBRBuffs.template();}else if(view==='player'){markup='';}else { location.hash='home';return; }
  window.OPBRExperience?.route(view);
+ $('#page').querySelector('[data-character-reviews]')?.opbrReviewDispose?.();
  $('#page').innerHTML=markup;
  globalThis.OPBRBackdrop?.update(view);
  if(view==='buffs')OPBRBuffs.mount($('#page'));
