@@ -76,8 +76,13 @@
   root.innerHTML='<div class="player-account-layout"><div class="player-session-bar">'+logoutButton+'</div>'+playerCard(p,medals)+'</div>';
   const page=$('.player-showcase',root);
   $('[data-edit]',root).onclick=()=>edit(root,p,medals);
-  const menu=$('.player-community-nav',root);
-  if(menu)globalThis.OPBRMailAPI?.owner().then(allowed=>{if(allowed&&menu.isConnected)menu.insertAdjacentHTML('beforeend','<a class="chip" href="#player/moderation">Модерация</a>')}).catch(()=>{});
+  const menu=$('.player-community-nav',root),accountId=api.session()?.id;
+  if(menu&&accountId)globalThis.OPBRMailAPI?.owner().then(allowed=>{
+   if(allowed!==true||!page.isConnected||api.session()?.id!==accountId)return;
+   menu.insertAdjacentHTML('beforeend','<a class="chip" href="#player/moderation">Модерация</a>');
+   $('.player-name h1',page)?.insertAdjacentHTML('afterend',
+    '<span class="player-admin-badge" title="Владелец OPBRBase"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true"><path d="M10 2.3 16.5 5v4.6c0 3.4-2.6 6.2-6.5 8.1-3.9-1.9-6.5-4.7-6.5-8.1V5L10 2.3Z" stroke="currentColor" stroke-width="1.5"/><path d="m10 6.2 1 2.2 2.4.3-1.8 1.7.5 2.4-2.1-1.2-2.1 1.2.5-2.4-1.8-1.7L9 8.4l1-2.2Z" fill="currentColor"/></svg>Админ</span>');
+  }).catch(()=>{});
   bindLogout(root);
   page.addEventListener('click',e=>{
    const slot=e.target.closest('button[data-fav-slot]');if(!slot)return;
