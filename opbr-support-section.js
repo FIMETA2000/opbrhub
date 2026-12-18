@@ -15,7 +15,7 @@
   return '<div class="opbr-support-sets">'+clean.map((b,i)=>{
    const cardsMarkup=b.roster.length?'<ol class="opbr-support-lineup">'+b.roster.map((c,j)=>{
     const name=OPBRLocale.name(c),version=OPBRLocale.version(c.version)||c.version;
-    const portrait=validArt(c.img)?'<img width="80" height="67" loading="lazy" decoding="async" alt="" src="'+esc(c.img)+'">':'<span class="opbr-support-empty" aria-hidden="true">'+esc(String(name).slice(0,2).toUpperCase())+'</span>';
+    const portrait=validArt(c.img)?'<img class="opbr-support-art" loading="lazy" decoding="async" alt="" src="'+esc(c.img)+'">':'<span class="opbr-support-empty" aria-hidden="true">'+esc(String(name).slice(0,2).toUpperCase())+'</span>';
     return '<li><a href="'+esc(profileLink(c.id))+'"><span class="opbr-support-number" aria-hidden="true">'+(j+1)+'</span>'+portrait+'<span class="opbr-support-copy"><strong>'+esc(name)+'</strong><small>'+esc(version)+'</small></span></a></li>';
    }).join('')+'</ol>':'';
    const tagsMarkup=b.tags.length?'<div class="opbr-support-meta"><h4>'+(b.roster.length?'Теги саппорта':'На какие теги собрать саппорт')+'</h4><ul>'+b.tags.map(t=>'<li><span>'+esc(t.name)+(t.level?' · ур. '+esc(t.level):'')+'</span>'+(t.effectRu?'<small>'+esc(t.effectRu)+'</small>':'')+'</li>').join('')+'</ul></div>':'';

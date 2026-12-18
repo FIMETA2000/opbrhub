@@ -11,7 +11,10 @@
   return list.map((r,index)=>{
    const title=String(r?.title||''),k=title.toLowerCase().trim();
    const scope=scopes.has(r.scope)?r.scope:classicScope[k]||'shared';
-   return {index,title:names[k]||title,scope,ru:items(r.ru),en:items(r.en)};
+   const boost=(names[k]||title)==='Трейты усиления';
+   // Imported Boost Trait pairs are ordered Boost 1, then Boost 2.
+   const final=lines=>boost&&lines.length===2?lines.slice(1):lines;
+   return {index,title:names[k]||title,scope,ru:final(items(r.ru)),en:final(items(r.en)),boost};
   }).filter(g=>g.ru.length||g.en.length);
  }
  const stripped=s=>s.replace(/<br\s*\/?>/gi,'\n').replace(/<\/?(?:b|strong|i|em)>/gi,'').replace(/\.\s+and\s+/gi,'. ').replace(/\.\s+и\s+(?=[А-ЯЁ])/g,'. ');
@@ -26,7 +29,7 @@
   const controls=hasEnglish?'<div class="opbr-trait-tools"><button class="opbr-trait-language" type="button" aria-pressed="'+String(english)+'">'+(english?'Russian':'English')+'</button></div>':'';
   return '<div class="opbr-traits">'+controls+sorted.map(g=>{
    const mark=g.scope!=='shared'?'form':g.title==='Трейты усиления'?'boost':/^Трейт [12]$/.test(g.title)?'level':'common';
-   return '<details class="opbr-trait-group" data-trait-group="'+g.index+'" data-scope="'+g.scope+'"><summary><h3><span class="opbr-trait-mark" data-mark="'+mark+'" aria-hidden="true"></span>'+esc(g.title)+'</h3></summary><div class="opbr-trait-body">'+(g.ru.length?'<div'+(g.en.length?' data-trait-lang="ru"'+(english?' hidden':''):'')+'>'+list(g.ru)+'</div>':'')+(g.en.length?'<div lang="en"'+(g.ru.length?' data-trait-lang="en"'+(english?'':' hidden'):'')+'>'+list(g.en)+'</div>':'')+'</div></details>';
+   return '<details class="opbr-trait-group" data-trait-group="'+g.index+'" data-scope="'+g.scope+'"><summary><h3><span class="opbr-trait-mark" data-mark="'+mark+'" aria-hidden="true"></span>'+esc(g.title)+'</h3>'+(g.boost?'<span class="opbr-boost-stage">Boost 2</span>':'')+'</summary><div class="opbr-trait-body">'+(g.ru.length?'<div'+(g.en.length?' data-trait-lang="ru"'+(english?' hidden':''):'')+'>'+list(g.ru)+'</div>':'')+(g.en.length?'<div lang="en"'+(g.ru.length?' data-trait-lang="en"'+(english?'':' hidden'):'')+'>'+list(g.en)+'</div>':'')+'</div></details>';
   }).join('')+'</div>';
  }
  function mount(root=document){

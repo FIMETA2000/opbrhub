@@ -28,3 +28,5 @@
 .opbr-trait-mark[data-mark=boost]{background:none;border-radius:0;box-shadow:none;position:relative}
 .opbr-trait-mark[data-mark=boost]::before,.opbr-trait-mark[data-mark=boost]::after{content:"";position:absolute;inset:calc(50% - 1px) -1px;background:currentColor;border-radius:1px}
 .opbr-trait-mark[data-mark=boost]::after{transform:rotate(90deg)}
+
+.opbr-boost-stage{margin-inline-start:auto;flex:none;padding:.18rem .46rem;border:1px solid color-mix(in srgb,currentColor 45%,transparent);font-size:.72rem;font-weight:750;white-space:nowrap}
