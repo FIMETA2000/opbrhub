@@ -66,6 +66,16 @@
   }catch{notify(null)}
   finally{ongoing=false}
  }
+ async function recordVisit(day){
+  if(!enabled||!/^\d{4}-\d{1,2}-\d{1,2}$/.test(day))return false;
+  const id=await anonymous();
+  const writes=[{update:{name:DB+'/site_visit_days/'+day+'/visits/'+id.id,fields:{}},currentDocument:{exists:false},updateTransforms:[{fieldPath:'seenAt',setToServerValue:'REQUEST_TIME'}]}];
+  const res=await fetch(URLBASE+':commit',{method:'POST',cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(10000),headers:{'Content-Type':'application/json',Authorization:'Bearer '+id.token},body:JSON.stringify({writes})});
+  if(res.ok)return true;
+  const error=await res.json().catch(()=>null);
+  if(res.status===409&&error?.error?.status==='ALREADY_EXISTS')return true;
+  throw Error('Visit request '+res.status);
+ }
  function onPresence(cb){
   if(typeof cb!=='function')return ()=>{};
   audience.add(cb);cb(last);
@@ -75,6 +85,6 @@
  }
  const core=globalThis.OPBRCommunityCore;
  if(!core)return;
- globalThis.OPBRCommunityAPI={...core,onPresence};
+ globalThis.OPBRCommunityAPI={...core,onPresence,recordVisit};
  window.dispatchEvent(new Event('opbr:community-ready'));
 })();

@@ -588,5 +588,120 @@ service cloud.firestore {
    allow create, update: if validUpdate();
   }
 
+
+  // Community medal sets. Public card identity is exposed; auth UIDs stay in private vote/rate paths.
+  function medalSetPath(c,s) { return /databases/$(db)/documents/community_medal_sets/$(c)/sets/$(s); }
+  function medalSetCommentPath(c,s,r) { return /databases/$(db)/documents/community_medal_sets/$(c)/sets/$(s)/comments/$(r); }
+  function medalSetVotePath(c,s,u) { return /databases/$(db)/documents/community_medal_sets/$(c)/sets/$(s)/votes/$(u); }
+  // Exact canonical IDs from data/medals.json. Update these ranges whenever the catalog changes.
+  function canonicalMedal(id) {
+   return id is int && ((id >= 310100001 && id <= 310100044)
+    || (id >= 310100046 && id <= 310100120) || (id >= 310100122 && id <= 310100367)
+    || id == 310100369 || (id >= 310200001 && id <= 310200066)
+    || (id >= 310200069 && id <= 310200345) || (id >= 310210001 && id <= 310210003));
+  }
+  function medalSetMedals(m) {
+   return m is list && m.size() == 3 && m.toSet().size() == 3
+    && canonicalMedal(m[0]) && canonicalMedal(m[1]) && canonicalMedal(m[2]);
+  }
+  function medalSetRate(c,s) {
+   let rate = getAfter(ratePath('community_medal_set_rate',request.auth.uid)).data;
+   return rate.character == c && rate.setId == s && rate.lastAt == request.time;
+  }
+  function medalCommentRate(c,s,r) {
+   let rate = getAfter(ratePath('community_medal_comment_rate',request.auth.uid)).data;
+   return rate.character == c && rate.setId == s && rate.commentId == r && rate.lastAt == request.time;
+  }
+  function medalVoteTransition(c,s,uid) {
+   let p = medalSetPath(c,s);
+   let v = medalSetVotePath(c,s,uid);
+   let before = get(p).data;
+   let after = getAfter(p).data;
+   let old = exists(v) ? get(v).data.value : 'none';
+   let next = getAfter(v).data;
+   return next.updatedAt == request.time && next.value != old && next.value in ['like','dislike','none']
+    && after.up is int && after.down is int && after.up >= 0 && after.down >= 0
+    && after.up == before.up + (next.value == 'like' ? 1 : 0) - (old == 'like' ? 1 : 0)
+    && after.down == before.down + (next.value == 'dislike' ? 1 : 0) - (old == 'dislike' ? 1 : 0);
+  }
+  match /community_medal_sets/{c}/sets/{s} {
+   function validSet() {
+    let d = request.resource.data;
+    return characterKey(c) && uuid(s) && reviewAuthor(d.author) && notMuted()
+     && d.keys().hasOnly(['author','nick','title','description','medals','up','down','createdAt'])
+     && d.nick == get(profilePath(request.auth.uid)).data.nickname
+     && reviewField(d.title,3,60) && d.title.matches('[^\\r\\n]*')
+     && reviewField(d.description,0,600) && medalSetMedals(d.medals)
+     && d.up is int && d.down is int && d.up == 0 && d.down == 0
+     && d.createdAt == request.time && medalSetRate(c,s);
+   }
+   allow get: if characterKey(c) && uuid(s);
+   allow list: if characterKey(c) && request.query.limit <= 20;
+   allow create: if validSet();
+   allow update: if characterKey(c) && uuid(s) && namedMember() && notMuted()
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['up','down'])
+    && medalVoteTransition(c,s,request.auth.uid);
+  }
+  match /community_medal_sets/{c}/sets/{s}/votes/{uid} {
+   function validVote() {
+    let d = request.resource.data;
+    return characterKey(c) && uuid(s) && namedMember() && request.auth.uid == uid && notMuted()
+     && d.keys().hasOnly(['value','updatedAt']) && d.updatedAt == request.time
+     && medalVoteTransition(c,s,uid);
+   }
+   allow get: if member() && request.auth.uid == uid;
+   allow create: if validVote();
+   allow update: if request.time >= resource.data.updatedAt + duration.value(1,'s') && validVote();
+  }
+  match /community_medal_sets/{c}/sets/{s}/comments/{r} {
+   function validComment() {
+    let d = request.resource.data;
+    return characterKey(c) && uuid(s) && uuid(r) && exists(medalSetPath(c,s))
+     && reviewAuthor(d.author) && notMuted() && d.keys().hasOnly(['author','nick','text','createdAt'])
+     && d.nick == get(profilePath(request.auth.uid)).data.nickname && reviewField(d.text,3,600)
+     && d.createdAt == request.time && medalCommentRate(c,s,r);
+   }
+   allow get: if characterKey(c) && uuid(s) && uuid(r) && exists(medalSetPath(c,s));
+   allow list: if characterKey(c) && uuid(s) && exists(medalSetPath(c,s)) && request.query.limit <= 25;
+   allow create: if validComment();
+   allow delete: if siteOwner() || reviewAuthor(resource.data.author);
+  }
+  match /community_medal_set_rate/{uid} {
+   function validSetRate() {
+    let d = request.resource.data;
+    let set = getAfter(medalSetPath(d.character,d.setId)).data;
+    return member() && request.auth.uid == uid && d.keys().hasOnly(['character','setId','lastAt'])
+     && characterKey(d.character) && uuid(d.setId) && d.lastAt == request.time
+     && set.createdAt == request.time && get(cardOwnerPath(set.author)).data.uid == uid;
+   }
+   allow create: if validSetRate();
+   allow update: if cooled(45) && validSetRate();
+  }
+  match /community_medal_comment_rate/{uid} {
+   function validCommentRate() {
+    let d = request.resource.data;
+    let reply = getAfter(medalSetCommentPath(d.character,d.setId,d.commentId)).data;
+    return member() && request.auth.uid == uid && d.keys().hasOnly(['character','setId','commentId','lastAt'])
+     && characterKey(d.character) && uuid(d.setId) && uuid(d.commentId) && d.lastAt == request.time
+     && reply.createdAt == request.time && get(cardOwnerPath(reply.author)).data.uid == uid;
+   }
+   allow create: if validCommentRate();
+   allow update: if cooled(12) && validCommentRate();
+  }
+
+  // Visits are anonymous browser/day markers. Only the signed-in site owner can aggregate them.
+  match /site_visit_days/{day}/visits/{uid} {
+   function visitDay(t) {
+    return string(t.year()) + '-' + string(t.month()) + '-' + string(t.day());
+   }
+   allow create: if signedIn() && request.auth.uid == uid
+    && request.auth.token.firebase.sign_in_provider == 'anonymous'
+    && request.resource.data.keys().hasOnly(['seenAt'])
+    && request.resource.data.seenAt == request.time
+    && (day == visitDay(request.time + duration.value(2, 'h'))
+     || day == visitDay(request.time + duration.value(3, 'h')));
+   allow list: if siteOwner();
+  }
+
  }
 }

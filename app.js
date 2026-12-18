@@ -43,6 +43,7 @@ function render(){
  }else if(view==='buffs'){markup=OPBRBuffs.template();}else if(view==='player'){markup='';}else { location.hash='home';return; }
  window.OPBRExperience?.route(view);
  $('#page').querySelector('[data-character-reviews]')?.opbrReviewDispose?.();
+ $('#page').querySelector('[data-player-medal-sets]')?.opbrMedalSetsDispose?.();
  $('#page').innerHTML=markup;
  globalThis.OPBRBackdrop?.update(view);
  if(view==='buffs')OPBRBuffs.mount($('#page'));

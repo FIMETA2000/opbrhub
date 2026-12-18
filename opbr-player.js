@@ -90,6 +90,7 @@
   if(menu&&accountId)globalThis.OPBRMailAPI?.owner().then(allowed=>{
    if(allowed!==true||!page.isConnected||api.session()?.id!==accountId)return;
    menu.insertAdjacentHTML('beforeend','<a class="chip" href="#player/moderation">Модерация</a>');
+   menu.insertAdjacentHTML('beforeend','<a class="chip" href="#player/visits">'+(english?'Site visits':'Посещения')+'</a>');
    renderAdminBadge(page);
    globalThis.OPBRPublicCard?.ensureOwnerBadge().catch(()=>{});
   }).catch(()=>{});
@@ -262,6 +263,18 @@
   }
   if(!api.session()){auth(root,mode==='register'?'register':'login');return;}
   const [pageMode='',search='']=String(mode||'').split('?');
+  if(pageMode==='visits'){
+   const title=english?'Site visits':'Посещения сайта';
+   const permission=english?'Only the site owner can open this page.':'Этот раздел доступен только владельцу сайта.';
+   root.innerHTML='<p class="player-auth" role="status">'+(english?'Checking access…':'Проверяем доступ…')+'</p>';
+   const owner=await globalThis.OPBRMailAPI?.owner().catch(()=>false);
+   if(turn!==epoch||location.hash!=='#player/visits')return;
+   if(owner===true&&!globalThis.OPBRVisits&&document.readyState==='loading')await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
+   if(turn!==epoch||location.hash!=='#player/visits')return;
+   if(owner===true&&globalThis.OPBRVisits)globalThis.OPBRVisits.mount(root,{owner:true});
+   else root.innerHTML='<section class="player-auth"><h1>'+title+'</h1><p role="status">'+(owner===true?(english?'Visit statistics are temporarily unavailable.':'Статистика временно недоступна.'):permission)+'</p><a class="btn alt" href="#player">'+(english?'Back to profile':'В профиль')+'</a></section>';
+   return;
+  }
   if(pageMode==='moderation'){
    root.innerHTML='<p class="player-auth" role="status">Проверяем доступ…</p>';
    const owner=await globalThis.OPBRMailAPI?.owner().catch(()=>false);
