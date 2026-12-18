@@ -30,3 +30,12 @@
 .opbr-mail-form-status[data-error=true],.opbr-mail-error>.opbr-mail-status{color:#ffb8b8}
 .opbr-mail-form button:disabled{opacity:.66;cursor:wait}
 @media(max-width:540px){.opbr-mail-tabs{gap:.35rem}.opbr-mail-tab{flex:1 0 calc(50% - .4rem);padding:.5rem .3rem}.opbr-mail-message-title{font-size:1rem}}
+
+.opbr-wish-state{display:inline-flex;align-items:center;padding:.2rem .58rem;border:1px solid #aab1be59;background:#aab1be22;color:inherit;border-radius:999px;font-size:.76rem;white-space:nowrap}
+.opbr-wish-state[data-reviewed=true]{background:#288e6040;border-color:#53c28c9c}
+.opbr-wish-answer{border-inline-start:3px solid #53c28c;margin-block-start:.8rem;padding:.3rem .65rem;background:#288e6015;border-radius:4px}
+.opbr-wish-actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-block-start:.65rem}
+.opbr-wish-form{flex-basis:100%;display:grid;gap:.55rem;justify-items:start}
+.opbr-wish-form[hidden]{display:none}
+.opbr-wish-input{width:100%;box-sizing:border-box;resize:vertical;min-height:4rem;padding:.55rem;font:inherit;color:var(--text,#fff);background:var(--bg,#101825);border:1px solid var(--border,#8296b0);border-radius:6px}
+.opbr-wish-result:empty{display:none}

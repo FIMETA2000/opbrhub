@@ -26,7 +26,7 @@
   let p={};try{p=JSON.parse(profile?.fields?.payload?.stringValue)||{}}catch{}
   const ids=x=>Array.from({length:3},(_,i)=>Number.isSafeInteger(x?.[i])&&x[i]>0&&x[i]<1000000000?x[i]:0);
   const option=(v,options)=>options.includes(v)?v:options[0];
-  const style={cover:sv(option(p.cover,['flag','navy','storm','flame','jade'])),frame:sv(option(p.frame,['gold','steel','violet','mint'])),background:sv(option(p.background,['portrait','lead','off'])),effect:sv(option(p.effect||'shine',['off','shine','embers','charge'])),characters:{arrayValue:{values:ids(p.characters).map(number)}},medals:{arrayValue:{values:ids(p.medals).map(number)}}};
+  const style={cover:sv(option(p.cover,['flag','navy','storm','flame','jade','cherry','dusk','glacier','abyss','sand','ink'])),frame:sv(option(p.frame,['gold','steel','violet','mint','ruby','sapphire','copper','pearl','obsidian','rose'])),background:sv(option(p.background,['portrait','lead','off'])),effect:sv(option(p.effect||'shine',['off','shine','embers','charge'])),characters:{arrayValue:{values:ids(p.characters).map(number)}},medals:{arrayValue:{values:ids(p.medals).map(number)}}};
   if(!nick)throw changed('NICK_REQUIRED','Сначала сохрани ник в профиле.');
   const avatar=Number(profile?.fields?.avatarId?.integerValue);
   const avatarId=Number.isSafeInteger(avatar)&&avatar>=0&&avatar<1000000000?avatar:0;

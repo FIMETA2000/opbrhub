@@ -63,7 +63,10 @@ service cloud.firestore {
   match /community_chat/{postId} {
    allow list: if request.query.limit <= 30;
    allow create: if postId.matches('[0-9a-f-]{36}')
-    && request.resource.data.keys().hasOnly(['nick','text','createdAt','authorId','avatarId'])
+    && request.resource.data.keys().hasOnly(['nick','text','createdAt','authorId','avatarId','replyTo'])
+    && (!request.resource.data.keys().hasAny(['replyTo'])
+      || (uuid(request.resource.data.replyTo) && request.resource.data.replyTo != postId
+       && exists(postPath('community_chat',request.resource.data.replyTo))))
     && postIsFromMember(280,1) && hasRate('community_chat_rate',postId) && notMuted()
     && ((!request.resource.data.keys().hasAny(['authorId','avatarId']))
      || (uuid(request.resource.data.authorId)
@@ -78,13 +81,42 @@ service cloud.firestore {
    allow update: if cooled(15) && validRate('community_chat',uid);
   }
   match /community_feedback/{postId} {
-   allow get: if siteOwner();
-   allow list: if siteOwner() && request.query.limit <= 100;
+   allow get: if siteOwner() || (member() && resource.data.uid == request.auth.uid);
+   allow list: if request.query.limit <= 100 && (siteOwner() || (member() && resource.data.uid == request.auth.uid));
+   allow update: if siteOwner() && resource.data.kind == 'wish' && wishChange(postId);
    allow create: if postId.matches('[0-9a-f-]{36}')
     && request.resource.data.keys().hasOnly(['uid','nick','kind','text','createdAt'])
     && request.resource.data.uid == request.auth.uid
     && request.resource.data.kind in ['review','wish']
     && postIsFromMember(1000,5) && hasRate('community_feedback_rate',postId);
+  }
+  function wishEvent(uid,id,kind) {
+   return getAfter(mailPath(uid,'inbox','wish-'+id+'-'+kind)).data;
+  }
+  function wishEventMatches(uid,id,kind,body) {
+   let n = wishEvent(uid,id,kind);
+   return n.kind == 'wish' && n.wishId == id && n.event == kind && n.text == body && n.createdAt == request.time;
+  }
+  function wishChange(id) {
+   let d = request.resource.data;
+   let before = resource.data;
+   let reviewing = !before.keys().hasAny(['reviewedAt']) && d.get('reviewedAt',null) == request.time;
+   let answering = !before.keys().hasAny(['answer']) && d.get('answeredAt',null) == request.time;
+   return d.diff(before).affectedKeys().hasOnly(['reviewedAt','answer','answeredAt'])
+    && (reviewing || answering)
+    && ((reviewing && (answering || wishEventMatches(before.uid,id,'review',''))) || (!reviewing && d.get('reviewedAt',null) == before.get('reviewedAt',null) && before.get('reviewedAt',null) is timestamp))
+    && ((answering && d.answer is string && d.answer.size() >= 1 && d.answer.size() <= 800
+         && d.answer == d.answer.trim() && wishEventMatches(before.uid,id,'answer',d.answer))
+        || (!answering && d.get('answer',null) == before.get('answer',null) && d.get('answeredAt',null) == before.get('answeredAt',null)));
+  }
+  function validWishNotice(uid,id) {
+   let d = request.resource.data;
+   let f = getAfter(postPath('community_feedback',d.wishId)).data;
+   return siteOwner() && d.keys().hasOnly(['kind','wishId','event','text','createdAt'])
+    && d.kind == 'wish' && uuid(d.wishId) && d.event in ['review','answer']
+    && id == 'wish-'+d.wishId+'-'+d.event && d.createdAt == request.time && f.uid == uid && f.kind == 'wish'
+    && ((d.event == 'review' && d.text == '' && f.reviewedAt == request.time)
+     || (d.event == 'answer' && d.text == f.answer && f.answeredAt == request.time));
   }
   match /community_feedback_rate/{uid} {
    allow create: if validRate('community_feedback',uid);
@@ -134,6 +166,7 @@ service cloud.firestore {
   match /community_mailboxes/{uid}/{box}/{id} {
    allow get: if member() && request.auth.uid == uid && box in ['inbox','sent'];
    allow list: if member() && request.auth.uid == uid && box in ['inbox','sent'] && request.query.limit <= 100;
+   allow create: if box == 'inbox' && id.matches('wish-[0-9a-f-]{36}-(review|answer)') && validWishNotice(uid,id);
    allow create: if id.matches('[0-9a-f-]{36}') && mailBody() && mailRate(id)
     && ((box == 'inbox' && request.resource.data.toUid == uid
           && getAfter(mailPath(request.auth.uid,'sent',id)).data == request.resource.data)
@@ -181,7 +214,8 @@ service cloud.firestore {
   function visualIds(a) { return a is list && a.size() == 3 && visualId(a[0]) && visualId(a[1]) && visualId(a[2]); }
   function validCardStyle(s) {
    return s is map && s.keys().hasOnly(['cover','frame','background','effect','characters','medals'])
-    && s.cover in ['flag','navy','storm','flame','jade'] && s.frame in ['gold','steel','violet','mint']
+    && s.cover in ['flag','navy','storm','flame','jade','cherry','dusk','glacier','abyss','sand','ink']
+    && s.frame in ['gold','steel','violet','mint','ruby','sapphire','copper','pearl','obsidian','rose']
     && s.background in ['portrait','lead','off'] && s.effect in ['shine','embers','charge','off']
     && visualIds(s.characters) && visualIds(s.medals);
   }

@@ -1,7 +1,7 @@
 (() => {
  'use strict';
- const titles={inbox:'Входящие',sent:'Отправленные',compose:'Написать',review:'Отзывы',wish:'Пожелания',publish:'Рассылка'};
- const empty={inbox:'Входящих сообщений пока нет.',sent:'Ты ещё никому не писал.',review:'Отзывов пока нет.',wish:'Пожеланий пока нет.'};
+ const titles={inbox:'Входящие',sent:'Отправленные',myWishes:'Мои пожелания',compose:'Написать',review:'Отзывы',wish:'Пожелания',publish:'Рассылка'};
+ const empty={inbox:'Входящих сообщений пока нет.',sent:'Ты ещё никому не писал.',myWishes:'У тебя пока нет отправленных пожеланий.',review:'Отзывов пока нет.',wish:'Пожеланий пока нет.'};
  const failures={
   unauthorized:'Войди в профиль, чтобы открыть почту.',
   unauthenticated:'Войди в профиль, чтобы открыть почту.',
@@ -65,12 +65,12 @@
   for(const tabs of document.querySelectorAll('.opbr-mail-tabs'))paintUnread(tabs,e.detail);
  });
  let serial=0;
- function mount(root,{owner=false,to=""}={}){
+ function mount(root,{owner=false,to="",tab=""}={}){
   if(!root||typeof root.replaceChildren!=='function')throw new TypeError('Mailbox root is required');
   if(typeof root.opbrMailDispose==='function')root.opbrMailDispose();
   owner=owner===true;
   const id='opbr-mail-'+(++serial);
-  const keys=['inbox','sent','compose',...(owner?['review','wish','publish']:[])];
+  const keys=['inbox','sent','myWishes','compose',...(owner?['review','wish','publish']:[])];
   const shell=node('section','opbr-mail');shell.setAttribute('aria-labelledby',id+'-heading');
   const back=node('a','opbr-mail-back','← Назад в профиль');back.href='#player';
   const title=node('h1','opbr-mail-heading','Почта');title.id=id+'-heading';
@@ -138,13 +138,25 @@
      const cardHead=node('header','opbr-mail-message-head');
      const nick=typeof x.nick==='string'?x.nick.trim():'';
      const bulletin=key==='inbox'&&x.kind==='bulletin';
-     const label=bulletin?(typeof x.title==='string'&&x.title.trim()?x.title:'Рассылка OPBRBase'):nick||'Игрок OPBRBase';
+     const wishNotice=key==='inbox'&&x.kind==='wish';
+     const label=wishNotice?(x.event==='answer'?'Ответ на твоё пожелание':'Пожелание рассмотрено'):key==='myWishes'?'Пожелание':bulletin?(typeof x.title==='string'&&x.title.trim()?x.title:'Рассылка OPBRBase'):nick||'Игрок OPBRBase';
      cardHead.append(node('h2','opbr-mail-message-title',label));
      if(bulletin)cardHead.append(node('span','opbr-mail-time','Рассылка'));
      if(date){const time=node('time','opbr-mail-time',dateFormatter.format(date));time.dateTime=date.toISOString();cardHead.append(time);}
      card.append(cardHead);
      if(typeof x.text==='string'&&x.text.trim())card.append(node('p','opbr-mail-text',x.text));
-     if(key==='inbox'&&!bulletin&&nick){
+     if(wishNotice){
+      if(x.event==='review')card.append(node('p','opbr-mail-text','Владелец OPBRBase рассмотрел твоё пожелание.'));
+      const link=node('button','btn alt opbr-mail-reply','Мои пожелания');link.type='button';
+      link.onclick=()=>select('myWishes');card.append(link);
+     }
+     if(key==='wish'||key==='myWishes'){
+      const chip=node('span','opbr-wish-state',x.reviewed?'✓ Рассмотрено':'Ожидает рассмотрения');
+      chip.dataset.reviewed=String(x.reviewed);cardHead.append(chip);
+      if(x.answer){const answer=node('div','opbr-wish-answer');answer.append(node('strong','','Ответ владельца'),node('p','opbr-mail-text',x.answer));card.append(answer);}
+      if(owner&&key==='wish'&&(!x.reviewed||!x.answer))wishActions(card,x,ticket);
+     }
+     if(key==='inbox'&&!bulletin&&!wishNotice&&nick){
       const reply=node('button','btn alt opbr-mail-reply','Ответить');reply.type='button';
       reply.onclick=()=>{composeState.to=nick;select('compose');panel.querySelector('textarea')?.focus();};
       card.append(reply);
@@ -157,6 +169,34 @@
     if(!alive(ticket))return;
     panel.removeAttribute('aria-busy');showFailure(failed(e,'Не удалось загрузить раздел.'),key);
    }
+  }
+  function wishActions(card,item,ticket){
+   const actions=node('div','opbr-wish-actions');
+   const form=node('form','opbr-wish-form');form.hidden=true;
+   const input=node('textarea','opbr-wish-input');input.required=true;input.rows=3;input.maxLength=800;
+   input.setAttribute('aria-label','Ответ на пожелание');input.placeholder='Напиши ответ автору пожелания';
+   const send=node('button','btn','Отправить ответ');send.type='submit';
+   const output=status('');output.classList.add('opbr-wish-result');
+   form.append(input,send);let busy=false;
+   const mark=node('button','btn alt','✓ Отметить рассмотренным');mark.type='button';
+   const reply=node('button','btn alt','Ответить');reply.type='button';reply.setAttribute('aria-expanded','false');
+   async function save(answer){
+    if(busy)return;
+    busy=true;mark.disabled=send.disabled=reply.disabled=true;
+    output.textContent='Сохраняю…';output.removeAttribute('data-error');
+    try{
+     await globalThis.OPBRMailAPI.handleWish(item,answer);
+     if(alive(ticket))select('wish');
+    }catch(e){
+     if(alive(ticket)){output.dataset.error='true';output.textContent=failed(e,'Не удалось сохранить. Обнови список и попробуй снова.');}
+    }finally{busy=false;mark.disabled=send.disabled=reply.disabled=false;}
+   }
+   mark.onclick=()=>void save();
+   reply.onclick=()=>{form.hidden=!form.hidden;reply.setAttribute('aria-expanded',String(!form.hidden));if(!form.hidden)input.focus();};
+   form.onsubmit=e=>{e.preventDefault();if(input.value.trim())void save(input.value);else input.focus();};
+   if(!item.reviewed)actions.append(mark);
+   if(!item.answer)actions.append(reply,form);
+   actions.append(output);card.append(actions);
   }
   const formField=(form,label,control,help='')=>{
    const group=node('div','opbr-mail-field');const text=node('label','',label);text.htmlFor=control.id;
@@ -202,7 +242,7 @@
    });
   }
   const dispose=()=>{disposed=true;generation++;if(root.opbrMailDispose===dispose)delete root.opbrMailDispose;};
-  root.opbrMailDispose=dispose;select(composeState.to?'compose':'inbox');
+  root.opbrMailDispose=dispose;select(composeState.to?'compose':tab==='wishes'?'myWishes':'inbox');
   return dispose;
  }
  window.OPBRMailView=Object.freeze({mount});

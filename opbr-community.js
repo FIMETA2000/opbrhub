@@ -92,8 +92,21 @@
       return { guest, guestText, portal, form, input, kind, action, status, pending: false };
     };
     const chat = makeForm(true), feedback = makeForm(false);
+    const replyDraft=element('div','opbr-chat-reply-draft');replyDraft.hidden=true;
+    const replyDraftText=element('div','opbr-chat-reply-draft-text');
+    const clearReply=btn('×','opbr-chat-reply-cancel');clearReply.setAttribute('aria-label','Отменить ответ');
+    const myWishes=element('a','opbr-community-secondary','Мои пожелания и статусы');
+    myWishes.href='#player/mail?tab=wishes';myWishes.addEventListener('click',()=>closePanel());
+    replyDraft.append(replyDraftText,clearReply);chat.form.prepend(replyDraft);
+    let selectedReply=null;
+    function chooseReply(row){
+      selectedReply=row||null;replyDraft.hidden=!row;
+      replyDraftText.textContent=row?'Ответ для '+row.nick+': '+row.text:'';
+    }
+    clearReply.addEventListener('click',()=>{chooseReply(null);chat.input.focus();});
+    const retryKey=(text,replyTo)=>JSON.stringify([text,replyTo||'']);
     chatPanel.append(chatSub, chatState, messages, chat.guest, chat.form, chat.status);
-    feedbackPanel.append(feedSub, feedback.guest, feedback.form, feedback.status);
+    feedbackPanel.append(feedSub, feedback.guest, feedback.form, feedback.status,myWishes);
     dialog.append(head, chatPanel, feedbackPanel);
     document.body.append(dock, dialog);
     let current = 'chat', trigger = null, api = null, unsubscribeChat = null, unsubscribePresence = null;
@@ -151,11 +164,13 @@
           if(restoredId===row.id)restoredId='';
           if(!chat.pending&&chat.status.dataset.status==='error')setStatus(chat.status,'Сообщение отправлено.','success');
         }
-        if(retryIds.get(row.text)===row.id)retryIds.delete(row.text);
+        const key=retryKey(row.text,row.replyTo);
+        if(retryIds.get(key)===row.id)retryIds.delete(key);
       }
       const rows=[...list,...localMessages.values()];
       const valid = rows.filter(row => row && typeof row.nick === 'string' && typeof row.text === 'string' && row.text.trim() && (row.localState || (!blocked.has(row.authorId) && !blocked.has(row.nick.toLowerCase()))))
         .sort((a,b)=>(Date.parse(a.time)||0)-(Date.parse(b.time)||0)).slice(-80);
+      const originals=new Map(valid.filter(r=>!r.localState).map(r=>[r.id,r]));
       for (const row of valid) {
         const item = element('article', 'opbr-community-message');
         const meta = element('div', 'opbr-community-message-meta');
@@ -181,7 +196,25 @@
           item.dataset.sendState=row.localState;
           meta.append(element('span','opbr-chat-delivery',row.localState==='pending'?'Отправляется…':'Не подтверждено'));
         }
-        item.append(meta, element('p', '', row.text.slice(0, 2000)));
+        item.dataset.chatId=row.id;
+        if(!row.localState&&memberId()&&/^[0-9a-f-]{36}$/.test(row.id||'')){
+          const reply=btn('↩ Ответить','opbr-chat-reply');
+          reply.addEventListener('click',()=>{chooseReply(row);chat.input.focus();});meta.append(reply);
+        }
+        item.append(meta);
+        if(row.replyTo){
+          const source=originals.get(row.replyTo);
+          const quote=source?btn('','opbr-chat-quote'):element('div','opbr-chat-quote');
+          if(source){
+            quote.append(element('strong','',source.nick),element('span','',source.text));
+            quote.addEventListener('click',()=>{
+              const target=[...messages.children].find(n=>n.dataset.chatId===source.id);
+              if(target){target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'});}
+            });
+          }else quote.textContent='Ответ на более раннее или недоступное сообщение';
+          item.append(quote);
+        }
+        item.append(element('p', '', row.text.slice(0, 2000)));
         frag.append(item);
       }
       messages.replaceChildren(frag);
@@ -271,7 +304,7 @@
       }
       const author=memberId();
       if(author!==localAuthor){
-        localAuthor=author;localMessages.clear();retryIds.clear();restoredId='';
+        localAuthor=author;localMessages.clear();retryIds.clear();restoredId='';chooseReply(null);
         if(chatPopulated)readMessages(lastRows);
       }
       syncBackground();
@@ -304,13 +337,15 @@
         const worker = api;
         const isChat=state===chat, author=isChat?memberId():'';
         let preview;
+        const replyTarget=isChat?selectedReply:null;
+        const replyTo=replyTarget?.id||'', key=retryKey(value,replyTo);
         if(isChat&&author){
           for(const [id,row] of localMessages)if(row.localState==='failed')localMessages.delete(id);
           const card=window.OPBRPublicCard?.peek();
-          const id=retryIds.get(value)||window.crypto.randomUUID();
-          preview={id,nick:card?.nick||'Ты',text:value,time:new Date().toISOString(),authorId:card?.id,avatarId:card?.avatarId,localState:'pending'};
+          const id=retryIds.get(key)||window.crypto.randomUUID();
+          preview={id,nick:card?.nick||'Ты',text:value,time:new Date().toISOString(),authorId:card?.id,avatarId:card?.avatarId,replyTo,localState:'pending'};
           localMessages.set(id,preview);
-          restoredId='';state.input.value='';
+          restoredId='';state.input.value='';chooseReply(null);
           readMessages(lastRows,true);
         }
         state.pending = true; state.action.disabled = true;
@@ -319,12 +354,12 @@
           if (typeof worker?.canPost !== 'function' || await worker.canPost() !== true) {
             throw new Error('Для отправки нужно войти в аккаунт.');
           }
-          const result = state === chat ? await worker.sendChat(value,preview?.id) :
+          const result = state === chat ? await worker.sendChat(value,preview?.id,replyTo) :
             await worker.sendFeedback({ kind: state.kind.value === 'wish' ? 'wish' : 'review', text: value });
           if (result === false || result?.ok === false || result?.error) throw new Error('send');
           if(preview&&author!==memberId())return;
           if(preview){
-            retryIds.delete(value);
+            retryIds.delete(key);
             if(localMessages.has(preview.id)){
               localMessages.set(preview.id,{...preview,...result,time:result.time||preview.time,localState:''});
               while(localMessages.size>30)localMessages.delete(localMessages.keys().next().value);
@@ -338,10 +373,10 @@
             setStatus(state.status,'Сообщение отправлено.','success');
           }else{
             if(preview){
-              retryIds.set(value,preview.id);
+              retryIds.set(key,preview.id);
               while(retryIds.size>30)retryIds.delete(retryIds.keys().next().value);
               localMessages.set(preview.id,{...preview,localState:'failed'});
-              if(!state.input.value){state.input.value=value;restoredId=preview.id;}
+              if(!state.input.value){state.input.value=value;restoredId=preview.id;if(!selectedReply)chooseReply(replyTarget);}
               readMessages(lastRows);
             }
             setStatus(state.status, typeof error?.message==='string'&&error.message!=='send'?error.message:'Не удалось отправить. Попробуйте ещё раз.', 'error');

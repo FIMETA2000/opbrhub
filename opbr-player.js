@@ -5,8 +5,8 @@
  const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
  const icon=k=>globalThis.OPBRIcons?.icon(k)||'';
  const uri=s=>typeof s==='string'&&/^images\/[\w/.-]+\.(png|webp|jpe?g)(\?v=\d+)?$/i.test(s)?s:'';
- const covers={flag:'Пиратский флаг',navy:'Морской дозор',storm:'Фиолетовый шторм',flame:'Огненный рейд',jade:'Изумрудный прилив'};
- const frames={gold:'Золото',steel:'Сталь',violet:'Аметист',mint:'Неон'};
+ const covers={flag:'Пиратский флаг',navy:'Морской дозор',storm:'Фиолетовый шторм',flame:'Огненный рейд',jade:'Изумрудный прилив',cherry:'Вишнёвый закат',dusk:'Медный сумрак',glacier:'Лазурный лёд',abyss:'Глубокий океан',sand:'Пески Алабасты',ink:'Чернильная ночь'};
+ const frames={gold:'Золото',steel:'Сталь',violet:'Аметист',mint:'Неон',ruby:'Рубин',sapphire:'Сапфир',copper:'Медь',pearl:'Перламутр',obsidian:'Обсидиан',rose:'Розовое золото'};
  const effects={shine:'Золотой блик',embers:'Искры',charge:'Энергия',off:'Без анимации'};
  const backgrounds={portrait:'Аватар',lead:'Первый любимый',off:'Без персонажа'};
  const choice=(choices,v,fallback)=>Object.hasOwn(choices,v)?v:fallback;
@@ -268,7 +268,7 @@
     const owner=await globalThis.OPBRMailAPI?.owner().catch(()=>false);
     if(turn===epoch&&/^#player\/mail(?:\?|$)/.test(location.hash)){
      if(!globalThis.OPBRMailView)throw Error('Почта пока недоступна.');
-     globalThis.OPBRMailView.mount(root,{owner:owner===true,to:new URLSearchParams(search).get('to')||''});
+     globalThis.OPBRMailView.mount(root,{owner:owner===true,to:new URLSearchParams(search).get('to')||'',tab:new URLSearchParams(search).get('tab')||''});
     }
    }catch(e){if(turn===epoch&&/^#player\/mail(?:\?|$)/.test(location.hash))root.innerHTML='<section class="player-auth"><h1>Почта</h1><p role="status">'+esc(e.message)+'</p><a class="btn alt" href="#player">Вернуться в профиль</a></section>'}
    return;

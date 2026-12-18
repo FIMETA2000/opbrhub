@@ -77,3 +77,13 @@ a.opbr-chat-sender:hover{color:var(--accent)}
 .opbr-community-message[data-send-state=pending]{opacity:.76}
 .opbr-chat-delivery{font-size:.72rem;color:var(--muted)}
 .opbr-community-message[data-send-state=failed] .opbr-chat-delivery{color:#ff9c96}
+
+.opbr-chat-reply{margin-inline-start:auto;color:var(--text,#eef5ff);background:transparent;border:1px solid var(--border,#ffffff40);border-radius:6px;padding:.2rem .5rem;font:inherit;font-size:.75rem;cursor:pointer;white-space:nowrap;min-height:28px}
+.opbr-chat-reply:hover,.opbr-chat-reply:focus-visible{border-color:var(--accent,#9bdcff)}
+.opbr-chat-quote,.opbr-chat-reply-draft{display:grid;gap:.12rem;border:0;border-inline-start:3px solid var(--accent,#9bdcff);background:#7187ab23;color:inherit;border-radius:4px;padding:.35rem .6rem;text-align:start;font:inherit;font-size:.8rem;min-width:0;max-width:100%}
+button.opbr-chat-quote{cursor:pointer;width:100%}.opbr-chat-quote>span,.opbr-chat-reply-draft-text{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opbr-chat-reply-draft{grid-template-columns:minmax(0,1fr) auto;align-items:center;grid-column:1/-1}
+.opbr-chat-reply-draft[hidden]{display:none}
+.opbr-chat-reply-cancel{background:none;border:0;color:inherit;cursor:pointer;font:inherit;font-size:1.25rem;min-width:32px;min-height:32px}
+.opbr-community-message:focus{outline:2px solid var(--accent,#9bdcff);outline-offset:-2px}
+#opbr-community-panel-feedback>a:last-child{display:inline-flex;margin-block-start:.7rem}

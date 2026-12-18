@@ -62,7 +62,7 @@
   if(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(text))throw fault('TEXT_INVALID','В сообщении есть недопустимые символы.');
   return text;
  }
- async function send(collection,text,kind,id){
+ async function send(collection,text,kind,id,replyTo){
   if(!onProfileHost())throw fault('LOGIN_REQUIRED','Чтобы отправить сообщение, войди на сайте профиля.');
   if(lock.has(collection))throw fault('PENDING','Предыдущее сообщение ещё отправляется.');
   lock.add(collection);
@@ -85,6 +85,7 @@
    if(typeof nick!=='string'||!nick.trim()||Array.from(nick).length>30)throw fault('NICK_REQUIRED','Сначала укажи и сохрани ник в профиле.');
    const messageId=/^[0-9a-f-]{36}$/.test(id||'')?id:globalThis.crypto.randomUUID();
    const fields={nick:asString(nick),text:asString(text)};
+   if(collection===CHAT&&replyTo)fields.replyTo=asString(replyTo);
    if(kind!==undefined){fields.uid=asString(uid);fields.kind=asString(kind);}
    else{fields.authorId=asString(card.id);fields.avatarId={integerValue:String(card.avatarId)};}
    const writes=[
@@ -101,10 +102,13 @@
     throw e;
    }
    const time=result?.writeResults?.[0]?.transformResults?.[0]?.timestampValue||result?.commitTime||null;
-   return card?{id:messageId,time,nick,text,authorId:card.id,avatarId:card.avatarId}:{id:messageId,time};
+   return card?{id:messageId,time,nick,text,authorId:card.id,avatarId:card.avatarId,replyTo:replyTo||''}:{id:messageId,time};
   }finally{lock.delete(collection)}
  }
- async function sendChat(text,id){return send(CHAT,validateText(text,1,280),undefined,id)}
+ async function sendChat(text,id,replyTo){
+  if(replyTo&&!/^[0-9a-f-]{36}$/.test(replyTo))throw fault('REPLY_INVALID','Это сообщение больше недоступно.');
+  return send(CHAT,validateText(text,1,280),undefined,id,replyTo);
+ }
  async function sendFeedback(input){
   const kind=input?.kind;
   if(kind!=='review'&&kind!=='wish')throw fault('KIND','Выбери «Отзыв» или «Пожелание».');
@@ -114,15 +118,15 @@
  const listeners=new Set();
  let timer=null, pending=null, cursor=null, rows=[], sentSnapshot=false, hadError=false;
  const visible=()=>globalThis.document?.hidden!==true;
- function queryBody(){
-  const direction=cursor?'ASCENDING':'DESCENDING';
+ function queryBody(reset){
+  const direction=cursor&&!reset?'ASCENDING':'DESCENDING';
   const structuredQuery={
-   select:{fields:['nick','text','createdAt','authorId','avatarId'].map(fieldPath=>({fieldPath}))},
+   select:{fields:['nick','text','createdAt','authorId','avatarId','replyTo'].map(fieldPath=>({fieldPath}))},
    from:[{collectionId:CHAT}],
    orderBy:['createdAt','__name__'].map(fieldPath=>({field:{fieldPath},direction})),
    limit:LIMIT
   };
-  if(cursor)structuredQuery.startAt={before:false,values:[{timestampValue:cursor.timestamp},{referenceValue:cursor.name}]};
+  if(cursor&&!reset)structuredQuery.startAt={before:false,values:[{timestampValue:cursor.timestamp},{referenceValue:cursor.name}]};
   return {structuredQuery};
  }
  function decode(doc){
@@ -131,9 +135,10 @@
   if(typeof nick!=='string'||typeof text!=='string'||typeof timestamp!=='string'||!nick.trim()||!text.trim()||Array.from(nick).length>30||Array.from(text).length>280||!Number.isFinite(Date.parse(timestamp)))return null;
   const authorId=/^[0-9a-f-]{36}$/.test(f?.authorId?.stringValue||'')?f.authorId.stringValue:'';
   const avatarId=Number(f?.avatarId?.integerValue)||0;
-  return {name:doc.name,timestamp,nick,text,time:new Date(timestamp).toISOString(),authorId,avatarId};
+  const replyTo=/^[0-9a-f-]{36}$/.test(f?.replyTo?.stringValue||'')?f.replyTo.stringValue:'';
+  return {name:doc.name,timestamp,nick,text,time:new Date(timestamp).toISOString(),authorId,avatarId,replyTo};
  }
- const output=()=>rows.map(({name,nick,text,time,authorId,avatarId})=>({id:name.split('/').at(-1),nick,text,time,authorId,avatarId}));
+ const output=()=>rows.map(({name,nick,text,time,authorId,avatarId,replyTo})=>({id:name.split('/').at(-1),nick,text,time,authorId,avatarId,replyTo}));
  const notify=(key,val)=>{
   for(const sub of [...listeners]){
    if(!listeners.has(sub)||typeof sub[key]!=='function')continue;
@@ -148,24 +153,27 @@
   if(!visible()||!listeners.size||pending||timer!==null)return;
   timer=setTimeout(()=>{timer=null;poll()},POLL_MS);
  }
+ let rounds=0;
  async function poll(){
   if(pending||!listeners.size||!visible())return;
-  const ctrl=new AbortController(), isInitial=!cursor;
+  const ctrl=new AbortController(), isInitial=!cursor, reset=isInitial||(++rounds%5===0);
   pending=ctrl;
   try{
-   const result=await request('runQuery',queryBody(),null,ctrl.signal);
+   const result=await request('runQuery',queryBody(reset),null,ctrl.signal);
    if(pending!==ctrl||!listeners.size||!visible())return;
    if(!Array.isArray(result))throw fault('REQUEST_FAILED','Не удалось прочитать чат. Попробуем ещё раз.');
    const docs=result.flatMap(item=>{const value=decode(item?.document);return value?[value]:[]});
    // Firestore returns verified order already. Reverse the initial newest-first page only.
-   const additions=isInitial?docs.reverse():docs;
+   const additions=reset?docs.reverse():docs;
+   const oldIds=reset?rows.map(r=>r.name).join(' '):'';
+   if(reset){rows=[];cursor=null;}
    if(additions.length){
     const unique=new Map([...rows,...additions].map(row=>[row.name,row]));
     rows=[...unique.values()].slice(-LIMIT);
     const latest=additions.at(-1);
     cursor={name:latest.name,timestamp:latest.timestamp};
    }
-   if(additions.length||!sentSnapshot||hadError){sentSnapshot=true;hadError=false;notify('cb',output())}
+   if((reset?oldIds!==rows.map(r=>r.name).join(' '):additions.length)||!sentSnapshot||hadError){sentSnapshot=true;hadError=false;notify('cb',output())}
   }catch(e){
    if(pending===ctrl&&listeners.size&&visible()){hadError=true;notify('onError',e)}
   }finally{
@@ -190,7 +198,7 @@
    listeners.delete(sub);
    if(!listeners.size){
     interrupt();
-    rows=[];cursor=null;sentSnapshot=false;hadError=false;
+    rows=[];cursor=null;rounds=0;sentSnapshot=false;hadError=false;
     globalThis.document?.removeEventListener('visibilitychange',handleVisibility);
    }
   };
