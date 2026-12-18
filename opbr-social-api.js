@@ -68,12 +68,19 @@
   const style={cover:f.cover?.stringValue,frame:f.frame?.stringValue,background:f.background?.stringValue,effect:f.effect?.stringValue,characters:ids('characters'),medals:ids('medals')};
   return {id:cardId,nick,avatarId:Number.isSafeInteger(avatarId)&&avatarId>=0?avatarId:0,style};
  }
+ let badgeCache=null;
+ function publicBadge(){
+  if(badgeCache?.until>Date.now())return badgeCache.job;
+  const job=get('/community_owner_badge/current').then(x=>fv(x,'cardId')).catch(()=>{if(badgeCache?.job===job)badgeCache=null;return '';});
+  badgeCache={job,until:Date.now()+30000};return job;
+ }
  async function card(id){
-  const c=await rawCard(id), s=await identity(false);
-  if(!s)return {...c,own:false,isOwn:false};
+  const [c,badgeId]=await Promise.all([rawCard(id),publicBadge()]);
+  const ownerBadge=c.id===badgeId, s=await identity(false);
+  if(!s)return {...c,ownerBadge,own:false,isOwn:false};
   const setting=await get('/community_card_settings/'+s.id,s);
   const own=fv(setting,'cardId')===c.id;
-  return {...c,own,isOwn:own};
+  return {...c,ownerBadge,own,isOwn:own};
  }
  async function resolve(id,s){
   const c=await rawCard(id);

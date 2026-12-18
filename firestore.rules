@@ -213,6 +213,20 @@ service cloud.firestore {
    allow get: if !exists(cardPath(id)) || resource.data.nick == get(profilePath(get(cardOwnerPath(id)).data.uid)).data.nickname;
    allow create, update: if publicCardValid(id);
   }
+  function ownerBadgeActive(cardId) {
+   let uid = get(cardOwnerPath(cardId)).data.uid;
+   return get(/databases/$(db)/documents/site_roles/$(uid)).data.owner == true;
+  }
+  match /community_owner_badge/{badge} {
+   allow get: if badge == 'current'
+    && (!exists(/databases/$(db)/documents/community_owner_badge/current)
+        || ownerBadgeActive(resource.data.cardId));
+   allow create, update: if badge == 'current' && siteOwner()
+    && request.resource.data.keys().hasOnly(['cardId'])
+    && uuid(request.resource.data.cardId)
+    && get(cardSettingPath(request.auth.uid)).data.cardId == request.resource.data.cardId
+    && get(cardOwnerPath(request.resource.data.cardId)).data.uid == request.auth.uid;
+  }
   function blockPath(uid,blocked) { return /databases/$(db)/documents/community_blocks/$(uid)/entries/$(blocked); }
   function unblocked(uid,other) { return !exists(blockPath(uid,other)) && !exists(blockPath(other,uid)); }
   match /community_blocks/{uid}/entries/{other} {

@@ -88,6 +88,25 @@
    return value;
   });
  };
+ let badgeJob=null;
+ function ensureOwnerBadge(){
+  const id=uid();
+  if(!id)return Promise.reject(changed('LOGIN_REQUIRED','Войди в профиль.'));
+  if(badgeJob?.id===id)return badgeJob.promise;
+  const path='/community_owner_badge/current';
+  const promise=(async()=>{
+   const s=await api()?.identity(), card=await ensure();
+   if(s?.id!==id||uid()!==id||!uuid(card?.id))throw changed('LOGIN_REQUIRED','Войди в профиль.');
+   const current=await request(path,null,null,true).catch(()=>null);
+   if(current?.fields?.cardId?.stringValue===card.id)return card.id;
+   if(uid()!==id)throw changed('LOGIN_REQUIRED','Войди в профиль.');
+   await request(':commit',s,[{update:{name:db+path,fields:{cardId:sv(card.id)}}}]);
+   return card.id;
+  })();
+  badgeJob={id,promise};
+  promise.catch(()=>{if(badgeJob?.promise===promise)badgeJob=null;});
+  return promise;
+ }
  async function muteSeconds(){
   const user=await api()?.identity();
   if(!user)return 0;
@@ -99,5 +118,5 @@
    return Math.max(0,Math.ceil((start+[0,3600000,86400000,604800000][Math.min(3,count)]-Date.now())/1000));
   }catch{return 0}
  }
- globalThis.OPBRPublicCard={ensure,refresh,forChat,peek,invalidateChat,muteSeconds};
+ globalThis.OPBRPublicCard={ensure,refresh,forChat,peek,invalidateChat,ensureOwnerBadge,muteSeconds};
 })();
