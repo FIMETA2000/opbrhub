@@ -15,11 +15,15 @@
  const cache=new Map();
  const ownerCache=new Map();
  let generation=0, active='', last=0, running=false, queued=false;
- function paint(n){
+ let sections=Object.freeze({});
+ function paint(counts){
+  sections=Object.freeze(counts);
+  const n=(counts.inbox||0)+(counts.review||0)+(counts.wish||0);
   const count=n>99?'99+':String(n);
   dot.hidden=!(n>0);dot.textContent=n>0?count:'';
   const label=n>0?'Почта: непрочитанных '+count:'Почта';
   link.title=label;link.setAttribute('aria-label',label);
+  window.dispatchEvent(new CustomEvent('opbr:mail-unread',{detail:sections}));
  }
  function current(uid){return merge(cache.get(uid)||{},read(uid));}
  async function sync(uid,local){
@@ -33,7 +37,7 @@
  }
  async function refresh(force=false){
   const uid=user();
-  if(uid!==active){active=uid;generation++;last=0;paint(0);}
+  if(uid!==active){active=uid;generation++;last=0;paint({});}
   if(!uid||document.hidden)return;
   if(running){queued=queued||force;return;}
   if(!force&&Date.now()-last<20000)return;
@@ -44,8 +48,8 @@
    if(uid!==user())return;
    const stamps=await sync(uid,current(uid));
    if(uid!==user())return;
-   const total=await api.unread(stamps,{owner:role.value});
-   if(ticket===generation&&uid===user()&&!queued)paint(total);
+   const counts=await api.unread(stamps,{owner:role.value});
+   if(ticket===generation&&uid===user()&&!queued)paint(counts);
   }catch{}finally{running=false;if(queued){queued=false;void refresh(true);}}
  }
  function seen(tab,rows){
@@ -59,7 +63,7 @@
   if(!changed)return;
   cache.set(uid,next);remember(uid,next);void refresh(true);
  }
- globalThis.OPBRMailBadge={seen};
+ globalThis.OPBRMailBadge={seen,counts:()=>user()===active?sections:{}};
  window.addEventListener('opbr:community-auth',()=>void refresh(true));
  window.addEventListener('storage',e=>{if(e.key===prefix+user())void refresh();});
  document.addEventListener('visibilitychange',()=>void refresh());

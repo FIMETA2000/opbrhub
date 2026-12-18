@@ -75,14 +75,22 @@
    limit:25,
    select:{fields:f.map(fieldPath=>({fieldPath}))}
   };
-  const data=await http(parent+':runQuery',s,{structuredQuery},{ownerOnly:options.ownerOnly===true});
-  if(!Array.isArray(data))throw reading();
+  if(options.kind)structuredQuery.orderBy.push({field:{fieldPath:'__name__'},direction:'DESCENDING'});
+  const records=[];
+  for(;;){
+   const data=await http(parent+':runQuery',s,{structuredQuery},{ownerOnly:options.ownerOnly===true});
+   if(!Array.isArray(data))throw reading();
   const prefix=db+parent+'/'+collection+'/';
-  return data.flatMap(({document:d}={})=>{
+  const docs=data.flatMap(r=>r.document?[r.document]:[]);
+  records.push(...docs.flatMap(d=>{
    if(typeof d?.name!=='string'||!d.name.startsWith(prefix)||d.name.slice(prefix.length).includes('/'))return [];
    const item={stamp:d.fields?.createdAt?.timestampValue,nick:options.nick?field(d,options.nick):'',text:field(d,'text'),createdAt:when(d),title:field(d,'title'),kind:field(d,'kind')};
-   return item.createdAt&&item.text?[item]:[];
-  });
+   return item.createdAt&&item.text&&(!options.kind||item.kind===options.kind)?[item]:[];
+  }));
+   if(!options.kind||records.length>=25||docs.length<25)return records.slice(0,25);
+   const last=docs.at(-1);
+   structuredQuery.startAt={values:[last.fields.createdAt,{referenceValue:last.name}],before:false};
+  }
  }
  async function inbox(){
   const s=await identify();
@@ -101,10 +109,10 @@
   return records.map(record=>({...record,kind:'bulletin'}));
  }
  async function bulletins(){return bulletinRows(await identify())}
- async function feedback(){
+ async function feedback(kind){
   const s=await identify();
   if(!await role(s))throw denied();
-  return rows(s,'','community_feedback',{ownerOnly:true,nick:'nick',fields:['nick','kind','text','createdAt']});
+  return rows(s,'','community_feedback',{ownerOnly:true,nick:'nick',fields:['nick','kind','text','createdAt'],kind:kind==='review'||kind==='wish'?kind:null});
  }
  const after=stamp=>({fieldFilter:{field:{fieldPath:'createdAt'},op:'GREATER_THAN',value:{timestampValue:stamp}}});
  const fresh=(collectionId,stamp)=>({from:[{collectionId}],where:after(stamp),limit:100});
@@ -129,20 +137,23 @@
   const s=await identify(),empty='1970-01-01T00:00:00Z';
   const f=Object.fromEntries(cursors.map(k=>[k,stamps[k]||empty]));
   const feedbackCount=async()=>{
-   if(!admin)return 0;
+   const counts={review:0,wish:0};
+   if(!admin)return counts;
    const q=fresh('community_feedback',stampKey(f.review)<stampKey(f.wish)?f.review:f.wish);
    q.select={fields:[{fieldPath:'kind'},{fieldPath:'createdAt'}]};
    q.orderBy=[{field:{fieldPath:'createdAt'},direction:'DESCENDING'},{field:{fieldPath:'__name__'},direction:'DESCENDING'}];
-   let total=0;
    for(;;){
     const rows=(await http(':runQuery',s,{structuredQuery:q},{ownerOnly:true})).flatMap(r=>r.document?[r.document]:[]);
-    for(const d of rows){const k=field(d,'kind');if((k==='review'||k==='wish')&&d.fields?.createdAt?.timestampValue&&stampKey(d.fields.createdAt.timestampValue)>stampKey(f[k]))total++;}
-    if(total>=100||rows.length<100)return total;
-    const last=rows.at(-1);q.startAt={values:[last.fields.createdAt,{referenceValue:last.name}],before:false};
+    for(const d of rows){const k=field(d,'kind');if((k==='review'||k==='wish')&&d.fields?.createdAt?.timestampValue&&stampKey(d.fields.createdAt.timestampValue)>stampKey(f[k]))counts[k]++;}
+    if(rows.length<100)return counts;
+    const last=rows.at(-1), cutoff=stampKey(last.fields?.createdAt?.timestampValue);
+    const located=k=>counts[k]>0||cutoff<=stampKey(f[k]);
+    if(counts.review+counts.wish>=100&&located('review')&&located('wish'))return counts;
+    q.startAt={values:[last.fields.createdAt,{referenceValue:last.name}],before:false};
    }
   };
-  const totals=await Promise.all([count(s,'/community_mailboxes/'+s.id,'inbox',f.direct),count(s,'','community_bulletins',f.bulletin),feedbackCount()]);
-  return totals.reduce((a,b)=>a+b,0);
+  const [direct,bulletin,feedback]=await Promise.all([count(s,'/community_mailboxes/'+s.id,'inbox',f.direct),count(s,'','community_bulletins',f.bulletin),feedbackCount()]);
+  return {inbox:direct+bulletin,...feedback};
  }
  const stampKey=v=>String(v||'').replace(/(?:\.(\d+))?Z$/,(_,digits)=>'.'+(digits||'').padEnd(9,'0')+'Z');
  const uuid=()=>globalThis.crypto.randomUUID();

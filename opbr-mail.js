@@ -53,6 +53,17 @@
   return Number.isFinite(d.getTime())?d:null;
  };
  const dateFormatter=new Intl.DateTimeFormat('ru',{dateStyle:'medium',timeStyle:'short'});
+ const unreadTabs=['inbox','review','wish'];
+ function paintUnread(tabs,counts={}){
+  for(const dot of tabs.querySelectorAll('[data-mail-unread]')){
+   const key=dot.dataset.mailUnread,n=counts[key]||0;
+   dot.hidden=n<=0;
+   dot.parentElement.setAttribute('aria-label',titles[key]+(n>0?': есть непрочитанные сообщения':''));
+  }
+ }
+ window.addEventListener('opbr:mail-unread',e=>{
+  for(const tabs of document.querySelectorAll('.opbr-mail-tabs'))paintUnread(tabs,e.detail);
+ });
  let serial=0;
  function mount(root,{owner=false,to=""}={}){
   if(!root||typeof root.replaceChildren!=='function')throw new TypeError('Mailbox root is required');
@@ -72,6 +83,10 @@
   let active='',generation=0,disposed=false;
   for(const key of keys){
    const tab=node('button','opbr-mail-tab',titles[key]);tab.type='button';tab.id=id+'-'+key;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',panel.id);
+   if(unreadTabs.includes(key)){
+    const dot=node('span','opbr-mail-tab-unread');dot.dataset.mailUnread=key;
+    dot.hidden=true;dot.setAttribute('aria-hidden','true');tab.append(dot);
+   }
    tab.addEventListener('click',()=>select(key));
    tabs.append(tab);buttons.set(key,tab);
   }
@@ -83,6 +98,7 @@
    e.preventDefault();select(keys[index]);buttons.get(keys[index]).focus();
   });
   shell.append(head,tabs,panel);root.replaceChildren(shell);
+  paintUnread(tabs,globalThis.OPBRMailBadge?.counts());
   function alive(ticket){return !disposed&&ticket===generation&&root.contains(shell);}
   function select(key){
    if(disposed||!buttons.has(key))return;
@@ -107,7 +123,7 @@
     const feedbackKind=key==='review'||key==='wish'?key:null;
     const method=feedbackKind?'feedback':key;
     if(typeof api?.[method]!=='function')throw {code:'unavailable'};
-    const response=await api[method]();
+    const response=await api[method](...(feedbackKind?[feedbackKind]:[]));
     if(!alive(ticket))return;
     panel.removeAttribute('aria-busy');
     const list=Array.isArray(response)?response:[response?.items,response?.data,response?.data?.items,response?.rows].find(Array.isArray);
