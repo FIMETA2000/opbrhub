@@ -14,7 +14,7 @@
   if(r.status===404&&optional)return null;
   throw changed('PUBLIC_CARD_'+r.status,'Не удалось обновить публичную карточку. Попробуй ещё раз.');
  }
- let pending=null;
+ let pending=null, chatCard=null, chatLookup=null, chatVersion=0;
  async function go(create){
   const s=await api()?.identity();
   if(!s)throw changed('LOGIN_REQUIRED','Войди в профиль.');
@@ -58,7 +58,36 @@
   const reset=()=>{if(pending===job)pending=null};job.then(reset,reset);
   return job;
  }
- const refresh=()=>location.hostname==='127.0.0.1'?Promise.resolve():ensure(false);
+ const uid=()=>api()?.session()?.id||'';
+ function peek(){
+  return chatCard?.uid===uid()&&chatCard.until>Date.now()?chatCard.value:null;
+ }
+ function invalidateChat(){chatVersion++;chatCard=null;chatLookup=null;}
+ function forChat(){
+  const current=uid(), cached=peek();
+  if(cached)return Promise.resolve(cached);
+  if(chatLookup?.uid===current)return chatLookup.job;
+  const revision=chatVersion;
+  const job=ensure().then(value=>{
+   if(current!==uid())throw changed('LOGIN_REQUIRED','Сессия изменилась. Войди снова.');
+   if(revision!==chatVersion)return forChat();
+   chatCard={uid:current,value,until:Date.now()+60000};
+   return value;
+  });
+  chatLookup={uid:current,job};
+  const clear=()=>{if(chatLookup?.job===job)chatLookup=null};
+  job.then(clear,clear);
+  return job;
+ }
+ const refresh=()=>{
+  invalidateChat();
+  if(location.hostname==='127.0.0.1')return Promise.resolve();
+  const current=uid(), revision=chatVersion;
+  return ensure(false).then(value=>{
+   if(value&&current===uid()&&revision===chatVersion)chatCard={uid:current,value,until:Date.now()+60000};
+   return value;
+  });
+ };
  async function muteSeconds(){
   const user=await api()?.identity();
   if(!user)return 0;
@@ -70,5 +99,5 @@
    return Math.max(0,Math.ceil((start+[0,3600000,86400000,604800000][Math.min(3,count)]-Date.now())/1000));
   }catch{return 0}
  }
- globalThis.OPBRPublicCard={ensure,refresh,muteSeconds};
+ globalThis.OPBRPublicCard={ensure,refresh,forChat,peek,invalidateChat,muteSeconds};
 })();

@@ -62,7 +62,7 @@
   if(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(text))throw fault('TEXT_INVALID','В сообщении есть недопустимые символы.');
   return text;
  }
- async function send(collection,text,kind){
+ async function send(collection,text,kind,id){
   if(!onProfileHost())throw fault('LOGIN_REQUIRED','Чтобы отправить сообщение, войди на сайте профиля.');
   if(lock.has(collection))throw fault('PENDING','Предыдущее сообщение ещё отправляется.');
   lock.add(collection);
@@ -73,19 +73,20 @@
    try{identity=await a.identity()}catch{throw fault('LOGIN_REQUIRED','Не удалось подтвердить вход. Войди в профиль и попробуй ещё раз.')}
    if(!identity||!validUid(identity.id)||typeof identity.token!=='string'||!identity.token)throw fault('LOGIN_REQUIRED','Войди в профиль, чтобы отправить сообщение.');
    const uid=identity.id;
-   let profile;
-   try{profile=await a.profile()}catch{throw fault('PROFILE_UNAVAILABLE','Не удалось загрузить профиль. Попробуй ещё раз.')}
+   let nick,card;
+   if(kind===undefined){
+    card=await globalThis.OPBRPublicCard?.forChat();
+    if(!card?.id)throw fault('NICK_REQUIRED','Не удалось загрузить карточку отправителя.');
+    nick=card.nick;
+   }else{
+    try{nick=(await a.profile())?.name}catch{throw fault('PROFILE_UNAVAILABLE','Не удалось загрузить профиль. Попробуй ещё раз.')}
+   }
    if(a.session()?.id!==uid)throw fault('LOGIN_REQUIRED','Сессия изменилась. Войди в профиль и попробуй ещё раз.');
-   const nick=profile?.name;
    if(typeof nick!=='string'||!nick.trim()||Array.from(nick).length>30)throw fault('NICK_REQUIRED','Сначала укажи и сохрани ник в профиле.');
-   const messageId=globalThis.crypto.randomUUID();
+   const messageId=/^[0-9a-f-]{36}$/.test(id||'')?id:globalThis.crypto.randomUUID();
    const fields={nick:asString(nick),text:asString(text)};
    if(kind!==undefined){fields.uid=asString(uid);fields.kind=asString(kind);}
-   else{
-    const card=await globalThis.OPBRPublicCard?.ensure();
-    if(!card?.id||a.session()?.id!==uid)throw fault('NICK_REQUIRED','Не удалось загрузить карточку отправителя.');
-    fields.authorId=asString(card.id);fields.avatarId={integerValue:String(card.avatarId)};
-   }
+   else{fields.authorId=asString(card.id);fields.avatarId={integerValue:String(card.avatarId)};}
    const writes=[
     {update:{name:db+'/'+collection+'/'+messageId,fields},currentDocument:{exists:false},updateTransforms:[serverTime('createdAt')]},
     {update:{name:db+'/'+collection+'_rate/'+uid,fields:{messageId:asString(messageId)}},updateTransforms:[serverTime('lastAt')]}
@@ -93,15 +94,17 @@
    let result;
    try{result=await request('commit',{writes},identity.token)}catch(e){
     if(kind===undefined&&e.code==='WRITE_DENIED'){
+     globalThis.OPBRPublicCard?.invalidateChat();
      const seconds=await globalThis.OPBRPublicCard?.muteSeconds();
      if(seconds>0)throw fault('MUTED','Чат на паузе из-за мута. Осталось: '+Math.ceil(seconds/60)+' мин.');
     }
     throw e;
    }
-   return {id:messageId,time:result?.writeResults?.[0]?.transformResults?.[0]?.timestampValue||result?.commitTime||null};
+   const time=result?.writeResults?.[0]?.transformResults?.[0]?.timestampValue||result?.commitTime||null;
+   return card?{id:messageId,time,nick,text,authorId:card.id,avatarId:card.avatarId}:{id:messageId,time};
   }finally{lock.delete(collection)}
  }
- async function sendChat(text){return send(CHAT,validateText(text,1,280))}
+ async function sendChat(text,id){return send(CHAT,validateText(text,1,280),undefined,id)}
  async function sendFeedback(input){
   const kind=input?.kind;
   if(kind!=='review'&&kind!=='wish')throw fault('KIND','Выбери «Отзыв» или «Пожелание».');
@@ -130,7 +133,7 @@
   const avatarId=Number(f?.avatarId?.integerValue)||0;
   return {name:doc.name,timestamp,nick,text,time:new Date(timestamp).toISOString(),authorId,avatarId};
  }
- const output=()=>rows.map(({nick,text,time,authorId,avatarId})=>({nick,text,time,authorId,avatarId}));
+ const output=()=>rows.map(({name,nick,text,time,authorId,avatarId})=>({id:name.split('/').at(-1),nick,text,time,authorId,avatarId}));
  const notify=(key,val)=>{
   for(const sub of [...listeners]){
    if(!listeners.has(sub)||typeof sub[key]!=='function')continue;
