@@ -7,6 +7,7 @@
  const enabled=approved&&/^[a-z][a-z0-9-]{5,29}$/.test(cfg.projectId||'')&&typeof cfg.apiKey==='string';
  const DB='projects/'+cfg.projectId+'/databases/(default)/documents', URLBASE='https://firestore.googleapis.com/v1/'+DB;
  const cacheKey='opbr.community.presence.v1';
+ const signedIn=()=>{const a=globalThis.OPBRAccountAPI;return a?.local===true&&!!a.session()?.id;};
  const APIKEY=encodeURIComponent(cfg.apiKey||'');
  const stored=()=>{try{return JSON.parse(localStorage.getItem(cacheKey))}catch{return null}};
  const store=x=>{try{localStorage.setItem(cacheKey,JSON.stringify(x))}catch{}};
@@ -39,7 +40,7 @@
   const latest=stored();
   beat=Math.max(beat,ticket.beat||0,latest?.id===ticket.id?latest.beat||0:0);
   offset=Number(ticket.offset)||offset;
-  if(Date.now()-beat<95000)return;
+  if(!signedIn()||!audience.size||Date.now()-beat<95000)return;
   const writes=[{update:{name:DB+'/community_online/'+ticket.id,fields:{}},updateTransforms:[{fieldPath:'seenAt',setToServerValue:'REQUEST_TIME'}]}];
   const r=await request(URLBASE+':commit',{body:{writes},token:ticket.token});
   beat=Date.now();const server=Date.parse(r.commitTime);if(Number.isFinite(server))offset=server-beat;
@@ -54,14 +55,14 @@
   const value=Number(n);return Number.isSafeInteger(value)&&value>=0?Math.min(200,value):null;
  }
  async function refresh(){
-  if(!enabled||ongoing||document.hidden||!audience.size)return;
+  if(!enabled||ongoing||document.hidden||!audience.size||!signedIn())return;
   ongoing=true;
   try{
    try{
     if(navigator.locks?.request)await navigator.locks.request('opbr-presence',pulse);
     else await pulse();
    }catch{}
-   notify(await count());
+   if(signedIn()&&audience.size)notify(await count());
   }catch{notify(null)}
   finally{ongoing=false}
  }
@@ -70,7 +71,7 @@
   audience.add(cb);cb(last);
   if(enabled&&!started){started=true;document.addEventListener('visibilitychange',refresh);}
   if(enabled&&timer===null){refresh();timer=setInterval(refresh,45000)}
-  return ()=>{audience.delete(cb);if(!audience.size&&timer!==null){clearInterval(timer);timer=null}};
+  return ()=>{audience.delete(cb);if(!audience.size&&timer!==null){clearInterval(timer);timer=null;last=null}};
  }
  const core=globalThis.OPBRCommunityCore;
  if(!core)return;

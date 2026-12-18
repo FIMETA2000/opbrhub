@@ -5,15 +5,42 @@
  const hosted=!!(portal&&portal===origin&&typeof c.apiKey==='string'&&c.apiKey.length>18&&/^[a-z][a-z0-9-]{5,29}$/.test(c.projectId||''));
  const test=location.hostname==='127.0.0.1'&&c.emulator===true;
  const local=hosted||test;
- const key='opbr.player.session.v1', guest='opbr.player.guest.v1';
- function read(k,storage){try{return storage.getItem(k)}catch{return null}}
- function write(k,v,storage){try{v==null?storage.removeItem(k):storage.setItem(k,v)}catch{}}
- const session=()=>{try{return JSON.parse(read(key,sessionStorage))}catch{return null}};
- function saveSession(x){
-  const s={id:x.localId||x.user_id, token:x.idToken||x.id_token, refresh:x.refreshToken||x.refresh_token,expires:Date.now()+1000*Number(x.expiresIn||x.expires_in)};
-  if(!/^[\w-]{1,128}$/.test(s.id||'')||!s.token||!s.refresh||!Number.isFinite(s.expires))throw Error('Сервер не подтвердил вход.');
-  write(key,JSON.stringify(s),sessionStorage);window.dispatchEvent(new Event('opbr:community-auth'));return s;
+ const key='opbr.player.session.v1', remembered='opbr.player.remembered.v1', guest='opbr.player.guest.v1';
+ function read(k,storage){try{return window[storage].getItem(k)}catch{return null}}
+ function write(k,v,storage){try{v==null?window[storage].removeItem(k):window[storage].setItem(k,v)}catch{}}
+ function parse(value){
+  try{const x=JSON.parse(value);return /^[\w-]{1,128}$/.test(x?.id||'')&&typeof x.refresh==='string'&&x.refresh?x:null;}catch{return null;}
  }
+ const remember=s=>write(remembered,s?JSON.stringify({id:s.id,refresh:s.refresh}):null,'localStorage');
+ const same=(a,b)=>a?.id===b?.id&&a?.refresh===b?.refresh;
+ const cached=local?parse(read(key,'sessionStorage')):null;
+ const stored=local?parse(read(remembered,'localStorage')):null;
+ let active=stored?(same(stored,cached)?cached:stored):cached;
+ let revision=0, renewal=null;
+ if(!stored&&cached)remember(cached);
+ const session=()=>active;
+ const signal=()=>window.dispatchEvent(new Event('opbr:community-auth'));
+ function saveSession(x,announce){
+  const s={id:x.localId||x.user_id,token:x.idToken||x.id_token,refresh:x.refreshToken||x.refresh_token,expires:Date.now()+1000*Number(x.expiresIn||x.expires_in)};
+  if(!parse(JSON.stringify(s))||typeof s.token!=='string'||!s.token||!Number.isFinite(s.expires))throw Error('Сервер не подтвердил вход.');
+  active=s;revision++;
+  // Keep the short-lived ID token in the current tab; never save the password.
+  write(key,JSON.stringify(s),'sessionStorage');remember(s);
+  if(announce)signal();
+  return s;
+ }
+ const signedOut=()=>{
+  active=null;revision++;renewal=null;
+  write(key,null,'sessionStorage');remember(null);signal();
+ };
+ if(local)window.addEventListener('storage',e=>{
+  if(e.storageArea!==window.localStorage||(e.key!==remembered&&e.key!==null))return;
+  const next=parse(read(remembered,'localStorage'));
+  if(same(active,next))return;
+  const changed=active?.id!==next?.id;
+  active=next;revision++;renewal=null;write(key,null,'sessionStorage');
+  if(changed){signal();window.dispatchEvent(new Event('opbr:account-storage'));}
+ });
  async function http(url,options={}){
   const r=await fetch(url,{cache:'no-store',credentials:'omit',...options,signal:AbortSignal.timeout(15000)});
   const j=await r.json().catch(()=>({}));
@@ -24,31 +51,43 @@
   if(code==='EMAIL_EXISTS')throw Error('Этот адрес уже занят. Войди с паролем или выбери другой адрес.');
   if(['INVALID_LOGIN_CREDENTIALS','INVALID_PASSWORD','EMAIL_NOT_FOUND','INVALID_EMAIL'].includes(code))throw Error('Не удалось войти: проверь адрес и пароль.');
   if(r.status===429||code==='TOO_MANY_ATTEMPTS_TRY_LATER')throw Error('Слишком много попыток. Попробуй позже.');
-  if(r.status===401)write(key,null,sessionStorage);
-  throw Error('Не удалось выполнить запрос. Попробуй ещё раз.');
+  throw Object.assign(Error('Не удалось выполнить запрос. Попробуй ещё раз.'),{authCode:code});
  }
  const post=(url,body)=>http(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  async function authenticate(mode,email,password){
   if(!local)throw Error('Регистрация ещё не подключена.');
   const action=mode==='register'?'signUp':'signInWithPassword';
   const url=test?'/__account/'+action:'https://identitytoolkit.googleapis.com/v1/accounts:'+action+'?key='+encodeURIComponent(c.apiKey);
-  return saveSession(await post(url,{email,password,returnSecureToken:true}));
+  const before=revision;
+  const result=await post(url,{email,password,returnSecureToken:true});
+  if(before!==revision)throw Error('Сессия изменилась. Попробуй войти ещё раз.');
+  return saveSession(result,true);
  }
- let renewal=null;
  async function valid(){
-  const s=session();
+  const s=active;
   if(!s)return null;
-  if(s.expires>Date.now()+30000)return s;
-  if(!renewal)renewal=(async()=>{
-    if(test)return saveSession(await post('/__account/refresh',{refresh_token:s.refresh}));
-    const x=await http('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(c.apiKey),{
-     method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
-     body:new URLSearchParams({grant_type:'refresh_token',refresh_token:s.refresh})
-    });
-    if(session()?.id!==s.id)return null;
-    return saveSession(x);
-   })().catch(e=>{write(key,null,sessionStorage);throw e}).finally(()=>{renewal=null});
-  return renewal;
+  if(s.token&&s.expires>Date.now()+30000)return s;
+  if(renewal)return renewal;
+  const before=revision, persisted=parse(read(remembered,'localStorage'));
+  const current=()=>before===revision&&(!persisted||same(persisted,parse(read(remembered,'localStorage'))));
+  const task=(async()=>{
+   try{
+    const x=test?await post('/__account/refresh',{refresh_token:s.refresh}):
+     await http('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(c.apiKey),{
+      method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:new URLSearchParams({grant_type:'refresh_token',refresh_token:s.refresh})
+     });
+    // Ignore late refreshes after logout, account switch or a change in another tab.
+    if(!current())return null;
+    return saveSession(x,false);
+   }catch(e){
+    if(!current())return null;
+    if(['TOKEN_EXPIRED','USER_DISABLED','USER_NOT_FOUND','INVALID_REFRESH_TOKEN'].includes(e.authCode)){signedOut();return null;}
+    throw e;
+   }
+  })();
+  renewal=task;
+  try{return await task;}finally{if(renewal===task)renewal=null;}
  }
  const normalizeNick=name=>String(name??'').normalize('NFC').trim().replace(/ +/g,' ');
  function nicknameError(code,message){const e=Error(message);e.code=code;return e}
@@ -101,7 +140,6 @@
   if(!current)window.dispatchEvent(new Event('opbr:community-auth'));
   return next;
  }
- const signedOut=()=>{write(key,null,sessionStorage);window.dispatchEvent(new Event('opbr:community-auth'))};
- const skip=()=>write(guest,'1',localStorage);
- globalThis.OPBRAccountAPI={local,portal,session,authenticate,profile,identity:async()=>{if(!local)return null;const s=await valid();return s?{id:s.id,token:s.token}:null},signedOut,skip,hasGuest:()=>read(guest,localStorage)==='1'};
+ const skip=()=>write(guest,'1','localStorage');
+ globalThis.OPBRAccountAPI={local,portal,session,authenticate,profile,identity:async()=>{if(!local)return null;const s=await valid();return s?{id:s.id,token:s.token}:null},signedOut,skip,hasGuest:()=>read(guest,'localStorage')==='1'};
 })();

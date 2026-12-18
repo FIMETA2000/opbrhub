@@ -111,3 +111,6 @@
 .tier-drag-ghost{max-width:none;padding:3px}
 .tier-drag-ghost img{width:62px;height:62px;object-fit:contain}
 @media(max-width:700px){.tier-workshop .tier-ranked{width:52px}}
+
+/* The artwork is the touch drag handle; the rest of the tile still scrolls. */
+.tier-workshop :is(.tier-unit-art,.tier-ranked-art,.tier-unit-art img,.tier-ranked-art img){touch-action:none;-webkit-touch-callout:none;user-select:none;cursor:grab}

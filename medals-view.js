@@ -51,7 +51,7 @@ export async function mountMedals(root){
  const owned=new Set(restore(keyFor.owned).map(Number).filter(id=>byId.has(id)));
  let saved=restore(keyFor.saved).map(parse).filter(a=>a.some(Boolean));
  let slots=parse((new URLSearchParams(location.search).get('set')||'').split(','));
- let target=null,panel='catalog',info='effects',visible=30,undo=[],drag=null,highlight=null,skipClick=false;
+ let target=null,panel='catalog',info='effects',visible=30,undo=[],drag=null,highlight=null,skipClick=false,raf=0;
  root.classList.add('medal-workshop');
  root.innerHTML=`
   <section class="medal-builder" aria-labelledby="medal-build-label">
@@ -252,7 +252,7 @@ export async function mountMedals(root){
   const used=slots.filter(Boolean).length;
   $('#medal-capacity').textContent=used+' / '+SLOT_COUNT+' экипировано';
   const targetNote=$('#medal-target-note');targetNote.hidden=target===null;targetNote.textContent=target===null?'':'Выбор медали в слот '+(target+1);
-  $('#medal-tip').textContent=target===null?'Перетащи медаль в слот или сначала выбери слот нажатием.':'Выбран слот '+(target+1)+'. Нажми «В слот» на карточке или перетащи медаль.';
+  $('#medal-tip').textContent=target===null?'Перетащи за значок медали или сначала выбери слот нажатием.':'Выбран слот '+(target+1)+'. Нажми «В слот» на карточке или перетащи медаль.';
   $('#gear-slots').innerHTML=slots.map((id,i)=>'<div class="slot gear-slot'+(id?'':' empty')+'" data-drop="'+i+'" data-filled="'+(id!==null)+'"'+(target===i?' data-target="true"':'')+'>'+
    '<span class="slot-index">0'+(i+1)+'</span>'+
    '<button type="button" class="slot-select" data-pick="'+i+'" aria-label="'+esc('Выбрать слот '+(i+1)+(id?', '+name(id):', пустой'))+'" aria-pressed="'+(target===i)+'"'+(id?' data-drag-medal="'+id+'" data-drag-slot="'+i+'"':'')+'>'+
@@ -401,49 +401,93 @@ export async function mountMedals(root){
   highlight=slot;
   if(highlight)highlight.dataset.over='true';
  }
+ function hitSlot(x,y){
+  const slot=document.elementFromPoint(x,y)?.closest('[data-drop]');
+  return root.contains(slot)?slot:null;
+ }
+ function scrollDrag(){
+  if(!drag?.ghost||!root.isConnected){raf=0;return;}
+  const {clientX,clientY}=drag,edge=76;
+  const dy=clientY<edge?-Math.ceil((edge-clientY)/4):clientY>innerHeight-edge?Math.ceil((clientY-innerHeight+edge)/4):0;
+  if(dy){window.scrollBy({top:dy,behavior:'instant'});setHover(hitSlot(clientX,clientY));}
+  raf=requestAnimationFrame(scrollDrag);
+ }
  function endDrag(){
+  cancelAnimationFrame(raf);raf=0;
   drag?.ghost?.remove();
   drag=null;delete root.dataset.dragging;
   setHover(null);
  }
- // Pointer capture keeps real mouse and pen drags reliable independent of the
- // browser's native text/image drag. Touch stays scrollable and uses tap-to-place.
- root.addEventListener('pointerdown',e=>{
-  if(e.button!==0||!e.isPrimary||e.pointerType==='touch')return;
+ // Touch begins on the icon so the rest of the card stays scrollable.
+ function startDrag(e){
+  if(drag||e.button!==0||!e.isPrimary)return;
   const node=e.target.closest('[data-drag-medal]');
   if(!node||e.target.closest('.medal-star,.medal-equip,.medal-owned,.slot-remove'))return;
   const id=+node.dataset.dragMedal;
   if(!byId.has(id))return;
   drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,id,from:node.hasAttribute('data-drag-slot')?+node.dataset.dragSlot:null,ghost:null};
- });
- root.addEventListener('pointermove',e=>{
+ }
+ function moveDrag(e){
   if(!drag||e.pointerId!==drag.pointer)return;
-  if(!e.buttons){endDrag();return;}
+  if(e.pointerType!=='touch'&&!e.buttons){endDrag();return;}
   if(!drag.ghost){
    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
    drag.ghost=document.createElement('div');drag.ghost.className='medal-drag-ghost';drag.ghost.setAttribute('aria-hidden','true');
    drag.ghost.innerHTML=icon(drag.id,false)+'<span>'+esc(name(drag.id).replace(/ Medal$/,''))+'</span>';
    document.body.append(drag.ghost);
-   root.setPointerCapture(e.pointerId);
+   if(e.pointerType!=='touch')root.setPointerCapture(e.pointerId);
    root.dataset.dragging='true';
   }
   e.preventDefault();
   drag.ghost.style.transform='translate('+Math.round(e.clientX+12)+'px,'+Math.round(e.clientY+13)+'px)';
-  const slot=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]');
-  setHover(root.contains(slot)?slot:null);
- });
- root.addEventListener('pointerup',e=>{
+  drag.clientX=e.clientX;drag.clientY=e.clientY;
+  if(!raf)raf=requestAnimationFrame(scrollDrag);
+  setHover(hitSlot(e.clientX,e.clientY));
+ }
+ function dropDrag(e){
   if(!drag||e.pointerId!==drag.pointer)return;
   const {id,from,ghost}=drag;
-  const slot=ghost?document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]'):null;
+  const slot=ghost?hitSlot(e.clientX,e.clientY):null;
   endDrag();
   if(!ghost)return;
   skipClick=true;setTimeout(()=>{skipClick=false;},0);
   if(slot&&root.contains(slot)){const i=+slot.dataset.drop;if(add(id,i,from))focus('data-pick',i);}
+ }
+ root.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')startDrag(e);});
+ root.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')moveDrag(e);});
+ root.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')dropDrag(e);});
+ // Explicit touch handling also covers browsers that cancel touch pointers while scrolling.
+ const touchPoint=(e,t)=>({target:e.target,pointerType:'touch',pointerId:'touch:'+t.identifier,
+  clientX:t.clientX,clientY:t.clientY,button:0,isPrimary:true,preventDefault:()=>{if(e.cancelable)e.preventDefault();}});
+ root.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1)return;
+  const point=touchPoint(e,e.changedTouches[0]);
+  // Touch hit slop can retarget the artwork to a nearby button.
+  point.target=document.elementFromPoint(point.clientX,point.clientY);
+  if(!point.target?.closest('.medal-card-image,.slot-disc'))return;
+  startDrag(point);
+  if(drag?.pointer===point.pointerId){drag.tapTarget=point.target;point.preventDefault();}
+ },{passive:false});
+ root.addEventListener('touchmove',e=>{
+  const t=Array.from(e.changedTouches).find(t=>drag?.pointer==='touch:'+t.identifier);
+  if(!t)return;
+  if(e.touches.length!==1){endDrag();return;}
+  if(e.cancelable)e.preventDefault();
+  moveDrag(touchPoint(e,t));
+ },{passive:false});
+ root.addEventListener('touchend',e=>{
+  const t=Array.from(e.changedTouches).find(t=>drag?.pointer==='touch:'+t.identifier);
+  if(!t)return;
+  const tap=drag.ghost?null:drag.tapTarget?.closest('[data-drag-slot]');
+  dropDrag(touchPoint(e,t));
+  tap?.click();
  });
- root.addEventListener('pointerleave',()=>{if(drag&&!drag.ghost)endDrag();});
- root.addEventListener('pointercancel',endDrag);
- root.addEventListener('lostpointercapture',endDrag);
+ root.addEventListener('touchcancel',e=>{if(Array.from(e.changedTouches).some(t=>drag?.pointer==='touch:'+t.identifier))endDrag();});
+ root.addEventListener('pointerleave',()=>{if(drag&&typeof drag.pointer==='number'&&!drag.ghost)endDrag();});
+ const cancelPointer=e=>{if(drag?.pointer===e.pointerId)endDrag();};
+ root.addEventListener('pointercancel',cancelPointer);
+ root.addEventListener('lostpointercapture',e=>{if(e.target===root)cancelPointer(e);});
+ root.addEventListener('contextmenu',e=>{if(drag&&e.target.closest('.medal-card-image,.slot-disc'))e.preventDefault();});
  root.addEventListener('keydown',e=>{if(e.key==='Escape'){if(drag)endDrag();if(target!==null){const i=target;target=null;render();focus('data-pick',i);}}});
  render();
 }

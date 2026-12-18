@@ -17,7 +17,6 @@
     const chatButton = btn('Чат', 'opbr-community-launch');
     chatButton.classList.add('opbr-chat-launch');
     const dot = element('span','opbr-chat-unread-dot');dot.hidden=true;dot.setAttribute('aria-hidden','true');chatButton.append(dot);
-    window.OPBRChatUnread?.subscribe(unread=>{dot.hidden=!unread;chatButton.setAttribute('aria-label',unread?'Чат: новые сообщения':'Чат')});
     const feedbackButton = document.getElementById('opbr-feedback-entry') || btn('Отзывы', 'opbr-community-launch');
     feedbackButton.setAttribute('aria-label', 'Пожелания и отзывы');
     for (const item of [chatButton, feedbackButton]) {
@@ -26,6 +25,8 @@
       item.setAttribute('aria-expanded', 'false');
     }
     const presence = element('span', 'opbr-community-presence', 'Онлайн: —');
+    presence.hidden = true;
+    presence.title = 'Пользователи, вошедшие в аккаунт и недавно активные на сайте';
     presence.setAttribute('aria-live', 'off');
     dock.append(chatButton, presence);
     if (!feedbackButton.isConnected) dock.append(feedbackButton);
@@ -96,6 +97,7 @@
     dialog.append(head, chatPanel, feedbackPanel);
     document.body.append(dock, dialog);
     let current = 'chat', trigger = null, api = null, unsubscribeChat = null, unsubscribePresence = null;
+    let backgroundAccount = '', unsubscribeUnread = null;
     let listenToken = 0, authToken = 0, chatListening = false, chatPopulated = false, lastRows = [], blocked = new Set();
     const findApi = () => window.OPBRCommunityAPI ?? null;
     const accountUrl = () => {
@@ -209,19 +211,46 @@
           (state === chat ? 'Отправка сообщений пока недоступна.' : 'Форма отзывов пока недоступна.');
       }
     }
+    function memberId() {
+      const account = window.OPBRAccountAPI;
+      try { return account?.local ? account.session()?.id || '' : ''; }
+      catch { return ''; }
+    }
+    function syncBackground() {
+      const id = memberId();
+      if (id !== backgroundAccount) {
+        release(unsubscribePresence); unsubscribePresence = null;
+        release(unsubscribeUnread); unsubscribeUnread = null;
+        backgroundAccount = id;
+        setPresence(null);
+        dot.hidden = true; chatButton.setAttribute('aria-label', 'Чат');
+      }
+      presence.hidden = !id;
+      if (!id) return; // Guests only read the chat while its dialog is open.
+      const active = api;
+      if (!unsubscribePresence && typeof active?.onPresence === 'function') {
+        try {
+          unsubscribePresence = active.onPresence(count => {
+            if (active === api && id === memberId()) setPresence(count);
+          });
+        } catch {}
+      }
+      if (!unsubscribeUnread) {
+        unsubscribeUnread = window.OPBRChatUnread?.subscribe(unread => {
+          if (id !== memberId()) return;
+          dot.hidden = !unread;
+          chatButton.setAttribute('aria-label', unread ? 'Чат: новые сообщения' : 'Чат');
+        }) || null;
+      }
+    }
     function refreshApi() {
       const next = findApi();
       if (next !== api) {
         stopChat(); release(unsubscribePresence); unsubscribePresence = null;
         chatPopulated = false; messages.replaceChildren(); setPresence(null);
         api = next;
-        const active = api;
-        if (typeof active?.onPresence === 'function') {
-          try {
-            unsubscribePresence = active.onPresence(count => { if (active === api) setPresence(count); });
-          } catch {}
-        }
       }
+      syncBackground();
       startChat();
       void refreshAuth();
     }

@@ -38,7 +38,7 @@ export async function mountTier(root){
    <label>Персонаж<input id="query" type="search" placeholder="Например, Луффи" autocomplete="off"></label>
    <fieldset class="roster-picker tier-role-picker"><legend>${glyph('traits')}Класс</legend><input type="hidden" id="role" value=""><div class="roster-picker-options">${[['','Все'],['Attacker','Атакеры'],['Defender','Защитники'],['Runner','Раннеры']].map(([key,label])=>'<button type="button" class="roster-filter-option" data-role-pick="'+key+'" aria-pressed="'+(!key)+'">'+(key?ui?.role(key)||'':glyph('all'))+label+'</button>').join('')}</div></fieldset>
   </form>
-  <p class="tier-drag-hint">Перетащи портрет в строку или нажми на него, чтобы выбрать ранг.</p>
+  <p class="tier-drag-hint">Перетащи за арт в нужную строку или нажми на карточку, чтобы выбрать ранг.</p>
   <div class="tier-return" data-tier-target="" aria-hidden="true" hidden>Сюда, чтобы убрать персонажа из рейтинга</div>
   <div id="pool"></div>
  </section>
@@ -129,38 +129,70 @@ export async function mountTier(root){
   if(!drag?.ghost||!root.isConnected){raf=0;return;}
   const edge=68,y=drag.clientY??drag.y;
   const dy=y<edge?-Math.ceil((edge-y)/4):y>innerHeight-edge?Math.ceil((y-innerHeight+edge)/4):0;
-  if(dy){window.scrollBy(0,dy);highlight(hit(drag));}
+  if(dy){window.scrollBy({top:dy,behavior:'instant'});highlight(hit(drag));}
   raf=requestAnimationFrame(scrollDrag);
  }
- root.addEventListener('pointerdown',e=>{
+ function startDrag(e){
   const item=e.target.closest('[data-tier-drag]');
-  if(!item||e.button!==0||!e.isPrimary||e.pointerType==='touch'||e.target.closest('button,select,label'))return;
+  if(drag||!item||e.button!==0||!e.isPrimary||e.target.closest('button,select,label'))return;
   drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,id:Number(item.dataset.tierDrag),ghost:null};
- });
- root.addEventListener('pointermove',e=>{
+ }
+ function moveDrag(e){
   if(!drag||e.pointerId!==drag.pointer)return;
-  if(!e.buttons){cleanupDrag();return;}
+  if(e.pointerType!=='touch'&&!e.buttons){cleanupDrag();return;}
   if(!drag.ghost){
    if(Math.hypot(drag.x-e.clientX,drag.y-e.clientY)<7)return;
    const c=byId.get(drag.id);if(!c){cleanupDrag();return;}
    drag.ghost=document.createElement('div');drag.ghost.className='tier-drag-ghost';drag.ghost.setAttribute('aria-hidden','true');drag.ghost.innerHTML=portrait(c,false);document.body.append(drag.ghost);
-   root.setPointerCapture(e.pointerId);root.dataset.tierDragging='true';
+   if(e.pointerType!=='touch')root.setPointerCapture(e.pointerId);root.dataset.tierDragging='true';
    if(order(c))$('.tier-return').hidden=false;
   }
   e.preventDefault();drag.clientX=e.clientX;drag.clientY=e.clientY;if(!raf)raf=requestAnimationFrame(scrollDrag);
   drag.ghost.style.transform='translate('+Math.round(e.clientX+11)+'px,'+Math.round(e.clientY+12)+'px)';
   highlight(hit(e));
- });
- root.addEventListener('pointerup',e=>{
+ }
+ function dropDrag(e){
   if(!drag||e.pointerId!==drag.pointer)return;
   const {id,ghost}=drag,dest=ghost?hit(e):null;cleanupDrag();
   if(!ghost)return;
   skipClick=true;setTimeout(()=>{skipClick=false;},0);
   if(dest)assign(id,dest.dataset.tierTarget);
+ }
+ root.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')startDrag(e);});
+ root.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')moveDrag(e);});
+ root.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')dropDrag(e);});
+ // Explicit touch handling also covers browsers that cancel touch pointers while scrolling.
+ const touchPoint=(e,t)=>({target:e.target,pointerType:'touch',pointerId:'touch:'+t.identifier,
+  clientX:t.clientX,clientY:t.clientY,button:0,isPrimary:true,preventDefault:()=>{if(e.cancelable)e.preventDefault();}});
+ root.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1)return;
+  const point=touchPoint(e,e.changedTouches[0]);
+  // Touch hit slop can retarget the artwork to a nearby button.
+  point.target=document.elementFromPoint(point.clientX,point.clientY);
+  if(!point.target?.closest('.tier-unit-art,.tier-ranked-art'))return;
+  startDrag(point);
+  if(drag?.pointer===point.pointerId){drag.tapTarget=point.target;point.preventDefault();}
+ },{passive:false});
+ root.addEventListener('touchmove',e=>{
+  const t=Array.from(e.changedTouches).find(t=>drag?.pointer==='touch:'+t.identifier);
+  if(!t)return;
+  if(e.touches.length!==1){cleanupDrag();return;}
+  if(e.cancelable)e.preventDefault();
+  moveDrag(touchPoint(e,t));
+ },{passive:false});
+ root.addEventListener('touchend',e=>{
+  const t=Array.from(e.changedTouches).find(t=>drag?.pointer==='touch:'+t.identifier);
+  if(!t)return;
+  const tap=drag.ghost?null:drag.tapTarget?.closest('[data-pick-unit]');
+  dropDrag(touchPoint(e,t));
+  tap?.click();
  });
- root.addEventListener('pointerleave',()=>{if(drag&&!drag.ghost)cleanupDrag();});
- root.addEventListener('pointercancel',cleanupDrag);
- root.addEventListener('lostpointercapture',cleanupDrag);
+ root.addEventListener('touchcancel',e=>{if(Array.from(e.changedTouches).some(t=>drag?.pointer==='touch:'+t.identifier))cleanupDrag();});
+ root.addEventListener('pointerleave',()=>{if(drag&&typeof drag.pointer==='number'&&!drag.ghost)cleanupDrag();});
+ const cancelPointer=e=>{if(drag?.pointer===e.pointerId)cleanupDrag();};
+ root.addEventListener('pointercancel',cancelPointer);
+ root.addEventListener('lostpointercapture',e=>{if(e.target===root)cancelPointer(e);});
+ root.addEventListener('contextmenu',e=>{if(drag&&e.target.closest('.tier-unit-art,.tier-ranked-art'))e.preventDefault();});
  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag)cleanupDrag();});
  $('#save').onclick=async()=>{
   const btn=$('#save');btn.disabled=true;

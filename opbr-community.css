@@ -5,6 +5,7 @@
 .opbr-community-launch:is(:hover,:focus-visible),.opbr-community-tab:is(:hover,:focus-visible),.opbr-community-close:is(:hover,:focus-visible),.opbr-community-secondary:is(:hover,:focus-visible){border-color:var(--accent,#6de4de)}
 .opbr-community-dock :focus-visible,.opbr-community-dialog :focus-visible{outline:2px solid var(--accent,#6de4de);outline-offset:2px}
 .opbr-community-presence{display:inline-flex;align-items:center;gap:.3em;min-height:28px;padding:2px 5px;font-size:.72rem;color:color-mix(in srgb,var(--text,#eff7fc) 73%,#8297ac);white-space:nowrap;user-select:none}
+.opbr-community-presence[hidden]{display:none}
 .opbr-community-presence::before{content:'';display:block;width:7px;height:7px;border-radius:50%;background:#8998a5}
 .opbr-community-presence.has-count::before{background:#74e5ac}
 .opbr-community-dialog{box-sizing:border-box;position:fixed;inset:clamp(70px,16dvh,128px) max(18px,env(safe-area-inset-right)) auto auto;margin:0;width:min(420px,calc(100vw - 36px));max-width:none;max-height:min(675px,calc(100dvh - 125px));padding:0;overflow:auto;border:1px solid var(--border,#375670);border-radius:14px;background:var(--panel,#15253a);color:var(--text,#eef7ff);box-shadow:0 16px 60px #0009;overscroll-behavior:contain;scrollbar-width:thin}

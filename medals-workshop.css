@@ -196,3 +196,6 @@
 .gear-detail-empty{padding:6px 0 0}
 .gear-results .gear-tag-list[data-tag-tier] .has-bonus{border-color:var(--tier);color:var(--tier)}
 @media(max-width:440px){.gear-level{font-size:.66rem;padding:4px}.gear-result-head h3{font-size:.9rem}}
+
+/* Keep the card body scrollable while the icon accepts touch drags. */
+.medal-workshop :is(.medal-card-image,.medal-card-image img,[data-filled=true] .slot-disc,[data-filled=true] .slot-disc img){touch-action:none;-webkit-touch-callout:none;cursor:grab}

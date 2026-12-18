@@ -2,7 +2,7 @@ const LiveTabs=(()=>{
  const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
  const heading={
   medals:['КОНСТРУКТОР','Медали','Собери сет из трёх медалей, проверь общие теги и сохрани свою сборку.'],
-  tier:['СВОЙ РЕЙТИНГ','Тир-лист','Разложи персонажей по рангам. Перетаскивай на ПК или выбирай ранг из списка на телефоне.'],
+  tier:['СВОЙ РЕЙТИНГ','Тир-лист','Разложи персонажей по рангам. Перетаскивай за арт или нажми на карточку, чтобы выбрать ранг.'],
   news:['ONE PIECE BOUNTY RUSH','Новости','Официальные новости и анонсы от разработчиков игры.'],
   updates:['ЖУРНАЛ OPBRBASE','Обновления сайта','Обновления базы, новые функции и история проекта.']
  };
@@ -38,10 +38,10 @@ const LiveTabs=(()=>{
    }else if(key==='updates'){
     await renderUpdates(root);
    }else if(key==='medals'){
-    const {mountMedals}=await import('./medals-view.js?v=8');
+    const {mountMedals}=await import('./medals-view.js?v=9');
     if(root.isConnected)await mountMedals(root);
    }else{
-    const {mountTier}=await import('./tier-view.js?v=9');if(root.isConnected)await mountTier(root);
+    const {mountTier}=await import('./tier-view.js?v=10');if(root.isConnected)await mountTier(root);
    }
   }catch(e){if(root?.isConnected)root.innerHTML='<p role="alert">Не удалось загрузить раздел. Обнови страницу.</p>';console.error(e);}
  }

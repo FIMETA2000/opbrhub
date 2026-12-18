@@ -4,6 +4,7 @@
  const id=/^[a-z][a-z0-9-]{5,29}$/.test(config.projectId||'')?config.projectId:'';
  const endpoint=id?'https://firestore.googleapis.com/v1/projects/'+id+'/databases/(default)/documents:runQuery':'';
  const subscribers=new Set();
+ const signedIn=()=>{const a=globalThis.OPBRAccountAPI;return a?.local===true&&!!a.session()?.id;};
  let latest=0,open=false,timer=null,busy=false;
  const key=()=>{let uid;try{uid=globalThis.OPBRAccountAPI?.session()?.id}catch{}return 'opbr.chat.read.v1.'+(uid||'guest')};
  const memory=new Map();
@@ -15,7 +16,7 @@
   const current=key();save(current,Math.max(read(current),stamp));notify();
  }
  async function refresh(){
-  if(!endpoint||!subscribers.size||open||busy||document.hidden)return;
+  if(!endpoint||!subscribers.size||open||busy||document.hidden||!signedIn())return;
   busy=true;
   try{
    const query={structuredQuery:{from:[{collectionId:'community_chat'}],orderBy:[{field:{fieldPath:'createdAt'},direction:'DESCENDING'}],select:{fields:[{fieldPath:'createdAt'}]},limit:1}};
