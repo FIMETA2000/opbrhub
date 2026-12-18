@@ -105,3 +105,7 @@ button.opbr-chat-quote{cursor:pointer;width:100%}.opbr-chat-quote>span,.opbr-cha
 .opbr-chat-delete:hover,.opbr-chat-delete:focus-visible{background:#d52b502b}
 .opbr-chat-delete:disabled{opacity:.6;cursor:wait}
 .opbr-chat-delete-confirm{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.35rem;padding:.35rem .42rem;background:#d52b5020;border-radius:5px}
+
+.opbr-community-dock[data-dock-custom]{left:var(--chat-left);top:var(--chat-top);right:auto;width:max-content}
+.opbr-community-dock .opbr-chat-launch{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.opbr-community-dock[data-dock-dragging] .opbr-chat-launch{cursor:grabbing}

@@ -110,6 +110,65 @@
     feedbackPanel.append(feedSub, feedback.guest, feedback.form, feedback.status,myWishes);
     dialog.append(head, chatPanel, feedbackPanel);
     document.body.append(dock, dialog);
+    const enableMovement = () => {
+      const key='opbr.chat.dock-position.v1';
+      const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+      const hint=globalThis.OPBRLang?.english?'Drag to move. Alt + arrows to move, Alt + Home to reset.':'Перетащи кнопку. Alt + стрелки: переместить, Alt + Home: вернуть.';
+      chatButton.title=hint; chatButton.setAttribute('aria-description',hint);
+      let pos=null, drag=null, swallow=0;
+      try {const p=JSON.parse(localStorage.getItem(key));if(Number.isFinite(p?.x)&&Number.isFinite(p?.y))pos={x:clamp(p.x,0,1),y:clamp(p.y,0,1)};}catch{}
+      const range=()=>{const r=dock.getBoundingClientRect(),d=document.documentElement;return [Math.max(0,d.clientWidth-r.width-16),Math.max(0,d.clientHeight-r.height-16)];};
+      const draw=()=>{
+        if(!pos){dock.removeAttribute('data-dock-custom');return;}
+        dock.dataset.dockCustom='true';
+        const [w,h]=range();
+        dock.style.setProperty('--chat-left',(8+pos.x*w)+'px');
+        dock.style.setProperty('--chat-top',(8+pos.y*h)+'px');
+      };
+      const place=(x,y)=>{
+        dock.dataset.dockCustom='true';
+        const [w,h]=range();
+        pos={x:clamp(x-8,0,w)/(w||1),y:clamp(y-8,0,h)/(h||1)};draw();
+      };
+      const save=()=>{try{if(pos)localStorage.setItem(key,JSON.stringify(pos));else localStorage.removeItem(key);}catch{}};
+      chatButton.addEventListener('pointerdown',e=>{
+        if(drag||!e.isPrimary||e.button!==0)return;
+        const r=dock.getBoundingClientRect();
+        drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,prev:pos,moved:false};swallow=0;
+        try{chatButton.setPointerCapture(e.pointerId);}catch{}
+      });
+      window.addEventListener('pointermove',e=>{
+        if(!drag||e.pointerId!==drag.id)return;
+        const x=e.clientX-drag.x,y=e.clientY-drag.y;
+        if(!drag.moved&&Math.hypot(x,y)<8)return;
+        drag.moved=true;dock.dataset.dockDragging='true';place(drag.left+x,drag.top+y);
+      });
+      const end=(e,cancel)=>{
+        if(!drag||e.pointerId!==drag.id)return;
+        const g=drag;drag=null;dock.removeAttribute('data-dock-dragging');
+        if(!g.moved)return;
+        swallow=performance.now()+600;
+        if(cancel){pos=g.prev;draw();}else save();
+      };
+      window.addEventListener('pointerup',e=>end(e,false));
+      window.addEventListener('pointercancel',e=>end(e,true));
+      chatButton.addEventListener('lostpointercapture',e=>end(e,true));
+      chatButton.addEventListener('click',e=>{
+        if(e.detail>0&&swallow>performance.now()){e.preventDefault();e.stopImmediatePropagation();swallow=0;}
+      },true);
+      chatButton.addEventListener('keydown',e=>{
+        if(!e.altKey||e.ctrlKey||e.metaKey)return;
+        if(e.key==='Home'){e.preventDefault();pos=null;draw();save();return;}
+        const d={ArrowLeft:[-16,0],ArrowRight:[16,0],ArrowUp:[0,-16],ArrowDown:[0,16]}[e.key];
+        if(!d)return;
+        e.preventDefault();const r=dock.getBoundingClientRect();place(r.left+d[0],r.top+d[1]);save();
+      });
+      window.addEventListener('resize',draw);
+      if(typeof ResizeObserver!=='undefined')new ResizeObserver(draw).observe(dock);
+      draw();
+    };
+    enableMovement();
+
     let current = 'chat', trigger = null, api = null, unsubscribeChat = null, unsubscribePresence = null;
     let backgroundAccount = '', unsubscribeUnread = null;
     let listenToken = 0, authToken = 0, chatListening = false, chatPopulated = false, lastRows = [], blocked = new Set();
