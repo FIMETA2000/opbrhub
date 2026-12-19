@@ -4,14 +4,14 @@ const tr=(ru,en)=>globalThis.OPBRLang?.english===true?en:ru;
 const mirror=location.origin==='https://fimeta2000.github.io'&&/^\/opbrhub\/(?:index\.html)?$/.test(location.pathname);
 const live=location.origin==='https://opbrbase.web.app';
 const examples=[
- ['halloween','Хеллоуин','Halloween','Мория, Перона, Рюма и другие хэллоуинские персонажи.','Moria, Perona, Ryuma and other Halloween characters.',348],
+ ['halloween','Хеллоуин','Halloween','Мория, Перона, Рюма и другие хэллоуинские персонажи.','Moria, Perona, Ryuma and other Halloween characters.'],
  ['pirates','Пираты','Pirates','Карибу, Бартоломео, Кавендиш и другие пираты без отдельной категории.','Caribou, Bartolomeo, Cavendish and other pirates without a dedicated category.'],
  ['roger','Пираты Роджера','Roger Pirates','Участники команды Гол Д. Роджера.','Members of Gol D. Roger’s crew.'],
  ['whitebeard','Пираты Белоуса','Whitebeard Pirates','Белоус и участники его команды.','Whitebeard and members of his crew.'],
  ['egghead','Эггхед','Egghead','Персонажи, связанные с Эггхедом в соответствующих версиях.','Character versions associated with Egghead.'],
  ['strawhat','Пираты Мугивары','Straw Hat Pirates','Луффи и команда Мугивар.','Luffy and the Straw Hat crew.'],
  ['uta','Ута','Uta','На страницах Уты.','On Uta’s character pages.'],
- ['redhair','Пираты Рыжеволосого','Red Hair Pirates','Шанкс, Бекман, Ясопп и другие участники команды.','Shanks, Beckman, Yasopp and other members of the crew.',296],
+ ['redhair','Пираты Рыжеволосого','Red Hair Pirates','Шанкс, Бекман, Ясопп и другие участники команды.','Shanks, Beckman, Yasopp and other members of the crew.'],
  ['marine','Дозорные','Marines','На страницах морских дозорных.','On Marine character pages.'],
  ['blackbeard','Пираты Чёрной Бороды','Blackbeard Pirates','Тич и участники его команды.','Teach and members of his crew.'],
  ['cooks','Повара','Cooks','Санджи, Зефф и другие повара.','Sanji, Zeff and other cooks.']
@@ -119,9 +119,10 @@ function getRoster(){
 function pick(options){
  return options[Math.floor(Math.random()*options.length)];
 }
+function isDemoExample(id){return mirror&&id==='296'&&new URLSearchParams(location.search).get('tokenDemo')==='1';}
 function demoStart(id,eligible){
  if(demoTrials.has(id))return demoTrials.get(id);
- const test=new URLSearchParams(location.search).get('tokenDemo')==='1'&&id==='296';
+ const test=isDemoExample(id);
  const found=(test||Math.random()<0.05)?{status:'found',characterId:id,token:test?'redhair':pick(eligible),placement:test?'skills':pick(spots),expiresAt:clock()+15*60000}:null;
  const trial=found||{status:'miss'};demoTrials.set(id,trial);return trial;
 }
@@ -146,8 +147,12 @@ function validFound(r,id,eligible){
 }
 function mountProfile(root,id){
  if(!root?.isConnected||root.dataset.opbrTokenMounted==='true'||(!mirror&&(!uid()||!endpoint())))return;
- id=String(id);if(!/^\d{1,6}$/.test(id))return;
+ id=String(id);if(!/^\d{1,10}$/.test(id))return;
  root.dataset.opbrTokenMounted='true';
+ if(isDemoExample(id)&&!root.querySelector('[data-token-demo-instructions]')){
+  const guide=el('p','opbr-token-demo-hunt',tr('Тестовый поиск: открой разные разделы профиля, затем проверь навыки Шанкса.','Demo hunt: open different profile sections, then check Shanks’s skills.'));
+  guide.dataset.tokenDemoInstructions='';guide.dataset.noL10n='';root.querySelector('.profile-tabs')?.after(guide);
+ }
  const actions=new Set();
  const identity=uid(), cacheKey=identity+':'+id;
  const used=()=>mirror?demoTrials.get(id):liveTrials.get(cacheKey);
