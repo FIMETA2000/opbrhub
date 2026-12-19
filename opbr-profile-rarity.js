@@ -5,7 +5,7 @@
   frame:Object.freeze({'copper-glow':'rare','silver-glow':'epic','gold-glow':'legendary','obsidian-glow':'arcane'}),
   cover:Object.freeze({'copper-forge':'rare','silver-mist':'epic','gold-vault':'legendary','amethyst-prism':'arcane'}),
   motion:Object.freeze({gunko:'arcane'}),
-  backdrop:Object.freeze({'night-deck':'common','demonic-eyes':'common'})
+  backdrop:Object.freeze({'night-deck':'common','demonic-eyes':'arcane'})
  };
  const english=()=>globalThis.OPBRLang?.english===true;
  const msg=(ru,en)=>english()?en:ru;
