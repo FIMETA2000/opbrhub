@@ -4,7 +4,7 @@
  const overrides={
   frame:Object.freeze({'copper-glow':'rare','silver-glow':'epic','gold-glow':'legendary','obsidian-glow':'arcane'}),
 
-  cover:Object.freeze({'gem-dressrosa-tyrant':'rare','gem-soul-king':'rare','new-year-festive-castle':'epic'}),
+  cover:Object.freeze({'gem-dressrosa-tyrant':'rare','gem-soul-king':'rare','new-year-festive-castle':'epic','blackbeard-hachinosu':'rare'}),
   motion:Object.freeze({gunko:'arcane'}),
   backdrop:Object.freeze({'night-deck':'common','demonic-eyes':'arcane','gem-prism-drift':'epic','copper-forge':'rare','silver-mist':'epic','gold-vault':'legendary','amethyst-prism':'arcane'})
  };
@@ -13,7 +13,7 @@
  const knownKinds=new Set(['avatar','frame','cover','effect','motion','backdrop']);
  const rarity=(kind,id)=>!knownKinds.has(kind)||kind==='backdrop'&&id==='off'||kind==='avatar'&&Number(id)===0?'':(Object.hasOwn(overrides,kind)&&Object.hasOwn(overrides[kind],id)?overrides[kind][id]:'common');
  function attr(kind,id){return knownKinds.has(kind)?' data-rarity-item="'+(rarity(kind,id)||'neutral')+'"':''}
- const sourceAssets={halloween:'assets/shop/tokens/halloween.png','new-year':'assets/shop/tokens/new-year.png',pirates:'assets/shop/tokens/pirates.png',strawhat:'assets/shop/tokens/strawhat.png',gems:'assets/shop/gem.png',achievement:'assets/shop/achievement-cup.webp'};
+ const sourceAssets={halloween:'assets/shop/tokens/halloween.png','new-year':'assets/shop/tokens/new-year.png',pirates:'assets/shop/tokens/pirates.png',strawhat:'assets/shop/tokens/strawhat.png',blackbeard:'assets/shop/tokens/blackbeard.png',gems:'assets/shop/gem.png',achievement:'assets/shop/achievement-cup.webp'};
  const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
  function badge(kind,id){
   const key=rarity(kind,id);if(!key)return '';

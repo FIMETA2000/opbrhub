@@ -144,8 +144,8 @@
 }
 
 /* Static Halloween photographs never replace the separately chosen character. */
-.player-showcase:is([data-cover^="halloween-"],[data-cover="gem-dressrosa-tyrant"],[data-cover="gem-soul-king"],[data-cover="new-year-festive-castle"],[data-cover="new-year-snowbound-castle"],[data-cover^="pirates-"],[data-cover="strawhat-going-merry"]){--player-base:#211828;--player-a:#dbad77;--player-b:#ffe2b5}
-.player-showcase:is([data-cover^="halloween-"],[data-cover="gem-dressrosa-tyrant"],[data-cover="gem-soul-king"],[data-cover="new-year-festive-castle"],[data-cover="new-year-snowbound-castle"],[data-cover^="pirates-"],[data-cover="strawhat-going-merry"]) .player-hero:not([data-profile-film]){
+.player-showcase:is([data-cover^="halloween-"],[data-cover="gem-dressrosa-tyrant"],[data-cover="gem-soul-king"],[data-cover="new-year-festive-castle"],[data-cover="new-year-snowbound-castle"],[data-cover^="pirates-"],[data-cover="strawhat-going-merry"],[data-cover="blackbeard-hachinosu"]){--player-base:#211828;--player-a:#dbad77;--player-b:#ffe2b5}
+.player-showcase:is([data-cover^="halloween-"],[data-cover="gem-dressrosa-tyrant"],[data-cover="gem-soul-king"],[data-cover="new-year-festive-castle"],[data-cover="new-year-snowbound-castle"],[data-cover^="pirates-"],[data-cover="strawhat-going-merry"],[data-cover="blackbeard-hachinosu"]) .player-hero:not([data-profile-film]){
  background:var(--player-base);
 }
 .profile-token-backdrop{width:100%;height:100%;position:absolute;inset:0;z-index:-2;object-fit:cover;object-position:var(--profile-photo-pos,50% 50%);pointer-events:none}
