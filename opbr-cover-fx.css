@@ -19,13 +19,10 @@
 @keyframes opbr-cover-flight { 0%{transform:translate(-76%,-30%) rotate(-9deg)} 100%{transform:translate(-23%,-70%) rotate(8deg)} }
 @keyframes opbr-cover-wings { 0%,100%{scale:1 1} 45%{scale:.79 .52} }
 @keyframes opbr-cover-wings-right { 0%,100%{scale:1 1} 45%{scale:.79 .52} }
-.opbr-cover-fx .fx-sky,.opbr-cover-fx .fx-cords,.opbr-cover-fx .fx-storm,.opbr-cover-fx .fx-surf { position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; }
+.opbr-cover-fx .fx-sky,.opbr-cover-fx .fx-storm,.opbr-cover-fx .fx-surf { position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; }
 .opbr-cover-fx .fx-sky { height:21%; }
-.opbr-cover-fx .fx-cords { height:100%; }
 .opbr-cover-fx .fx-light { animation:opbr-cover-lights 5.6s ease-in-out var(--delay) infinite alternate; }
 @keyframes opbr-cover-lights { 0%,18%{opacity:.62} 100%{opacity:1} }
-.opbr-cover-fx .fx-bob svg { transform-origin:50% 21%; animation:opbr-cover-bob var(--dur) ease-in-out var(--delay) infinite alternate; }
-@keyframes opbr-cover-bob { 0%{transform:rotate(-9deg)} 100%{transform:rotate(10deg)} }
 .opbr-cover-fx.fx-haki path { fill:none; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
 .opbr-cover-fx .fx-aura { stroke:#5e1733; stroke-width:9; opacity:.5; }
 .opbr-cover-fx .fx-crimson { stroke:#ea345e; stroke-width:1.7; opacity:.83; }
@@ -41,3 +38,10 @@
 @keyframes opbr-cover-waves { 0%{transform:translate3d(-1%,2%,0) scaleX(1.03)} 100%{transform:translate3d(1%,0,0) scaleX(1.03)} }
 .opbr-market-effect-art:not(:hover):not(:focus-within) .opbr-cover-fx * { animation-play-state:paused; }
 @media (prefers-reduced-motion:reduce) { .opbr-cover-fx *, .opbr-cover-fx svg { animation:none!important; } }
+
+.opbr-cover-fx .fx-hanging { position:absolute; top:0; left:var(--x); width:clamp(16px,calc(var(--sz)*.15cqw),calc(var(--sz)*1px)); height:var(--hang); margin-left:calc(clamp(16px,calc(var(--sz)*.15cqw),calc(var(--sz)*1px)) * -.5); transform-origin:50% 0; animation:opbr-ornament-sway var(--dur) ease-in-out var(--delay) infinite alternate; }
+.opbr-cover-fx .fx-hanging::before { content:""; position:absolute; width:1px; height:100%; left:54%; background:linear-gradient(#d7a67058,#f9dda2b8); }
+.opbr-cover-fx .fx-hanging svg { position:absolute; display:block; width:100%; height:auto; top:100%; transform:translateY(-15%); overflow:visible; }
+.opbr-cover-fx .fx-hanging-faint { opacity:.68; }
+@keyframes opbr-ornament-sway { from{transform:rotate(-5deg)} to{transform:rotate(5deg)} }
+@media(max-width:480px) { .opbr-cover-fx .fx-hanging { height:calc(var(--hang) * .81); } }
