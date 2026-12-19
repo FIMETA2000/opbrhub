@@ -16,7 +16,7 @@ const [buyer,visitor,owner]=await Promise.all([signup('Buyer'),signup('Visitor')
 const write=(token,...writes)=>post(base+':commit',{writes},token);
 const profile=u=>'/community_cards/'+u.card;
 const cover='halloween-clocktower',film='gem-prism-drift';
-const list=['halloween-pumpkin-plaza','halloween-shadow-castle','halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard',cover,'gem-dressrosa-tyrant','gem-soul-king'];
+const list=['halloween-pumpkin-plaza','halloween-shadow-castle','halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard',cover,'gem-dressrosa-tyrant','gem-soul-king','new-year-festive-castle','new-year-snowbound-castle'];
 await status(write('owner',...([buyer,visitor,owner].flatMap(u=>[
  update('/player_profiles/'+u.uid,{nickname:S(u.nick),avatarId:I(45)}),
  update('/community_card_settings/'+u.uid,{cardId:S(u.card)}),

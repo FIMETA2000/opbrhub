@@ -13,9 +13,9 @@
  const frames={steel:'Сталь',violet:'Аметист',mint:'Неон',ruby:'Рубин',sapphire:'Сапфир',copper:'Медь',pearl:'Перламутр',obsidian:'Обсидиан',rose:'Розовое золото','copper-glow':'Медное свечение','silver-glow':'Серебряное мерцание','gold-glow':'Золотой перелив','obsidian-glow':'Обсидиановые искры'};
  const reservedFrames=new Set(['copper-glow','silver-glow','gold-glow','obsidian-glow']);
  const frameFor=(frame,allowed)=>!allowed&&reservedFrames.has(frame)?'steel':frame;
- const tokenCoverIds=new Set(['halloween-pumpkin-plaza','halloween-shadow-castle','halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower','gem-dressrosa-tyrant','gem-soul-king']);
+ const tokenCoverIds=new Set(['halloween-pumpkin-plaza','halloween-shadow-castle','halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower','gem-dressrosa-tyrant','gem-soul-king','new-year-festive-castle','new-year-snowbound-castle']);
  const tokenCoverList=()=>Array.isArray(globalThis.OPBRTokenCosmetics?.items)?
-  globalThis.OPBRTokenCosmetics.items.filter(x=>tokenCoverIds.has(x?.id)&&['halloween','gems'].includes(x.currency)):[];
+  globalThis.OPBRTokenCosmetics.items.filter(x=>tokenCoverIds.has(x?.id)&&['halloween','gems','new-year'].includes(x.currency)):[];
  const demoCoverKey='opbr.profile.demo.token-cover.v1';
  function demoCover(){try{const id=localStorage.getItem(demoCoverKey);return tokenCoverIds.has(id)?id:'flag';}catch{return 'flag';}}
  function rememberDemoCover(id){try{if(tokenCoverIds.has(id))localStorage.setItem(demoCoverKey,id);else localStorage.removeItem(demoCoverKey);}catch{}}
@@ -315,10 +315,10 @@
   };
 
   const tokenLabels=currency=>Object.fromEntries(tokenCoverList().filter(x=>x.currency===currency).map(x=>[x.id,String(english?x.en:x.ru)]));
-  const tokenTitle=currency=>currency==='gems'?tr('Фотофоны за гемы','Gem photo backgrounds'):tr('Хэллоуинские фотофоны','Halloween photo backgrounds');
-  const tokenCoverGroup=()=>['halloween','gems'].map(currency=>{
+  const tokenTitle=currency=>currency==='gems'?tr('Фотофоны за гемы','Gem photo backgrounds'):currency==='new-year'?tr('Новогодние фотофоны','New Year photo backgrounds'):tr('Хэллоуинские фотофоны','Halloween photo backgrounds');
+  const tokenCoverGroup=()=>['halloween','gems','new-year'].map(currency=>{
    const labels=tokenLabels(currency);if(!Object.keys(labels).length)return '';
-   const title=tokenTitle(currency),copy=currency==='gems'?tr('Редкие · 50 гемов. Все фоны доступны для предпросмотра.','Rare · 50 gems. Every background can be previewed.'):tr('Обычные · 1 тыква. Все фоны доступны для предпросмотра.','Common · One pumpkin. Every background can be previewed.');
+   const title=tokenTitle(currency),copy=currency==='gems'?tr('Редкие · 50 гемов. Все фоны доступны для предпросмотра.','Rare · 50 gems. Every background can be previewed.'):currency==='new-year'?tr('Обычный замок за 1 жетон, эпический за 5. Оба доступны для предпросмотра.','Common castle: 1 token. Epic castle: 5 tokens. Both can be previewed.'):tr('Обычные · 1 тыква. Все фоны доступны для предпросмотра.','Common · One pumpkin. Every background can be previewed.');
    return '<section class="player-token-cover-group"><h3>'+title+'</h3><p class="meta">'+copy+'</p><div data-token-cover-tiles="'+currency+'">'+tiles('cover',title,labels)+'</div></section>';
   }).join('');
   const groups=[
