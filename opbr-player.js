@@ -13,9 +13,9 @@
  const frames={steel:'Сталь',violet:'Аметист',mint:'Неон',ruby:'Рубин',sapphire:'Сапфир',copper:'Медь',pearl:'Перламутр',obsidian:'Обсидиан',rose:'Розовое золото','copper-glow':'Медное свечение','silver-glow':'Серебряное мерцание','gold-glow':'Золотой перелив','obsidian-glow':'Обсидиановые искры'};
  const reservedFrames=new Set(['copper-glow','silver-glow','gold-glow','obsidian-glow']);
  const frameFor=(frame,allowed)=>!allowed&&reservedFrames.has(frame)?'steel':frame;
- const tokenCoverIds=new Set(['halloween-pumpkin-plaza','halloween-shadow-castle','halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower','gem-dressrosa-tyrant','gem-soul-king','new-year-festive-castle','new-year-snowbound-castle','pirates-sunflower-field','pirates-drum-island','pirates-coral-reef','pirates-bubble-grove','pirates-colosseum','strawhat-going-merry','blackbeard-hachinosu']);
+ const tokenCoverIds=new Set(['halloween-pumpkin-plaza','halloween-shadow-castle','halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower','gem-dressrosa-tyrant','gem-soul-king','new-year-festive-castle','new-year-snowbound-castle','pirates-sunflower-field','pirates-drum-island','pirates-coral-reef','pirates-bubble-grove','pirates-colosseum','strawhat-going-merry','blackbeard-hachinosu','egghead-future-island']);
  const tokenCoverList=()=>Array.isArray(globalThis.OPBRTokenCosmetics?.items)?
-  globalThis.OPBRTokenCosmetics.items.filter(x=>tokenCoverIds.has(x?.id)&&['halloween','gems','new-year','pirates','strawhat','blackbeard'].includes(x.currency)):[];
+  globalThis.OPBRTokenCosmetics.items.filter(x=>tokenCoverIds.has(x?.id)&&['halloween','gems','new-year','pirates','strawhat','blackbeard','egghead'].includes(x.currency)):[];
  const demoCoverKey='opbr.profile.demo.token-cover.v1';
  function demoCover(){try{const id=localStorage.getItem(demoCoverKey);return tokenCoverIds.has(id)?id:'flag';}catch{return 'flag';}}
  function rememberDemoCover(id){try{if(tokenCoverIds.has(id))localStorage.setItem(demoCoverKey,id);else localStorage.removeItem(demoCoverKey);}catch{}}
@@ -321,7 +321,8 @@
    'new-year':[tr('Новогодние фотофоны','New Year photo backgrounds'),tr('Обычный замок за 1 жетон, эпический за 5. Оба доступны для предпросмотра.','Common castle: 1 token. Epic castle: 5 tokens. Both can be previewed.')],
    pirates:[tr('Пираты','Pirates'),tr('Обычные фотофоны за пиратские жетоны. Все доступны для предпросмотра.','Common photo backgrounds for pirate tokens. All can be previewed.')],
    strawhat:[tr('Соломенные шляпы','Straw Hats'),tr('Обычный · 1 жетон Соломенных шляп. Доступен для предпросмотра.','Common · 1 Straw Hat token. Available for preview.')],
-   blackbeard:[tr('Пираты Чёрной Бороды','Blackbeard Pirates'),tr('Редкий · 2 жетона Чёрной Бороды. Доступен для предпросмотра.','Rare · 2 Blackbeard tokens. Available for preview.')]
+   blackbeard:[tr('Пираты Чёрной Бороды','Blackbeard Pirates'),tr('Редкий · 2 жетона Чёрной Бороды. Доступен для предпросмотра.','Rare · 2 Blackbeard tokens. Available for preview.')],
+   egghead:[tr('Эггхед','Egghead'),tr('Обычный фотофон за жетоны Эггхеда. Доступен для предпросмотра.','Common photo background for Egghead tokens. Available for preview.')]
   };
   const tokenTitle=currency=>photoGroups[currency]?.[0]||'';
   const tokenCoverGroup=()=>Object.entries(photoGroups).map(([currency,[title,copy]])=>{
