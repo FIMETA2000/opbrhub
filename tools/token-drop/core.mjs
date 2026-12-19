@@ -1,5 +1,5 @@
 /* Worker-side only. Never ship this module in the Firebase Hosting public root. */
-export const POLICY=Object.freeze({attemptMs:90000,challengeMs:900000,attemptsPerDay:30,claimedHistory:24});
+export const POLICY=Object.freeze({attemptMs:90000,characterMs:259200000,challengeMs:259200000,attemptsPerDay:30,claimedHistory:24});
 export const PLACEMENTS=Object.freeze(['skills','traits','support','medals','reviews','overview']);
 const UID=/^[A-Za-z0-9_-]{1,128}$/, ID=/^[1-9]\d{0,8}$/, SLUG=/^[a-z0-9](?:[a-z0-9-]{0,31})$/, NONCE=/^[a-f0-9]{64}$/;
 export class RequestError extends Error {
@@ -29,12 +29,19 @@ function charId(value){
  if(typeof value!=='string'&&typeof value!=='number')throw new RequestError(400,'INVALID_CHARACTER');
  const id=String(value);if(!ID.test(id))throw new RequestError(400,'INVALID_CHARACTER');return id;
 }
-const stateDefault=()=>({day:'',tries:[],lastAttempt:0,pending:null,claims:[],balances:{}});
+const stateDefault=()=>({day:'',tries:[],attempts:{},lastAttempt:0,pending:{},claims:[],balances:{}});
 const iso=t=>new Date(t).toISOString();
 const dayOf=t=>iso(t).slice(0,10);
 const nextDay=t=>Date.parse(dayOf(t)+'T00:00:00.000Z')+86400000;
 const tokenFound=p=>({status:'found',characterId:p.characterId,challenge:p.challenge,expiresAt:iso(p.expiresAt),placement:p.placement,token:p.token});
 const limit=(reason,t)=>({status:'used',reason,retryAt:iso(t)});
+// Accept the previous singleton state without resetting any already spent attempts.
+// Old states lack per-try timestamps: lastAttempt is the conservative bound.
+function pendingFor(s,id){return s.pending?.characterId===id?s.pending:s.pending?.[id];}
+function pendingMap(s){return s.pending?.characterId?{[s.pending.characterId]:s.pending}:(s.pending||{});}
+function attemptMap(s){return s.attempts??Object.fromEntries(s.tries.map(id=>[id,s.lastAttempt]));}
+function retain(obj,keep){return Object.fromEntries(Object.entries(obj).filter(([,v])=>keep(v)));}
+
 function outBalance(s){return {...(s?.balances||{})};}
 export function createTokenService({store,roster,clock=Date.now,roll=randomInt,challenge=nonce,policy=POLICY}){
  if(!store?.read||!store?.update||!(roster instanceof Map))throw Error('trusted dependencies required');
@@ -47,11 +54,11 @@ export function createTokenService({store,roster,clock=Date.now,roll=randomInt,c
   let draw;
   return store.update(uid,old=>{
    const s=old||stateDefault();
-   const active=s.pending?.expiresAt>now?s.pending:null;
-   if(active&&active.characterId===id)return {response:tokenFound(active)};
-   if(active)return {response:{status:'cooldown',retryAt:iso(active.expiresAt)}};
+   const active=pendingFor(s,id);
+   if(active?.expiresAt>now)return {response:tokenFound(active)};
    const tries=s.day===today?s.tries:[];
-   if(tries.includes(id))return {response:limit('character_daily',nextDay(now))};
+   const attempts=attemptMap(s), last=attempts[id];
+   if(last!==undefined&&last+policy.characterMs>now)return {response:limit('character_daily',last+policy.characterMs)};
    if(tries.length>=policy.attemptsPerDay)return {response:limit('account_daily',nextDay(now))};
    if(s.lastAttempt&&s.lastAttempt+policy.attemptMs>now)return {response:{status:'cooldown',retryAt:iso(s.lastAttempt+policy.attemptMs)}};
    if(draw===undefined){
@@ -62,7 +69,9 @@ export function createTokenService({store,roster,clock=Date.now,roll=randomInt,c
      draw={characterId:id,token:choices[roll(choices.length)],placement:PLACEMENTS[roll(PLACEMENTS.length)],challenge:value,expiresAt:now+policy.challengeMs};
     }else draw=null;
    }
-   return {write:{...s,day:today,tries:[...tries,id],lastAttempt:now,pending:draw},response:draw?tokenFound(draw):{status:'miss'}};
+   const pending=retain(pendingMap(s),v=>v.expiresAt>now);
+   if(draw)pending[id]=draw;
+   return {write:{...s,day:today,tries:[...tries,id],attempts:{...retain(attempts,v=>v+policy.characterMs>now),[id]:now},lastAttempt:now,pending},response:draw?tokenFound(draw):{status:'miss'}};
   });
  }
  async function claim(uid,input={}){
@@ -74,18 +83,25 @@ export function createTokenService({store,roster,clock=Date.now,roll=randomInt,c
    const before=s.claims.find(c=>c.challenge===code);
    if(before&&before.characterId===id&&before.placement===placement)
     return {response:{status:'claimed',token:before.token,balances:outBalance(s)}};
-   const p=s.pending;
+   const p=pendingFor(s,id);
    if(!p||p.challenge!==code||p.characterId!==id||p.placement!==placement)return {response:{status:'invalid_claim'}};
    if(p.expiresAt<=now)return {response:{status:'expired'}};
    const oldCount=Object.hasOwn(s.balances,p.token)?s.balances[p.token]:0;
    if(!Number.isSafeInteger(oldCount)||oldCount<0)throw Error('invalid token balance');
    const next={...outBalance(s),[p.token]:oldCount+1};
    const retained=[...s.claims.slice(-(policy.claimedHistory-1)),{...p,claimedAt:now}];
-   return {write:{...s,pending:null,claims:retained,balances:next},response:{status:'claimed',token:p.token,balances:next}};
+   const pending=retain(pendingMap(s), v=>v.expiresAt>now&&v.characterId!==id);
+   return {write:{...s,pending,claims:retained,balances:next},response:{status:'claimed',token:p.token,balances:next}};
   });
  }
  const balance=async uid=>({balances:outBalance(await store.read(account(uid)))});
- return Object.freeze({start,claim,balance});
+ async function restore(uid,{characterId}={}){
+  account(uid);const id=charId(characterId);
+  if(!roster.has(id))throw new RequestError(404,'CHARACTER_NOT_ELIGIBLE');
+  const state=await store.read(uid), p=state&&pendingFor(state,id);
+  return p?.expiresAt>clock()?tokenFound(p):{status:'none'};
+ }
+ return Object.freeze({start,claim,balance,restore});
 }
 
 async function smallJson(request) {
@@ -104,7 +120,7 @@ async function smallJson(request) {
  if(!obj||typeof obj!=='object'||Array.isArray(obj))throw new RequestError(400,'INVALID_JSON');
  return obj;
 }
-export function createHttpHandler({service,authenticate,origins,gate=null,allowOverride=null,paths={start:'/start',claim:'/claim',balance:'/balance'}}){
+export function createHttpHandler({service,authenticate,origins,gate=null,allowOverride=null,paths={start:'/start',claim:'/claim',balance:'/balance',restore:'/restore'}}){
  return async request=>{
   const origin=request.headers.get('origin')||'';
   const allowed=origins.includes(origin);
@@ -112,18 +128,18 @@ export function createHttpHandler({service,authenticate,origins,gate=null,allowO
    ...(allowed?{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type'}:{})};
   const reply=(value,status=200)=>new Response(JSON.stringify(value),{status,headers});
   if(!allowed)return reply({error:'ORIGIN_NOT_ALLOWED'},403);
-  const path=new URL(request.url).pathname;
+  const url=new URL(request.url), path=url.pathname;
   const operation=Object.keys(paths).find(k=>paths[k]===path);
   if(!operation)return reply({error:'NOT_FOUND'},404);
   if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
-  if(request.method!==(operation==='balance'?'GET':'POST'))return reply({error:'METHOD'},405);
+  if(request.method!==((operation==='balance'||operation==='restore')?'GET':'POST'))return reply({error:'METHOD'},405);
   try{
    if(gate&&!(await gate(request)))throw new RequestError(429,'RATE_LIMITED');
    const auth=/^Bearer ([A-Za-z0-9._-]{20,6144})$/i.exec(request.headers.get('authorization')||'');
    if(!auth)throw new RequestError(401,'AUTH_REQUIRED');
    const uid=account(await authenticate(auth[1]));
    if(allowOverride&&!(await allowOverride(uid,request)))throw new RequestError(429,'RATE_LIMITED');
-   const data=operation==='balance'?undefined:await smallJson(request);
+   const data=operation==='balance'?undefined:operation==='restore'?{characterId:url.searchParams.get('characterId')}:await smallJson(request);
    return reply(await service[operation](uid,data));
   }catch(e){
    if(e instanceof RequestError)return reply({error:e.code},e.status);

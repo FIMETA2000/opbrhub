@@ -29,25 +29,32 @@ const won=await service.start('tester',{characterId:12});
 assert.equal(won.status,'found');assert.equal(won.token,'new-world');assert.equal(won.placement,PLACEMENTS.at(-1));
 assert.deepEqual(choices,[20,2,PLACEMENTS.length],'one combined lottery with conditional type + placement picks');
 assert.deepEqual(await service.start('tester',{characterId:'12'}),won,'repeat pending start restores same challenge');
-assert.equal((await service.start('tester',{characterId:13})).status,'cooldown','no cross-character overwrite while pending');
+assert.deepEqual(await service.restore('tester',{characterId:12}),won);
+assert.deepEqual(await service.restore('different',{characterId:12}),{status:'none'});
+assert.equal((await service.start('tester',{characterId:13})).status,'cooldown');
+tick+=POLICY.attemptMs;
+const another=await service.start('tester',{characterId:13});
+assert.equal(another.status,'found','active rewards in one character do not block another');
+assert.deepEqual(await service.restore('tester',{characterId:12}),won);
+assert.deepEqual(await service.restore('tester',{characterId:13}),another);
 assert.equal((await service.claim('tester',{...won,placement:'skills'})).status,'invalid_claim');
 assert.equal((await service.claim('tester',{...won,characterId:13})).status,'invalid_claim');
-assert.equal((await service.claim('different',{...won})).status,'invalid_claim');
+assert.equal((await service.claim('different',won)).status,'invalid_claim');
 const all=await Promise.all(Array.from({length:12},()=>service.claim('tester',won)));
 assert(all.every(x=>x.status==='claimed'&&x.balances['new-world']===1));
 assert(store.conflicts>=1);
 assert.deepEqual(await service.balance('tester'),{balances:{'new-world':1}});
+assert.deepEqual(await service.restore('tester',{characterId:12}),{status:'none'});
+assert.deepEqual(await service.restore('tester',{characterId:13}),another);
 assert.equal((await service.start('tester',{characterId:12})).reason,'character_daily');
-assert.equal((await service.start('tester',{characterId:13})).status,'cooldown');
-tick+=POLICY.attemptMs+1;
-const another=await service.start('tester',{characterId:13});
-assert.equal(another.status,'found');
-tick+=POLICY.challengeMs;
-assert.equal((await service.claim('tester',another)).status,'expired');
-assert.deepEqual(await service.balance('tester'),{balances:{'new-world':1}},'expired challenge never credits');
-assert.equal((await service.start('tester',{characterId:13})).reason,'character_daily');
 tick=Date.parse('2026-12-20T00:00:00Z');
-assert.equal((await service.start('tester',{characterId:13})).status,'found','UTC daily character reset');
+assert.equal((await service.start('tester',{characterId:12})).retryAt,'2026-12-22T13:20:00.000Z','UTC renewal of global budget does not unlock this character');
+assert.deepEqual(await service.start('tester',{characterId:13}),another,'same pending until it is claimed or expires');
+tick=Date.parse(another.expiresAt);
+assert.equal((await service.claim('tester',another)).status,'expired');
+assert.deepEqual(await service.restore('tester',{characterId:13}),{status:'none'});
+assert.deepEqual(await service.balance('tester'),{balances:{'new-world':1}},'expired challenge never credits');
+assert.equal((await service.start('tester',{characterId:13})).status,'found','character can reroll at exactly 72 hours');
 assert.equal((await service.claim('tester',won)).balances['new-world'],1,'old valid claim retry remains idempotent');
 
 const wide=compileRoster(Object.fromEntries(Array.from({length:31},(_,i)=>[i+1,['navy']])));
@@ -60,6 +67,23 @@ for(let i=1;i<=30;i++){
 assert.equal((await miss.start('daily',{characterId:31})).reason,'account_daily');
 assert.equal((await miss.start('daily',{characterId:1})).reason,'character_daily');
 assert.equal(count,30);
+tick=Date.parse('2026-12-20T00:00:00Z');
+assert.equal((await miss.start('daily',{characterId:31})).status,'miss','global budget resets on UTC midnight');
+assert.equal((await miss.start('daily',{characterId:1})).reason,'character_daily');
+assert.equal(count,31);
+const storageBound=compileRoster(Object.fromEntries(Array.from({length:120},(_,i)=>[i+1,['z'.repeat(32)]])));
+const capStore=new MemoryCAS(), capService=createTokenService({store:capStore,roster:storageBound,clock:()=>tick,roll:()=>0,challenge:n});
+for(let day=19;day<=22;day++){
+ tick=Date.parse('2026-12-'+day+'T'+(day===19?'23:00':'00:00')+':00Z');
+ for(let i=1;i<=30;i++){
+  assert.equal((await capService.start('cap',{characterId:(day-19)*30+i})).status,'found');
+  tick+=POLICY.attemptMs;
+ }
+}
+const cap=await capStore.read('cap');
+assert.equal(Object.keys(cap.pending).length,120);
+assert(Buffer.byteLength(JSON.stringify(cap))<=32768,'worst-case account fits existing Firestore rule size');
+
 const collision=createTokenService({store:new MemoryCAS(),roster,clock:()=>tick,roll:select,challenge:n});
 const found=await Promise.all(Array.from({length:8},()=>collision.start('concurrent',{characterId:12})));
 assert(found.every(x=>x.status==='found'&&x.challenge===found[0].challenge),'temporary concurrent draws cannot replace accepted draw');
@@ -73,6 +97,14 @@ const http=(resource,{origin=ORIGIN,method='GET',data,auth=mockToken}={})=>handl
  headers:{Origin:origin,'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},...(data===undefined?{}:{body:JSON.stringify(data)})}));
 assert.equal((await http('/balance',{origin:'https://other.example'})).status,403);
 assert.equal((await http('/balance',{auth:null})).status,401);
+assert.equal((await http('/restore?characterId=12',{auth:null})).status,401);
+assert.equal((await http('/restore')).status,400);
+assert.equal((await http('/restore?characterId=999')).status,404);
+assert.deepEqual(await (await http('/restore?characterId=12')).json(),{status:'none'});
+tick=Date.parse(another.expiresAt)+1000;
+assert.equal((await (await http('/restore?characterId=13')).json()).status,'found');
+assert.equal((await http('/restore?characterId=13')).headers.get('Cache-Control'),'no-store');
+
 assert.equal((await http('/start',{method:'OPTIONS'})).status,204);
 assert.equal((await http('/start')).status,405);
 assert.equal((await http('/balance')).headers.get('Cache-Control'),'no-store');
@@ -118,6 +150,7 @@ await assert.rejects(publicStore.read(player.localId),/read failed/);
 const protectedService=createTokenService({store:realStore,roster,clock:()=>tick,roll:select,challenge:n});
 const pending=await protectedService.start(player.localId,{characterId:12});
 assert.equal(pending.status,'found');
+assert.deepEqual(await protectedService.restore(player.localId,{characterId:12}),pending);
 const persisted=await Promise.all(Array.from({length:6},()=>protectedService.claim(player.localId,pending)));
 assert(persisted.every(v=>v.status==='claimed'&&v.balances['new-world']===1));
 await assert.rejects(publicStore.read(player.localId),/read failed/);
