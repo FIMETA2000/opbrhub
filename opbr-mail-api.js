@@ -48,12 +48,14 @@
    throw fail('NETWORK','Нет ответа от сервера. Проверь соединение и попробуй ещё раз.');
   }finally{clearTimeout(timer)}
  }
- async function role(s){
+ async function actualRole(s){
   if(!s)return false;
   try{return (await http('/site_roles/'+s.id,s,undefined,{optional:true}))?.fields?.owner?.booleanValue===true}
   catch(e){if(e.code==='READ_FAILED'||e.code==='LOGIN_REQUIRED')return false;throw e}
  }
+ async function role(s){return globalThis.OPBRVisitorView?.enabled()?false:actualRole(s)}
  async function owner(){return role(await identify(true))}
+ async function ownerActual(){return actualRole(await identify(true))}
  function text(value,label,max){
   const x=typeof value==='string'?value.trim():'';
   const len=Array.from(x).length;
@@ -231,5 +233,5 @@
    return {id,createdAt:r?.writeResults?.[0]?.transformResults?.[0]?.timestampValue||r?.commitTime||''};
   }finally{publishing=false}
  }
- globalThis.OPBRMailAPI=Object.freeze({owner,inbox,sent,unread,unreadCursors,markUnreadCursors,stampKey,feedback,myWishes,handleWish,bulletins,send,publish});
+ globalThis.OPBRMailAPI=Object.freeze({owner,ownerActual,inbox,sent,unread,unreadCursors,markUnreadCursors,stampKey,feedback,myWishes,handleWish,bulletins,send,publish});
 })();

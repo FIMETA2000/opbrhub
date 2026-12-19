@@ -124,8 +124,6 @@
    menu.insertAdjacentHTML('beforeend','<a class="chip" href="#player/visits">'+(english?'Site visits':'Посещения')+'</a>');
    menu.insertAdjacentHTML('beforeend','<a class="chip" href="#player/support-queue">'+(english?'Support submissions':'Заявки на саппорт')+'</a>');
    renderAdminBadge(page);
-   const switcher=document.createElement('button');switcher.type='button';switcher.className='chip player-visitor-switch';switcher.dataset.visitorPreview='';switcher.textContent=english?'Visitor view':'Вид посетителя';
-   menu.append(switcher);switcher.onclick=()=>{if(!page.isConnected||api.session()?.id!==accountId)return;showVisitor(root,p,medals,accountId);};
    globalThis.OPBRPublicCard?.ensureOwnerBadge().catch(()=>{});
   }).catch(()=>{});
   bindLogout(root);
@@ -143,12 +141,7 @@
   if(!social?.mount||api.session()?.id!==accountId)return;
   motion()?.dispose(root);
   const style={cover:p.cover,frame:p.frame,background:p.background,coverCharacterId:p.coverCharacterId,effect:p.effect,characters:p.characters,medals:p.medals,motionCard:p.motionCard,motionBackground:p.motionBackground};
-  social.mount(root,{authenticated:true,previewCard:{nick:p.name,avatarId:p.avatarId,style,ownerBadge:true},onBack:()=>{
-   if(api.session()?.id===accountId){
-    view(root,p,medals,true);
-    requestAnimationFrame(()=>$('.player-name h1',root)?.scrollIntoView({block:'nearest'}));
-   }
-  }});
+  social.mount(root,{authenticated:true,previewCard:{nick:p.name,avatarId:p.avatarId,style,ownerBadge:true}});
  }
  function favoriteDialog(type,ids,library,initial,apply,opener){
   const dlg=document.createElement('dialog'),char=type==='characters', chosen=items(ids);
@@ -426,7 +419,7 @@
    return;
   }
   root.innerHTML='<p class="player-auth" role="status">Загружаю профиль…</p>';
-  try{const [p,ms,allowed]=await Promise.all([api.profile(),getMedals(),globalThis.OPBROwnerStyle?.allowed().catch(()=>false)]);if(turn===epoch&&location.hash.startsWith('#player')){const profile=clean(p);if(profile.name){view(root,profile,ms,allowed===true);globalThis.OPBRPublicCard?.refresh()?.catch(()=>{});}else edit(root,profile,ms,'about',allowed===true)}}
+  try{const inVisitorView=globalThis.OPBRVisitorView?.enabled();const role=inVisitorView?globalThis.OPBRMailAPI?.ownerActual():globalThis.OPBROwnerStyle?.allowed();const [p,ms,allowed]=await Promise.all([api.profile(),getMedals(),role?.catch(()=>false)]);if(turn===epoch&&location.hash.startsWith('#player')){const profile=clean(p);if(profile.name){if(inVisitorView&&allowed===true)showVisitor(root,profile,ms,api.session()?.id);else{view(root,profile,ms,!inVisitorView&&allowed===true);globalThis.OPBRPublicCard?.refresh()?.catch(()=>{});}}else edit(root,profile,ms,'about',allowed===true)}}
   catch(e){if(turn!==epoch||!location.hash.startsWith('#player'))return;if(!api.session()){auth(root,'login');return}root.innerHTML='<section class="player-auth"><h1>Профиль игрока</h1><p role="status">'+esc(e.message)+'</p><button class="btn" type="button">Повторить</button></section>';$('button',root).onclick=()=>mount(root,mode)}
  }
  async function publicCard(root,card){

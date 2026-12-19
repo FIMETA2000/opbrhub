@@ -37,6 +37,7 @@
   const avatar=Number(profile?.fields?.avatarId?.integerValue);
   const avatarId=Number.isSafeInteger(avatar)&&avatar>=0&&avatar<1000000000?avatar:0;
   if(api().session()?.id!==s.id)throw changed('LOGIN_REQUIRED','Сессия закончилась. Войди снова.');
+  if(globalThis.OPBRVisitorView?.enabled())return uuid(currentId)?{id:currentId,nick,avatarId}:null;
   const id=uuid(currentId)?currentId:crypto.randomUUID();
   const fields={nick:sv(nick),avatarId:number(avatarId),style:{mapValue:{fields:style}}};
   const canonical=d=>JSON.stringify(d,(_,value)=>value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value);

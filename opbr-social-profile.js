@@ -177,7 +177,7 @@
  function mount(root,{id,authenticated,previewCard,onBack}={}){
   const preview=!!previewCard,en=globalThis.OPBRLang?.english===true;
   const view=base(preview?(en?'Visitor view':'Вид посетителя'):'Карточка игрока',preview?(en?'This is how your profile looks to a signed-in visitor. Actions are inactive in preview.':'Так профиль видит вошедший игрок. Кнопки здесь для предпросмотра и ничего не отправляют.'):undefined);const live=status(preview?'':'Загружаю карточку…');
-  if(preview){view.section.dataset.visitorView='';const back=button(en?'Back to my profile':'Вернуться в мой профиль',()=>onBack?.(),'chip');back.dataset.exitVisitor='';view.head.querySelector('.opbr-social-back')?.replaceWith(back);}
+  if(preview){view.section.dataset.visitorView='';const back=button(en?'Back to my profile':'Вернуться в мой профиль',()=>onBack?.(),'chip');back.dataset.exitVisitor='';const oldBack=view.head.querySelector('.opbr-social-back');if(onBack)oldBack?.replaceWith(back);else oldBack?.remove();}
   view.section.append(live);const state=connect(root,view.section);
   const showMessage=text=>{if(state.alive())live.textContent=text;};
   if(!preview&&!validId(id)){showMessage('Карточка игрока не найдена.');return state.dispose;}

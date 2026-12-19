@@ -77,7 +77,7 @@ function theme(t,remember=false){
  if(!freeThemes.has(t)&&!(exclusive&&ownerAccount&&ownerAccount===themeAccount()))return;
  document.documentElement.dataset.theme=t;
  document.querySelectorAll('[data-theme-option]').forEach(b=>{const on=b.dataset.themeOption===t;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on)});
- if(remember)try{
+ if(remember&&!globalThis.OPBRVisitorView?.enabled())try{
   localStorage.setItem('opbr.theme.palette',t);
   if(!exclusive)localStorage.setItem('opbr.theme.fallback',t);
  }catch{}

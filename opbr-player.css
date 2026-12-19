@@ -332,7 +332,7 @@
 @keyframes profile-prism-turn{to{transform:rotate(360deg)}}
 .profile-gold-coins{mask-image:linear-gradient(90deg,transparent 31%,#000 60%);background:radial-gradient(ellipse at 82% 51%,#ffcb3e3d,transparent 60%)}
 .profile-gold-coins i{position:absolute;display:block;top:-14px;left:var(--coin-left);width:clamp(14px,2.6vw,34px);aspect-ratio:1;
- background:url("assets/profile/treasure-coin.svg") center/contain no-repeat;opacity:0;
+ background:url("assets/profile/treasure-coin.svg?v=2") center/contain no-repeat;opacity:0;
  filter:drop-shadow(0 0 4px #ffca5b89);
  animation:profile-gold-fall var(--coin-speed) var(--coin-phase) linear infinite
 }

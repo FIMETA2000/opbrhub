@@ -77,7 +77,7 @@
  async function card(id){
   const [c,badgeId]=await Promise.all([rawCard(id),publicBadge()]);
   const ownerBadge=c.id===badgeId, s=await identity(false);
-  if(!s)return {...c,ownerBadge,own:false,isOwn:false};
+  if(!s||globalThis.OPBRVisitorView?.enabled())return {...c,ownerBadge,own:false,isOwn:false};
   const setting=await get('/community_card_settings/'+s.id,s);
   const own=fv(setting,'cardId')===c.id;
   return {...c,ownerBadge,own,isOwn:own};
@@ -199,6 +199,7 @@
   return {id};
  }
  async function ownerSession(){
+  if(globalThis.OPBRVisitorView?.enabled())throw ownerOnly();
   const s=await identity(), role=await get('/site_roles/'+s.id,s);
   if(role?.fields?.owner?.booleanValue!==true)throw ownerOnly();
   return s;
