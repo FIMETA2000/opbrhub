@@ -10,7 +10,7 @@ const examples=[
  ['whitebeard','Пираты Белоуса','Whitebeard Pirates','Белоус и участники его команды.','Whitebeard and members of his crew.'],
  ['egghead','Эггхед','Egghead','Персонажи, связанные с Эггхедом в соответствующих версиях.','Character versions associated with Egghead.'],
  ['strawhat','Пираты Мугивары','Straw Hat Pirates','Луффи и команда Мугивар.','Luffy and the Straw Hat crew.'],
- ['uta','Ута','Uta','На страницах Уты.','On Uta’s character pages.'],
+ ['film-red','Фильм RED','Film RED','Ута, Луффи, Шанкс, Нами, Усопп, Чоппер, Бекман и Ясопп в версиях FILM RED.','FILM RED versions of Uta, Luffy, Shanks, Nami, Usopp, Chopper, Beckman and Yasopp.'],
  ['redhair','Пираты Рыжеволосого','Red Hair Pirates','Шанкс, Бекман, Ясопп и другие участники команды.','Shanks, Beckman, Yasopp and other members of the crew.'],
  ['marine','Дозорные','Marines','На страницах морских дозорных.','On Marine character pages.'],
  ['blackbeard','Пираты Чёрной Бороды','Blackbeard Pirates','Тич и участники его команды.','Teach and members of his crew.'],
@@ -34,7 +34,7 @@ const validCount=n=>Number.isSafeInteger(n)&&n>=0;
 const normalize=input=>Object.fromEntries(examples.map(([id])=>[id,validCount(input?.[id])?input[id]:0]));
 function image(id,cls=''){
  const img=document.createElement('img');img.alt='';img.width=128;img.height=128;
- img.decoding='async';img.src='assets/shop/tokens/'+id+'.png';if(cls)img.className=cls;return img;
+ img.decoding='async';img.src='assets/shop/tokens/'+(id==='film-red'?'uta':id)+'.png';if(cls)img.className=cls;return img;
 }
 function el(tag,cls='',text=''){
  const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;
@@ -66,13 +66,22 @@ async function wallet(){
  try{return await job;}finally{if(walletPending===entry)walletPending=null;}
 }
 function panel(root,key){
- const selected=tokens.has(key)?key:'';
+ const selected=key==='uta'?'film-red':tokens.has(key)?key:'';
+ const heading=el('header','opbr-token-heading');
  const h=el('h2','',selected?label(selected):tr('За токены','For tokens'));
+ heading.append(h);
+ if(selected&&(mirror||uid())){
+  const balance=el('div','opbr-token-selected-wallet');const amount=el('strong','','—');
+  amount.dataset.tokenBalance=selected;
+  balance.append(image(selected),el('span','',tr('Мои токены','My tokens')),amount);
+  heading.append(balance);
+ }
  const small=el('p','opbr-token-lead',selected?huntText(selected):tr('Токены спрятаны на страницах персонажей. У каждой категории свои находки.','Tokens are hidden on character pages. Each category has its own finds.'));
- root.replaceChildren(h,small);
+ root.replaceChildren(heading,small);
  if(mirror){
-  const link=el('a','chip opbr-token-demo-link',tr('Попробовать поиск у Шанкса','Try the hunt on Shanks'));
-  link.href='?tokenDemo=1#profile/296';
+  const film=selected==='film-red';
+  const link=el('a','chip opbr-token-demo-link',film?tr('Попробовать поиск у Уты','Try the hunt on Uta'):tr('Попробовать поиск у Шанкса','Try the hunt on Shanks'));
+  link.href='?tokenDemo=1#profile/'+(film?'216':'296');
   root.append(el('p','opbr-token-note',tr('Зеркало: находки и счётчики тестовые.','Mirror: finds and counters are for testing.')),link);
  }else if(!uid()){
   const a=el('a','chip',tr('Войти, чтобы собирать токены','Sign in to collect tokens'));a.href='#player/login';root.append(a);
@@ -83,10 +92,9 @@ function panel(root,key){
   const a=el('a','opbr-token-category');
   a.href='#shop/tokens/'+id;a.append(image(id),el('span','',label(id)));
   if(id===selected)a.setAttribute('aria-current','page');
-  const details=el('details','opbr-token-wallet');const counter=el('summary','opbr-token-counter','—');
-  counter.dataset.tokenBalance=id;
+  const details=el('details','opbr-token-wallet');const counter=el('summary','opbr-token-counter','?');
   const tip=el('div','opbr-token-tooltip',huntText(id));
-  tip.id='opbr-token-tip-'+i;counter.setAttribute('aria-describedby',tip.id);counter.setAttribute('aria-label',label(id)+': '+tr('баланс и как получить','balance and how to earn'));
+  tip.id='opbr-token-tip-'+i;counter.setAttribute('aria-describedby',tip.id);counter.setAttribute('aria-label',label(id)+': '+tr('как получить','how to earn'));
   details.append(counter,tip);details.addEventListener('toggle',()=>{if(details.open)grid.querySelectorAll('.opbr-token-wallet[open]').forEach(d=>{if(d!==details)d.open=false;});});card.append(a,details);grid.append(card);
  }
  if(selected){
@@ -104,26 +112,27 @@ function panel(root,key){
   root.querySelectorAll('[data-token-balance]').forEach(e=>{
    const n=balances?.[e.dataset.tokenBalance];
    e.textContent=validCount(n)?nf.format(n):'—';
-   e.setAttribute('aria-label',label(e.dataset.tokenBalance)+': '+e.textContent+' · '+tr('как получить','how to earn'));
+   e.setAttribute('aria-label',tr('Мои токены: ','My tokens: ')+label(e.dataset.tokenBalance)+', '+e.textContent);
   });
  }
- // One listener for the active route; event-driven, no refresh loop.
- root.opbrTokenWallet=paint;
- void paint();
+ // Fetch balances only inside a category; no counts or wallet requests in the list.
+ if(selected&&root.querySelector('[data-token-balance]')){
+  root.opbrTokenWallet=paint;void paint();
+ }
 }
 function getRoster(){
- return rosterJob??=fetch('opbr-token-roster.json?v=1',{credentials:'omit',signal:AbortSignal.timeout(8000)})
+ return rosterJob??=fetch('opbr-token-roster.json?v=2',{credentials:'omit',signal:AbortSignal.timeout(8000)})
   .then(r=>{if(!r.ok)throw Error('TOKEN_ROSTER');return r.json();})
   .catch(()=>{rosterJob=null;return null;});
 }
 function pick(options){
  return options[Math.floor(Math.random()*options.length)];
 }
-function isDemoExample(id){return mirror&&id==='296'&&new URLSearchParams(location.search).get('tokenDemo')==='1';}
+function isDemoExample(id){return mirror&&['216','296'].includes(id)&&new URLSearchParams(location.search).get('tokenDemo')==='1';}
 function demoStart(id,eligible){
  if(demoTrials.has(id))return demoTrials.get(id);
  const test=isDemoExample(id);
- const found=(test||Math.random()<0.05)?{status:'found',characterId:id,token:test?'redhair':pick(eligible),placement:test?'skills':pick(spots),expiresAt:clock()+15*60000}:null;
+ const found=(test||Math.random()<0.05)?{status:'found',characterId:id,token:test?(id==='216'?'film-red':'redhair'):pick(eligible),placement:test?'skills':pick(spots),expiresAt:clock()+15*60000}:null;
  const trial=found||{status:'miss'};demoTrials.set(id,trial);return trial;
 }
 function findPlace(root,placement){
@@ -150,7 +159,7 @@ function mountProfile(root,id){
  id=String(id);if(!/^\d{1,10}$/.test(id))return;
  root.dataset.opbrTokenMounted='true';
  if(isDemoExample(id)&&!root.querySelector('[data-token-demo-instructions]')){
-  const guide=el('p','opbr-token-demo-hunt',tr('Тестовый поиск: открой разные разделы профиля, затем проверь навыки Шанкса.','Demo hunt: open different profile sections, then check Shanks’s skills.'));
+  const guide=el('p','opbr-token-demo-hunt',tr('Тестовый поиск: открой разные разделы профиля, затем проверь навыки.','Demo hunt: open different profile sections, then check the skills.'));
   guide.dataset.tokenDemoInstructions='';guide.dataset.noL10n='';root.querySelector('.profile-tabs')?.after(guide);
  }
  const actions=new Set();

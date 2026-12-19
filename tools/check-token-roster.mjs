@@ -6,7 +6,7 @@ const read=name=>fs.readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const roster=vm.runInNewContext(read('real-data.js')+'\nREAL_OPBR.characters');
 const subjects=new Map(roster.map(row=>[row.id,row]));
 assert.equal(subjects.size,roster.length,'Duplicate character ids');
-const order=['halloween','pirates','roger','whitebeard','egghead','strawhat','uta','redhair','marine','blackbeard','cooks'];
+const order=['halloween','pirates','roger','whitebeard','egghead','strawhat','film-red','redhair','marine','blackbeard','cooks'];
 // Custom Halloween selection from Sergei, not every unit with a Halloween costume.
 const halloweenIds=[9,54,88,89,90,95,140,142,299,400000851,405000851,406000851,407000851,408000851];
 // Arc versions with a non-"Egghead" in-game title. Official references: Bandai's Profile Card,
@@ -33,7 +33,7 @@ for(const c of [...roster].sort((a,b)=>a.id-b.id)){
   whitebeard:tag('Whitebeard Pirates'),
   egghead:c.version==='Egghead'||eggheadOtherIds.includes(c.id),
   strawhat:tag('Straw Hat Pirates'),
-  uta:c.name==='Uta',
+  'film-red':c.version==='FILM RED', // Bandai's OPBR Profile Card lists eight FILM RED versions.
   redhair:tag('Red-Haired Pirates'),
   marine:tag('Navy')&&!navyTagNotMembers.includes(c.id),
   blackbeard:tag('Blackbeard Pirates'),
@@ -45,12 +45,13 @@ for(const c of [...roster].sort((a,b)=>a.id-b.id)){
 }
 const keysFor=type=>Object.keys(result).filter(id=>result[id].includes(type)).map(Number);
 assert.deepEqual(keysFor('halloween'),halloweenIds);
-assert.deepEqual(keysFor('uta'),[216,259,299]);
+assert.deepEqual(keysFor('film-red'),[216,217,218,219,220,221,222,223]);
+assert(!result[259]?.includes('film-red'),'Singer of the New Genesis has a different game designation');
 assert.deepEqual(result[93],['pirates'],'Capone Bege has his own Fire Tank Pirates crew');
-assert.deepEqual(result[219],['redhair'],'Benn Beckman is a Red-Haired Pirate');
+assert.deepEqual(result[219],['film-red','redhair'],'FILM RED Beckman also belongs to the Red-Haired Pirates');
 assert.deepEqual(result[36],['redhair']);
-assert.deepEqual(result[222],['redhair']);
-assert.deepEqual(result[299],['halloween','uta']);
+assert.deepEqual(result[222],['film-red','redhair']);
+assert.deepEqual(result[299],['halloween']);
 assert.deepEqual(result[9],['halloween','strawhat']);
 assert.deepEqual(result[90],['halloween','strawhat']);
 assert.deepEqual(result[150],['roger','whitebeard']);
