@@ -167,6 +167,11 @@
 .gear-results .gear-bonuses,.gear-results .gear-breakdown{padding:8px;border-color:var(--gear-line)}
 .gear-result-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:7px}
 .gear-result-head h3{margin:0}
+.medal-catalog-language{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px;margin:0 0 8px;color:var(--muted);font-size:.75rem}
+.medal-catalog-language>span{margin-inline-end:4px;font-weight:700}
+.tool-surface.medal-workshop .medal-catalog-language>button{min-width:44px;min-height:36px;padding:4px 8px;border:1px solid var(--gear-line);background:var(--bg);color:var(--muted);font-size:.78rem;font-weight:800}
+.tool-surface.medal-workshop .medal-catalog-language>button[aria-pressed=true]{border-color:var(--gold);background:var(--panel);color:var(--gold)}
+@media (pointer:coarse){.tool-surface.medal-workshop .medal-catalog-language>button{min-height:44px}}
 .tool-surface.medal-workshop .gear-lang{min-width:42px;min-height:31px;padding:3px 8px;border-color:var(--gear-line);color:var(--gold);background:var(--panel);font-size:.75rem;letter-spacing:.045em}
 .gear-tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:7px}
 .gear-level{--tier:var(--muted);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:5px;border:1px solid var(--border);background:var(--panel);padding:4px 6px;border-radius:5px;color:var(--muted);font-size:.71rem;line-height:1.12}
