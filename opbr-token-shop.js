@@ -283,12 +283,16 @@ function openRichPreview(item,dialog){
   observe.observe(page,{childList:true});
  }
  if(theme){
-  const src=new URL('shop-theme-preview.html',document.baseURI);
-  src.searchParams.set('opbrThemePreview',item.id);
-  src.searchParams.set('lang',globalThis.OPBRLang?.english===true?'en':'ru');
-  src.hash='home';
+  const themeFor=Object.freeze({'site-copper-forge':'copper','site-silver-mist':'silver','site-gold-vault':'gold','site-amethyst-prism':'diamond'});
+  const home=globalThis.OPBRHomeView;
+  const snapshot=Object.hasOwn(themeFor,item.id)?home?.themeSnapshot?.(themeFor[item.id]):'';
+  const itemUpdate=home?.latestSnapshot?.();
   const frame=el('iframe','opbr-market-theme-frame');frame.title=tr('Предпросмотр оформления: ','Theme preview: ')+productName(item);
-  frame.setAttribute('sandbox','allow-scripts');frame.referrerPolicy='no-referrer';frame.src=src.href;
+  frame.setAttribute('sandbox','allow-scripts');frame.referrerPolicy='no-referrer';
+  frame.srcdoc=snapshot||'<!doctype html><p>'+tr('Предпросмотр оформления недоступен.','Theme preview unavailable.')+'</p>';
+  frame.addEventListener('load',()=>{
+   void Promise.resolve(itemUpdate).then(item=>{if(!teardown.signal.aborted&&frame.isConnected)frame.contentWindow?.postMessage({type:'opbr:theme-public-release',item},'*');});
+  },{once:true,signal:teardown.signal});
   window.addEventListener('message',event=>{
    if(event.origin==='null'&&event.source===frame.contentWindow&&event.data?.type==='opbr:theme-preview-close'&&dialog.open)dialog.close();
   },{signal:teardown.signal});
