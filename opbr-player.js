@@ -124,7 +124,7 @@
   if(!reservedCovers.has(id))return '';
   return '<span class="player-showcase profile-procedural-backdrop" data-cover="'+id+'" aria-hidden="true"><span class="player-hero">'+coverMotif(id)+'</span></span>';
  }
- function playerCard(p,medals,preview=false,guest=false){
+ function playerCard(p,medals,preview=false,guest=false,heroOnly=false){
   const avatar=people.find(x=>x.id===(p.avatarId||p.characters.find(Boolean))&&x.img);
   const liveCover=motion()?.layers(p.motionCard)||'', filmKey=liveCover?'gunko-scene':p.motionBackground==='off'&&reservedCovers.has(p.cover)?p.cover:p.motionBackground;
   const animatedBackground=film()?.layer(filmKey)||materialBackdrop(filmKey);
@@ -137,7 +137,7 @@
   const portrait=avatar?avatarArt(avatar,avatar.name,'player-avatar'):'<span class="player-avatar player-initial" aria-hidden="true">'+esc((p.name||'П').slice(0,1).toUpperCase())+'</span>';
   const contact=p.telegram?'<a class="chip" href="https://t.me/'+p.telegram+'" target="_blank" rel="noopener noreferrer">Telegram · @'+esc(p.telegram)+'</a>':'';
   const menu=preview||guest?'':'<nav class="player-community-nav" aria-label="Сообщество игрока"><a class="chip" href="#player/friends">Друзья</a></nav>';
-  return '<article class="player-showcase'+(preview?' player-compact':guest?' player-public-showcase':' player-own-showcase')+'" data-cover="'+p.cover+'" data-frame="'+p.frame+'" data-player-effect="'+coverEffect+'"><div class="player-hero"'+(liveCover?' data-motion-enabled':'')+(animatedBackground?' data-profile-film="'+filmKey+'"':'')+(tokenFx?' data-purchased-cover-fx="'+coverEffect+'"':'')+(tokenFx||liveCover||animatedBackground||(!animatedBackground&&['snow','rain','cracks'].includes(coverEffect))?' data-animated-cover':'')+'>'+(animatedBackground||tokenCoverArt(p.cover)||coverMotif(p.cover))+effectsBehind+liveCover+decorations+'<div class="player-hero-copy"><p class="player-kicker">OPBRBase / Карточка игрока</p><div class="player-identity"><div class="player-ring">'+portrait+'</div><div class="player-name">'+(preview?'<h3>'+name+'</h3>':'<h1>'+name+'</h1>')+(p.tagline?'<p class="player-tagline">'+esc(p.tagline)+'</p>':'')+'</div></div>'+(p.game?'<div class="player-game">ID игрока: <strong>'+esc(p.game)+'</strong></div>':'')+'</div></div>'+(!guest?'<div class="player-info"><div><p class="player-bio">'+esc(p.bio||'Расскажи немного о себе.')+'</p>'+(!preview?contact:'')+'</div>'+(!preview?'<div class="player-links"><button class="btn" type="button" data-edit>Редактировать профиль</button></div>':'')+'</div>':'')+menu+'<section class="player-collection">'+favoriteSection('characters',p,people,!guest)+favoriteSection('medals',p,medals,!guest)+'</section></article>';
+  return '<article class="player-showcase'+(preview?' player-compact':guest?' player-public-showcase':' player-own-showcase')+'" data-cover="'+p.cover+'" data-frame="'+p.frame+'" data-player-effect="'+coverEffect+'"><div class="player-hero"'+(liveCover?' data-motion-enabled':'')+(animatedBackground?' data-profile-film="'+filmKey+'"':'')+(tokenFx?' data-purchased-cover-fx="'+coverEffect+'"':'')+(tokenFx||liveCover||animatedBackground||(!animatedBackground&&['snow','rain','cracks'].includes(coverEffect))?' data-animated-cover':'')+'>'+(animatedBackground||tokenCoverArt(p.cover)||coverMotif(p.cover))+effectsBehind+liveCover+decorations+'<div class="player-hero-copy"><p class="player-kicker">OPBRBase / Карточка игрока</p><div class="player-identity"><div class="player-ring">'+portrait+'</div><div class="player-name">'+(preview?'<h3>'+name+'</h3>':'<h1>'+name+'</h1>')+(p.tagline?'<p class="player-tagline">'+esc(p.tagline)+'</p>':'')+'</div></div>'+(p.game?'<div class="player-game">ID игрока: <strong>'+esc(p.game)+'</strong></div>':'')+'</div></div>'+(heroOnly?'</article>':(!guest?'<div class="player-info"><div><p class="player-bio">'+esc(p.bio||'Расскажи немного о себе.')+'</p>'+(!preview?contact:'')+'</div>'+(!preview?'<div class="player-links"><button class="btn" type="button" data-edit>Редактировать профиль</button></div>':'')+'</div>':'')+menu+'<section class="player-collection">'+favoriteSection('characters',p,people,!guest)+favoriteSection('medals',p,medals,!guest)+'</section></article>');
  }
  const logoutButton='<button type="button" class="chip" data-logout>Выйти из аккаунта</button>';
  function bindLogout(root){
@@ -623,5 +623,40 @@
   $('dialog.player-favorite-dialog[open]')?.close();
   const root=$('#page');if(root)mount(root,mode);
  });
- globalThis.OPBRPlayer={mount,publicCard,pickFavorites,init:updateTop};
+ // Storefront previews only read an own profile. Each root rejects stale asynchronous fills.
+ const storefrontVisits=new WeakMap();
+ function disposeStorefrontPreview(root){
+  if(!root||root.nodeType!==1)return;
+  storefrontVisits.delete(root);
+  motion()?.dispose(root);
+  root.replaceChildren();
+ }
+ async function storefrontPreview(root,product){
+  if(!root?.isConnected)return false;
+  const item=globalThis.OPBRTokenCosmetics?.items?.find(x=>x.id===product?.id&&x.kind===product?.kind);
+  if(!item)return false;
+  let change;
+  if(item.kind==='avatar-frame'&&frameItem(item.style)===item.id)change={frame:item.style};
+  else if(item.kind==='photo'&&tokenCoverIds.has(item.id))change={cover:item.id,motionBackground:'off',motionCard:'off'};
+  else if(item.kind==='effect'&&tokenEffectIds.has(item.id))change={effect:item.id};
+  else return false;
+  const visit={};
+  storefrontVisits.set(root,visit);
+  const identity=api?.local?api.session()?.id:'';
+  let data,readTimer;
+  if(identity){
+   try{
+    data=await Promise.race([api.profile(),new Promise(resolve=>{readTimer=setTimeout(resolve,2400)})]);
+   }catch{}finally{clearTimeout(readTimer);}
+   if(identity!==api.session()?.id)data=null;
+  }
+  if(!root.isConnected||storefrontVisits.get(root)!==visit)return false;
+  const base=data?.name?data:{name:english?'Your profile':'Твой профиль',avatarId:365,cover:'navy',effect:'off'};
+  const visible=clean({...base,...change,game:'',telegram:'',bio:''});
+  motion()?.dispose(root);
+  root.innerHTML=playerCard(visible,[],true,true,true);
+  motion()?.bind(root);
+  return true;
+ }
+ globalThis.OPBRPlayer={mount,publicCard,pickFavorites,init:updateTop,storefrontPreview,disposeStorefrontPreview};
 })();
