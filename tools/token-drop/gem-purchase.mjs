@@ -1,0 +1,74 @@
+/* Private Worker modules only; Hosting excludes tools/**. */
+export const GEM_PRISM_ITEM=Object.freeze({id:'gem-prism-drift',price:90,currency:'gems'});
+const UID=/^[A-Za-z0-9_-]{1,128}$/, PROJECT=/^[a-z][a-z0-9-]{5,29}$/;
+const ITEM=/^[a-z0-9][a-z0-9-]{0,63}$/;
+const safe=n=>Number.isSafeInteger(n)&&n>=0;
+const FIRESTORE='https://firestore.googleapis.com';
+
+export function gemSpentOf(state){
+ const n=state&&Object.hasOwn(state,'gemSpent')?state.gemSpent:0;
+ if(!safe(n))throw Error('invalid gem spend counter');
+ return n;
+}
+export function gemAvailable(gross,spent){
+ if(!safe(gross)||!safe(spent))throw Error('invalid gem total');
+ return Math.max(0,gross-spent);
+}
+function ownedOf(state){
+ const owned=state?.owned??[];
+ if(!Array.isArray(owned)||owned.some(x=>typeof x!=='string'||!ITEM.test(x))||new Set(owned).size!==owned.length)
+  throw Error('invalid shop ownership state');
+ return [...owned];
+}
+function totalFrom(rows){
+ if(!Array.isArray(rows))throw Error('malformed gem aggregate');
+ const data=rows.filter(row=>row?.result);
+ // The empty aggregation can be represented by a read-time frame with no result.
+ // Malformed or fractional balances never authorize a spend.
+ if(!data.length&&rows.length&&rows.every(row=>typeof row?.readTime==='string'))return 0;
+ if(data.length!==1)throw Error('malformed gem aggregate');
+ const integer=data[0].result.aggregateFields?.gemTotal?.integerValue;
+ if(typeof integer!=='string'||!/^(?:0|[1-9]\d{0,15})$/.test(integer)||!safe(Number(integer)))
+  throw Error('gem sum out of range');
+ return Number(integer);
+}
+export function createFirestoreGemSum({project,token,fetcher=fetch,firestoreBase=FIRESTORE}){
+ if(typeof project!=='string'||!PROJECT.test(project)||typeof token!=='function'||typeof fetcher!=='function')throw Error('gem reader configuration');
+ const api=firestoreBase+'/v1/projects/'+project+'/databases/(default)/documents/gem_accounts/';
+ return async uid=>{
+  if(typeof uid!=='string'||!UID.test(uid))throw Error('invalid account');
+  const auth=await token();
+  if(typeof auth!=='string'||!auth)throw Error('gem reward authorization unavailable');
+  const r=await fetcher(api+uid+':runAggregationQuery',{
+   method:'POST',headers:{Authorization:'Bearer '+auth,Accept:'application/json','Content-Type':'application/json'},redirect:'error',cache:'no-store',
+   signal:AbortSignal.timeout(6500),
+   body:JSON.stringify({structuredAggregationQuery:{
+    structuredQuery:{from:[{collectionId:'rewards',allDescendants:false}]},
+    aggregations:[{sum:{field:{fieldPath:'amount'}},alias:'gemTotal'}]
+   }})
+  });
+  if(!r.ok)throw Error('gem reward sum unavailable');
+  return totalFrom(await r.json());
+ };
+}
+const purchaseReply=(status,s,owned,spent,available,walletOf)=>({
+ ...(walletOf?walletOf(s):{}),status,itemId:GEM_PRISM_ITEM.id,balances:{...(s.balances||{})},owned,gemSpent:spent,
+ ...(available===undefined?{}:{gemAvailable:available})
+});
+export function planGemPurchase(s,gross,walletOf){
+ const owned=ownedOf(s), prior=gemSpentOf(s), available=gemAvailable(gross,prior);
+ if(owned.includes(GEM_PRISM_ITEM.id))return {response:purchaseReply('owned',s,owned,prior,available,walletOf)};
+ if(available<GEM_PRISM_ITEM.price)return {response:purchaseReply('insufficient',s,owned,prior,available,walletOf)};
+ const nextSpent=prior+GEM_PRISM_ITEM.price;
+ const nextOwned=[...owned,GEM_PRISM_ITEM.id], next={...s,owned:nextOwned,gemSpent:nextSpent};
+ return {write:next,response:purchaseReply('purchased',next,nextOwned,nextSpent,available-GEM_PRISM_ITEM.price,walletOf)};
+}
+export async function buyWithGems({uid,itemId,store,initialState,sumGemAwards,wallet}){
+ if(itemId!==GEM_PRISM_ITEM.id||typeof uid!=='string'||!UID.test(uid))throw Error('invalid gem purchase');
+ if(!store?.update||typeof initialState!=='function'||typeof sumGemAwards!=='function')throw Error('trusted gem dependencies required');
+ // Receipts are append-only with nonnegative amounts. A strong sum read outside the
+ // state CAS can be conservatively stale if an award is added, but never overcredits.
+ // Re-evaluate spend/ownership on each CAS retry against the current private state.
+ const gross=await sumGemAwards(uid);
+ return store.update(uid,old=>planGemPurchase(old||initialState(),gross,wallet));
+}
