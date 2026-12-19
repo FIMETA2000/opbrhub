@@ -1,6 +1,7 @@
 name = "opbrbase-token-drop"
 main = "worker.mjs"
 compatibility_date = "2026-12-19"
+compatibility_flags = ["fetch_redirect_error"]
 workers_dev = true
 
 [vars]
