@@ -1,6 +1,7 @@
 (() => {
  'use strict';
  const api=globalThis.OPBRAccountAPI;
+ const mirrorPreview=location.origin==='https://fimeta2000.github.io'&&/^\/opbrhub\/(?:index\.html)?$/.test(location.pathname);
  const $=(s,r=document)=>r.querySelector(s);
  const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
  const icon=k=>globalThis.OPBRIcons?.icon(k)||'';
@@ -56,7 +57,7 @@
  }
  function updateTop(){
   const t=$('#player-entry'),mail=$('#player-mail-entry');
-  if(t){t.hidden=!(api.local||api.portal);t.href=api.local?'#player':(api.portal?api.portal+'/#player':'#player');}
+  if(t){t.hidden=!(api.local||api.portal);t.href=(api.local||mirrorPreview)?'#player':(api.portal?api.portal+'/#player':'#player');}
   if(mail){mail.hidden=!(api.local||api.portal);mail.href=api.local?'#player/mail':(api.portal?api.portal+'/#player/mail':'#player/mail');}
  }
  function auth(root,mode){
@@ -253,7 +254,7 @@
   });
   paint();return (reset=false)=>{if(reset)limit=18;paint()};
  }
- function edit(root,p,medals,startTab,allowed=false){
+ function edit(root,p,medals,startTab,allowed=false,demo=false){
   const draft=stylesFor(clean(p),allowed);
   const tr=(ru,en)=>english?en:ru;
   const rarity=globalThis.OPBRProfileRarity;
@@ -300,6 +301,12 @@
   root.innerHTML='<section class="player-editor"><div class="player-editor-heading"><p class="eyebrow">Настрой свою карточку</p><h1>Облик игрока</h1></div><div class="player-session-bar">'+logoutButton+'</div><div class="player-editor-grid"><form class="player-workbench"><div class="player-editor-tabs" role="group" aria-label="Разделы редактора">'+groups.map(([key,label,desc,glyph],i)=>'<button type="button" class="chip" data-editor-tab="'+key+'" aria-pressed="'+(i===0)+'" aria-controls="player-tab-'+key+'"><span class="player-tab-ico">'+icon(glyph)+'</span><span><strong>'+label+'</strong><small>'+desc+'</small></span></button>').join('')+'</div>'+panel('avatar',tr('Аватарка','Avatar'),"<section class=\"player-portrait-picker\"><h3>Аватар из игры</h3><p class=\"player-selected-portrait\" data-avatar-value></p><div class=\"player-search-row\"><input type=\"search\" data-avatar-search aria-label=\"Найти персонажа для аватара\" placeholder=\"Искать по имени или версии\"></div><div class=\"player-avatar-results\"></div><button type=\"button\" class=\"chip\" data-avatar-more>Показать ещё</button></section>",true)+panel('frame',tr('Рамка аватарки','Avatar frame'),tiles('frame',tr('Рамка аватара','Avatar frame'),english?framesEn:frames))+panel('cover',tr('Обложка','Cover'),tiles('cover',tr('Обложка','Cover'),english?coversEn:covers))+panel('coverart',tr('Арт обложки','Cover art'),tiles('background',tr('Арт на обложке','Artwork on cover'),english?bgEn:backgrounds)+coverPicker)+panel('effect',tr('Эффект обложки','Cover effect'),tiles('effect',tr('Эффект обложки','Cover effect'),english?effectsEn:effects))+(motion()?.panel(draft.motionCard,allowed)||'')+(film()?.panel(draft.motionBackground,allowed)||'')+'<section id="player-tab-about" data-editor-panel="about" hidden><h2>О себе</h2><div class="player-fields"><label>Имя<input name="name" maxlength="30" aria-describedby="player-nick-hint" required value="'+esc(draft.name)+'" placeholder="Твой ник"><small id="player-nick-hint" class="player-nick-hint">Уникальный ник: латиница, кириллица, цифры, пробел, точка, дефис и подчёркивание. Сменить ник можно раз в 7 дней.</small></label><label>Титул<input name="tagline" maxlength="36" value="'+esc(draft.tagline)+'" placeholder="Например, Фанат Насдзюро"></label><label>ID в игре<input name="game" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" value="'+esc(draft.game)+'"></label><label>Telegram<input name="telegram" maxlength="65" value="'+esc(draft.telegram)+'" placeholder="@username или t.me/username"></label><label class="player-description">Описание<textarea name="bio" maxlength="240" rows="3">'+esc(draft.bio)+'</textarea></label></div></section><div class="player-links"><button class="btn" type="submit">Сохранить</button><button type="button" class="chip" data-back>Отмена</button></div><p class="player-status" role="status"></p></form><aside class="player-preview"><h2>Предпросмотр</h2><p class="player-preview-hint">Чтобы изменить подборку, нажми на слот персонажа или медали.</p><p class="player-preview-hint">Другим игрокам видны ник, оформление и подборки. Описание, Telegram и игровой ID остаются в твоём профиле.</p><div class="player-locked-preview" data-locked-preview-notice hidden><p role="status">'+tr('Только предпросмотр. В профиле не сохранится.','Preview only. This won’t be saved to your profile.')+'</p><button type="button" class="chip" data-clear-style-preview>'+tr('Сбросить предпросмотр','Clear preview')+'</button></div><div data-player-preview></div></aside></div></section>';
   bindLogout(root);
   const form=$('form',root),status=$('.player-status',root),button=$('button[type=submit]',form);
+  if(demo){
+   const banner='<div class="player-locked-preview" data-no-l10n><p><strong>'+tr('Тестовый профиль на зеркале','Mirror demo profile')+'</strong> · '+tr('Изменения видны в предпросмотре и не сохраняются.','Changes are visible in the preview and are not saved.')+'</p>'+(api.portal?'<a class="chip" href="'+esc(api.portal)+'/#player">'+tr('Мой профиль на основном сайте','My profile on the main site')+'</a>':'')+'</div>';
+   root.querySelector('.player-session-bar').innerHTML=banner;
+   button.hidden=true;
+   $('[data-back]',form).textContent=tr('Сбросить тест','Reset demo');
+  }
   const coverScope=$('[data-cover-character-picker]',form);
   $('input[name=background][value=custom]',form).addEventListener('click',e=>{if(e.detail>0)requestAnimationFrame(()=>{if(!coverScope.hidden)$('[data-avatar-search]',coverScope).scrollIntoView({block:'nearest'});});});
   let activeTab='avatar',trial=null,trialButton=null;
@@ -348,7 +355,7 @@
   $('[data-clear-style-preview]',root).onclick=()=>{
    const source=trialButton;trial=null;trialButton=null;paint();source?.focus();
   };
-  $('[data-back]',form).onclick=()=>view(root,p,medals,allowed);
+  $('[data-back]',form).onclick=()=>demo?mount(root,'preview'):view(root,p,medals,allowed);
   const repaintAvatar=customizationPicker($('#player-tab-avatar .player-portrait-picker',form),draft,paint);
   rarity?.bind(form,()=>repaintAvatar(true),()=>{if(trialButton?.hidden){trial=null;trialButton=null;paint()}});
   customizationPicker(coverScope,draft,()=>{status.textContent='';paint();},{field:'coverCharacterId',automatic:false});
@@ -359,17 +366,17 @@
    const slot=e.target.closest('button[data-fav-slot]');if(!slot)return;
    const kind=slot.dataset.favKind,index=Number(slot.dataset.favSlot);
    favoriteDialog(kind,draft[kind],kind==='characters'?people:medals,index,async(ids,focused)=>{
-    if(p.name){p=clean(await api.profile({[kind]:ids},kind));draft[kind]=p[kind];}
+    if(!demo&&p.name){p=clean(await api.profile({[kind]:ids},kind));draft[kind]=p[kind];}
     else draft[kind]=items(ids);
     if(kind==='characters')repaintAvatar();
-    paint();status.textContent=p.name?'Подборка сохранена.':'Подборка будет сохранена вместе с профилем.';
+    paint();status.textContent=demo?tr('Подборка обновлена только в предпросмотре.','Favorites changed in the preview only.'):p.name?'Подборка сохранена.':'Подборка будет сохранена вместе с профилем.';
     requestAnimationFrame(()=>$('[data-fav-kind="'+kind+'"][data-fav-slot="'+focused+'"]',source)?.focus({preventScroll:true}));
    },slot);
   };
   preview.addEventListener('click',editFavorite);
   if(startTab)showTab(startTab);else paint();
   form.onsubmit=async e=>{
-   e.preventDefault();const telegram=handle(new FormData(form).get('telegram'));const next=model();
+   e.preventDefault();if(demo)return;const telegram=handle(new FormData(form).get('telegram'));const next=model();
    if(telegram&&!next.telegram){showTab('about');status.textContent='Укажи имя пользователя Telegram или ссылку t.me/username.';$('[name=telegram]',form).focus();return}
    if(next.background==='custom'&&!next.coverCharacterId){showTab('coverart');status.textContent=tr('Выбери персонажа для обложки.','Pick a character for your cover.');$('[data-avatar-search]',coverScope).focus();return}
    if(!next.name){showTab('about');status.textContent='Укажи имя.';$('[name=name]',form).focus();return}
@@ -384,6 +391,12 @@
   if(mode==='rules'){globalThis.OPBRSocialView?.rules(root);return;}
   if(/^card\/[0-9a-f-]{36}$/.test(mode||'')){globalThis.OPBRSocialView?.mount(root,{id:mode.slice(5),authenticated:api.local&&!!api.session()});return;}
   if(!api.local){
+   if(mirrorPreview&&(!mode||mode==='preview')){
+    root.innerHTML='<p class="player-auth" role="status">'+(english?'Loading demo…':'Загружаю тестовый профиль…')+'</p>';
+    const library=await getMedals().catch(()=>[]);
+    if(turn===epoch)edit(root,clean({name:english?'Demo player':'Тестовый игрок',avatarId:365,characters:[365]}),library,'cover',false,true);
+    return;
+   }
    if(api.portal){
     // Accounts are scoped to the Firebase origin. Never carry credentials between hosts.
     const destination=new URL('/',api.portal);
