@@ -39,10 +39,11 @@
   const ticket=++walletGeneration;
   const state={who};
   state.promise=(async()=>{
-   const rows=await query('runAggregationQuery',{structuredAggregationQuery:{structuredQuery:{from:[{collectionId:'rewards'}]},aggregations:[{sum:{field:{fieldPath:'amount'}},alias:'total'}]}});
+   const [rows,spent]=await Promise.all([query('runAggregationQuery',{structuredAggregationQuery:{structuredQuery:{from:[{collectionId:'rewards'}]},aggregations:[{sum:{field:{fieldPath:'amount'}},alias:'total'}]}}),globalThis.OPBRTokens?.gemSpent?.()??0]);
    const raw=rows.find(row=>row.result)?.result?.aggregateFields?.total;
-   const count=Number(raw?.integerValue??raw?.doubleValue??0);
-   if(!Number.isSafeInteger(count)||count<0)throw Error('INVALID_BALANCE');
+   const gross=Number(raw?.integerValue??raw?.doubleValue??0);
+   if(!Number.isSafeInteger(gross)||gross<0||!Number.isSafeInteger(spent)||spent<0)throw Error('INVALID_BALANCE');
+   const count=Math.max(0,gross-spent);
    if(ticket===walletGeneration&&uid()===who){cache={who,value:count,at:Date.now()};paintBalance(count);}
    return count;
   })();
@@ -86,7 +87,7 @@
   trigger.onclick=()=>{if(!dialog.open)dialog.showModal();};
  }
  function earnPanel(node){
-  showInfo(node,tr('За гемы','For gems'),tr('Товаров пока нет. Гемы уже можно копить, когда магазин запущен.','No items yet. Gems can be earned once the shop goes live.'));
+  showInfo(node,tr('За гемы','For gems'),tr('Оформление для твоего профиля.','Cosmetics for your profile.'));
   node.classList.add('opbr-shop-gem-panel');
   const art=document.createElement('img');art.className='opbr-shop-gem-display';art.src='assets/shop/gem.png';art.alt='';art.width=112;art.height=112;node.prepend(art);
   const buttons=document.createElement('div');buttons.className='opbr-shop-actions';
@@ -94,6 +95,7 @@
   if(!demo&&!uid())links.push(['#player/login',tr('Войти в аккаунт','Sign in')]);
   for(const [href,label] of links){const a=document.createElement('a');a.className='chip';a.href=href;a.textContent=label;buttons.append(a);}
   node.append(buttons);
+  globalThis.OPBRTokens?.products?.(node,'gems');
  }
  function mount(root,selected,category){
   const bar=root.querySelector('.opbr-shop-tabs'),panel=root.querySelector('[data-shop-panel]');if(!bar||!panel)return;
@@ -105,7 +107,7 @@
    if(id===key)a.setAttribute('aria-current','page');
    bar.append(a);
   }
-  if(demo){const count=root.querySelector('[data-gem-count]');if(count)count.textContent=number(12);}
+  if(demo){const count=root.querySelector('[data-gem-count]');if(count)count.textContent=number(globalThis.OPBRTokens?.demoGemBalance?.()??12);}
   else if(uid())void wallet().then(value=>{if(root.isConnected)paintBalance(value)}).catch(()=>{});
   if(key==='gems')earnPanel(panel);
   else if(key==='tokens')globalThis.OPBRTokens?.panel(panel,category);
@@ -175,7 +177,7 @@
  }
  globalThis.OPBRGemShop=Object.freeze({live,demo,template,mount,minigames,mail,wallet});
  let balanceTimer;
- window.addEventListener('opbr:gems-changed',()=>{if(live&&uid()){cache=null;clearTimeout(balanceTimer);balanceTimer=setTimeout(()=>{const maybe=pending?.promise;void Promise.resolve(maybe).catch(()=>{}).then(()=>wallet(true)).catch(()=>{});},750);}});
+ window.addEventListener('opbr:gems-changed',()=>{if(demo){paintBalance(globalThis.OPBRTokens?.demoGemBalance?.()??12);return;}if(live&&uid()){cache=null;clearTimeout(balanceTimer);balanceTimer=setTimeout(()=>{const maybe=pending?.promise;void Promise.resolve(maybe).catch(()=>{}).then(()=>wallet(true)).catch(()=>{});},750);}});
  window.addEventListener('opbr:community-auth',()=>{lastClaim=0;visit();});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)visit();});
  let midnightTimer;

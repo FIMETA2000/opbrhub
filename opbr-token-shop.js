@@ -31,7 +31,13 @@ function endpoint(){
 }
 const clock=()=>Date.now(), stamp=x=>typeof x==='number'?x:Date.parse(x);
 const cooldownWindow=3*24*60*60*1000;
-const demoBalances=Object.create(null),demoTrials=new Map(),liveTrials=new Map();
+const demoBalances=Object.create(null),demoTrials=new Map(),liveTrials=new Map(),demoOwned=new Set();
+const demoMode=mirror?new URLSearchParams(location.search).get('shopDemo')||'':'';
+let demoGemTotal=12,demoGemSpent=0,demoGiftsSeeded=false,demoGemsSeeded=false;
+const items=()=>globalThis.OPBRTokenCosmetics?.items||[];
+const itemFor=id=>items().find(row=>row.id===id);
+const validOwned=list=>Array.isArray(list)?[...new Set(list.filter(id=>typeof id==='string'&&itemFor(id)))]:[];
+const demoGemBalance=()=>Math.max(0,demoGemTotal-demoGemSpent);
 const demoStorage='opbr.tokens.mirror.v2';
 const showcase=mirror&&['tokenDemo','tokenHiddenDemo','tokenFoundDemo'].some(k=>new URLSearchParams(location.search).get(k)==='1');
 function readSample(){
@@ -42,13 +48,19 @@ function readSample(){
    if(/^\d{1,10}$/.test(id)&&r&&stamp(r.retryAt)>clock()&&['found','miss','claimed'].includes(r.status))demoTrials.set(id,r);
   }
   Object.assign(demoBalances,normalize(old.balances));
+  for(const id of validOwned(old.owned))demoOwned.add(id);
+  demoGemTotal=validCount(old.gemTotal)?old.gemTotal:12;
+  demoGemSpent=validCount(old.gemSpent)?old.gemSpent:0;
+  demoGiftsSeeded=old.giftsSeeded===true;demoGemsSeeded=old.gemsSeeded===true;
  }catch{}
+ if(demoMode==='halloween'&&!demoGiftsSeeded){demoBalances.halloween=(demoBalances.halloween||0)+6;demoGiftsSeeded=true;saveSample();}
+ if(demoMode==='gems'&&!demoGemsSeeded){demoGemTotal=Math.max(190,demoGemTotal);demoGemsSeeded=true;saveSample();}
 }
 function saveSample(){
  if(!mirror||showcase)return;
  try{
   const trials=[...demoTrials].filter(([,r])=>stamp(r.retryAt)>clock()).slice(-150);
-  sessionStorage.setItem(demoStorage,JSON.stringify({trials,balances:normalize(demoBalances)}));
+  sessionStorage.setItem(demoStorage,JSON.stringify({trials,balances:normalize(demoBalances),owned:[...demoOwned],gemTotal:demoGemTotal,gemSpent:demoGemSpent,giftsSeeded:demoGiftsSeeded,gemsSeeded:demoGemsSeeded}));
  }catch{}
 }
 function pendingMarker(user,id){return 'opbr.tokens.pending.v2:'+user+':'+id;}
@@ -150,10 +162,128 @@ async function wallet(){
  if(walletPending?.who===who)return walletPending.job;
  const job=request('/balance').then(data=>{
   const balances=normalize(data.balances);
-  if(uid()===who)walletCache={who,balances,at:clock()};
+  if(uid()===who)walletCache={who,balances,owned:validOwned(data.owned??data.shopOwned),gemSpent:validCount(data.gemSpent)?data.gemSpent:0,at:clock()};
   return balances;
  });const entry={who,job};walletPending=entry;
  try{return await job;}finally{if(walletPending===entry)walletPending=null;}
+}
+async function owned(){
+ if(mirror)return [...demoOwned];
+ if(!endpoint()||!uid())return [];
+ const who=uid();await wallet(walletCache?.who===who&&!Array.isArray(walletCache.owned));
+ return uid()===who&&walletCache?.who===who?[...(walletCache.owned||[])]:[];
+}
+async function gemSpent(){
+ if(mirror)return demoGemSpent;
+ if(!endpoint()||!uid())return 0;
+ const who=uid();await wallet(walletCache?.who===who&&!validCount(walletCache.gemSpent));
+ return uid()===who&&walletCache?.who===who?walletCache.gemSpent||0:0;
+}
+let buying=false;
+async function buy(id){
+ const item=itemFor(id);if(!item||buying)throw Error('TOKEN_BUY');
+ if(mirror){
+  if(demoOwned.has(id))return 'owned';
+  if(item.currency==='gems'){
+   if(demoGemBalance()<item.price)return 'insufficient';
+   demoGemSpent+=item.price;
+  }else{
+   if((demoBalances[item.currency]||0)<item.price)return 'insufficient';
+   demoBalances[item.currency]-=item.price;
+  }
+  demoOwned.add(id);saveSample();announce();
+  window.dispatchEvent(new Event('opbr:gems-changed'));
+  return 'purchased';
+ }
+ if(!endpoint()||!uid())throw Error('TOKEN_AUTH');
+ buying=true;
+ try{
+  const who=uid(),result=await request('/buy',{itemId:id});
+  if(!['purchased','owned','insufficient'].includes(result.status)||result.itemId!==id)throw Error('TOKEN_BUY');
+  walletCache={who,balances:normalize(result.balances),owned:validOwned(result.owned??result.shopOwned),gemSpent:validCount(result.gemSpent)?result.gemSpent:0,at:clock()};
+  announce();window.dispatchEvent(new Event('opbr:gems-changed'));return result.status;
+ }finally{buying=false;}
+}
+function productName(item){return tr(item.ru,item.en);}
+function productPreview(item,dialog){
+ const media=item.kind==='animated'?el('video','opbr-market-full-media'):el('img','opbr-market-full-media');
+ if(item.kind==='animated'){
+  media.poster=item.asset;media.playsInline=true;media.muted=true;media.loop=true;media.controls=true;
+  for(const [ext,type] of [['webm','video/webm'],['mp4','video/mp4']]){
+   const src=document.createElement('source');src.src=item.videoBase+'.'+ext;src.type=type;media.append(src);
+  }
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)media.autoplay=true;
+ }else{media.src=item.asset;media.alt=productName(item);media.decoding='async';}
+ media.style.objectPosition=item.position;
+ const close=el('button','chip',tr('Закрыть','Close'));close.type='button';close.onclick=()=>dialog.close();
+ const title=el('h3','',productName(item));title.id='opbr-market-preview-title';
+ dialog.setAttribute('aria-labelledby',title.id);
+ const head=el('header','opbr-market-dialog-head');head.append(title,close);dialog.replaceChildren(head,media);dialog.showModal();
+}
+function products(root,currency){
+ const cards=items().filter(x=>x.currency===currency);if(!cards.length)return false;
+ const region=el('section','opbr-market');region.dataset.noL10n='';
+ const grid=el('div','opbr-market-grid'),status=el('p','opbr-market-status');
+ status.setAttribute('role','status');status.hidden=true;
+ const modal=el('dialog','opbr-market-dialog');
+ modal.addEventListener('close',()=>modal.replaceChildren());
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.close();});
+ if(mirror&&!showcase){
+  const info=el('p','opbr-market-note',demoMode?tr('Тестовые покупки: валюту на основном сайте не списываем.','Demo purchases: nothing is charged to your real account.'):tr('Тестовые покупки не затрагивают основной сайт.','Demo purchases do not affect the live site.'));
+  region.append(info);
+  if((currency==='halloween'&&!demoGiftsSeeded)||(currency==='gems'&&!demoGemsSeeded)){
+   const demoLink=el('a','chip opbr-market-demo',tr('Попробовать покупку','Try a purchase'));
+   demoLink.href=currency==='gems'?'?shopDemo=gems#shop/gems':'?shopDemo=halloween#shop/tokens/halloween';
+   region.append(demoLink);
+  }
+ }
+ if(!mirror&&!endpoint())region.append(el('p','opbr-market-note',tr('Покупки пока не запущены. Фоны можно посмотреть.','Purchases aren’t live yet. You can preview the backgrounds.')));
+ region.append(grid,status,modal);root.append(region);
+ const actions=new Map();let refreshID=0,waiting=false;
+ function setStatus(text){status.hidden=!text;status.textContent=text;}
+ for(const item of cards){
+  const article=el('article','opbr-market-card');article.dataset.cosmetic=item.id;article.dataset.rarity=item.rarity;
+  const thumb=el('button','opbr-market-preview');thumb.type='button';
+  thumb.setAttribute('aria-label',tr('Посмотреть: ','Preview: ')+productName(item));
+  const pic=el('img','');pic.loading='lazy';pic.decoding='async';pic.width=420;pic.height=220;pic.alt='';pic.src=item.asset;pic.style.objectPosition=item.position;
+  const badge=el('span','opbr-market-rarity',item.rarity==='epic'?'Epic':item.rarity==='rare'?'Rare':'Common');
+  thumb.append(pic,badge);
+  if(item.kind==='animated')thumb.append(el('span','opbr-market-motion','▶'));
+  thumb.onclick=()=>productPreview(item,modal);
+  const body=el('div','opbr-market-body');body.append(el('h3','',productName(item)));
+  const price=el('span','opbr-market-price');
+  const currencyIcon=currency==='gems'?el('img',''):image('halloween');
+  if(currency==='gems'){currencyIcon.src='assets/shop/gem.png';currencyIcon.alt='';}
+  price.append(currencyIcon,el('b','',String(item.price)),el('span','',currency==='gems'?tr('гемов','gems'):tr('токен','token')));
+  const footer=el('div','opbr-market-card-actions');
+  const button=el('button','chip opbr-market-buy',tr('Купить','Buy'));button.type='button';button.dataset.buyCosmetic=item.id;
+  const equip=el('a','chip opbr-market-equip',tr('В профиль','Open profile'));equip.href='#player/edit';equip.hidden=true;
+  button.onclick=async()=>{
+   if(waiting)return;
+   waiting=true;actions.forEach(row=>{row.button.disabled=true;});
+   try{
+    const result=await buy(item.id);
+    if(!region.isConnected)return;
+    setStatus(result==='insufficient'?(currency==='gems'?tr('Не хватает гемов.','Not enough gems.'):tr('Не хватает хэллоуинских токенов.','Not enough Halloween tokens.')):tr('Фон доступен в профиле: ','Background unlocked in your profile: ')+productName(item));
+   }catch{if(region.isConnected)setStatus(tr('Не удалось купить фон. Попробуй ещё раз.','Purchase failed. Please try again.'));}
+   finally{waiting=false;if(region.isConnected)void refresh();}
+  };
+  footer.append(price,button,equip);body.append(footer);article.append(thumb,body);grid.append(article);
+  actions.set(item.id,{button,equip,article});
+ }
+ async function refresh(){
+  const id=++refreshID;const purchasable=mirror||Boolean(endpoint()&&uid());
+  let inventory=[];
+  try{if(purchasable)inventory=await owned();}catch{}
+  if(id!==refreshID||!region.isConnected)return;
+  for(const [sku,row] of actions){
+   const have=inventory.includes(sku);row.article.dataset.owned=String(have);
+   row.equip.hidden=!have;row.button.hidden=have;
+   row.button.disabled=!purchasable||waiting;
+   row.button.textContent=purchasable?tr('Купить','Buy'):tr('Закрыто','Not available');
+  }
+ }
+ root.opbrMarketRefresh=refresh;void refresh();return true;
 }
 function panel(root,key){
  const selected=key==='uta'?'film-red':tokens.has(key)?key:'';
@@ -191,8 +321,9 @@ function panel(root,key){
  }
  if(selected){
   const shop=el('section','opbr-token-items');
-  shop.append(el('h3','',tr('Товары категории','Category items')),el('p','',tr('Товаров пока нет.','No items yet.')));
-  root.append(shop);
+  shop.append(el('h3','',tr('Товары категории','Category items')));root.append(shop);
+  if(!products(shop,selected))shop.append(el('p','',tr('Товаров пока нет.','No items yet.')));
+  else root.opbrMarketRefresh=shop.opbrMarketRefresh;
  }
  let generation=0;
  async function paint(){
@@ -318,7 +449,8 @@ function mountProfile(root,id){
      if(result.status!=='claimed'||result.token!==r.token)throw Error('TOKEN_CLAIM');
      storePending(identity,id);
      liveTrials.set(cacheKey,{status:'claimed',retryAt:stamp(r.retryAt)||stamp(r.expiresAt)||clock()+cooldownWindow});
-     walletCache=result.balances?{who:identity,balances:normalize(result.balances),at:clock()}:null;
+     const old=walletCache?.who===identity?walletCache:null;
+     walletCache=result.balances?{who:identity,balances:normalize(result.balances),owned:result.owned||result.shopOwned?validOwned(result.owned??result.shopOwned):old?.owned,gemSpent:validCount(result.gemSpent)?result.gemSpent:old?.gemSpent,at:clock()}:null;
     }
     button.remove();
     if(root.isConnected)showFound(r.token);
@@ -394,7 +526,7 @@ function mountProfile(root,id){
  }
 }
 function refreshOpenWallet(){
- document.querySelector('[data-shop-panel]')?.opbrTokenWallet?.();
+ const panel=document.querySelector('[data-shop-panel]');panel?.opbrTokenWallet?.();panel?.opbrMarketRefresh?.();
 }
 window.addEventListener('opbr:tokens-changed',refreshOpenWallet);
 function refreshProfile(){
@@ -409,5 +541,5 @@ window.addEventListener('opbr:community-auth',()=>{
  refreshProfile();
 });
 readSample();
-globalThis.OPBRTokens=Object.freeze({panel,mountProfile,catalogBadges,clearFind,icon:()=>image('shop','opbr-shop-token-icon')});
+globalThis.OPBRTokens=Object.freeze({panel,products,owned,gemSpent,demoGemBalance,demo:mirror,mountProfile,catalogBadges,clearFind,icon:()=>image('shop','opbr-shop-token-icon')});
 })();
