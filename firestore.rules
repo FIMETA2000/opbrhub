@@ -1040,5 +1040,64 @@ service cloud.firestore {
   function gemCommentWindow(path) {
    return !existsAfter(path) || request.time >= getAfter(path).data.lastAt + duration.value(600,'s');
   }
+
+  // BEGIN PRIVATE GEM BUG REPORTS
+  function gbrPath(id) { return /databases/$(db)/documents/gem_bug_reports/$(id); }
+  function gbrRate(uid) { return /databases/$(db)/documents/gem_bug_report_rate/$(uid); }
+  function gbrReward(uid,id) { return /databases/$(db)/documents/gem_accounts/$(uid)/rewards/$(id); }
+  function gbrAmount(value) { return value is int && value >= 1 && value <= 1000000; }
+  match /gem_bug_reports/{id} {
+   function ownGemReport() { return member() && resource.data.reporter == request.auth.uid; }
+   function validGemReport() {
+    let d = request.resource.data;
+    let rate = getAfter(gbrRate(request.auth.uid)).data;
+    return uuid(id) && d.keys().hasOnly(['reporter','nick','title','text','page','status','createdAt'])
+     && d.reporter == request.auth.uid && d.status == 'pending' && d.createdAt == request.time
+     && d.nick == get(profilePath(request.auth.uid)).data.nickname
+     && reviewField(d.title,3,100) && !d.title.matches('[\\s\\S]*[\\r\\n][\\s\\S]*')
+     && reviewField(d.text,8,2000) && reviewField(d.page,0,250)
+     && rate.reportId == id && rate.lastAt == request.time;
+   }
+   function approvedGemReport() {
+    let d = request.resource.data;
+    let reward = gbrReward(resource.data.reporter,id);
+    return gbrAmount(d.amount) && !exists(reward)
+     && getAfter(reward).data.amount == d.amount && getAfter(reward).data.reason == 'bug'
+     && getAfter(reward).data.reportId == id && getAfter(reward).data.createdAt == request.time;
+   }
+   allow get: if siteOwner() || ownGemReport();
+   allow list: if request.query.limit <= 20 && (siteOwner() || ownGemReport());
+   allow create: if namedMember() && notMuted() && validGemReport();
+   allow update: if siteOwner() && uuid(id) && resource.data.status == 'pending'
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','amount','decidedAt'])
+    && request.resource.data.decidedAt == request.time
+    && ((request.resource.data.status == 'declined' && request.resource.data.amount is int && request.resource.data.amount == 0)
+      || (request.resource.data.status == 'approved' && approvedGemReport()));
+  }
+  match /gem_bug_report_rate/{uid} {
+   function validGemReportRate() {
+    let d = request.resource.data;
+    let report = getAfter(gbrPath(d.reportId)).data;
+    return member() && request.auth.uid == uid && d.keys().hasOnly(['reportId','lastAt'])
+     && uuid(d.reportId) && d.lastAt == request.time && report.createdAt == request.time
+     && report.reporter == uid;
+   }
+   allow create: if validGemReportRate();
+   allow update: if cooled(30) && validGemReportRate();
+  }
+  match /gem_accounts/{uid}/rewards/{id} {
+   function bugRewardValid() {
+    let d = request.resource.data;
+    let report = gbrPath(id);
+    let done = getAfter(report).data;
+    return uuid(id) && d.keys().hasOnly(['amount','reason','reportId','createdAt'])
+     && gbrAmount(d.amount) && d.reason == 'bug' && d.reportId == id && d.createdAt == request.time
+     && get(report).data.status == 'pending' && done.status == 'approved'
+     && done.reporter == uid && done.amount == d.amount && done.decidedAt == request.time;
+   }
+   allow create: if siteOwner() && bugRewardValid();
+  }
+  // END PRIVATE GEM BUG REPORTS
+
  }
 }
