@@ -1,0 +1,28 @@
+
+.profile-film{position:absolute;inset:0;z-index:0;display:block;overflow:hidden;pointer-events:none;background:#0b1827 url(assets/profile/night-deck.webp) 66% 53%/cover no-repeat}
+.profile-film video{width:100%;height:100%;display:block;object-fit:cover;object-position:66% 53%;opacity:0}
+.profile-film video[data-playing]{opacity:1}
+.player-showcase .player-hero[data-profile-film]{min-height:clamp(212px,25vw,330px);isolation:isolate}
+.player-showcase .player-hero[data-profile-film]::after{z-index:1;background:linear-gradient(90deg,#050d18eb 0%,#071020be 25%,#0715233d 54%,transparent 86%),linear-gradient(0deg,#03081094 0%,transparent 32%)}
+.player-hero[data-profile-film] .motion-cover-paint{z-index:1}
+.player-hero[data-profile-film] .motion-cover-art{mask-image:linear-gradient(90deg,transparent 0%,#000 19%,#000 98%,transparent 100%)}
+.player-compact .player-hero[data-profile-film]{min-height:181px}
+.player-workbench:has([data-editor-tab=backdrop]) .player-editor-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.profile-film-panel h2{margin:0}
+.profile-film-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px;max-width:560px}
+.player-workbench .profile-film-option{display:block;position:relative;cursor:pointer}
+.player-workbench .profile-film-option input{position:absolute;inset:0;z-index:2;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.profile-film-swatch{display:flex;position:relative;isolation:isolate;align-items:flex-end;overflow:hidden;aspect-ratio:2.1;padding:8px;border:1px solid var(--border);border-radius:6px;color:#fff;font-size:.84rem;background:linear-gradient(136deg,var(--hi),var(--bg))}
+.profile-film-swatch.is-deck{background:#0b1827 url(assets/profile/night-deck.webp) 65% 53%/cover no-repeat}
+.profile-film-swatch.is-deck::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#050a13ce,transparent 62%)}
+.profile-film-option input:is(:checked,:focus-visible)+.profile-film-swatch{outline:2px solid var(--accent);outline-offset:-2px}
+.profile-film-option input:checked+.profile-film-swatch::after{content:"✓";position:absolute;right:7px;top:7px;display:grid;place-items:center;width:20px;height:20px;border-radius:4px;background:var(--accent);color:var(--on)}
+@media(max-width:620px){.player-showcase .player-hero[data-profile-film]::after{background:linear-gradient(90deg,#050d18e8 0%,#07102091 40%,transparent 91%),linear-gradient(0deg,#03081074,transparent 36%)}}
+@media(prefers-reduced-motion:reduce){.profile-film video{display:none}}
+
+/* Leave the moon on the opposite side of the portrait when both are selected. */
+.player-hero[data-profile-film][data-motion-enabled] .profile-film{transform:scaleX(-1)}
+@media(max-width:620px){
+ .player-hero[data-profile-film][data-motion-enabled] .motion-cover-art{width:110%;right:-26%;mask-image:linear-gradient(90deg,transparent 0%,#000 25%,#000 98%,transparent 100%)}
+ .player-showcase .player-hero[data-profile-film][data-motion-enabled]::after{background:linear-gradient(90deg,#050d18b5 0%,#07102080 40%,transparent 76%),linear-gradient(0deg,#03081074,transparent 43%)}
+}

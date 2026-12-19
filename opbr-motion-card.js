@@ -32,14 +32,14 @@
    '<input type="checkbox" name="motionCard" value="gunko" '+(checked?'checked ':'')+(allowed?'':'disabled ')+'aria-label="'+tr('Гунко: анимированная обложка','Gunko: animated cover')+'">'+
    '<span class="motion-card-face"><img src="images/db/365-motion.webp?v=2" width="980" height="980" alt="" loading="lazy" decoding="async"><span class="motion-card-mark">'+tr('Анимированная','Animated')+'</span><strong>'+tr('Гунко','Gunko')+'</strong>'+(allowed?'<span class="motion-card-check" aria-hidden="true">✓</span>':'<span class="motion-card-lock">'+lockIcon+tr('Заблокировано','Locked')+'</span>')+'</span></label></section>';
  }
- function paint(s){s.hero.classList.toggle('cover-visible',s.visible&&!document.hidden&&!reduced());}
- function clear(s){s.io?.disconnect();s.hero.classList.remove('cover-visible');active.delete(s.hero);scenes.delete(s);}
+ function paint(s){const play=s.visible&&!document.hidden&&!reduced();s.hero.classList.toggle('cover-visible',play);globalThis.OPBRProfileFilm?.setPlayback(s.video,play);}
+ function clear(s){globalThis.OPBRProfileFilm?.setPlayback(s.video,false);s.io?.disconnect();s.hero.classList.remove('cover-visible');active.delete(s.hero);scenes.delete(s);}
  function sweep(){for(const s of scenes)if(!s.hero.isConnected)clear(s);else paint(s);}
  function bind(root){
   sweep();
   for(const hero of root.querySelectorAll('[data-animated-cover]')){
    if(active.has(hero))continue;
-   const s={hero,visible:false,io:null};
+   const s={hero,visible:false,io:null,video:hero.querySelector('[data-profile-video]')};
    if(typeof IntersectionObserver==='function'){
     s.io=new IntersectionObserver(([entry])=>{if(!hero.isConnected){clear(s);return;}s.visible=!!entry?.isIntersecting;paint(s);});
     s.io.observe(hero);
