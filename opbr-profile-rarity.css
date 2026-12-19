@@ -29,3 +29,8 @@
  border:1px solid color-mix(in srgb,currentColor 34%,transparent);
  background:color-mix(in srgb,currentColor 10%,#101726);pointer-events:auto
 }
+
+.profile-item-source:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:.65rem .85rem;flex-wrap:wrap;margin-block:.35rem .7rem;padding:.75rem .85rem;border:1px solid var(--line,#31526b);border-radius:.65rem;background:var(--panel,#142539);scroll-margin-block:1rem}
+.profile-item-source strong{display:block;line-height:1.25;overflow-wrap:anywhere}
+.profile-item-source p{margin:.24rem 0 0;font-size:.82rem;color:var(--muted,#adc3d7)}
+.profile-item-source .chip{display:inline-flex;align-items:center;min-height:2.5rem;text-decoration:none}

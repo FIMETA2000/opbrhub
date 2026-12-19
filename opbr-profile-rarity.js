@@ -24,6 +24,15 @@
  function attr(kind,id){return knownKinds.has(kind)?' data-rarity-item="'+(rarity(kind,id)||'neutral')+'"':''}
  const sourceAssets={halloween:'assets/shop/tokens/halloween.png','new-year':'assets/shop/tokens/new-year.png',pirates:'assets/shop/tokens/pirates.png',strawhat:'assets/shop/tokens/strawhat.png',blackbeard:'assets/shop/tokens/blackbeard.png',egghead:'assets/shop/tokens/egghead.png',gems:'assets/shop/gem.png',achievement:'assets/shop/achievement-cup.webp'};
  const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+ const findItem=id=>globalThis.OPBRTokenCosmetics?.items?.find(item=>item.id===id);
+ function sourceInfo(kind,id){
+  const item=findItem(id),source=item?.source||item?.currency,meta=globalThis.OPBRTokenCosmetics?.sources?.[source];
+  if(!knownKinds.has(kind)||!meta||!Object.hasOwn(sourceAssets,source))return null;
+  const name=msg(item.ru,item.en);
+  if(source==='achievement')return {name,text:msg('Только за достижения','Only from achievements')};
+  const route=source==='gems'?'#shop/gems':/^[a-z0-9-]+$/.test(source)?'#shop/tokens/'+source:'';
+  return route?{name,text:msg(meta.ru,meta.en),href:route+'?item='+encodeURIComponent(id)}:null;
+ }
  function badge(kind,id){
   const key=rarity(kind,id);if(!key)return '';
   const catalog=globalThis.OPBRTokenCosmetics;
@@ -57,5 +66,5 @@
    onHidden();
   });
  }
- globalThis.OPBRProfileRarity=Object.freeze({rarity,rank,attr,badge,toolbar,bind});
+ globalThis.OPBRProfileRarity=Object.freeze({rarity,rank,attr,badge,toolbar,bind,sourceInfo});
 })();

@@ -313,27 +313,22 @@
 
   const tokenLabels=currency=>Object.fromEntries(tokenCoverList().filter(x=>x.currency===currency).map(x=>[x.id,String(english?x.en:x.ru)]));
   const photoGroups={
-   halloween:[tr('Хэллоуинские фотофоны','Halloween photo backgrounds'),tr('Обычные · 1 тыква. Все фоны доступны для предпросмотра.','Common · One pumpkin. Every background can be previewed.')],
-   gems:[tr('Фотофоны за гемы','Gem photo backgrounds'),tr('Редкие · 50 гемов. Все фоны доступны для предпросмотра.','Rare · 50 gems. Every background can be previewed.')],
-   'new-year':[tr('Новогодние фотофоны','New Year photo backgrounds'),tr('Обычный замок за 1 жетон, эпический за 5. Оба доступны для предпросмотра.','Common castle: 1 token. Epic castle: 5 tokens. Both can be previewed.')],
-   pirates:[tr('Пираты','Pirates'),tr('Обычные фотофоны за пиратские жетоны. Все доступны для предпросмотра.','Common photo backgrounds for pirate tokens. All can be previewed.')],
-   strawhat:[tr('Соломенные шляпы','Straw Hats'),tr('Обычный · 1 жетон Соломенных шляп. Доступен для предпросмотра.','Common · 1 Straw Hat token. Available for preview.')],
-   blackbeard:[tr('Пираты Чёрной Бороды','Blackbeard Pirates'),tr('Редкий · 2 жетона Чёрной Бороды. Доступен для предпросмотра.','Rare · 2 Blackbeard tokens. Available for preview.')],
-   egghead:[tr('Эггхед','Egghead'),tr('Обычный фотофон за жетоны Эггхеда. Доступен для предпросмотра.','Common photo background for Egghead tokens. Available for preview.')]
+   halloween:tr('Хэллоуинские фотофоны','Halloween photo backgrounds'),
+   gems:tr('Фотофоны за гемы','Gem photo backgrounds'),
+   'new-year':tr('Новогодние фотофоны','New Year photo backgrounds'),
+   pirates:tr('Пираты','Pirates'),strawhat:tr('Соломенные шляпы','Straw Hats'),
+   blackbeard:tr('Пираты Чёрной Бороды','Blackbeard Pirates'),egghead:tr('Эггхед','Egghead')
   };
-  const tokenTitle=currency=>photoGroups[currency]?.[0]||'';
-  const tokenCoverGroup=()=>Object.entries(photoGroups).map(([currency,[title,copy]])=>{
+  const tokenTitle=currency=>photoGroups[currency]||'';
+  const tokenCoverGroup=()=>Object.entries(photoGroups).map(([currency,title])=>{
    const labels=tokenLabels(currency);if(!Object.keys(labels).length)return '';
-   return '<section class="player-token-cover-group"><h3>'+title+'</h3><p class="meta">'+copy+'</p><div data-token-cover-tiles="'+currency+'">'+tiles('cover',title,labels)+'</div></section>';
+   return '<section class="player-token-cover-group"><h3>'+title+'</h3><div data-token-cover-tiles="'+currency+'">'+tiles('cover',title,labels)+'</div></section>';
   }).join('');
-  const effectGroups={
-   halloween:[tr('Хэллоуин','Halloween'),tr('По 3 жетона Хэллоуина. Все эффекты доступны для предпросмотра.','3 Halloween tokens each. Every effect can be previewed.')],
-   'new-year':[tr('Новый год','New Year'),tr('По 3 новогодних жетона. Все эффекты доступны для предпросмотра.','3 New Year tokens each. Every effect can be previewed.')]
-  };
+  const effectGroups={halloween:tr('Хэллоуин','Halloween'),'new-year':tr('Новый год','New Year')};
   const effectLabels=currency=>Object.fromEntries(tokenEffectList().filter(x=>x.currency===currency).map(x=>[x.id,String(english?x.en:x.ru)]));
-  const tokenEffectGroup=()=>Object.entries(effectGroups).map(([currency,[title,copy]])=>{
+  const tokenEffectGroup=()=>Object.entries(effectGroups).map(([currency,title])=>{
    const labels=effectLabels(currency);if(!Object.keys(labels).length)return '';
-   return '<section class="player-token-cover-group player-token-effect-group"><h3>'+title+'</h3><p class="meta">'+copy+'</p><div data-token-effect-tiles="'+currency+'">'+tiles('effect',title,labels)+'</div></section>';
+   return '<section class="player-token-cover-group player-token-effect-group"><h3>'+title+'</h3><div data-token-effect-tiles="'+currency+'">'+tiles('effect',title,labels)+'</div></section>';
   }).join('');
 
   const groups=[
@@ -345,7 +340,7 @@
    ['backdrop',tr('Анимированный фон','Animated background'),tr('Фон обложки','Cover backdrop'),'unit-media'],
    ['about','О себе','Ник, титул и ссылки','profile']
   ];
-  root.innerHTML='<section class="player-editor"><div class="player-editor-heading"><p class="eyebrow">Настрой свою карточку</p><h1>Облик игрока</h1></div><div class="player-session-bar">'+logoutButton+'</div><div class="player-editor-grid"><form class="player-workbench"><div class="player-editor-tabs" role="group" aria-label="Разделы редактора">'+groups.map(([key,label,desc,glyph],i)=>'<button type="button" class="chip" data-editor-tab="'+key+'" aria-pressed="'+(i===0)+'" aria-controls="player-tab-'+key+'"><span class="player-tab-ico">'+icon(glyph)+'</span><span><strong>'+label+'</strong><small>'+desc+'</small></span></button>').join('')+'</div>'+panel('avatar',tr('Аватарка','Avatar'),"<section class=\"player-portrait-picker\"><h3>Аватар из игры</h3><p class=\"player-selected-portrait\" data-avatar-value></p><div class=\"player-search-row\"><input type=\"search\" data-avatar-search aria-label=\"Найти персонажа для аватара\" placeholder=\"Искать по имени или версии\"></div><div class=\"player-avatar-results\"></div><button type=\"button\" class=\"chip\" data-avatar-more>Показать ещё</button></section>",true)+panel('frame',tr('Рамка аватарки','Avatar frame'),tiles('frame',tr('Рамка аватара','Avatar frame'),english?framesEn:frames))+panel('cover',tr('Обложка','Cover'),'<div class="player-cover-chooser" role="region" aria-label="'+tr('Список фонов обложки','List of cover backgrounds')+'">'+tiles('cover',tr('Обложка','Cover'),english?coversEn:covers)+tokenCoverGroup()+'</div>')+panel('effect',tr('Эффект обложки','Cover effect'),'<div class="player-cover-chooser player-effect-chooser" role="region" aria-label="'+tr('Список эффектов','List of effects')+'">'+tiles('effect',tr('Эффект обложки','Cover effect'),english?effectsEn:effects)+tokenEffectGroup()+'</div>')+(motion()?.panel(draft.motionCard,allowed)||'')+(film()?.panel(draft.motionBackground,allowed,materialBackdrop)||'')+'<section id="player-tab-about" data-editor-panel="about" hidden><h2>О себе</h2><div class="player-fields"><label>Имя<input name="name" maxlength="30" aria-describedby="player-nick-hint" required value="'+esc(draft.name)+'" placeholder="Твой ник"><small id="player-nick-hint" class="player-nick-hint">Уникальный ник: латиница, кириллица, цифры, пробел, точка, дефис и подчёркивание. Сменить ник можно раз в 7 дней.</small></label><label>Титул<input name="tagline" maxlength="36" value="'+esc(draft.tagline)+'" placeholder="Например, Фанат Насдзюро"></label><label>ID в игре<input name="game" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" value="'+esc(draft.game)+'"></label><label>Telegram<input name="telegram" maxlength="65" value="'+esc(draft.telegram)+'" placeholder="@username или t.me/username"></label><label class="player-description">Описание<textarea name="bio" maxlength="240" rows="3">'+esc(draft.bio)+'</textarea></label></div></section><div class="player-links"><button class="btn" type="submit">Сохранить</button><button type="button" class="chip" data-back>Отмена</button></div><p class="player-status" role="status"></p></form><aside class="player-preview"><h2>Предпросмотр</h2><p class="player-preview-hint">Чтобы изменить подборку, нажми на слот персонажа или медали.</p><p class="player-preview-hint">Другим игрокам видны ник, оформление и подборки. Описание, Telegram и игровой ID остаются в твоём профиле.</p><div class="player-locked-preview" data-locked-preview-notice hidden><p role="status">'+tr('Только предпросмотр. В профиле не сохранится.','Preview only. This won’t be saved to your profile.')+'</p><button type="button" class="chip" data-clear-style-preview>'+tr('Сбросить предпросмотр','Clear preview')+'</button></div><button type="button" class="chip player-photo-return" data-photo-return hidden>'+tr('← К выбору фона','← Back to backgrounds')+'</button><div data-player-preview></div></aside></div></section>';
+  root.innerHTML='<section class="player-editor"><div class="player-editor-heading"><p class="eyebrow">Настрой свою карточку</p><h1>Облик игрока</h1></div><div class="player-session-bar">'+logoutButton+'</div><div class="player-editor-grid"><form class="player-workbench"><div class="player-editor-tabs" role="group" aria-label="Разделы редактора">'+groups.map(([key,label,desc,glyph],i)=>'<button type="button" class="chip" data-editor-tab="'+key+'" aria-pressed="'+(i===0)+'" aria-controls="player-tab-'+key+'"><span class="player-tab-ico">'+icon(glyph)+'</span><span><strong>'+label+'</strong><small>'+desc+'</small></span></button>').join('')+'</div>'+panel('avatar',tr('Аватарка','Avatar'),"<section class=\"player-portrait-picker\"><h3>Аватар из игры</h3><p class=\"player-selected-portrait\" data-avatar-value></p><div class=\"player-search-row\"><input type=\"search\" data-avatar-search aria-label=\"Найти персонажа для аватара\" placeholder=\"Искать по имени или версии\"></div><div class=\"player-avatar-results\"></div><button type=\"button\" class=\"chip\" data-avatar-more>Показать ещё</button></section>",true)+panel('frame',tr('Рамка аватарки','Avatar frame'),tiles('frame',tr('Рамка аватара','Avatar frame'),english?framesEn:frames))+panel('cover',tr('Обложка','Cover'),'<div class="player-cover-chooser" role="region" aria-label="'+tr('Список фонов обложки','List of cover backgrounds')+'">'+tiles('cover',tr('Обложка','Cover'),english?coversEn:covers)+tokenCoverGroup()+'</div>')+panel('effect',tr('Эффект обложки','Cover effect'),'<div class="player-cover-chooser player-effect-chooser" role="region" aria-label="'+tr('Список эффектов','List of effects')+'">'+tiles('effect',tr('Эффект обложки','Cover effect'),english?effectsEn:effects)+tokenEffectGroup()+'</div>')+(motion()?.panel(draft.motionCard,allowed)||'')+(film()?.panel(draft.motionBackground,allowed,materialBackdrop)||'')+'<section id="player-tab-about" data-editor-panel="about" hidden><h2>О себе</h2><div class="player-fields"><label>Имя<input name="name" maxlength="30" aria-describedby="player-nick-hint" required value="'+esc(draft.name)+'" placeholder="Твой ник"><small id="player-nick-hint" class="player-nick-hint">Уникальный ник: латиница, кириллица, цифры, пробел, точка, дефис и подчёркивание. Сменить ник можно раз в 7 дней.</small></label><label>Титул<input name="tagline" maxlength="36" value="'+esc(draft.tagline)+'" placeholder="Например, Фанат Насдзюро"></label><label>ID в игре<input name="game" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" value="'+esc(draft.game)+'"></label><label>Telegram<input name="telegram" maxlength="65" value="'+esc(draft.telegram)+'" placeholder="@username или t.me/username"></label><label class="player-description">Описание<textarea name="bio" maxlength="240" rows="3">'+esc(draft.bio)+'</textarea></label></div></section><div class="player-links"><button class="btn" type="submit">Сохранить</button><button type="button" class="chip" data-back>Отмена</button></div><p class="player-status" role="status"></p></form><aside class="player-preview"><h2>Предпросмотр</h2><p class="player-preview-hint">Чтобы изменить подборку, нажми на слот персонажа или медали.</p><p class="player-preview-hint">Другим игрокам видны ник, оформление и подборки. Описание, Telegram и игровой ID остаются в твоём профиле.</p><div class="player-locked-preview" data-locked-preview-notice hidden><p role="status">'+tr('Только предпросмотр. В профиле не сохранится.','Preview only. This won’t be saved to your profile.')+'</p><button type="button" class="chip" data-clear-style-preview>'+tr('Сбросить предпросмотр','Clear preview')+'</button></div><section class="profile-item-source" data-profile-item-source data-no-l10n aria-label="'+tr('Как получить предмет','How to get this item')+'" hidden></section><button type="button" class="chip player-photo-return" data-photo-return hidden>'+tr('← К выбору фона','← Back to backgrounds')+'</button><div data-player-preview></div></aside></div></section>';
   bindLogout(root);
   const form=$('form',root),status=$('.player-status',root),button=$('button[type=submit]',form);
   if(demo){
@@ -354,7 +349,22 @@
    button.hidden=true;
    $('[data-back]',form).textContent=tr('Сбросить тест','Reset demo');
   }
-  let activeTab='avatar',trial=null,trialButton=null,photoReturn=null;
+  let activeTab='avatar',trial=null,trialButton=null,photoReturn=null,sourceChoice=null;
+  const sourceBox=$('[data-profile-item-source]',root);
+  function paintSource(){
+   const info=sourceChoice&&rarity?.sourceInfo(sourceChoice.key,sourceChoice.value);
+   if(!info){sourceBox.replaceChildren();sourceBox.hidden=true;return;}
+   sourceBox.hidden=false;
+   sourceBox.innerHTML='<div><strong>'+esc(info.name)+'</strong><p>'+esc(info.text)+'</p></div>'+(info.href?'<a class="chip" href="'+esc(info.href)+'">'+tr('Перейти в магазин','Go to shop')+'</a>':'');
+  }
+  function selectSource(input){
+   const key=input?.name||input?.dataset.tryStyle,value=input?.value&&input.type==='radio'?input.value:input?.dataset.tryValue;
+   if(!key||!value){sourceChoice=null;paintSource();return false;}
+   const kind=key==='motionBackground'?'backdrop':key==='motionCard'?'motion':key;
+   if(!rarity?.sourceInfo(kind,value)){sourceChoice=null;paintSource();return false;}
+   if(sourceChoice?.input!==input){sourceChoice={key:kind,value,input};paintSource();}
+   return true;
+  }
   const photoReturnButton=$('[data-photo-return]',root);
   const photoScroll=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
   photoReturnButton.onclick=()=>{
@@ -363,7 +373,7 @@
    photoReturn.focus({preventScroll:true});photoReturnButton.hidden=true;
   };
   const showTab=key=>{
-   if(activeTab!==key){trial=null;trialButton=null;}
+   if(activeTab!==key){trial=null;trialButton=null;sourceChoice=null;paintSource();}
    if(activeTab!==key){photoReturn=null;photoReturnButton.hidden=true;}
    activeTab=key;
    form.querySelectorAll('[data-editor-panel]').forEach(e=>e.hidden=e.dataset.editorPanel!==key);
@@ -394,6 +404,7 @@
   form.addEventListener('input',e=>{if(e.target.name&&e.target.type!=='radio'&&e.target.type!=='checkbox')paint()});
   form.addEventListener('change',e=>{if(e.target.name){
    trial=null;trialButton=null;
+   if(e.target.type==='radio')selectSource(e.target);
    if(demo&&e.target.name==='effect'&&(!tokenEffectIds.has(e.target.value)||ownedTokenCovers.has(e.target.value)))rememberDemoEffect(e.target.value);
    if(demo&&e.target.name==='cover'){
     const value=e.target.value;
@@ -402,9 +413,17 @@
    paint();
   }});
   form.addEventListener('click',e=>{
-   const picked=e.target.closest('input[name="cover"],input[name="effect"]');
+   const radio=e.target.closest('input[type=radio]');
+   const picked=radio?.matches('input[name="cover"],input[name="effect"]')?radio:null;
+   const hasSource=radio&&selectSource(radio);
+   if(e.detail>0&&hasSource&&matchMedia('(max-width:790px)').matches){
+    requestAnimationFrame(()=>{if(!form.isConnected||sourceChoice?.input!==radio)return;
+     const edge=sourceBox.getBoundingClientRect();
+     if(edge.top<0||edge.bottom>innerHeight)sourceBox.scrollIntoView({block:'nearest',behavior:photoScroll()});
+    });
+   }
    const isPhoto=picked?.name==='cover'&&tokenCoverIds.has(picked.value),isEffect=picked?.name==='effect'&&tokenEffectIds.has(picked.value);
-   if(e.detail>0&&(isPhoto||isEffect)&&matchMedia('(max-width:790px)').matches){
+   if(e.detail>0&&!hasSource&&(isPhoto||isEffect)&&matchMedia('(max-width:790px)').matches){
     requestAnimationFrame(()=>{
      if(!form.isConnected||activeTab!==picked.name||!picked.checked)return;
      const hero=$('[data-player-preview] .player-hero',root),edge=hero?.getBoundingClientRect();
@@ -419,18 +438,19 @@
    const key=source.dataset.tryStyle,value=source.dataset.tryValue;
    const tokenTrial=(key==='cover'&&tokenCoverIds.has(value)||key==='effect'&&tokenEffectIds.has(value))&&!ownedTokenCovers.has(value);
    if(!tokenTrial&&(allowed||!(key==='frame'&&reservedFrames.has(value)||key==='cover'&&reservedCovers.has(value)||key==='motionCard'&&value==='gunko'||key==='motionBackground'&&film()?.choice(value)===value&&value!=='off')))return;
-   if(trialButton===source){trial=null;trialButton=null;paint();return}
+   if(trialButton===source){trial=null;trialButton=null;sourceChoice=null;paintSource();paint();return}
+   const showsSource=selectSource(source);
    trial={key,value};trialButton=source;paint();
-   const host=$('[data-locked-preview-notice]',root);
+   const host=showsSource?sourceBox:$('[data-locked-preview-notice]',root);
    const edge=host.getBoundingClientRect();
    if(edge.top<0||edge.bottom>innerHeight)host.scrollIntoView({block:'start',behavior:'instant'});
   });
   $('[data-clear-style-preview]',root).onclick=()=>{
-   const source=trialButton;trial=null;trialButton=null;paint();source?.focus();
+   const source=trialButton;trial=null;trialButton=null;sourceChoice=null;paintSource();paint();source?.focus();
   };
   $('[data-back]',form).onclick=()=>demo?mount(root,'preview'):view(root,p,medals,allowed);
   const repaintAvatar=customizationPicker($('#player-tab-avatar .player-portrait-picker',form),draft,paint);
-  rarity?.bind(form,()=>repaintAvatar(true),()=>{if(trialButton?.hidden){trial=null;trialButton=null;paint()}});
+  rarity?.bind(form,()=>repaintAvatar(true),()=>{if(sourceChoice?.input.closest('[data-rarity-item]')?.hidden){sourceChoice=null;paintSource();}if(trialButton?.hidden){trial=null;trialButton=null;paint()}});
   motion()?.bind(form);
   const preview=$('[data-player-preview]',root);
   const editFavorite=e=>{
@@ -461,11 +481,12 @@
      draft.cover=tokenCoverIds.has(selected)&&!ownedTokenCovers.has(selected)?'flag':selected;
      draft.effect=tokenEffectIds.has(selectedEffect)&&!ownedTokenCovers.has(selectedEffect)?'off':selectedEffect;
      for(const region of tokenRegions)region.innerHTML=tiles('cover',tokenTitle(region.dataset.tokenCoverTiles),tokenLabels(region.dataset.tokenCoverTiles));
-     for(const region of effectRegions)region.innerHTML=tiles('effect',effectGroups[region.dataset.tokenEffectTiles][0],effectLabels(region.dataset.tokenEffectTiles));
+     for(const region of effectRegions)region.innerHTML=tiles('effect',effectGroups[region.dataset.tokenEffectTiles],effectLabels(region.dataset.tokenEffectTiles));
      const checked=$('input[name="cover"][value="'+draft.cover+'"]',form);
      if(checked)checked.checked=true;
      const checkedEffect=$('input[name="effect"][value="'+draft.effect+'"]',form);
      if(checkedEffect)checkedEffect.checked=true;
+     if(sourceChoice&&!sourceChoice.input.isConnected){sourceChoice=null;paintSource();}
      for(const region of [...tokenRegions,...effectRegions,filmRegion].filter(Boolean)){
       const current=$('[data-rarity-current]',region.closest('[data-editor-panel]'))?.dataset.rarityCurrent||'all';
       for(const item of region.querySelectorAll('[data-rarity-item]'))item.hidden=current!=='all'&&current!==item.dataset.rarityItem;
