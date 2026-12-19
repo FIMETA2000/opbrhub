@@ -13,7 +13,7 @@
   ['tokens',tr('За токены','For tokens')],
   ['minigames',tr('Мини-игры','Mini-games')],
   ['bugs',tr('Сообщить об ошибке','Report a bug')],
-  ...(demo?[['rewards',tr('Почта: награды','Mail: rewards')]]:[])
+  ...(demo?[['rewards',tr('Почта: награды','Mail: rewards')],['bug-demo',tr('Пример проверки','Review demo')]]:[])
  ];
  const messages=()=>({
   chat:tr('Сообщение в чате','Chat message'),
@@ -66,7 +66,7 @@
   showInfo(node,tr('Как получить гемы','How to earn gems'),tr('Гемы начисляются на аккаунт. Покупок пока нет.','Gems are credited to your account. Purchases are not enabled yet.'));
   const list=document.createElement('ul');list.className='opbr-shop-earn';
   for(const [amount,reason] of [
-   ['+1',tr('За сообщение в чате.','For a chat message.')],
+   ['+1',tr('За сообщение в чате. За повтор подряд гем не начисляется.','For a chat message. An identical message in a row earns no gem.')],
    ['+1',tr('За новый комментарий. В одном обсуждении можно писать раз в 10 минут.','For a new comment. You can post once every 10 minutes in the same discussion.')],
    ['+10',tr('За первый вход за день. Награда приходит в почту.','For your first visit of the day. The reward appears in Mail.')],
    ['+',tr('За подтверждённую ошибку. Размер награды выбирает администратор.','For a confirmed bug. The owner sets the reward.')]
@@ -96,14 +96,14 @@
   else if(key==='tokens')showInfo(panel,tr('За токены','For tokens'),tr('Товары за токены появятся позже.','Token items are coming later.'));
   else if(key==='minigames')showInfo(panel,tr('Мини-игры','Mini-games'),tr('Здесь появятся мини-игры с наградами в гемах. Пока игр нет.','Gem-reward mini-games will appear here. None are available yet.'));
   else if(key==='rewards')void mail(panel,{demo:true});
-  else void bugs(panel);
+  else void bugs(panel,key==='bug-demo');
  }
- async function bugs(node){
+ async function bugs(node,pretendOwner=false){
   if(!demo&&!uid()){
    showInfo(node,tr('Сообщить об ошибке','Report a bug'),tr('Войди в профиль, чтобы отправить ошибку на рассмотрение.','Sign in to submit a bug for review.'));
    const a=document.createElement('a');a.className='btn';a.href='#player/login';a.textContent=tr('Войти','Sign in');node.append(a);return;
   }
-  const owner=!demo&&await globalThis.OPBRMailAPI?.owner().catch(()=>false)===true;
+  const owner=demo?pretendOwner:await globalThis.OPBRMailAPI?.owner().catch(()=>false)===true;
   if(!node.isConnected)return;
   if(globalThis.OPBRGemBugs)globalThis.OPBRGemBugs.mount(node,{owner,demo});
   else showInfo(node,tr('Сообщить об ошибке','Report a bug'),tr('Форма пока недоступна.','The form is not available yet.'));
@@ -152,14 +152,15 @@
   if(!uid()){walletGeneration++;cache=null;paintBalance(null);return;}
   void wallet().catch(()=>{});
  }
- async function visit(){
-  syncHeader();
+ async function visit(refreshWallet=true){
+  if(refreshWallet)syncHeader();
   if(!live||!uid()||document.hidden||Date.now()-lastClaim<60000)return;
   lastClaim=Date.now();
   try{if((await globalThis.OPBRGemDaily?.claim())?.status==='claimed')window.dispatchEvent(new Event('opbr:gems-changed'));}catch{}
  }
  globalThis.OPBRGemShop=Object.freeze({live,demo,template,mount,mail,wallet});
- window.addEventListener('opbr:gems-changed',()=>{if(live&&uid()){cache=null;const maybe=pending?.promise;void Promise.resolve(maybe).catch(()=>{}).then(()=>wallet(true)).catch(()=>{});}});
+ let balanceTimer;
+ window.addEventListener('opbr:gems-changed',()=>{if(live&&uid()){cache=null;clearTimeout(balanceTimer);balanceTimer=setTimeout(()=>{const maybe=pending?.promise;void Promise.resolve(maybe).catch(()=>{}).then(()=>wallet(true)).catch(()=>{});},750);}});
  window.addEventListener('opbr:community-auth',()=>{lastClaim=0;visit();});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)visit();});
  let midnightTimer;
@@ -167,8 +168,8 @@
   if(!live)return;
   clearTimeout(midnightTimer);
   const next=new Date();next.setHours(24,0,0,0);
-  midnightTimer=setTimeout(()=>{lastClaim=0;void visit();scheduleMidnight();},Math.max(1000,next.getTime()-Date.now()+250));
+  midnightTimer=setTimeout(()=>{lastClaim=0;void visit(false);scheduleMidnight();},Math.max(1000,next.getTime()-Date.now()+250));
  }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleMidnight();});
- document.addEventListener('DOMContentLoaded',()=>{visit();if(live){setInterval(visit,60000);scheduleMidnight();}},{once:true});
+ document.addEventListener('DOMContentLoaded',()=>{visit();if(live){setInterval(()=>{void visit(false);},60000);scheduleMidnight();}},{once:true});
 })();

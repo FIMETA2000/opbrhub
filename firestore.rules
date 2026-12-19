@@ -1014,13 +1014,20 @@ service cloud.firestore {
     || (d.source == 'tier' && d.scope.matches('[0-9a-f-]{36}-(all|Attacker|Defender|Runner)')
        && d.parent.matches('[0-9]{1,15}-[0-9]{1,9}'));
   }
+  function gemChatNotRepeat(uid,source) {
+   let p = ratePath('community_chat_rate',uid);
+   let prior = get(p).data;
+   return !exists(p) || (prior.messageId is string
+    && key(get(postPath('community_chat',prior.messageId)).data.text.trim()) != key(source.text.trim()));
+  }
   function gemActivitySource(d,uid) {
    let p = gemActivityPath(d);
    let source = getAfter(p).data;
    let card = d.source == 'chat' ? source.authorId : d.source == 'review' ? d.item : source.author;
    return !exists(p) && source.createdAt == request.time
     && uuid(card) && card != '6e3234a3-d89e-4e63-96e6-06414ccdad28'
-    && get(cardOwnerPath(card)).data.uid == uid;
+    && get(cardOwnerPath(card)).data.uid == uid
+    && (d.source != 'chat' || gemChatNotRepeat(uid,source));
   }
   match /gem_accounts/{uid}/rewards/{rewardId} {
    function validActivityReward() {

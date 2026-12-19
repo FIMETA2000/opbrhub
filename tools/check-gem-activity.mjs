@@ -65,6 +65,14 @@ await q.u.commit(chat(q,next,'Legacy chat is untouched'));
 const accepted=(m,source,id,scope='',parent='')=>admin.get(r(m,source,id,scope,parent).update.name.slice(db.length));
 assert.equal((await accepted(p,'chat',first)).fields.amount.integerValue,'1');
 assert.equal(await accepted(q,'chat',next),null);
+const repeated=key(140), distinct=key(141);
+await admin.commit([admin.write('/community_chat_rate/'+p.u.uid,{messageId:sv(first),lastAt:ts(new Date(Date.now()-61000).toISOString())})]);
+await den(p.u.commit([...chat(p,repeated,qa.toUpperCase()),r(p,'chat',repeated)]));
+await p.u.commit(chat(p,repeated,qa.toUpperCase()));
+assert.equal(await accepted(p,'chat',repeated),null);
+await admin.commit([admin.write('/community_chat_rate/'+p.u.uid,{messageId:sv(repeated),lastAt:ts(new Date(Date.now()-61000).toISOString())})]);
+await p.u.commit([...chat(p,distinct,'Новое сообщение'),r(p,'chat',distinct)]);
+assert.equal((await accepted(p,'chat',distinct)).fields.amount.integerValue,'1');
 
 const char='293', char2='178', set=key(103), tpost=key(104)+'-all';
 const tierCreated='2026-12-18T00:00:00Z', epoch=Date.parse(tierCreated)+'-0';
