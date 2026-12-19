@@ -214,6 +214,12 @@ async function buy(id){
  }finally{buying=false;}
 }
 function productName(item){return tr(item.ru,item.en);}
+const ruUnits=new Intl.PluralRules('ru');
+function priceUnit(currency,count){
+ const form=ruUnits.select(count);
+ if(currency==='gems')return tr(form==='one'?'гем':form==='few'?'гема':'гемов',count===1?'gem':'gems');
+ return tr(form==='one'?'токен':form==='few'?'токена':'токенов',count===1?'token':'tokens');
+}
 function effectPreview(item,thumb=false){
  const canvas=el('div',thumb?'opbr-market-effect-art':'opbr-market-effect-demo');
  canvas.dataset.coverFxPreview=item.id;canvas.setAttribute('aria-hidden','true');
@@ -274,7 +280,7 @@ function products(root,currency){
   const price=el('span','opbr-market-price');
   const currencyIcon=currency==='gems'?el('img',''):image(currency);
   if(currency==='gems'){currencyIcon.src='assets/shop/gem.png';currencyIcon.alt='';}
-  price.append(currencyIcon,el('b','',String(item.price)),el('span','',currency==='gems'?tr('гемов','gems'):item.price===1?tr('токен','token'):tr('токенов','tokens')));
+  price.append(currencyIcon,el('b','',String(item.price)),el('span','',priceUnit(currency,item.price)));
   const footer=el('div','opbr-market-card-actions');
   const button=el('button','chip opbr-market-buy',tr('Купить','Buy'));button.type='button';button.dataset.buyCosmetic=item.id;
   const equip=el('a','chip opbr-market-equip',tr('В профиль','Open profile'));equip.href=item.kind==='effect'?'#player/effects':'#player/edit';equip.hidden=true;
