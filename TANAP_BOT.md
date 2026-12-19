@@ -12,3 +12,6 @@ Visible unofficial OPBRBase fan assistant. It does not claim to be Tana P or Ban
 - Answers are matched against the shipped glossary, character catalogue and curated site instructions. Unknown queries get a direct clarification request; no invented release dates or external AI service.
 - Applies to genuine pending incoming friend requests (up to 12 per tick) using the dedicated account as recipient. Firebase rules continue to enforce block lists and participants.
 - Deterministic create-only Firestore document IDs prevent duplicate tips and replies even across separate runs; chat's existing cooldown still applies.
+
+## Instant replies
+Ten reviewed glossary/help questions get an immediate, Firestore-verified answer. Any signed-in visitor can ask them naturally, and the answer and the user message are saved in one atomic transaction. The Rules reserve the reply-only document ID prefix, require a new authentic source message, and validate exact fixed answer text, bot identity and ownership in the same transaction. A rejected instant attempt falls back to saving only the original message. Other supported questions still go to the scheduled worker.

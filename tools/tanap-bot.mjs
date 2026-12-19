@@ -5,10 +5,10 @@ import { pathToFileURL } from 'node:url';
 
 const load=async(name,context)=>vm.runInContext(await fs.readFile(new URL('../'+name,import.meta.url),'utf8'),context,{filename:name});
 const c=vm.createContext({});
-for(const file of ['opbr-bot-identity.js','real-data.js','opbr-glossary.js','opbr-player-config.js'])await load(file,c);
+for(const file of ['opbr-bot-identity.js','opbr-bot-fast.js','real-data.js','opbr-glossary.js','opbr-player-config.js'])await load(file,c);
 const {name,id:card,avatar}=c.OPBRBotIdentity, {projectId,apiKey}=c.OPBRPlayerConfig;
 const roster=vm.runInContext('REAL_OPBR.characters',c);
-const glossary=c.OPBRGlossary;
+const glossary=c.OPBRGlossary,fast=c.OPBRBotFast;
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const uidRx=/^[a-zA-Z0-9_-]{1,128}$/;
 const sv=stringValue=>({stringValue}), iv=n=>({integerValue:String(n)});
@@ -18,7 +18,8 @@ const filter=(key,value)=>({fieldFilter:{field:{fieldPath:key},op:'EQUAL',value:
 const norm=x=>String(x??'').toLowerCase().replace(/ё/g,'е').normalize('NFKC').replace(/[^\p{L}\p{N}%]+/gu,' ').trim();
 export const identity=Object.freeze({name,card,avatar});
 export function postId(key){
- const h=crypto.createHash('sha256').update('opbrbase/tanap-bot/v1/'+key).digest('hex');
+ let h=crypto.createHash('sha256').update('opbrbase/tanap-bot/v1/'+key).digest('hex');
+ if(h.startsWith('ffffffff'))h='fffffffe'+h.slice(8);
  return [h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20,32)].join('-');
 }
 export const kyivDay=(now=new Date())=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
@@ -169,7 +170,14 @@ export async function tick(db, {now=new Date(), tips=true}={}){
  const raw=await db.query('community_chat',{limit:30,orderBy:[{field:{fieldPath:'createdAt'},direction:'DESCENDING'}]});
  const rows=raw.map(decode).filter(Boolean), bots=rows.filter(r=>r.author===card&&r.nick===name), replies=new Set(bots.map(r=>r.reply));
  const today=kyivDay(now), daily=postId('tip:'+today);
- const candidate=rows.find(row=>row.author&&row.author!==card&&now.getTime()-Date.parse(row.at)<=65*60000&&!replies.has(row.id)&&addressed(row.text,bots.some(b=>b.id===row.reply)));
+ const candidates=rows.filter(row=>row.author&&row.author!==card&&now.getTime()-Date.parse(row.at)<=65*60000&&!replies.has(row.id)&&addressed(row.text,bots.some(b=>b.id===row.reply)));
+ let candidate;
+ for(const row of candidates.slice(0,6)){
+  const fastId=fast.answer(row.text)?fast.replyId(row.id):'';
+  const prior=fastId?await db.get('/community_chat/'+fastId):null;
+  if(field(prior,'replyTo')===row.id&&field(prior,'authorId')===card)continue;
+  candidate=row;break;
+ }
  if(candidate){
   const sent=await post(db,{id:postId('reply:'+candidate.id),text:answer(candidate.text),reply:candidate.id});
   return {accepted,posted:sent?'reply':'none'};

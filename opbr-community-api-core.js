@@ -95,8 +95,20 @@
     {update:{name:db+'/'+collection+'/'+messageId,fields},currentDocument:{exists:false},updateTransforms:[serverTime('createdAt')]},
     {update:{name:db+'/'+collection+'_rate/'+uid,fields:{messageId:asString(messageId)}},updateTransforms:[serverTime('lastAt')]}
    ];
-   let result;
-   try{result=await request('commit',{writes},identity.token)}catch(e){
+   const bot=globalThis.OPBRBotIdentity, fast=globalThis.OPBRBotFast;
+   const instant=kind===undefined&&bot&&card.id!==bot.id?fast?.answer(text):'';
+   const instantId=instant?fast.replyId(messageId):'';
+   let result, instantSaved=false;
+   try{
+    if(instantId){
+     const botFields={nick:asString(bot.name),text:asString(instant),authorId:asString(bot.id),avatarId:{integerValue:String(bot.avatar)},replyTo:asString(messageId)};
+     const writeBot={update:{name:db+'/'+CHAT+'/'+instantId,fields:botFields},currentDocument:{exists:false},updateTransforms:[serverTime('createdAt')]};
+     try{result=await request('commit',{writes:[...writes,writeBot]},identity.token);instantSaved=true;}
+     catch(e){if(e.code!=='WRITE_DENIED')throw e;}
+    }
+    // One atomic failure must never prevent the real chat post. The same ID is create-only.
+    if(!result)result=await request('commit',{writes},identity.token);
+   }catch(e){
     if(kind===undefined&&e.code==='WRITE_DENIED'){
      globalThis.OPBRPublicCard?.invalidateChat();
      const seconds=await globalThis.OPBRPublicCard?.muteSeconds();
@@ -105,6 +117,8 @@
     throw e;
    }
    const time=result?.writeResults?.[0]?.transformResults?.[0]?.timestampValue||result?.commitTime||null;
+   // The sender reads the server-confirmed reply now rather than after the normal polling window.
+   if(instantSaved&&a.session()?.id===uid&&listeners.size&&visible()){interrupt();void poll();}
    return card?{id:messageId,time,nick,text,authorId:card.id,avatarId:card.avatarId,replyTo:replyTo||'',color:palette.has(color)?color:''}:{id:messageId,time};
   }finally{lock.delete(collection)}
  }
