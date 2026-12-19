@@ -234,8 +234,15 @@ function paintPrice(node,item,price){
   tr('Цена: ','Price: ')+price.effective+' '+priceUnit(item.currency,price.effective));
  node.replaceChildren(symbol,...(old?[old]:[]),el('b','',String(price.effective)),el('span','',priceUnit(item.currency,price.effective)));
 }
+let repaintLiveShopPrices=null;
+window.addEventListener('opbr:shop-price-expiry',()=>repaintLiveShopPrices?.());
+function saleDate(price){
+ if(!price.sale||!price.ends)return '';
+ const date=new Intl.DateTimeFormat(globalThis.OPBRLang?.english?'en-GB':'ru-RU',{timeZone:'Europe/Kyiv',day:'numeric',month:'long',year:'numeric'}).format(price.ends-1);
+ return tr('До ','Until ')+date+tr(' включительно (Киев)',' inclusive (Kyiv)');
+}
 function paintSale(flag,price){
- flag.hidden=!price.sale;
+ flag.hidden=!price.sale;flag.title=saleDate(price);
  if(price.sale){
   const pct=Math.floor((price.base-price.sale)*100/price.base);
   flag.textContent=tr('Скидка','Sale')+(pct?' −'+pct+'%':'');
@@ -332,8 +339,12 @@ function productPreview(item,dialog,opener){
  const close=el('button','chip',tr('Закрыть','Close'));close.type='button';close.autofocus=true;close.onclick=()=>dialog.close();
  const title=el('h3','',productName(item));title.id='opbr-market-preview-title';
  dialog.setAttribute('aria-labelledby',title.id);
- const head=el('header','opbr-market-dialog-head');head.append(title,close);const summary=el('div','opbr-market-preview-price'),cost=el('span','opbr-market-price'),tag=el('span','opbr-market-sale-badge');
- const p=resolvedPrice(item);paintPrice(cost,item,p);paintSale(tag,p);summary.append(cost,tag);dialog.replaceChildren(head,summary,media);if(motion)dialog.append(motion);if(!dialog.open)dialog.showModal();
+ const head=el('header','opbr-market-dialog-head');head.append(title,close);const summary=el('div','opbr-market-preview-price'),cost=el('span','opbr-market-price'),tag=el('span','opbr-market-sale-badge'),saleEnd=el('small','opbr-market-sale-end');
+ dialog.opbrPreviewPrice=()=>{
+  const active=resolvedPrice(item),when=saleDate(active);
+  paintPrice(cost,item,active);paintSale(tag,active);saleEnd.textContent=when;saleEnd.hidden=!when;
+ };
+ dialog.opbrPreviewPrice();summary.append(cost,tag,saleEnd);dialog.replaceChildren(head,summary,media);if(motion)dialog.append(motion);if(!dialog.open)dialog.showModal();
  dialog.opbrPreviewOpener=opener;rich?.load();
  if(motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches)void media.play().catch(()=>{});
 }
@@ -354,7 +365,7 @@ function products(root,currency,requestedItem){
  const status=el('p','opbr-market-status');
  status.setAttribute('role','status');status.hidden=true;
  const modal=el('dialog','opbr-market-dialog');
- modal.addEventListener('close',()=>{if(modal.open)return;previews.get(modal)?.();previews.delete(modal);modal.replaceChildren();if(modal.opbrPreviewOpener?.isConnected)modal.opbrPreviewOpener.focus({preventScroll:true});modal.opbrPreviewOpener=null;});
+ modal.addEventListener('close',()=>{if(modal.open)return;previews.get(modal)?.();previews.delete(modal);modal.replaceChildren();if(modal.opbrPreviewOpener?.isConnected)modal.opbrPreviewOpener.focus({preventScroll:true});modal.opbrPreviewOpener=null;modal.opbrPreviewPrice=null;});
  modal.addEventListener('click',e=>{if(e.target===modal)modal.close();});
  if(mirror&&!showcase){
   const info=el('p','opbr-market-note',demoMode?tr('Тестовые покупки: валюту на основном сайте не списываем.','Demo purchases: nothing is charged to your real account.'):tr('Тестовые покупки не затрагивают основной сайт.','Demo purchases do not affect the live site.'));
@@ -390,7 +401,11 @@ function products(root,currency,requestedItem){
   });
  }
  function setStatus(text){status.hidden=!text;status.textContent=text;}
- function paintCardPrices(){for(const row of actions.values()){const p=resolvedPrice(row.item);row.shown=p.effective;paintPrice(row.price,row.item,p);paintSale(row.saleTag,p);}}
+ function paintCardPrices(){
+  for(const row of actions.values()){const p=resolvedPrice(row.item);row.shown=p.effective;paintPrice(row.price,row.item,p);paintSale(row.saleTag,p);}
+  if(modal.open)modal.opbrPreviewPrice?.();
+ }
+ repaintLiveShopPrices=()=>{if(region.isConnected)paintCardPrices();else repaintLiveShopPrices=null;};
  async function loadPrices(force=false){
   if(!globalThis.OPBRShopPrices)return;
   priceLoading=true;void refresh();
