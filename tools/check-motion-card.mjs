@@ -10,8 +10,10 @@ assert.equal(api.choice('unknown'),'off');
 assert.equal(api.layers(undefined),'');
 assert.match(api.layers('gunko'),/365-motion\.webp\?v=2/);
 assert.doesNotMatch(api.layers('gunko'),/button|motion-back|motion-front|motion-showcase/);
-assert.match(api.panel('gunko'),/name="motionCard" value="gunko" checked/);
+assert.match(api.panel('gunko',true),/name="motionCard" value="gunko" checked/);
 assert.doesNotMatch(api.panel('off'),/name="motionCard" value="gunko" checked/);
+assert.match(api.panel('gunko'),/value="gunko" disabled/);
+assert.match(api.panel('gunko',true),/Анимированная/);
 assert.equal(api.fx('bogus'),'');
 for(const name of ['snow','rain','cracks']){
  assert.match(api.fx(name),new RegExp('data-cover-effect="'+name+'"'));
@@ -19,7 +21,7 @@ for(const name of ['snow','rain','cracks']){
  assert.match(read('opbr-public-card.js'),new RegExp("'"+name+"'"));
 }
 box.OPBRLang={english:true};
-assert.match(api.panel('off'),/Gunko on the cover/);
+assert.match(api.panel('off'),/animated cover/);
 assert.match(read('opbr-motion-card.css'),/prefers-reduced-motion/);
 assert.match(read('opbr-motion-card.css'),/motion-cover-zoom 12s ease-in-out infinite paused/);
 assert.match(read('opbr-motion-card.js'),/IntersectionObserver/);

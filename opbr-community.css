@@ -109,3 +109,5 @@ button.opbr-chat-quote{cursor:pointer;width:100%}.opbr-chat-quote>span,.opbr-cha
 .opbr-community-dock[data-dock-custom]{left:var(--chat-left);top:var(--chat-top);right:auto;width:max-content}
 .opbr-community-dock .opbr-chat-launch{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .opbr-community-dock[data-dock-dragging] .opbr-chat-launch{cursor:grabbing}
+
+.opbr-chat-sender strong{color:#fff}

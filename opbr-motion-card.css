@@ -77,3 +77,14 @@
  .cover-crack-svg path{stroke-dashoffset:0;opacity:.44}
  .cover-decoration i{top:var(--start);opacity:.43}
 }
+
+.player-workbench .motion-card-choice{display:block;position:relative;max-width:234px;margin-top:10px;cursor:pointer}
+.player-workbench .motion-card-choice input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:2;cursor:pointer}
+.motion-card-face{position:relative;isolation:isolate;display:block;overflow:hidden;border:1px solid var(--border);border-radius:6px;aspect-ratio:1.18;background:radial-gradient(ellipse at 60% 42%,var(--hi),var(--bg) 83%)}
+.motion-card-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 29%;z-index:-2}.motion-card-face::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#080b13 0%,#080b13aa 24%,transparent 65%)}
+.motion-card-face strong{position:absolute;bottom:9px;left:10px;color:#fff;font-size:1rem}.motion-card-mark,.motion-card-lock,.motion-card-check{position:absolute;display:flex;align-items:center;gap:4px;padding:4px 6px;background:#0b121cea;color:#eaf5ff;border:1px solid #b7ddff55;border-radius:4px;font-size:.69rem;line-height:1.15}.motion-card-mark{top:8px;left:8px}.motion-card-lock,.motion-card-check{bottom:8px;right:8px}.motion-card-check{display:none;background:var(--accent);color:var(--on);border-color:transparent}
+.motion-card-choice input:checked+.motion-card-face .motion-card-check{display:flex}.motion-card-choice input:checked+.motion-card-face,.motion-card-choice input:focus-visible+.motion-card-face{outline:2px solid var(--accent);outline-offset:-2px}.motion-card-choice.motion-card-locked,.motion-card-locked input{cursor:not-allowed}.motion-card-locked img{filter:saturate(.55) brightness(.77)}
+
+.motion-card-choice:not(.motion-card-locked) img{transform-origin:57% 34%;animation:motion-choice-zoom 12s ease-in-out infinite}
+@keyframes motion-choice-zoom{0%,100%{transform:scale(1.08)}50%{transform:scale(1.01)}}
+@media(prefers-reduced-motion:reduce){.motion-card-choice img{animation:none!important}}

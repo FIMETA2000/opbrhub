@@ -16,6 +16,6 @@
   if(restoreFocus)summary.focus();
  }
  document.addEventListener('click',e=>{if(!menu.contains(e.target))close()});
- menu.addEventListener('click',e=>{if(e.target.closest('[data-theme-option]'))close(true)});
+ menu.addEventListener('click',e=>{if(e.target.closest('[data-theme-option]:not(:disabled)'))close(true)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){e.preventDefault();close(menu.contains(document.activeElement))}});
 })();

@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s), glyph=k=>globalThis.OPBRIcons?.icon(k)||'';
 const tabs=[['home','Главная'],['catalog','Персонажи'],['medals','Медали'],['tier','Тир-лист'],['buffs','Баффы'],['news','Новости'],['glossary',globalThis.OPBRLang?.english?'Glossary':'Словарь'],['updates','Обновления сайта'],['support',globalThis.OPBRLang?.english?'Support':'Саппорт']];
-const titles={ocean:'Океан',violet:'Неон',red:'Красный',orange:'Оранжевый с чёрным',green:'Зелёный с чёрным'};
+const freeThemes=new Set(['ocean','violet','red','orange','green']);
 const img=(n,cls='')=>'<img class="'+cls+'" src="assets/'+n+'.webp" alt="">';
 const button=(to,label,alt=false)=>'<a class="btn'+(alt?' alt':'')+'" href="#'+to+'">'+glyph(to==='catalog'?'search':to)+label+'</a>';
 const intro=(label,title,desc)=>'<p class="eyebrow">'+label+'</p><h1>'+title+'</h1><p class="sub">'+desc+'</p>';
@@ -60,8 +60,58 @@ function render(){
  if(['medals','tier','news','updates'].includes(view))LiveTabs.boot(view,id);
  document.title=(view==='support'?(globalThis.OPBRLang?.language==='en'?'Support Builder':'Собрать саппорт'):view==='akainu'?'Акаину · Fleet Admiral':tabs.find(x=>x[0]===active)?.[1]||(view==='player'?'Мой профиль':'Превью'))+' · OPBRBase';
 }
-function theme(t){if(!Object.hasOwn(titles,t))t='ocean';document.documentElement.dataset.theme=t;document.querySelectorAll('[data-theme-option]').forEach(b=>{const on=b.dataset.themeOption===t;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on);});try{localStorage.setItem('opbr.theme.palette',t)}catch{}}
-let saved;try{saved=localStorage.getItem('opbr.theme.palette')}catch{} theme(saved);
-document.querySelectorAll('[data-theme-option]').forEach(b=>b.onclick=()=>theme(b.dataset.themeOption));addEventListener('hashchange',()=>{render();if(location.hash!=='#logos')scrollTo(0,0)});render();
+const ownerThemes=[...document.querySelectorAll('[data-owner-theme]')];
+const themeAccount=()=>globalThis.OPBRAccountAPI?.session()?.id||'';
+let roleCheck=null,ownerAccount='';
+function canUseOwnerStyle(){
+ const id=themeAccount();
+ if(!id)return Promise.resolve(false);
+ if(roleCheck?.id===id)return roleCheck.job;
+ const entry={id,job:null};roleCheck=entry;
+ entry.job=Promise.resolve().then(()=>globalThis.OPBRMailAPI?.owner()).then(ok=>roleCheck===entry&&themeAccount()===id&&ok===true).catch(error=>{if(roleCheck===entry)roleCheck=null;throw error});
+ return entry.job;
+}
+globalThis.OPBROwnerStyle=Object.freeze({allowed:canUseOwnerStyle});
+function theme(t,remember=false){
+ const exclusive=ownerThemes.some(b=>b.dataset.themeOption===t);
+ if(!freeThemes.has(t)&&!(exclusive&&ownerAccount&&ownerAccount===themeAccount()))return;
+ document.documentElement.dataset.theme=t;
+ document.querySelectorAll('[data-theme-option]').forEach(b=>{const on=b.dataset.themeOption===t;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on)});
+ if(remember)try{
+  localStorage.setItem('opbr.theme.palette',t);
+  if(!exclusive)localStorage.setItem('opbr.theme.fallback',t);
+ }catch{}
+}
+const rememberedTheme=key=>{try{return localStorage.getItem(key)}catch{return null}};
+const fallbackTheme=()=>{const old=rememberedTheme('opbr.theme.palette'),fallback=rememberedTheme('opbr.theme.fallback');return freeThemes.has(old)?old:freeThemes.has(fallback)?fallback:'ocean'};
+function lockThemes(allowed){
+ for(const b of ownerThemes){
+  const label=b.querySelector('span');
+  const english=globalThis.OPBRLang?.english===true;
+  if(english)label.textContent=b.dataset.en;
+  b.disabled=!allowed;b.setAttribute('aria-disabled',String(!allowed));
+  b.setAttribute('aria-label',label.textContent+(allowed?'':english?' (locked)':' (закрыто)'));
+  if(allowed)b.removeAttribute('title');else b.title=english?'Locked for now':'Пока недоступно';
+ }
+}
+let themeRevision=0;
+async function syncThemes(reset=false){
+ const revision=++themeRevision;
+ if(reset){roleCheck=null;ownerAccount='';lockThemes(false);theme(fallbackTheme())}
+ const id=themeAccount();
+ const allowed=await canUseOwnerStyle().catch(()=>false);
+ if(revision!==themeRevision||themeAccount()!==id)return;
+ ownerAccount=allowed?id:'';
+ lockThemes(allowed);
+ theme(fallbackTheme());
+ const saved=rememberedTheme('opbr.theme.palette');
+ if(allowed&&saved)theme(saved);
+}
+theme(fallbackTheme());lockThemes(false);
+document.querySelectorAll('[data-theme-option]').forEach(b=>b.onclick=()=>theme(b.dataset.themeOption,true));
+document.querySelector('.theme-menu')?.addEventListener('toggle',e=>{if(e.currentTarget.open&&!ownerAccount)void syncThemes()});
+addEventListener('opbr:community-auth',()=>void syncThemes(true));
+void syncThemes();
+addEventListener('hashchange',()=>{render();if(location.hash!=='#logos')scrollTo(0,0)});render();
 
 globalThis.OPBRPlayer?.init();

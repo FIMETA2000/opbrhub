@@ -69,3 +69,12 @@
 .theme-menu .themes [data-theme-option=orange] i{--swatch:#ff9d39;--swatch-bg:#0b0908}
 .theme-menu .themes [data-theme-option=green] i{--swatch:#66ec91;--swatch-bg:#080d0a}
 @media(max-width:430px){.review{padding-inline:12px}.review>.preview-controls{flex-wrap:wrap}.theme-menu summary{font-size:.81rem;gap:5px;padding-inline:7px}.review .preview-controls #arcade-motion{min-height:35px;font-size:.74rem}}
+
+.theme-menu [data-theme-option=copper] i{--swatch:#f0aa7f;--swatch-bg:#19100e}
+.theme-menu [data-theme-option=silver] i{--swatch:#d8e7fb;--swatch-bg:#13181e}
+.theme-menu [data-theme-option=gold] i{--swatch:#f6cf64;--swatch-bg:#17130a}
+.theme-menu [data-theme-option=diamond] i{--swatch:#a6f1ff;--swatch-bg:#091722}
+.theme-menu .themes{max-height:min(65vh,464px);overflow-y:auto;overscroll-behavior:contain}
+.theme-menu [data-owner-theme]:disabled{cursor:not-allowed;border-style:dashed;border-color:var(--border)}
+.theme-menu [data-owner-theme]:disabled:hover{background:var(--panel);border-color:var(--border)}
+.theme-menu .theme-option-lock{display:none;color:var(--muted);line-height:0}.theme-menu [aria-disabled=true] .theme-option-lock{display:block}

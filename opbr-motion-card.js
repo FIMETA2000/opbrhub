@@ -25,8 +25,12 @@
   }
   return '<span class="cover-decoration cover-decoration-'+value+'" data-cover-effect="'+value+'" aria-hidden="true">'+content+'</span>';
  }
- function panel(value){
-  return '<section id="player-tab-motion" data-editor-panel="motion" hidden class="motion-panel" data-no-l10n><h2>2.5D</h2><p class="meta">'+tr('Гунко плавно приближается и отдаляется на обложке. Ник, аватар и текст остаются на месте.','Gunko gently zooms in and out on your cover. Your name, avatar and text stay still.')+'</p><div class="motion-controls"><label><input type="checkbox" name="motionCard" value="gunko" '+(choice(value)==='gunko'?'checked':'')+'>'+tr('Гунко на обложке','Gunko on the cover')+'</label></div><span class="meta motion-reduced">'+tr('Движение отключено в настройках устройства.','Motion is disabled in your device settings.')+'</span></section>';
+ function panel(value,allowed=false){
+  const checked=allowed&&choice(value)==='gunko';
+  const lockIcon="<svg width=\"13\" height=\"13\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" aria-hidden=\"true\"><rect x=\"3\" y=\"7\" width=\"10\" height=\"7\" rx=\"1.7\"/><path d=\"M5 7V5a3 3 0 0 1 6 0v2\"/></svg>";
+  return '<section id="player-tab-motion" data-editor-panel="motion" hidden class="motion-panel" data-no-l10n><h2>2.5D</h2><label class="motion-card-choice'+(allowed?'':' motion-card-locked')+'">'+
+   '<input type="checkbox" name="motionCard" value="gunko" '+(checked?'checked ':'')+(allowed?'':'disabled ')+'aria-label="'+tr('Гунко: анимированная обложка','Gunko: animated cover')+'">'+
+   '<span class="motion-card-face"><img src="images/db/365-motion.webp?v=2" width="980" height="980" alt="" loading="lazy" decoding="async"><span class="motion-card-mark">'+tr('Анимированная','Animated')+'</span><strong>'+tr('Гунко','Gunko')+'</strong>'+(allowed?'<span class="motion-card-check" aria-hidden="true">✓</span>':'<span class="motion-card-lock">'+lockIcon+tr('Заблокировано','Locked')+'</span>')+'</span></label></section>';
  }
  function paint(s){s.hero.classList.toggle('cover-visible',s.visible&&!document.hidden&&!reduced());}
  function clear(s){s.io?.disconnect();s.hero.classList.remove('cover-visible');active.delete(s.hero);scenes.delete(s);}
