@@ -86,3 +86,8 @@
 .opbr-market-effect-art[data-cover-fx-preview^=fx-new-year],.opbr-market-effect-demo[data-cover-fx-preview^=fx-new-year]{background:radial-gradient(ellipse at 54% 73%,#294551,#12283a 58%,#101424)}
 .opbr-market-effect-art[data-cover-fx-preview=fx-gem-red-haki],.opbr-market-effect-demo[data-cover-fx-preview=fx-gem-red-haki]{background:radial-gradient(ellipse at 57% 66%,#451c36,#222037 60%,#100e1b)}
 .opbr-market-effect-art[data-cover-fx-preview=fx-gem-blue-waves],.opbr-market-effect-demo[data-cover-fx-preview=fx-gem-blue-waves]{background:radial-gradient(ellipse at 62% 67%,#164a67,#112844 63%,#0a1427)}
+
+.opbr-market-effect-card-context{position:absolute;z-index:3;inset-inline-start:15%;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:clamp(7px,1.5vw,18px);text-align:left;pointer-events:none;color:#f4f7ff;text-shadow:0 2px 8px #070914}
+.opbr-market-effect-card-context i{width:clamp(23px,4vw,46px);height:clamp(23px,4vw,46px);border-radius:50%;border:1px solid #a8acc8;background:#10182e url(assets/opbr-flag.svg) center/70% no-repeat;box-shadow:0 2px 12px #05071798;flex:none}
+.opbr-market-effect-card-context small{display:block;font-size:clamp(.53rem,.9vw,.78rem);line-height:1.1;letter-spacing:.07em;text-transform:uppercase;color:#b8c4e0}.opbr-market-effect-card-context strong{display:block;font-size:clamp(.69rem,1.35vw,1.12rem);line-height:1.2;margin-top:.2em}
+.opbr-market-effect-demo .opbr-market-effect-card-context strong{font-size:clamp(1.15rem,2.6vw,2rem)}

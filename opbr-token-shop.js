@@ -225,6 +225,9 @@ function effectPreview(item,thumb=false){
  canvas.dataset.coverFxPreview=item.id;canvas.setAttribute('aria-hidden','true');
  const fx=globalThis.OPBRCoverFX?.layers(item.id);
  if(fx)canvas.innerHTML=String(fx.back||'')+String(fx.front||'');
+ const context=el('div','opbr-market-effect-card-context'),name=el('span');
+ name.append(el('small','',tr('Карточка игрока','Player profile')),el('strong','',tr('Игрок OPBRBase','OPBRBase player')));
+ context.append(el('i'),name);canvas.append(context);
  return canvas;
 }
 function productPreview(item,dialog){
