@@ -244,9 +244,56 @@ function stylePreview(item,thumb=false){
  }
  return view;
 }
-function productPreview(item,dialog){
+const previews=new WeakMap();
+function openRichPreview(item,dialog){
+ const theme=item.kind==='site-design';
+ const root=el('div',theme?'opbr-market-theme-host':'opbr-market-profile-host');
+ root.dataset.storefrontPreview=item.id;
+ const teardown=new AbortController();
+ let observe;
+ const clean=()=>{
+  teardown.abort();observe?.disconnect();
+  if(!theme)globalThis.OPBRPlayer?.disposeStorefrontPreview?.(root);
+  root.replaceChildren();
+ };
+ previews.set(dialog,clean);
+ const page=dialog.closest('#page');
+ if(page&&typeof MutationObserver==='function'){
+  observe=new MutationObserver(()=>{if(!dialog.isConnected){clean();previews.delete(dialog);}});
+  observe.observe(page,{childList:true});
+ }
+ if(theme){
+  const src=new URL('shop-theme-preview.html',document.baseURI);
+  src.searchParams.set('opbrThemePreview',item.id);
+  src.searchParams.set('lang',globalThis.OPBRLang?.english===true?'en':'ru');
+  src.hash='home';
+  const frame=el('iframe','opbr-market-theme-frame');frame.title=tr('Предпросмотр оформления: ','Theme preview: ')+productName(item);
+  frame.setAttribute('sandbox','allow-scripts');frame.referrerPolicy='no-referrer';frame.src=src.href;
+  window.addEventListener('message',event=>{
+   if(event.origin==='null'&&event.source===frame.contentWindow&&event.data?.type==='opbr:theme-preview-close'&&dialog.open)dialog.close();
+  },{signal:teardown.signal});
+  root.append(frame);
+ }
+ return {root,load(){
+  if(theme)return;
+  const fallback=()=>{
+   if(teardown.signal.aborted||!root.isConnected)return;
+   globalThis.OPBRPlayer?.disposeStorefrontPreview?.(root);
+   const status=el('p','opbr-market-preview-info',tr('Предпросмотр в профиле недоступен.','Profile preview is unavailable.'));
+   const art=visualStyle(item)?stylePreview(item):item.kind==='effect'?effectPreview(item):el('img','opbr-market-full-media');
+   if(item.kind==='photo'){art.src=item.asset;art.alt=productName(item);if(item.position)art.style.objectPosition=item.position;}
+   root.replaceChildren(status,art);
+  };
+  const loader=el('p','opbr-market-preview-info',tr('Загрузка предпросмотра профиля…','Loading profile preview…'));loader.setAttribute('role','status');root.append(loader);
+  Promise.resolve().then(()=>teardown.signal.aborted?false:globalThis.OPBRPlayer?.storefrontPreview?.(root,item))
+   .then(ok=>{if(!ok)fallback();else loader.remove();},fallback);
+ }};
+}
+function productPreview(item,dialog,opener){
+ previews.get(dialog)?.();previews.delete(dialog);
+ const rich=item.kind==='site-design'||item.kind==='avatar-frame'||item.kind==='effect'||item.kind==='photo'?openRichPreview(item,dialog):null;
  let motion=null;
- const media=visualStyle(item)?stylePreview(item):item.kind==='effect'?effectPreview(item):item.kind==='animated'?el('video','opbr-market-full-media'):el('img','opbr-market-full-media');
+ const media=rich?.root||(item.kind==='animated'?el('video','opbr-market-full-media'):el('img','opbr-market-full-media'));
  if(item.kind==='animated'){
   media.poster=item.asset;media.playsInline=true;media.defaultMuted=media.muted=true;media.loop=true;media.controls=true;media.preload='metadata';
   motion=el('button','chip opbr-market-play',tr('Смотреть анимацию','Play animation'));motion.type='button';
@@ -256,12 +303,13 @@ function productPreview(item,dialog){
   for(const [ext,type] of [['webm','video/webm'],['mp4','video/mp4']]){
    const src=document.createElement('source');src.src=item.videoBase+'.'+ext;src.type=type;media.append(src);
   }
- }else if(item.kind!=='effect'&&!visualStyle(item)){media.src=item.asset;media.alt=productName(item);media.decoding='async';}
+ }else if(!rich){media.src=item.asset;media.alt=productName(item);media.decoding='async';}
  if(item.position)media.style.objectPosition=item.position;
- const close=el('button','chip',tr('Закрыть','Close'));close.type='button';close.onclick=()=>dialog.close();
+ const close=el('button','chip',tr('Закрыть','Close'));close.type='button';close.autofocus=true;close.onclick=()=>dialog.close();
  const title=el('h3','',productName(item));title.id='opbr-market-preview-title';
  dialog.setAttribute('aria-labelledby',title.id);
  const head=el('header','opbr-market-dialog-head');head.append(title,close);dialog.replaceChildren(head,media);if(motion)dialog.append(motion);if(!dialog.open)dialog.showModal();
+ dialog.opbrPreviewOpener=opener;rich?.load();
  if(motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches)void media.play().catch(()=>{});
 }
 function products(root,currency,requestedItem){
@@ -281,7 +329,7 @@ function products(root,currency,requestedItem){
  const status=el('p','opbr-market-status');
  status.setAttribute('role','status');status.hidden=true;
  const modal=el('dialog','opbr-market-dialog');
- modal.addEventListener('close',()=>{if(!modal.open)modal.replaceChildren();});
+ modal.addEventListener('close',()=>{if(modal.open)return;previews.get(modal)?.();previews.delete(modal);modal.replaceChildren();if(modal.opbrPreviewOpener?.isConnected)modal.opbrPreviewOpener.focus({preventScroll:true});modal.opbrPreviewOpener=null;});
  modal.addEventListener('click',e=>{if(e.target===modal)modal.close();});
  if(mirror&&!showcase){
   const info=el('p','opbr-market-note',demoMode?tr('Тестовые покупки: валюту на основном сайте не списываем.','Demo purchases: nothing is charged to your real account.'):tr('Тестовые покупки не затрагивают основной сайт.','Demo purchases do not affect the live site.'));
@@ -309,7 +357,7 @@ function products(root,currency,requestedItem){
   if(['animated','effect'].includes(item.kind)){
    const action=el('span','opbr-market-motion',item.kind==='animated'?tr('▶ Анимация','▶ Animation'):'▶');action.setAttribute('aria-hidden','true');thumb.append(action);
   }
-  thumb.onclick=()=>productPreview(item,modal);
+  thumb.onclick=()=>productPreview(item,modal,thumb);
   const body=el('div','opbr-market-body');body.append(el('h3','',productName(item)));
   const price=el('span','opbr-market-price');
   const currencyIcon=currency==='gems'?el('img',''):image(currency);

@@ -114,3 +114,8 @@
 .opbr-market-look-ring{width:27%;max-width:140px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:4px double var(--look-color);background:#15192a;box-shadow:inset 0 0 0 4px #15192a,inset 0 0 0 5px var(--look-edge),0 0 .7em var(--look-edge);font-weight:900;letter-spacing:.1em}
 .opbr-market-effect-demo .opbr-market-look{min-height:165px}
 @media(max-width:610px){.opbr-market-group-nav .chip{min-height:42px}}
+
+.opbr-market-dialog:has(.opbr-market-theme-host){width:min(1080px,calc(100vw - 24px));max-width:none}
+.opbr-market-theme-host,.opbr-market-profile-host{width:100%;min-width:0}
+.opbr-market-theme-frame{display:block;width:100%;height:min(70vh,660px);height:min(70dvh,660px);border:1px solid #485469;border-radius:6px;background:#0e1522}
+.opbr-market-preview-info{margin:.65rem 0;color:var(--muted,#abc0d6);font-size:.83rem}
