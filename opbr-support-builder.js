@@ -16,7 +16,8 @@ const art=c=>safeImage(c)?'<img class="sb-portrait" draggable="false" src="'+esc
 const colorMark=c=>colorOf(c).map(s=>'<i data-element="'+s.toLowerCase()+'" title="'+esc(colorName(s))+'"></i>').join('');
 const colorAttr=c=>colorOf(c)[0]?.toLowerCase()||'';
 const button=(a,label)=>'<button type="button" class="btn alt" data-sb-action="'+a+'">'+label+'</button>';
-const tagName=k=>D().mark[k]?.[en()?'en':'ru']||k;
+const tagLangKey='opbr.support.tags.language.v1';
+const readTagLang=()=>{try{return localStorage.getItem(tagLangKey)==='ru'?'ru':'en';}catch{return 'en';}};
 function clean(raw,index=charMap()){
  const seen=new Set(),slots=new Set();return (Array.isArray(raw)?raw:[]).slice(0,120).flatMap(x=>{
   const id=Number(x?.id),lv=Number(x?.lv);
@@ -60,7 +61,7 @@ function mountReference(page){
 function template(){
  return '<section class="sb" data-no-l10n><header class="sb-top"><p class="eyebrow">OPBRBase / '+tr('Инструменты','Tools')+'</p><h1>'+tr('Собрать саппорт','Support Builder')+'</h1><p>'+tr('Подбери до 10 персонажей и сразу посмотри, какие эффекты дают их общие теги.','Pick up to 10 characters and see which bonuses their shared tags unlock.')+'</p></header>'+
   '<div class="sb-board"><section class="sb-panel sb-team" aria-labelledby="sb-team-title"><div class="sb-head"><div><h2 id="sb-team-title">'+tr('Твой саппорт','Your support')+'</h2><p class="meta">'+tr('Перетащи персонажа в слот или выбери слот и нажми на карточку.','Drag a character to a slot, or select a slot and tap their card.')+'</p></div><b class="sb-count" data-sb-count role="status">0/10</b></div><div class="sb-slots" data-sb-slots></div><div class="sb-actions">'+button('copy',tr('Скопировать ссылку','Copy build link'))+button('clear',tr('Сбросить всё','Clear all'))+'<span data-sb-feedback role="status"></span></div></section>'+
-  '<section class="sb-panel sb-catalog" aria-labelledby="sb-catalog-title"><h2 id="sb-catalog-title">'+tr('Выбрать персонажей','Choose characters')+'</h2><div class="sb-controls"><label>'+tr('Имя или версия','Name or version')+'<input data-sb-search type="search" placeholder="Луффи / Luffy" autocomplete="off"></label><label>'+tr('Элемент','Element')+'<select data-sb-color><option value="">'+tr('Все элементы','All elements')+'</option>'+els.map(c=>'<option value="'+c+'">'+colorName(c)+'</option>').join('')+'</select></label><label>'+tr('Редкость','Rarity')+'<select data-sb-rarity><option value="">'+tr('Любая редкость','All rarities')+'</option>'+['EX','BF','SP','2–3★'].map(x=>'<option>'+x+'</option>').join('')+'</select></label><label>'+tr('Добавить фильтр по тегу','Filter by tag')+'<select data-sb-tags><option value="">'+tr('Выбери тег','Choose a tag')+'</option></select></label></div><div class="sb-tagbar" data-sb-tagbar></div><p class="meta" data-sb-results role="status"></p><div class="sb-catalog-scroll"><div data-sb-results-grid class="sb-grid"></div><div data-sb-more class="sb-more"></div></div></section>'+
+  '<section class="sb-panel sb-catalog" aria-labelledby="sb-catalog-title"><h2 id="sb-catalog-title">'+tr('Выбрать персонажей','Choose characters')+'</h2><div class="sb-controls"><label>'+tr('Имя или версия','Name or version')+'<input data-sb-search type="search" placeholder="Луффи / Luffy" autocomplete="off"></label><label>'+tr('Стартовый элемент','Starting element')+'<select data-sb-color><option value="">'+tr('Все элементы','All elements')+'</option>'+els.map(c=>'<option value="'+c+'">'+colorName(c)+'</option>').join('')+'</select></label><label>'+tr('Редкость','Rarity')+'<select data-sb-rarity><option value="">'+tr('Любая редкость','All rarities')+'</option>'+['EX','BF','SP','2–3★'].map(x=>'<option>'+x+'</option>').join('')+'</select></label><label>'+tr('Добавить фильтр по тегу','Filter by tag')+'<select data-sb-tags><option value="">'+tr('Выбери тег','Choose a tag')+'</option></select></label></div><div class="sb-tag-language" role="group" aria-label="'+tr('Язык названий тегов','Tag name language')+'"><span>'+tr('Язык тегов','Tag language')+'</span><button type="button" data-sb-tag-lang="en" lang="en">EN</button><button type="button" data-sb-tag-lang="ru" lang="ru">RU</button></div><div class="sb-tagbar" data-sb-tagbar></div><p class="meta" data-sb-results role="status"></p><div class="sb-catalog-scroll"><div data-sb-results-grid class="sb-grid"></div><div data-sb-more class="sb-more"></div></div></section>'+
   '<section class="sb-panel sb-effects" aria-labelledby="sb-effect-title"><div class="sb-head"><div><h2 id="sb-effect-title">'+tr('Эффекты тегов','Tag effects')+'</h2><p class="meta">'+tr('Уровни персонажей с одинаковым тегом складываются. Максимальный порог эффекта — 600.','Levels from characters sharing a tag add up. The highest effect threshold is 600.')+'</p><button class="chip sb-reference-link" type="button" data-sb-open-reference>'+tr('Все теги и эффекты','All tags and effects')+'</button></div><span class="sb-filter-tick"><label><input type="checkbox" data-sb-active> '+tr('Только активные','Active only')+'</label></span></div><div data-sb-effects class="sb-effect-list"></div><p class="sb-note meta">'+tr('Это расчёт эффектов тегов, а не общего процента саппорта. Процент в игре зависит также от элементов боевых персонажей, навыков, буста и медалей.','This calculates tag effects, not the overall support percentage. The in-game percentage also depends on your battle characters’ elements, skills, boosts and medals.')+'</p></section>'+'</div>'+reference()+'</section>';
 }
 function mount(root,raw){
@@ -71,18 +72,23 @@ function mount(root,raw){
  const tags=q('[data-sb-tags]'), chips=q('[data-sb-tagbar]'), search=q('[data-sb-search]'), color=q('[data-sb-color]'), rare=q('[data-sb-rarity]'), filterActive=q('[data-sb-active]');
  const count=q('[data-sb-count]'), slotList=q('[data-sb-slots]'), effects=q('[data-sb-effects]'), results=q('[data-sb-results]'), grid=q('[data-sb-results-grid]'), more=q('[data-sb-more]'), feedback=q('[data-sb-feedback]');
  const copy=q('[data-sb-action=copy]'), reset=q('[data-sb-action=clear]');
- const selected=new Set();let size=36, rows=storage(), target=null, transfer=null, over=null, touch=null, ignoreUntil=0;
+ const selected=new Set();let size=36, rows=storage(), target=null, transfer=null, over=null, touch=null, ignoreUntil=0, tagLang=readTagLang();
+ const tagName=k=>D().mark[k]?.[tagLang]||k;
+ const languageButtons=[...page.querySelectorAll('[data-sb-tag-lang]')];
+ const paintTagLanguage=()=>languageButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sbTagLang===tagLang)));
+ for(const b of languageButtons)b.addEventListener('click',()=>{tagLang=b.dataset.sbTagLang;try{localStorage.setItem(tagLangKey,tagLang);}catch{}paintTagLanguage();renderTagPicker();renderEffects();renderCatalog();});
+ paintTagLanguage();
  const imported=raw?importRows(raw):null;
  if(imported){rows=imported;save(rows);}else if(raw)feedback.textContent=tr('Не удалось прочитать сборку по ссылке.','Could not read this build link.');
 
  const groups=tagGroups();
- const data=catalog.map(c=>({c,ts:D().catalogTags(c),colors:colorOf(c),group:c.stars<4?'2–3★':c.category==='Extreme'?'EX':c.category==='Bounty Festival'?'BF':'SP',token:norm([c.name,c.ru,c.aliases,c.version,loc(c),version(c)].join(' '))}));
+ const data=catalog.map(c=>({c,ts:D().catalogTags(c),baseColor:colorOf(c)[0]||'',group:c.stars<4?'2–3★':c.category==='Extreme'?'EX':c.category==='Bounty Festival'?'BF':'SP',token:norm([c.name,c.ru,c.aliases,c.version,loc(c),version(c)].join(' '))}));
  function renderTagPicker(){
   chips.innerHTML=[...selected].map(k=>'<button class="sb-tagchip" type="button" data-sb-untag="'+esc(k)+'">'+esc(tagName(k))+' <span aria-hidden="true">×</span></button>').join('');
   if(selected.size)chips.insertAdjacentHTML('beforeend',button('tag-reset',tr('Сбросить теги','Clear tags')));
   tags.options.length=1;
   for(const [kind,label] of groups){
-   const list=filterKeys.filter(k=>(D().mark[k]?.kind||'other')===kind&&!selected.has(k)).sort((a,b)=>tagName(a).localeCompare(tagName(b),en()?'en':'ru'));
+   const list=filterKeys.filter(k=>(D().mark[k]?.kind||'other')===kind&&!selected.has(k)).sort((a,b)=>tagName(a).localeCompare(tagName(b),tagLang));
    if(!list.length)continue;const grp=document.createElement('optgroup');grp.label=label;
    for(const k of list)grp.append(new Option(tagName(k),k));tags.append(grp);
   }
@@ -102,7 +108,7 @@ function mount(root,raw){
   if(!display.length){effects.innerHTML='<p class="sb-none">'+(rows.length?tr('Пока нет активных эффектов.','No active effects yet.'):tr('Добавь персонажа, чтобы увидеть теги и пороги.','Add a character to see tags and thresholds.'))+'</p>';return;}
   const open=new Set([...effects.querySelectorAll('details[open]')].map(x=>x.dataset.sbEffect));
   effects.innerHTML=display.map(t=>{
-   const reached=t.reached, sum=t.sum, label=esc(en()?t.en:t.ru)+'<small>'+t.count+' ×</small>';
+   const reached=t.reached, sum=t.sum, label=esc(tagName(t.key))+'<small>'+t.count+' ×</small>';
    const meta=t.steps.length?'<span class="sb-taglv">Lv. '+sum+(sum>600?' → 600':' / 600')+'</span>':'<span class="sb-taglv">'+tr('Тег','Tag')+'</span>';
    const line=reached?esc(reached.text[language]):!t.steps.length?tr('Игровой бонус для этого тега не подтверждён.','No verified gameplay bonus for this tag.') :tr('Пока не активирован.','Not active yet.');
    const next=t.next?'<span class="sb-next">'+tr('Следующий порог: ','Next threshold: ')+'Lv. '+t.next.lv+'</span>':'';
@@ -111,7 +117,7 @@ function mount(root,raw){
  }
  function renderCatalog(){
   const query=norm(search.value).split(' ').filter(Boolean);
-  const entries=data.filter(x=>query.every(t=>x.token.includes(t)||String(x.c.id)===t)&&(!color.value||x.colors.includes(color.value))&&(!rare.value||x.group===rare.value)&&[...selected].every(k=>x.ts.includes(k)));
+  const entries=data.filter(x=>query.every(t=>x.token.includes(t)||String(x.c.id)===t)&&(!color.value||x.baseColor===color.value)&&(!rare.value||x.group===rare.value)&&[...selected].every(k=>x.ts.includes(k)));
   const picked=new Set(rows.map(x=>x.id));
   results.textContent=tr('Найдено: ','Found: ')+entries.length;
   grid.innerHTML=entries.slice(0,size).map(({c,ts,group})=>{
