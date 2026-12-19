@@ -27,9 +27,10 @@
   const ids=x=>Array.from({length:3},(_,i)=>Number.isSafeInteger(x?.[i])&&x[i]>0&&x[i]<1000000000?x[i]:0);
   const option=(v,options)=>options.includes(v)?v:options[0];
   const reservedFrame=['copper-glow','silver-glow','gold-glow','obsidian-glow'].includes(p.frame);
-  const privileged=(reservedFrame||p.motionCard==='gunko'||p.motionBackground==='night-deck')?await globalThis.OPBROwnerStyle?.allowed():false;
+  const reservedCover=['copper-forge','silver-mist','gold-vault','amethyst-prism'].includes(p.cover);
+  const privileged=(reservedCover||reservedFrame||p.motionCard==='gunko'||p.motionBackground==='night-deck')?await globalThis.OPBROwnerStyle?.allowed():false;
   const x=Number(p.coverCharacterId), chosen=p.background==='custom'&&Number.isSafeInteger(x)&&x>0&&x<1000000000;
-  const style={cover:sv(option(p.cover,['flag','navy','storm','flame','jade','cherry','dusk','glacier','abyss','ink','copper-forge','silver-mist','gold-vault','amethyst-prism'])),frame:sv(option((reservedFrame&&!privileged)||p.frame==='gold'?'steel':p.frame,['steel','violet','mint','ruby','sapphire','copper','pearl','obsidian','rose','copper-glow','silver-glow','gold-glow','obsidian-glow'])),background:sv(chosen?'custom':option(p.background,['portrait','lead','off'])),effect:sv(option(p.effect||'shine',['off','shine','embers','charge','snow','rain','cracks'])),characters:{arrayValue:{values:ids(p.characters).map(number)}},medals:{arrayValue:{values:ids(p.medals).map(number)}}};
+  const style={cover:sv(option(reservedCover&&!privileged?'flag':p.cover,['flag','navy','storm','flame','jade','cherry','dusk','glacier','abyss','ink','copper-forge','silver-mist','gold-vault','amethyst-prism'])),frame:sv(option((reservedFrame&&!privileged)||p.frame==='gold'?'steel':p.frame,['steel','violet','mint','ruby','sapphire','copper','pearl','obsidian','rose','copper-glow','silver-glow','gold-glow','obsidian-glow'])),background:sv(chosen?'custom':option(p.background,['portrait','lead','off'])),effect:sv(option(p.effect||'shine',['off','shine','embers','charge','snow','rain','cracks'])),characters:{arrayValue:{values:ids(p.characters).map(number)}},medals:{arrayValue:{values:ids(p.medals).map(number)}}};
   if(chosen)style.coverCharacterId=number(x);
   if(p.motionBackground==='night-deck'&&privileged)style.motionBackground=sv('night-deck');
   if(p.motionCard==='gunko'&&privileged)style.motionCard=sv('gunko');

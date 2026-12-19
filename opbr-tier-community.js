@@ -1,3 +1,4 @@
+import {mountTierReactions, playerVotes, decodeCounts, canParticipate} from './opbr-tier-reactions.js?v=1';
 const modes=['all','Attacker','Defender','Runner'];
 const idPattern=/^[0-9a-f-]{36}$/;
 const ranks=['SS','S+','S','A','B','C','D'];
@@ -39,7 +40,7 @@ function row(d){
  if(!entries.length)return null;
  const order=d.fields.order?.arrayValue?.values?.map(x=>x.stringValue)||[];
  const labels=Object.fromEntries(ranks.map(x=>[x,trim(d.fields.labels?.mapValue?.fields?.[x]?.stringValue,18)||x]));
- return {name,card,mode,title,stamp,nick:read(d,'nick'),entries,order:[...new Set([...order.filter(v=>ranks.includes(v)),...ranks])],labels};
+ return {name,card,mode,title,stamp,created:d.fields.createdAt?.timestampValue||'',count:decodeCounts(d),nick:read(d,'nick'),entries,order:[...new Set([...order.filter(v=>ranks.includes(v)),...ranks])],labels};
 }
 async function req(suffix,{body,token,optional=false}={}){
  if(!/^[a-z][a-z0-9-]{5,29}$/.test(project()))throw new Error('config');
@@ -83,9 +84,9 @@ async function publish(snap,title){
  if(!live())throw new Error('login');
  const update={name:db()+path,fields:fields(snap,title,a,ranking)};
  const updateTransforms=[{fieldPath:'updatedAt',setToServerValue:'REQUEST_TIME'}];
- if(prev)update.fields.createdAt=prev.fields.createdAt;
- else updateTransforms.push({fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'});
- await req(':commit',{token:s.token,body:{writes:[{update,updateTransforms,currentDocument:prev?{updateTime:prev.updateTime}:{exists:false}}]}});
+ const updateMask=prev?{fieldPaths:Object.keys(update.fields)}:null;
+ if(!prev)updateTransforms.push({fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'});
+ await req(':commit',{token:s.token,body:{writes:[{update,updateTransforms,...(updateMask?{updateMask}:{}),currentDocument:prev?{updateTime:prev.updateTime}:{exists:false}}]}});
 }
 async function remove(post){
  const {a,s,live}=await identity();
@@ -163,7 +164,8 @@ export function mountTierCommunity(root,{snapshot,characters,imageFor,display}){
     try{await remove(post);await refresh();}catch(e){status.textContent=errorText(e);del.disabled=false;}
    };item.append(del);
   }
-  return item;
+  const setVote=mountTierReactions(item,post);
+  return {item,setVote};
  }
  async function fetchPage(append=false){
   const current=++listVersion;busy=true;more.disabled=true;retry.hidden=true;
@@ -172,7 +174,12 @@ export function mountTierCommunity(root,{snapshot,characters,imageFor,display}){
    const [page]=await Promise.all([list(append?cursor:null), member()?.local&&member()?.session?.()?.id&&!globalThis.OPBRPublicCard?.peek?.()?.id?Promise.resolve(globalThis.OPBRPublicCard?.forChat?.()).catch(()=>null):null]);
    if(current!==listVersion||!root.isConnected)return;
    if(!append){listbox.replaceChildren();seen=new Set();}
-   for(const post of page.rows){if(!seen.has(post.name)){seen.add(post.name);listbox.append(card(post));}}
+   const shown=[];
+   for(const post of page.rows){if(!seen.has(post.name)){seen.add(post.name);const view=card(post);listbox.append(view.item);if(post.created)shown.push([post,view]);}}
+   if(canParticipate()&&shown.length)void playerVotes(shown.map(([post])=>post)).then(votes=>{
+    if(current!==listVersion||!root.isConnected)return;
+    for(const [post,view] of shown)if(votes.has(post.name))view.setVote(votes.get(post.name));
+   }).catch(()=>{});
    cursor=page.cursor;loaded=true;more.hidden=!cursor;
    status.textContent=seen.size?'':tr('Пока нет опубликованных тир-листов.','No tier lists have been published yet.');
   }catch(e){

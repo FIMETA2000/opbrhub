@@ -78,3 +78,14 @@
 .theme-menu [data-owner-theme]:disabled{cursor:not-allowed;border-style:dashed;border-color:var(--border)}
 .theme-menu [data-owner-theme]:disabled:hover{background:var(--panel);border-color:var(--border)}
 .theme-menu .theme-option-lock{display:none;color:var(--muted);line-height:0}.theme-menu [aria-disabled=true] .theme-option-lock{display:block}
+
+.theme-menu [data-theme-locked=true] .theme-option-lock{display:block}
+.theme-menu .themes button[data-theme-locked=true].selected::after{display:none}
+.theme-menu [data-theme-locked=true]:not(:disabled){border-color:var(--border);border-style:dashed}
+.theme-menu [data-theme-locked=true]:not(:disabled):is(:hover,:focus-visible,.selected){border-color:var(--accent)}
+.theme-preview-banner{display:flex;align-items:center;flex-wrap:wrap;gap:7px 13px;margin:13px 0 0;padding:8px 11px;border:1px solid var(--border);border-inline-start:3px solid var(--accent);background:var(--panel);font-size:.83rem}
+.theme-preview-banner[hidden]{display:none}
+.theme-preview-banner strong{color:var(--accent)}
+.theme-preview-banner span{color:var(--muted)}
+.theme-preview-banner button{margin-inline-start:auto;padding:6px 8px}
+@media(max-width:520px){.theme-preview-banner button{margin-inline-start:0}}

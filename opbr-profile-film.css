@@ -95,3 +95,34 @@
  .player-hero[data-profile-film=gunko-scene][data-motion-enabled] .motion-cover-art{width:92%;right:-20%}
  .player-showcase .player-hero[data-profile-film=gunko-scene][data-motion-enabled]::after{background:linear-gradient(90deg,#080e24d9 0%,#0c142e72 40%,transparent 79%),linear-gradient(0deg,#08091a88,transparent 47%)}
 }
+
+/* Locked cosmetics offer a real preview without becoming form selections. */
+.player-workbench button[data-try-style]{display:block;width:100%;padding:0;border:0;background:none;text-align:inherit;color:inherit;font:inherit;cursor:pointer}
+.player-workbench button[data-try-style]:is(:hover,:focus-visible,[aria-pressed=true]) :is(.profile-film-swatch,.motion-card-face){outline:2px solid var(--accent);outline-offset:-2px}
+.player-locked-preview{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin:0 0 10px;padding:8px 10px;color:var(--text);background:var(--hi);border:1px solid var(--accent);scroll-margin-top:72px}
+.player-locked-preview[hidden]{display:none}
+.player-locked-preview p{margin:0;font-size:.82rem}
+.player-locked-preview button{padding:4px 7px;font-size:.77rem}
+
+/* The supplied close-up sits over the scene on the right; the island stays readable on the left. */
+.player-hero[data-profile-film=gunko-scene] .motion-cover-art{width:min(74%,880px);right:-5%;top:54%;transform-origin:57% 33%;animation:profile-gunko-presence 11s linear infinite paused}
+.player-hero[data-profile-film=gunko-scene] .motion-cover-art.motion-cover-echo{animation-name:profile-gunko-echo;opacity:0;mix-blend-mode:screen;pointer-events:none}
+.player-hero.cover-visible[data-profile-film=gunko-scene] .motion-cover-art{animation-play-state:running}
+@keyframes profile-gunko-presence{
+ 0%,100%{transform:translate3d(-1%,-33%,0) scale(1.02);opacity:.97}
+ 28%{transform:translate3d(.4%,-33.5%,0) scale(1.055);opacity:1}
+ 45%{transform:translate3d(1%,-34%,0) scale(1.06);opacity:.85}
+ 46.2%{transform:translate3d(1.9%,-34%,0) scale(1.06);opacity:.75;filter:drop-shadow(-1px 0 #90b5ff80)}
+ 47.3%{transform:translate3d(.3%,-34%,0) scale(1.06);opacity:.92;filter:none}
+ 66%{transform:translate3d(.8%,-33%,0) scale(1.04);opacity:1}
+ 83%{transform:translate3d(-.3%,-33%,0) scale(1.025);opacity:.86}
+}
+@keyframes profile-gunko-echo{
+ 0%,45.3%,48%,100%{transform:translate3d(1%,-34%,0) scale(1.06);opacity:0}
+ 45.9%{transform:translate3d(2.3%,-34%,0) scale(1.06);clip-path:inset(33% 0 60% 0);opacity:.27;filter:hue-rotate(24deg) saturate(1.3)}
+ 46.6%{transform:translate3d(-.5%,-34%,0) scale(1.06);clip-path:inset(49% 0 46% 0);opacity:.24;filter:hue-rotate(-18deg)}
+ 47.6%{transform:translate3d(1.5%,-34%,0) scale(1.06);clip-path:inset(41% 0 55% 0);opacity:0}
+}
+#player-tab-motion .motion-card-face img{object-position:center 32%}
+@media(max-width:620px){.player-hero[data-profile-film=gunko-scene][data-motion-enabled] .motion-cover-art{width:98%;right:-22%;top:52%}}
+@media(prefers-reduced-motion:reduce){.player-hero[data-profile-film=gunko-scene] .motion-cover-art{transform:translate3d(0,-33%,0) scale(1.03);opacity:.97}.player-hero[data-profile-film=gunko-scene] .motion-cover-echo{display:none}}

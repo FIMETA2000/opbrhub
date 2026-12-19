@@ -209,7 +209,8 @@ service cloud.firestore {
    function tierSnapshotValid() {
     let d = request.resource.data;
     let rankIds = ['SS','S+','S','A','B','C','D'];
-    return d.keys().hasOnly(['author','nick','mode','title','ranking','order','labels','createdAt','updatedAt'])
+    return d.keys().hasOnly(['author','nick','mode','title','ranking','order','labels','createdAt','updatedAt','likes','dislikes'])
+     && d.get('likes',0) is int && d.get('dislikes',0) is int
      && validTierMode(d.mode) && reviewAuthor(d.author) && notMuted()
      && id == d.author + '-' + d.mode
      && d.nick == get(profilePath(request.auth.uid)).data.nickname
@@ -225,10 +226,92 @@ service cloud.firestore {
    }
    allow get: if true;
    allow list: if request.query.limit <= 20;
-   allow create: if tierSnapshotValid() && request.resource.data.createdAt == request.time;
-   allow update: if tierSnapshotValid() && request.resource.data.createdAt == resource.data.createdAt
-    && request.time >= resource.data.updatedAt + duration.value(15,'s');
+   allow create: if tierSnapshotValid() && request.resource.data.createdAt == request.time
+    && request.resource.data.get('likes',0) == 0 && request.resource.data.get('dislikes',0) == 0;
+   allow update: if (tierSnapshotValid() && request.resource.data.createdAt == resource.data.createdAt
+    && request.resource.data.get('likes',0) == resource.data.get('likes',0)
+    && request.resource.data.get('dislikes',0) == resource.data.get('dislikes',0)
+    && request.time >= resource.data.updatedAt + duration.value(15,'s'))
+    || (namedMember() && notMuted() && tsrCounterUpdate(id));
    allow delete: if reviewAuthor(resource.data.author) || siteOwner();
+  }
+
+
+  function tsrPost(post) { return /databases/$(db)/documents/community_tier_lists/$(post); }
+  function tsrEpoch(t) { return string(t.toMillis()) + '-' + string(t.nanos()); }
+  function tsrLive(post,epoch) {
+   let p = tsrPost(post);
+   return exists(p) && tsrEpoch(get(p).data.createdAt) == epoch;
+  }
+  function tsrVote(post,epoch,uid) {
+   return /databases/$(db)/documents/community_tier_lists/$(post)/activity/$(epoch)/votes/$(uid);
+  }
+  function tsrComment(post,epoch,id) {
+   return /databases/$(db)/documents/community_tier_lists/$(post)/activity/$(epoch)/comments/$(id);
+  }
+  function tsrRate(uid) {
+   return /databases/$(db)/documents/community_tier_comment_rate/$(uid);
+  }
+  function tsrPrior(ref) { return exists(ref) ? get(ref).data.value : 'none'; }
+  function tsrFlag(actual,expected) { return actual == expected ? 1 : 0; }
+  function tsrVotesMatch(old,x,previous,next) {
+   return x.likes is int && x.dislikes is int && x.likes >= 0 && x.dislikes >= 0
+    && x.likes == old.get('likes',0) + tsrFlag(next,'like') - tsrFlag(previous,'like')
+    && x.dislikes == old.get('dislikes',0) + tsrFlag(next,'dislike') - tsrFlag(previous,'dislike');
+  }
+  function tsrCounterUpdate(post) {
+   let old = resource.data;
+   let v = tsrVote(post,tsrEpoch(old.createdAt),request.auth.uid);
+   let n = getAfter(v).data;
+   let previous = tsrPrior(v);
+   return request.resource.data.diff(old).affectedKeys().hasOnly(['likes','dislikes'])
+    && n.updatedAt == request.time && n.value in ['like','dislike','none'] && previous != n.value
+    && tsrVotesMatch(old,request.resource.data,previous,n.value);
+  }
+  match /community_tier_lists/{post}/activity/{epoch}/votes/{uid} {
+   function validTierVote() {
+    let d = request.resource.data;
+    let p = tsrPost(post);
+    let previous = resource == null ? 'none' : resource.data.value;
+    return d.keys().hasOnly(['value','updatedAt']) && d.updatedAt == request.time
+     && d.value in ['like','dislike','none'] && previous != d.value
+     && tsrVotesMatch(get(p).data,getAfter(p).data,previous,d.value);
+   }
+   allow get: if member() && request.auth.uid == uid && tsrLive(post,epoch);
+   allow create: if namedMember() && notMuted() && request.auth.uid == uid
+    && tsrLive(post,epoch) && validTierVote();
+   allow update: if namedMember() && notMuted() && request.auth.uid == uid
+    && tsrLive(post,epoch) && validTierVote()
+    && request.time >= resource.data.updatedAt + duration.value(2,'s');
+  }
+  match /community_tier_lists/{post}/activity/{epoch}/comments/{id} {
+   function validTierComment() {
+    let d = request.resource.data;
+    let rate = getAfter(tsrRate(request.auth.uid)).data;
+    return uuid(id) && d.keys().hasOnly(['author','nick','text','createdAt'])
+     && reviewAuthor(d.author) && notMuted()
+     && d.nick == get(profilePath(request.auth.uid)).data.nickname
+     && reviewField(d.text,3,600) && d.createdAt == request.time
+     && rate.post == post && rate.epoch == epoch && rate.comment == id && rate.lastAt == request.time;
+   }
+   allow get: if tsrLive(post,epoch);
+   allow list: if request.query.limit <= 20 && tsrLive(post,epoch);
+   allow create: if tsrLive(post,epoch) && validTierComment();
+   allow delete: if tsrLive(post,epoch) && (reviewAuthor(resource.data.author) || siteOwner());
+  }
+  match /community_tier_comment_rate/{uid} {
+   function validTierRate() {
+    let d = request.resource.data;
+    let c = getAfter(tsrComment(d.post,d.epoch,d.comment)).data;
+    return member() && request.auth.uid == uid
+     && d.keys().hasOnly(['post','epoch','comment','lastAt'])
+     && d.post is string && d.post.matches('[0-9a-f-]{36}-(all|Attacker|Defender|Runner)')
+     && d.epoch is string && d.epoch.matches('[0-9]{1,15}-[0-9]{1,9}')
+     && uuid(d.comment) && d.lastAt == request.time
+     && c.createdAt == request.time && get(cardOwnerPath(c.author)).data.uid == uid;
+   }
+   allow create: if validTierRate();
+   allow update: if cooled(12) && validTierRate();
   }
 
   match /community_character_reviews/{character}/entries/{card} {
@@ -510,6 +593,7 @@ service cloud.firestore {
     && (!('motionBackground' in s) || (s.motionBackground == 'night-deck' && siteOwner()))
     && (!('motionCard' in s) || (s.motionCard == 'gunko' && siteOwner()))
     && s.cover in ['flag','navy','storm','flame','jade','cherry','dusk','glacier','abyss','ink','copper-forge','silver-mist','gold-vault','amethyst-prism']
+    && (!(s.cover in ['copper-forge','silver-mist','gold-vault','amethyst-prism']) || siteOwner())
     && s.frame in ['gold','steel','violet','mint','ruby','sapphire','copper','pearl','obsidian','rose','copper-glow','silver-glow','gold-glow','obsidian-glow']
     && (!(s.frame in ['copper-glow','silver-glow','gold-glow','obsidian-glow']) || siteOwner())
     && s.background in ['portrait','lead','off','custom']

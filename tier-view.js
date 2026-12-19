@@ -1,5 +1,5 @@
 import {roster} from './preview-db.js';
-import {mountTierCommunity} from './opbr-tier-community.js?v=1';
+import {mountTierCommunity} from './opbr-tier-community.js?v=2';
 import {renderTierPoster} from './tier-export-art.js?v=2';
 export const tierRanks=['SS','S+','S','A','B','C','D'];
 export function tierGrade(c){

@@ -8,11 +8,12 @@ const api=box.OPBRMotionCard;
 assert.equal(api.choice('gunko'),'gunko');
 assert.equal(api.choice('unknown'),'off');
 assert.equal(api.layers(undefined),'');
-assert.match(api.layers('gunko'),/365-motion\.webp\?v=2/);
+assert.match(api.layers('gunko'),/gunko-close\.png/);
 assert.doesNotMatch(api.layers('gunko'),/button|motion-back|motion-front|motion-showcase/);
 assert.match(api.panel('gunko',true),/name="motionCard" value="gunko" checked/);
 assert.doesNotMatch(api.panel('off'),/name="motionCard" value="gunko" checked/);
-assert.match(api.panel('gunko'),/value="gunko" disabled/);
+assert.match(api.panel('gunko'),/data-try-value="gunko"/);
+assert.doesNotMatch(api.panel('gunko'),/name="motionCard"/);
 assert.match(api.panel('gunko',true),/Анимация и фон/);
 assert.equal(api.fx('bogus'),'');
 for(const name of ['snow','rain','cracks']){
@@ -21,12 +22,12 @@ for(const name of ['snow','rain','cracks']){
  assert.match(read('opbr-public-card.js'),new RegExp("'"+name+"'"));
 }
 box.OPBRLang={english:true};
-assert.match(api.panel('off'),/animated cover/);
+assert.match(api.panel('off',true),/animated cover/);
 assert.match(read('opbr-motion-card.css'),/prefers-reduced-motion/);
 assert.match(read('opbr-motion-card.css'),/motion-cover-zoom 12s ease-in-out infinite paused/);
 assert.match(read('opbr-motion-card.js'),/IntersectionObserver/);
 assert.match(read('opbr-player.js'),/data-animated-cover/);
-const img=fs.readFileSync(new URL('../images/db/365-motion.webp',import.meta.url));
-assert.ok(img.length<320000);
-assert.ok(img.includes(Buffer.from('ALPH')),'WebP preserves transparent artwork');
+const img=fs.readFileSync(new URL('../assets/profile/gunko-close.png',import.meta.url));
+assert.ok(img.length<520000);
+assert.equal(img[25],6,'Selected PNG preserves RGBA transparency');
 console.log('PASS full art with alpha, looping cover, no controls, three distinct allowed FX values and bilingual settings');
