@@ -318,3 +318,47 @@
 @media(prefers-reduced-motion:reduce){
  .player-showcase:is([data-cover=copper-forge],[data-cover=silver-mist],[data-cover=gold-vault],[data-cover=amethyst-prism]) .player-hero:not([data-profile-film])::before{animation:none}
 }
+
+/* Refined profile covers; these layers are never painted above a Night Deck video. */
+.player-showcase[data-cover=amethyst-prism]{--player-a:#c393ff;--player-b:#f2d8ff;--player-base:#22113b;--metal-hot:#b660eb;--metal-edge:#4c2479;--metal-trace:#f1cbff;--metal-ornament:none}
+.player-showcase[data-cover=gold-vault]{--player-a:#ffd266;--player-b:#fff0a9;--player-base:#291c0b;--metal-hot:#d49324;--metal-edge:#825115;--metal-trace:#fff1a5;--metal-glint:linear-gradient(112deg,transparent 39%,#ffbf403c 46%,#fff9c1bf 50%,#ffd86f47 53%,transparent 62%);--metal-motion:9s}
+.player-showcase[data-cover=silver-mist]{--player-a:#d6e7f3;--player-b:#f6fbff;--player-base:#19242e;--metal-hot:#a2b1bf;--metal-edge:#596574;--metal-trace:#fbfdff;--metal-glint:linear-gradient(112deg,transparent 36%,#c2d5e23e 44%,#ffffffc2 49%,#e1eff96e 52%,transparent 61%);--metal-motion:9.5s}
+.profile-cover-detail{position:absolute;z-index:-2;inset:0;pointer-events:none;overflow:hidden;isolation:isolate}
+.profile-prism-lines{mask-image:radial-gradient(ellipse 69% 113% at 79% 48%,#000 12%,#000c 48%,transparent 96%);background:radial-gradient(ellipse 36% 78% at 79% 48%,#e49cff93,#b45dff36 48%,transparent 78%)}
+.profile-prism-lines i{position:absolute;display:block;top:48%;left:79%;width:max(480px,105%);aspect-ratio:1;translate:-50% -50%;border-radius:50%;
+ background:repeating-conic-gradient(from 12deg,#f4caff1e 0deg 11deg,#6a36a74d 12deg 20deg,#e6a3ff58 21deg 35deg,#4025655e 36deg 48deg);
+ animation:profile-prism-turn 52s linear infinite
+}
+@keyframes profile-prism-turn{to{transform:rotate(360deg)}}
+.profile-gold-coins{mask-image:linear-gradient(90deg,transparent 31%,#000 60%);background:radial-gradient(ellipse at 82% 51%,#ffcb3e3d,transparent 60%)}
+.profile-gold-coins i{position:absolute;display:block;top:-14px;left:var(--coin-left);width:clamp(14px,2.6vw,34px);aspect-ratio:1;
+ background:url("assets/profile/treasure-coin.svg") center/contain no-repeat;opacity:0;
+ filter:drop-shadow(0 0 4px #ffca5b89);
+ animation:profile-gold-fall var(--coin-speed) var(--coin-phase) linear infinite
+}
+.profile-gold-coins i:nth-child(3n){width:clamp(11px,1.9vw,25px)}
+@keyframes profile-gold-fall{
+ 0%{top:-13%;opacity:0;transform:translateX(-9px) rotate(-28deg) scaleX(.46)}
+ 18%{opacity:.78}
+ 45%{transform:translateX(2px) rotate(38deg) scaleX(.97)}
+ 75%{opacity:.82}
+ 100%{top:110%;opacity:0;transform:translateX(15px) rotate(125deg) scaleX(.59)}
+}
+.profile-cover-detail .cover-metal-star{position:absolute;display:block;left:var(--spark-x);top:var(--spark-y);width:var(--spark-r);aspect-ratio:1;
+ clip-path:polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%);
+ background:#fff3c3;opacity:.48;animation:profile-cover-star 4.2s var(--spark-t) ease-in-out infinite
+}
+.profile-silver-sheen{mask-image:linear-gradient(90deg,transparent 34%,#000 71%);background:repeating-linear-gradient(172deg,#e2ebff14 0 1px,transparent 1px 6px),radial-gradient(ellipse at 84% 42%,#f1f8ff6f,transparent 62%)}
+.profile-silver-sheen .cover-metal-star{background:#fff;animation-duration:5.5s}
+.profile-silver-sheen .cover-silver-beam{position:absolute;inset:0;display:block;transform:translateX(-40%);
+ background:linear-gradient(111deg,transparent 56%,#d8e9ff0a 59%,#f7fcff86 63%,#ffffffeb 64%,#dbe7ff1f 67%,transparent 71%);
+ animation:profile-silver-beam 10s ease-in-out infinite
+}
+@keyframes profile-cover-star{0%,100%{opacity:.14;transform:scale(.48)}45%{opacity:.96;transform:scale(1.12)}69%{opacity:.41;transform:scale(.72)}}
+@keyframes profile-silver-beam{0%,12%{opacity:.1;transform:translateX(-34%)}50%{opacity:.74;transform:translateX(0)}72%,100%{opacity:0;transform:translateX(25%)}}
+.look-banner-demo .profile-gold-coins i,.look-banner-demo .profile-gold-coins i:nth-child(3n){width:clamp(11px,1.2vw,18px)}
+@media(prefers-reduced-motion:reduce){
+ .profile-cover-detail i,.profile-cover-detail .cover-metal-star{animation:none!important}
+ .profile-gold-coins i{top:var(--coin-rest);opacity:.7;transform:rotate(var(--coin-tilt)) scaleX(.84)}
+ .profile-silver-sheen .cover-silver-beam{opacity:.32;transform:none}
+}

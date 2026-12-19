@@ -7,8 +7,8 @@
  const motion=()=>globalThis.OPBRMotionCard;
  const film=()=>globalThis.OPBRProfileFilm;
  const uri=s=>typeof s==='string'&&/^images\/[\w/.-]+\.(png|webp|jpe?g)(\?v=\d+)?$/i.test(s)?s:'';
- const covers={flag:'Пиратский флаг',navy:'Морской дозор',storm:'Фиолетовый шторм',flame:'Огненный рейд',jade:'Изумрудный прилив',cherry:'Вишнёвый закат',dusk:'Медный сумрак',glacier:'Лазурный лёд',abyss:'Глубокий океан',sand:'Пески Алабасты',ink:'Чернильная ночь','copper-forge':'Медная ковка','silver-mist':'Серебряный туман','gold-vault':'Золотая сокровищница','amethyst-prism':'Аметистовая призма'};
- const coversEn={flag:'Pirate flag',navy:'Marine HQ',storm:'Violet storm',flame:'Flame raid',jade:'Jade tide',cherry:'Cherry sunset',dusk:'Copper dusk',glacier:'Glacier',abyss:'Deep ocean',sand:'Alabasta sands',ink:'Ink night','copper-forge':'Copper forge','silver-mist':'Silver mist','gold-vault':'Gold vault','amethyst-prism':'Amethyst prism'};
+ const covers={flag:'Пиратский флаг',navy:'Морской дозор',storm:'Фиолетовый шторм',flame:'Огненный рейд',jade:'Изумрудный прилив',cherry:'Вишнёвый закат',dusk:'Медный сумрак',glacier:'Лазурный лёд',abyss:'Глубокий океан',ink:'Чернильная ночь','copper-forge':'Медная ковка','silver-mist':'Серебряный туман','gold-vault':'Золотая сокровищница','amethyst-prism':'Аметистовая призма'};
+ const coversEn={flag:'Pirate flag',navy:'Marine HQ',storm:'Violet storm',flame:'Flame raid',jade:'Jade tide',cherry:'Cherry sunset',dusk:'Copper dusk',glacier:'Glacier',abyss:'Deep ocean',ink:'Ink night','copper-forge':'Copper forge','silver-mist':'Silver mist','gold-vault':'Gold vault','amethyst-prism':'Amethyst prism'};
  const frames={steel:'Сталь',violet:'Аметист',mint:'Неон',ruby:'Рубин',sapphire:'Сапфир',copper:'Медь',pearl:'Перламутр',obsidian:'Обсидиан',rose:'Розовое золото','copper-glow':'Медное свечение','silver-glow':'Серебряное мерцание','gold-glow':'Золотой перелив','obsidian-glow':'Обсидиановые искры'};
  const reservedFrames=new Set(['copper-glow','silver-glow','gold-glow','obsidian-glow']);
  const frameFor=(frame,allowed)=>!allowed&&reservedFrames.has(frame)?'steel':frame;
@@ -80,6 +80,15 @@
  function favoriteSection(type,p,library,clickable){
   return '<section class="player-favorite-group"><h2>'+(type==='characters'?'Любимые персонажи':'Любимые медали')+' <span>'+occupied(p[type])+'/3</span></h2><div class="'+(type==='characters'?'player-lineup':'player-medals')+'">'+slots(p[type],library,type,clickable)+'</div></section>';
  }
+ function coverMotif(cover){
+  if(cover==='amethyst-prism')return '<span class="profile-cover-detail profile-prism-lines" aria-hidden="true"><i></i></span>';
+  if(cover!=='gold-vault'&&cover!=='silver-mist')return '';
+  const stars=[[64,24,11,-1.7],[72,63,9,-.6],[86,35,16,-2.6],[94,69,10,-1.2],[91,14,13,-3.1]];
+  const shines=stars.map(([x,y,r,t])=>'<b class="cover-metal-star" style="--spark-x:'+x+'%;--spark-y:'+y+'%;--spark-r:'+r+'px;--spark-t:'+t+'s"></b>').join('');
+  if(cover==='silver-mist')return '<span class="profile-cover-detail profile-silver-sheen" aria-hidden="true"><i class="cover-silver-beam"></i>'+shines+'</span>';
+  const coins=[[55,11.8,-.3,9,-22],[64,12.7,-8.5,45,15],[71,10.5,-2.7,72,25],[78,13.2,-10.7,23,-15],[83,11.3,-4.4,51,16],[90,14.7,-7.3,69,-34],[95,12.4,-5.5,33,28]];
+  return '<span class="profile-cover-detail profile-gold-coins" aria-hidden="true">'+coins.map(([x,s,p,y,r])=>'<i style="--coin-left:'+x+'%;--coin-speed:'+s+'s;--coin-phase:'+p+'s;--coin-rest:'+y+'%;--coin-tilt:'+r+'deg"></i>').join('')+shines+'</span>';
+ }
  function playerFx(effect){return '<span class="player-fx" aria-hidden="true">'+(effect==='embers'?'<i></i>'.repeat(5):'')+'</span>';}
  function playerCard(p,medals,preview=false,guest=false){
   const avatar=people.find(x=>x.id===(p.avatarId||p.characters.find(Boolean))&&x.img);
@@ -91,7 +100,7 @@
   const portrait=avatar?avatarArt(avatar,avatar.name,'player-avatar'):'<span class="player-avatar player-initial" aria-hidden="true">'+esc((p.name||'П').slice(0,1).toUpperCase())+'</span>';
   const contact=p.telegram?'<a class="chip" href="https://t.me/'+p.telegram+'" target="_blank" rel="noopener noreferrer">Telegram · @'+esc(p.telegram)+'</a>':'';
   const menu=preview||guest?'':'<nav class="player-community-nav" aria-label="Сообщество игрока"><a class="chip" href="#player/friends">Друзья</a></nav>';
-  return '<article class="player-showcase'+(preview?' player-compact':guest?' player-public-showcase':' player-own-showcase')+'" data-cover="'+p.cover+'" data-frame="'+p.frame+'" data-player-effect="'+coverEffect+'"><div class="player-hero"'+(liveCover?' data-motion-enabled':'')+(animatedBackground?' data-profile-film':'')+(liveCover||animatedBackground||(!animatedBackground&&['snow','rain','cracks'].includes(coverEffect))?' data-animated-cover':'')+'>'+animatedBackground+(liveCover||(!animatedBackground&&background?'<div class="player-art-veiled" aria-hidden="true">'+image(background.img,'','player-cover-art')+'</div>':''))+decorations+'<div class="player-hero-copy"><p class="player-kicker">OPBRBase / Карточка игрока</p><div class="player-identity"><div class="player-ring">'+portrait+'</div><div class="player-name">'+(preview?'<h3>'+name+'</h3>':'<h1>'+name+'</h1>')+(p.tagline?'<p class="player-tagline">'+esc(p.tagline)+'</p>':'')+'</div></div>'+(p.game?'<div class="player-game">ID игрока: <strong>'+esc(p.game)+'</strong></div>':'')+'</div></div>'+(!guest?'<div class="player-info"><div><p class="player-bio">'+esc(p.bio||'Расскажи немного о себе.')+'</p>'+(!preview?contact:'')+'</div>'+(!preview?'<div class="player-links"><button class="btn" type="button" data-edit>Редактировать профиль</button></div>':'')+'</div>':'')+menu+'<section class="player-collection">'+favoriteSection('characters',p,people,!guest)+favoriteSection('medals',p,medals,!guest)+'</section></article>';
+  return '<article class="player-showcase'+(preview?' player-compact':guest?' player-public-showcase':' player-own-showcase')+'" data-cover="'+p.cover+'" data-frame="'+p.frame+'" data-player-effect="'+coverEffect+'"><div class="player-hero"'+(liveCover?' data-motion-enabled':'')+(animatedBackground?' data-profile-film':'')+(liveCover||animatedBackground||(!animatedBackground&&['snow','rain','cracks'].includes(coverEffect))?' data-animated-cover':'')+'>'+(animatedBackground||coverMotif(p.cover))+(liveCover||(!animatedBackground&&background?'<div class="player-art-veiled" aria-hidden="true">'+image(background.img,'','player-cover-art')+'</div>':''))+decorations+'<div class="player-hero-copy"><p class="player-kicker">OPBRBase / Карточка игрока</p><div class="player-identity"><div class="player-ring">'+portrait+'</div><div class="player-name">'+(preview?'<h3>'+name+'</h3>':'<h1>'+name+'</h1>')+(p.tagline?'<p class="player-tagline">'+esc(p.tagline)+'</p>':'')+'</div></div>'+(p.game?'<div class="player-game">ID игрока: <strong>'+esc(p.game)+'</strong></div>':'')+'</div></div>'+(!guest?'<div class="player-info"><div><p class="player-bio">'+esc(p.bio||'Расскажи немного о себе.')+'</p>'+(!preview?contact:'')+'</div>'+(!preview?'<div class="player-links"><button class="btn" type="button" data-edit>Редактировать профиль</button></div>':'')+'</div>':'')+menu+'<section class="player-collection">'+favoriteSection('characters',p,people,!guest)+favoriteSection('medals',p,medals,!guest)+'</section></article>';
  }
  const logoutButton='<button type="button" class="chip" data-logout>Выйти из аккаунта</button>';
  function bindLogout(root){
@@ -258,7 +267,7 @@
    if(key==='frame')return '<span class="player-showcase look-card-demo look-ring-demo" data-frame="'+value+'" aria-hidden="true"><span class="player-ring" data-look-art="frame">'+currentArt('frame',value)+'</span></span>';
    if(key==='background')return '<span class="look-card-demo look-art-demo" data-look-art="'+value+'" aria-hidden="true">'+currentArt(key,value)+'</span>';
    const effect=key==='effect'?value:'off', fx=key==='effect'?(motion()?.fx(effect)||playerFx(effect)):'';
-   return '<span class="player-showcase look-card-demo look-banner-demo" data-cover="'+(key==='cover'?value:'navy')+'" data-player-effect="'+effect+'" aria-hidden="true"><span class="player-hero"'+(fx?' data-animated-cover':'')+'>'+fx+'<span class="look-banner-glyph"><i></i><i></i><i></i></span></span></span>';
+   return '<span class="player-showcase look-card-demo look-banner-demo" data-cover="'+(key==='cover'?value:'navy')+'" data-player-effect="'+effect+'" aria-hidden="true"><span class="player-hero"'+(fx?' data-animated-cover':'')+'>'+(key==='cover'?coverMotif(value):'')+fx+'<span class="look-banner-glyph"><i></i><i></i><i></i></span></span></span>';
   };
   const lockedIcon='<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.7"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>';
   const tiles=(key,title,labels)=>{
