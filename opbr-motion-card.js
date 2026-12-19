@@ -1,74 +1,51 @@
 (() => {
  'use strict';
- const en=()=>globalThis.OPBRLang?.language==='en';
+ const en=()=>globalThis.OPBRLang?.english===true;
  const tr=(ru,eng)=>en()?eng:ru;
- const setting=()=>matchMedia('(prefers-reduced-motion: reduce)');
  const choice=value=>value==='gunko'?'gunko':'off';
- const scenes=new WeakMap();
- const cleanup=new Set();
- function layers(value,preview=false){
+ const effects=new Set(['snow','rain','cracks']);
+ const active=new WeakMap(), scenes=new Set();
+ const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function layers(value){
   if(choice(value)!=='gunko')return '';
-  const title=tr('Повторить движение Гунко','Replay Gunko cover animation');
-  return '<span class="motion-cover-paint" data-motion-cover aria-hidden="true"><img class="motion-cover-art" src="images/db/365-motion.webp" width="512" height="512" alt="" loading="lazy" decoding="async" draggable="false"></span>'+
-   (preview?'':'<button type="button" class="motion-cover-replay" title="'+title+'" aria-label="'+title+'" data-motion-play><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 4v5h5M7.7 8.8a6 6 0 1 1-1.5 6.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>');
+  return '<span class="motion-cover-paint" data-motion-cover aria-hidden="true"><img class="motion-cover-art" src="images/db/365-motion.webp?v=2" width="980" height="980" alt="" loading="lazy" decoding="async" draggable="false"></span>';
+ }
+ function fx(value){
+  if(!effects.has(value))return '';
+  let content;
+  if(value==='cracks'){
+   content='<svg class="cover-crack-svg" viewBox="0 0 1000 320" preserveAspectRatio="xMidYMid slice" fill="none"><g class="cover-crack-main">'+
+   '<path pathLength="1" d="M934 187 916 158 925 138 876 102 857 71 824 41 814 -8"/><path pathLength="1" d="M934 187 949 158 970 148 987 106 1010 100"/><path pathLength="1" d="M934 187 912 206 920 225 854 279 833 324"/><path pathLength="1" d="M934 187 950 213 970 228 966 263 1004 289"/><path pathLength="1" d="M934 187 886 180 870 164 836 162 809 142 764 155 723 136 681 128"/>'+
+   '</g><g class="cover-crack-fine"><path pathLength="1" d="M876 102 836 113 815 100 759 99 740 73 692 60"/><path pathLength="1" d="M949 158 960 121 948 103 957 70 948 36 980 1"/><path pathLength="1" d="M870 164 872 193 853 210 814 221 801 257 773 268 743 306"/><path pathLength="1" d="M920 225 903 247 916 270 902 308 908 327"/><path pathLength="1" d="M987 106 982 79 1007 52"/><path pathLength="1" d="M809 142 789 114 763 107"/><path pathLength="1" d="M854 279 845 253 857 231"/><path pathLength="1" d="M970 228 992 212 1009 218"/></g></svg>';
+  }else{
+   content=Array.from({length:value==='snow'?21:16},(_,i)=>{
+    const x=(i*137+173)%1000/10, dur=value==='snow'?6+(i%7)*.72:2.4+(i%6)*.57, phase=-(i*31%100)/12, size=value==='snow'?3+(i*17%11):3+(i*7%6);
+    return '<i style="--x:'+x+'%;--dur:'+dur.toFixed(2)+'s;--phase:'+phase.toFixed(2)+'s;--size:'+size+'px;--start:'+((i*23)%110)+'%;--drift:'+((i*17)%68-34)+'px">'+(value==='snow'&&i%3===0?'✶':'')+'</i>';
+   }).join('');
+  }
+  return '<span class="cover-decoration cover-decoration-'+value+'" data-cover-effect="'+value+'" aria-hidden="true">'+content+'</span>';
  }
  function panel(value){
-  return '<section id="player-tab-motion" data-editor-panel="motion" hidden class="motion-panel" data-no-l10n><h2>2.5D</h2><p class="meta">'+tr('Гунко плавно смещается и приближается на обложке. Имя, аватар и текст остаются на своих местах.','Gunko slowly drifts and zooms on the cover. Your name, avatar and text stay in place.')+'</p><div class="motion-controls"><label><input type="checkbox" name="motionCard" value="gunko" '+(choice(value)==='gunko'?'checked':'')+'>'+tr('Гунко на обложке','Gunko on the cover')+'</label><button type="button" class="chip motion-preview-play" data-motion-preview>'+tr('Посмотреть движение','Preview motion')+'</button></div><span class="meta motion-reduced">'+tr('Движение отключено в настройках устройства. Обложка останется статичной.','Motion is disabled in your device settings. The cover stays still.')+'</span></section>';
+  return '<section id="player-tab-motion" data-editor-panel="motion" hidden class="motion-panel" data-no-l10n><h2>2.5D</h2><p class="meta">'+tr('Гунко плавно приближается и отдаляется на обложке. Ник, аватар и текст остаются на месте.','Gunko gently zooms in and out on your cover. Your name, avatar and text stay still.')+'</p><div class="motion-controls"><label><input type="checkbox" name="motionCard" value="gunko" '+(choice(value)==='gunko'?'checked':'')+'>'+tr('Гунко на обложке','Gunko on the cover')+'</label></div><span class="meta motion-reduced">'+tr('Движение отключено в настройках устройства.','Motion is disabled in your device settings.')+'</span></section>';
  }
- const frames=[
-  {transform:'translate3d(0,0,0) scale(1)',offset:0,easing:'cubic-bezier(.35,0,.52,1)'},
-  {transform:'translate3d(var(--motion-drift-near),1%,0) scale(1.09)',offset:.35,easing:'cubic-bezier(.35,0,.52,1)'},
-  {transform:'translate3d(var(--motion-drift-far),-1%,0) scale(1.025)',offset:.73,easing:'cubic-bezier(.35,0,.52,1)'},
-  {transform:'translate3d(0,0,0) scale(1)',offset:1}
- ];
- function bind(root,{autoplay=true}={}){
-  for(const old of cleanup)if(!old.cover.isConnected){old.clear();cleanup.delete(old);}
-  for(const cover of root.querySelectorAll('[data-motion-cover]')){
-   if(scenes.has(cover))continue;
-   const art=cover.querySelector('img'), trigger=cover.parentElement.querySelector('[data-motion-play]');
-   if(!art)continue;
-   const reduced=setting();
-   let wanted=autoplay,inView=false,animation=null,revision=0,io=null;
-   const abort=()=>{
-    ++revision;wanted=false;if(animation){animation.cancel();animation=null;}cover.classList.remove('is-playing');
-   };
-   const allowed=()=>!document.hidden&&inView&&cover.isConnected&&!reduced.matches;
-   const update=()=>{
-    if(!cover.isConnected){state.clear();cleanup.delete(state);return;}
-    if(reduced.matches){abort();return;}
-    if(!allowed()){
-     if(animation&&animation.playState==='running')animation.pause();
-     return;
-    }
-    if(animation){if(animation.playState==='paused')animation.play();return;}
-    if(!wanted||typeof art.animate!=='function')return;
-    if(!art.complete){art.loading='eager';return;}
-    if(art.naturalWidth<1)return;
-    wanted=false;
-    const turn=++revision;
-    cover.classList.add('is-playing');
-    animation=art.animate(frames,{duration:8200,iterations:1});
-    animation.onfinish=()=>{if(turn===revision){animation=null;cover.classList.remove('is-playing');}};
-   };
-   const play=()=>{abort();if(!reduced.matches){wanted=true;update();}};
-   const geometry=()=>{const r=cover.getBoundingClientRect();inView=r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;update();};
-   const state={cover,play,clear(){
-    abort();io?.disconnect();
-    art.removeEventListener('load',update);
-    reduced.removeEventListener('change',update);
-    document.removeEventListener('visibilitychange',update);
-    if(!io)window.removeEventListener('scroll',geometry);
-   }};
-   scenes.set(cover,state);cleanup.add(state);art.addEventListener('load',update);reduced.addEventListener('change',update);
-   document.addEventListener('visibilitychange',update);
+ function paint(s){s.hero.classList.toggle('cover-visible',s.visible&&!document.hidden&&!reduced());}
+ function clear(s){s.io?.disconnect();s.hero.classList.remove('cover-visible');active.delete(s.hero);scenes.delete(s);}
+ function sweep(){for(const s of scenes)if(!s.hero.isConnected)clear(s);else paint(s);}
+ function bind(root){
+  sweep();
+  for(const hero of root.querySelectorAll('[data-animated-cover]')){
+   if(active.has(hero))continue;
+   const s={hero,visible:false,io:null};
    if(typeof IntersectionObserver==='function'){
-    io=new IntersectionObserver(([entry])=>{inView=Boolean(entry?.isIntersecting&&entry.intersectionRatio>=.18);update();},{threshold:[0,.18]});
-    io.observe(cover);
-   }else {window.addEventListener('scroll',geometry,{passive:true});geometry();}
-   if(trigger)trigger.onclick=play;
+    s.io=new IntersectionObserver(([entry])=>{if(!hero.isConnected){clear(s);return;}s.visible=!!entry?.isIntersecting;paint(s);});
+    s.io.observe(hero);
+   }
+   active.set(hero,s);scenes.add(s);
   }
  }
- function dispose(root){for(const state of cleanup)if(root.contains(state.cover)){state.clear();cleanup.delete(state);scenes.delete(state.cover);}}
- function play(root){const cover=root.querySelector('[data-motion-cover]');if(cover)scenes.get(cover)?.play();}
- globalThis.OPBRMotionCard=Object.freeze({choice,panel,layers,bind,dispose,play});
+ function dispose(root){for(const s of scenes)if(root.contains(s.hero))clear(s);}
+ document.addEventListener('visibilitychange',sweep);
+ if(typeof matchMedia==='function')matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',sweep);
+ window.addEventListener('hashchange',()=>queueMicrotask(sweep));
+ globalThis.OPBRMotionCard=Object.freeze({choice,panel,layers,fx,bind,dispose});
 })();

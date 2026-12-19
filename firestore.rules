@@ -510,7 +510,7 @@ service cloud.firestore {
     && (!('motionCard' in s) || s.motionCard == 'gunko')
     && s.cover in ['flag','navy','storm','flame','jade','cherry','dusk','glacier','abyss','sand','ink']
     && s.frame in ['gold','steel','violet','mint','ruby','sapphire','copper','pearl','obsidian','rose']
-    && s.background in ['portrait','lead','off'] && s.effect in ['shine','embers','charge','off']
+    && s.background in ['portrait','lead','off'] && s.effect in ['shine','embers','charge','off','snow','rain','cracks']
     && visualIds(s.characters) && visualIds(s.medals);
   }
   function publicCardValid(id) {
