@@ -3,8 +3,10 @@ import {GEM_SHOP_ITEMS as GEM_CATALOGUE} from './gem-purchase.mjs';
 export const POLICY=Object.freeze({attemptMs:90000,characterMs:259200000,challengeMs:259200000,attemptsPerDay:30,claimedHistory:24});
 export const TOKEN_SHOP_ITEMS=Object.freeze([
  'halloween-pumpkin-plaza','halloween-shadow-castle','halloween-moonlit-village',
- 'halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower'
+ 'halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower',
+ 'new-year-festive-castle','new-year-snowbound-castle'
 ]);
+const NEW_YEAR_PRICES=Object.freeze({'new-year-festive-castle':5,'new-year-snowbound-castle':1});
 export const GEM_SHOP_ITEMS=Object.freeze(GEM_CATALOGUE.map(item=>item.id));
 const SHOP_ITEMS=Object.freeze([...TOKEN_SHOP_ITEMS,...GEM_SHOP_ITEMS]);
 export const PLACEMENTS=Object.freeze(['skills','traits','support','medals','reviews','overview']);
@@ -115,15 +117,16 @@ export function createTokenService({store,roster,clock=Date.now,roll=randomInt,c
    return buyGem(uid,itemId,context);
   }
   if(!TOKEN_SHOP_ITEMS.includes(itemId))throw new RequestError(400,'INVALID_SHOP_ITEM');
+  const isNewYear=Object.hasOwn(NEW_YEAR_PRICES,itemId), currency=isNewYear?'new-year':'halloween', price=isNewYear?NEW_YEAR_PRICES[itemId]:1;
   return store.update(uid,old=>{
    const s=old||stateDefault(), {balances,owned}=wallet(s);
    const reply=status=>({status,itemId,balances,owned,shopOwned:[...owned]});
    if(owned.includes(itemId))return {response:reply('owned')};
-   const count=balances.halloween??0;
-   if(!Number.isSafeInteger(count)||count<0)throw Error('invalid Halloween balance');
-   if(count<1)return {response:reply('insufficient')};
-   if(count===1)delete balances.halloween;
-   else balances.halloween=count-1;
+   const count=balances[currency]??0;
+   if(!Number.isSafeInteger(count)||count<0)throw Error('invalid shop token balance');
+   if(count<price)return {response:reply('insufficient')};
+   if(count===price)delete balances[currency];
+   else balances[currency]=count-price;
    owned.push(itemId);
    return {write:{...s,balances,owned},response:reply('purchased')};
   });

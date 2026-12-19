@@ -136,6 +136,20 @@ assert.equal((await http('/buy')).status,405);
 assert.deepEqual(await (await http('/buy',{method:'POST',data:{itemId:first}})).json(),
  {status:'insufficient',itemId:first,balances:{'new-world':1},owned:[],shopOwned:[]});
 
+const festive='new-year-festive-castle', snowbound='new-year-snowbound-castle';
+await store.update('winter',()=>({write:{balances:{'new-year':4,halloween:10}}}));
+assert.equal((await service.buy('winter',{itemId:festive,price:1,currency:'halloween'})).status,'insufficient');
+assert.deepEqual((await service.balance('winter')).balances,{'new-year':4,halloween:10});
+await store.update('winter',s=>({write:{...s,balances:{...s.balances,'new-year':6}}}));
+const boughtFestive=await service.buy('winter',{itemId:festive});
+assert.equal(boughtFestive.status,'purchased');
+assert.deepEqual(boughtFestive.balances,{'new-year':1,halloween:10});
+assert.equal((await service.buy('winter',{itemId:festive})).status,'owned');
+const boughtSnowbound=await service.buy('winter',{itemId:snowbound});
+assert.equal(boughtSnowbound.status,'purchased');
+assert.deepEqual(boughtSnowbound.balances,{halloween:10});
+assert.deepEqual(boughtSnowbound.shopOwned,[festive,snowbound]);
+assert.equal((await service.buy('different',{itemId:snowbound})).status,'insufficient');
 let lookedUp=0;
 const project='opbrbase';
 const toJwt=(sub,aud=project,provider='password')=>['a',Buffer.from(JSON.stringify({aud,iss:'https://securetoken.google.com/'+aud,sub,firebase:{sign_in_provider:provider}})).toString('base64url'),'c'].join('.');
