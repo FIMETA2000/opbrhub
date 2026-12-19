@@ -57,6 +57,51 @@ service cloud.firestore {
     && (!existsAfter(profilePath(request.auth.uid)) || key(getAfter(profilePath(request.auth.uid)).data.nickname) != nickKey);
   }
   // Chat is public to read; only an owner of a registered, named profile can post.
+
+  // Daily Login gems: an immutable calendar offset and immutable per-day ledger.
+  function gemAccountPath(uid) { return /databases/$(db)/documents/gem_accounts/$(uid); }
+  function gemDailyOffsetValid(offset) { return offset is int && offset >= -720 && offset <= 840 && offset % 15 == 0; }
+  function gemDailyClockValid(c) {
+   return c.keys().hasOnly(['offsetMinutes','zone']) && gemDailyOffsetValid(c.offsetMinutes)
+    && (!('zone' in c) || (c.zone == 'UTC' && c.offsetMinutes == 0)
+     || (c.zone == 'Europe/Kyiv' && c.offsetMinutes == 120));
+  }
+  // Europe/Kyiv currently uses EU transitions: last Sunday Mar/Oct at 01:00 UTC.
+  function gemKyivTransition(month) {
+   let end = timestamp.date(request.time.year(), month, 31);
+   let weekday = (int(end.toMillis() / 86400000) + 4) % 7; // Sunday = 0.
+   return end - duration.value(weekday, 'd') + duration.value(1, 'h');
+  }
+  function gemDailyClockOffset(c) {
+   return c.get('zone','') == 'Europe/Kyiv'
+    && request.time >= gemKyivTransition(3) && request.time < gemKyivTransition(10)
+    ? 180 : c.offsetMinutes;
+  }
+  function gemDailyDay(offset) { return int((request.time.toMillis() + offset * 60000) / 86400000); }
+  function gemDailyId(day) { return 'daily-' + string(day); }
+  function gemDailyReceiptPath(uid, id) { return /databases/$(db)/documents/gem_accounts/$(uid)/rewards/$(id); }
+  function gemDailyReceiptValid(d, id, offset) {
+   let day = gemDailyDay(offset);
+   return d.keys().hasOnly(['amount','reason','day','createdAt']) && d.keys().hasAll(['amount','reason','day','createdAt'])
+    && d.amount is int && d.amount == 10 && d.reason == 'daily' && d.day is int && d.day == day
+    && id == gemDailyId(day) && d.createdAt == request.time;
+  }
+  function gemDailyCreate(uid, id) {
+   let account = getAfter(gemAccountPath(uid)).data;
+   return gemDailyClockValid(account)
+    && gemDailyReceiptValid(request.resource.data, id, gemDailyClockOffset(account));
+  }
+  match /gem_accounts/{uid} {
+   allow get: if member() && request.auth.uid == uid;
+   allow create: if member() && request.auth.uid == uid
+    && gemDailyClockValid(request.resource.data)
+    && getAfter(gemDailyReceiptPath(uid,gemDailyId(gemDailyDay(gemDailyClockOffset(request.resource.data))))).data.createdAt == request.time;
+   match /rewards/{id} {
+    allow get, list: if member() && request.auth.uid == uid;
+    allow create: if member() && request.auth.uid == uid && gemDailyCreate(uid,id);
+   }
+  }
+
   function member() { return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
   function postIsFromMember(maxSize,minSize) {
    let d = request.resource.data;
