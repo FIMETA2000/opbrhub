@@ -16,7 +16,7 @@ const [buyer,visitor,owner]=await Promise.all([signup('Buyer'),signup('Visitor')
 const write=(token,...writes)=>post(base+':commit',{writes},token);
 const profile=u=>'/community_cards/'+u.card;
 const cover='halloween-clocktower',film='gem-prism-drift';
-const fx=['fx-halloween-pumpkins','fx-halloween-bats','fx-new-year-garlands','fx-new-year-ornaments','fx-gem-red-haki','fx-gem-blue-waves'];
+const fx=['fx-halloween-pumpkins','fx-halloween-bats','fx-new-year-garlands','fx-new-year-ornaments'];
 const list=['halloween-pumpkin-plaza','halloween-shadow-castle','halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard',cover,'gem-dressrosa-tyrant','gem-soul-king','new-year-festive-castle','new-year-snowbound-castle','pirates-sunflower-field','pirates-drum-island','pirates-coral-reef','pirates-bubble-grove','pirates-colosseum','strawhat-going-merry','blackbeard-hachinosu','egghead-future-island'];
 await status(write('owner',...([buyer,visitor,owner].flatMap(u=>[
  update('/player_profiles/'+u.uid,{nickname:S(u.nick),avatarId:I(45)}),
@@ -46,6 +46,7 @@ for(const effect of fx){
  await status(cosmetics(visitor,{effect:S(effect)}),403);
  await status(cosmetics(owner,{effect:S(effect)}),403);
 }
+for(const removed of ['fx-gem-red-haki','fx-gem-blue-waves']) await status(cosmetics(buyer,{effect:S(removed)}),403);
 await status(cosmetics(visitor,{effect:S('rain')}),200);
 await status(cosmetics(visitor,{effect:S('fx-gem-impostor')}),403);
 const saved=(await (await status(post(base+profile(buyer)),200)).json()).fields.style.mapValue.fields;

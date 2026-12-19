@@ -36,7 +36,7 @@
  const coverFor=(cover,allowed)=>!allowed&&reservedCovers.has(cover)?'flag':cover;
  const stylesFor=(p,allowed)=>allowed?p:{...p,cover:coverFor(p.cover,false),frame:frameFor(p.frame,false),motionCard:'off',motionBackground:p.motionBackground===tokenFilm?tokenFilm:'off'};
  const framesEn={steel:'Steel',violet:'Amethyst',mint:'Neon',ruby:'Ruby',sapphire:'Sapphire',copper:'Copper',pearl:'Pearl',obsidian:'Obsidian',rose:'Rose gold','copper-glow':'Copper glow','silver-glow':'Silver shimmer','gold-glow':'Gold sweep','obsidian-glow':'Obsidian sparks'};
- const tokenEffectIds=new Set(['fx-halloween-pumpkins','fx-halloween-bats','fx-new-year-garlands','fx-new-year-ornaments','fx-gem-red-haki','fx-gem-blue-waves']);
+ const tokenEffectIds=new Set(['fx-halloween-pumpkins','fx-halloween-bats','fx-new-year-garlands','fx-new-year-ornaments']);
  const tokenEffectList=()=>Array.isArray(globalThis.OPBRTokenCosmetics?.items)?
   globalThis.OPBRTokenCosmetics.items.filter(x=>tokenEffectIds.has(x?.id)&&x.kind==='effect'&&['halloween','new-year','gems'].includes(x.currency)):[];
  const demoEffectKey='opbr.profile.demo.token-effect.v1';

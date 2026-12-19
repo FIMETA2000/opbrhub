@@ -36,9 +36,7 @@
   ['fx-halloween-pumpkins','Падающие тыквы','Falling Pumpkins','halloween',3,'rare'],
   ['fx-halloween-bats','Летучие мыши','Bats','halloween',3,'rare'],
   ['fx-new-year-garlands','Новогодние гирлянды','Holiday Garlands','new-year',3,'rare'],
-  ['fx-new-year-ornaments','Новогодние игрушки','Holiday Ornaments','new-year',3,'rare'],
-  ['fx-gem-red-haki','Красные молнии хаки','Red Haki Lightning','gems',1000,'arcane'],
-  ['fx-gem-blue-waves','Синие волны воды','Blue Water Waves','gems',300,'epic']
+  ['fx-new-year-ornaments','Новогодние игрушки','Holiday Ornaments','new-year',3,'rare']
  ];
  for(const [id,ru,en,currency,price,rarity] of effects)items.push(Object.freeze({id,ru,en,currency,price,rarity,kind:'effect'}));
  const sources=Object.freeze({

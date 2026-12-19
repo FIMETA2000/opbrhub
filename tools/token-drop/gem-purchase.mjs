@@ -2,9 +2,7 @@
 export const GEM_SHOP_ITEMS=Object.freeze([
  Object.freeze({id:'gem-prism-drift',price:90,currency:'gems'}),
  Object.freeze({id:'gem-dressrosa-tyrant',price:50,currency:'gems'}),
- Object.freeze({id:'gem-soul-king',price:50,currency:'gems'}),
- Object.freeze({id:'fx-gem-red-haki',price:1000,currency:'gems'}),
- Object.freeze({id:'fx-gem-blue-waves',price:300,currency:'gems'})
+ Object.freeze({id:'gem-soul-king',price:50,currency:'gems'})
 ]);
 export const GEM_PRISM_ITEM=GEM_SHOP_ITEMS[0];
 const products=new Map(GEM_SHOP_ITEMS.map(item=>[item.id,item]));

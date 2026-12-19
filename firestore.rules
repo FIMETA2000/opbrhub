@@ -675,7 +675,7 @@ service cloud.firestore {
     && s.background in ['portrait','lead','off','custom']
     && (s.background == 'custom' ? (visualId(s.get('coverCharacterId',0)) && s.get('coverCharacterId',0) > 0) : !('coverCharacterId' in s))
     && (s.effect in ['shine','embers','charge','off','snow','rain','cracks']
-        || (s.effect in ['fx-halloween-pumpkins','fx-halloween-bats','fx-new-year-garlands','fx-new-year-ornaments','fx-gem-red-haki','fx-gem-blue-waves'] && ownsPurchasedProfileCover(s.effect)))
+        || (s.effect in ['fx-halloween-pumpkins','fx-halloween-bats','fx-new-year-garlands','fx-new-year-ornaments'] && ownsPurchasedProfileCover(s.effect)))
     && visualIds(s.characters) && visualIds(s.medals);
   }
   function publicCardValid(id) {
