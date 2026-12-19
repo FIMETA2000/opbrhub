@@ -1,0 +1,60 @@
+
+/* Material themes: a distinct backdrop and a restrained interaction accent. */
+:root[data-theme=copper]{
+ --bg:#160d0a;--panel:#2b1b14;--hi:#4c3022;--ink:#fff4ea;--muted:#e2c1aa;--accent:#eba47b;--accent2:#8bd6ba;--on:#29130c;--border:#895137;--pop:#d7845140;
+ --material-art:url(assets/material-copper.svg);--material-spark:#ffc095;--material-hot:#fff0d0;--material-alt:#75e0bc;--material-face:linear-gradient(165deg,#774937,#e59c71 19%,#533126 43%,#ba7958 53%,#2b1e19 82%);--material-gloss:linear-gradient(124deg,transparent 41%,#ffba8620 47%,#fff0d841 49%,#eba47b10 51%,transparent 58%);
+ --material-ground:radial-gradient(ellipse at 83% 12%,#934f31b0,transparent 46%),radial-gradient(ellipse at 7% 86%,#215c50a8,transparent 38%),linear-gradient(145deg,#130b09,#1f120e 57%,#29201b);
+ --material-label:linear-gradient(122deg,#e8a179,#7f412b 32%,#ffcc9d 62%,#4d9d84);
+}
+:root[data-theme=silver]{
+ --bg:#111820;--panel:#222d38;--hi:#374b5d;--ink:#f7fbff;--muted:#c7d5e3;--accent:#d9e7f5;--accent2:#9fc8ed;--on:#101d2b;--border:#657d92;--pop:#bad8ed42;
+ --material-art:url(assets/material-silver.svg);--material-spark:#b9ddff;--material-hot:#fbfeff;--material-alt:#deeaff;--material-face:linear-gradient(165deg,#526477,#dcebf5 21%,#587089 39%,#b4cfeb 54%,#222f3c 84%);--material-gloss:linear-gradient(108deg,transparent 43%,#bcd8f722 47%,#f8feff53 49%,#9ecef80b 53%,transparent 60%);
+ --material-ground:radial-gradient(ellipse at 90% 11%,#849cb6a0,transparent 43%),radial-gradient(ellipse at 7% 65%,#4a678298,transparent 40%),linear-gradient(135deg,#111720,#1b2634 56%,#243342);
+ --material-label:linear-gradient(122deg,#b4c6d7,#465d71 38%,#eefaff 62%,#8499b0);
+}
+:root[data-theme=gold]{
+ --bg:#191104;--panel:#2c210d;--hi:#4d3916;--ink:#fff8e5;--muted:#e7cea0;--accent:#f6ca61;--accent2:#ffedb8;--on:#251706;--border:#94713d;--pop:#e6ad4545;
+ --material-art:url(assets/material-gold.svg);--material-spark:#ffcd61;--material-hot:#fff5c5;--material-alt:#ffa84c;--material-face:linear-gradient(164deg,#9a6218,#ffdf81 21%,#8b5817 41%,#e7bb56 53%,#33230b 82%);--material-gloss:linear-gradient(111deg,transparent 37%,#f4b64422 43%,#ffe6a457 49%,#fff2b325 53%,transparent 62%);
+ --material-ground:radial-gradient(ellipse at 88% 9%,#a97225c4,transparent 46%),radial-gradient(ellipse at 4% 92%,#8963229e,transparent 42%),linear-gradient(145deg,#141004,#251902 53%,#35270c);
+ --material-label:linear-gradient(122deg,#edb642,#90591b 34%,#fff2ad 64%,#ae741a);
+}
+:root[data-theme=diamond]{
+ --bg:#091723;--panel:#142a3d;--hi:#21445c;--ink:#f1fcff;--muted:#c5deee;--accent:#a8f4ff;--accent2:#d9bdff;--on:#102638;--border:#618ba5;--pop:#7ae9ff45;
+ --material-art:url(assets/material-diamond.svg);--material-spark:#91efff;--material-hot:#f8fdff;--material-alt:#dbadff;--material-face:linear-gradient(137deg,#607a9d,#b6f5ff 19%,#586ca8 35%,#e4c9ff 48%,#32718b 60%,#12243c 83%);--material-gloss:linear-gradient(122deg,transparent 40%,#69eeff29 45%,#faffff61 48%,#d9adff3d 50%,#8dc2ff13 53%,transparent 59%);
+ --material-ground:radial-gradient(ellipse at 84% 16%,#347fa0be,transparent 44%),radial-gradient(ellipse at 8% 67%,#6353a086,transparent 41%),linear-gradient(145deg,#081521,#0d1c31 52%,#162a40);
+ --material-label:conic-gradient(from 55deg,#73d8ee,#e5cdff,#5389d4,#aff9ff,#5c7dcd,#73d8ee);
+}
+.material-field{display:none}
+:root:is([data-theme=copper],[data-theme=silver],[data-theme=gold],[data-theme=diamond]) .material-field{display:block;position:absolute;inset:0;isolation:isolate;overflow:hidden;background:var(--material-art) center/cover no-repeat,var(--material-ground)}
+.material-field::after{content:"";position:absolute;inset:-12%;background:var(--material-gloss);mix-blend-mode:screen;animation:material-glint 17s ease-in-out infinite;transform:translate3d(-48%,0,0)}
+@keyframes material-glint{0%,22%{transform:translate3d(-52%,0,0);opacity:0}30%{opacity:1}55%{transform:translate3d(52%,0,0);opacity:.82}70%,100%{transform:translate3d(54%,0,0);opacity:0}}
+:root[data-theme=gold] .material-field::after{animation-duration:14s}
+:root[data-theme=silver] .material-field::after{animation-duration:19s}
+:root[data-theme=diamond] .material-field::after{animation-duration:11s}
+:root:is([data-arcade-paused=true],[data-arcade-inactive=true]) .material-field::after{animation-play-state:paused}
+:root:is([data-theme=copper],[data-theme=silver],[data-theme=gold],[data-theme=diamond]) .arcade-backdrop :is(.arcade-speedfield,.arcade-rings,.arcade-speckles){display:none}
+:root:is([data-theme=copper],[data-theme=silver],[data-theme=gold],[data-theme=diamond]) .arcade-ambient-parade{opacity:.1}
+:root:is([data-theme=copper],[data-theme=silver],[data-theme=gold],[data-theme=diamond]) .hero.home-hero::after{background:var(--material-art) center/cover no-repeat;mask-image:linear-gradient(90deg,transparent 27%,#000c 74%,#000)}
+:root:is([data-theme=copper],[data-theme=silver],[data-theme=gold],[data-theme=diamond]) .home-hero,.review{border-bottom-color:var(--border)}
+:root:is([data-theme=copper],[data-theme=silver],[data-theme=gold],[data-theme=diamond]) .theme-current{background:var(--material-label)}
+.theme-menu [data-theme-option=copper] i{background:linear-gradient(135deg,#e6a078,#784229 45%,#ffc79a 60%,#509c83)}
+.theme-menu [data-theme-option=silver] i{background:linear-gradient(135deg,#acc1d6,#596b7c 42%,#f1fcff 60%,#869bb1)}
+.theme-menu [data-theme-option=gold] i{background:linear-gradient(135deg,#f3c453,#a56f25 41%,#fff1a0 62%,#805019)}
+.theme-menu [data-theme-option=diamond] i{background:conic-gradient(from 55deg,#79e5fa,#e5cfff,#598bd5,#adf9ff,#687ad1,#79e5fa)}
+.material-burst{position:fixed;z-index:2147482000;display:block;width:1px;height:1px;pointer-events:none;color:var(--material-spark);contain:layout style}
+.material-burst::before{content:"";position:absolute;left:-9px;top:-9px;width:18px;height:18px;border:1px solid currentColor;border-radius:50%;box-shadow:0 0 6px var(--material-hot);animation:material-click-ring .36s ease-out both}
+.material-burst i{position:absolute;left:-5px;top:-5px;width:var(--spark-size);height:var(--spark-size);background:currentColor;color:inherit;clip-path:var(--spark-shape,polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%));animation:material-click-shard var(--spark-time) cubic-bezier(.16,.55,.36,1) both;--spark-spin:32deg}
+.material-burst i:nth-child(3n){color:var(--material-alt)}
+.material-burst i:nth-child(3n+1){color:var(--material-hot)}
+.material-burst[data-finish=copper] i:nth-child(2n){--spark-shape:polygon(35% 7%,83% 35%,55% 93%,11% 57%)}
+.material-burst[data-finish=silver] i:nth-child(2n){--spark-shape:polygon(55% 0%,75% 50%,48% 100%,30% 52%)}
+.material-burst[data-finish=gold] i{--spark-spin:76deg}
+.material-burst[data-finish=diamond] i:nth-child(2n){--spark-shape:polygon(52% 0%,100% 43%,52% 98%,0 43%);--spark-spin:-58deg}
+@keyframes material-click-ring{0%{opacity:.78;transform:scale(.3)}100%{opacity:0;transform:scale(2.55)}}
+@keyframes material-click-shard{0%{opacity:1;transform:translate3d(0,0,0) scale(.6)}23%{opacity:1}100%{opacity:0;transform:translate3d(var(--spark-x),var(--spark-y),0) rotate(var(--spark-spin)) scale(.26)}}
+@media(max-width:620px){:root:is([data-theme=copper],[data-theme=silver],[data-theme=gold],[data-theme=diamond]) .material-field{background-size:auto 100%,cover;background-position:60% center,center}.material-field::after{opacity:.7}}
+@media(prefers-reduced-motion:reduce){.material-field::after,.material-burst{display:none}}
+
+:root[data-style=arcade]:is([data-theme=copper],[data-theme=silver],[data-theme=gold],[data-theme=diamond]) .shell>header nav a{background:linear-gradient(150deg,var(--hi),var(--panel) 65%);border-bottom-color:var(--border)}
+:root[data-style=arcade]:is([data-theme=copper],[data-theme=silver],[data-theme=gold],[data-theme=diamond]) .shell>header nav a[aria-current=page]{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 68%,white),var(--accent) 52%,color-mix(in srgb,var(--accent) 82%,var(--on)));color:var(--on);border-bottom-color:var(--accent2)}
+:root[data-style=arcade]:is([data-theme=copper],[data-theme=silver],[data-theme=gold],[data-theme=diamond]) .shell>header nav a:not([aria-current=page]):is(:hover,:focus-visible){border-bottom-color:var(--accent);background:var(--hi)}

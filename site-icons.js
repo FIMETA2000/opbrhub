@@ -1,6 +1,7 @@
 // Local OPBRBase interface glyphs; keep visible labels alongside decorative icons.
 globalThis.OPBRIcons=(()=>{
  const glyphs={
+  profile:'<circle cx="12" cy="8" r="3.2"/><path d="M5 21v-1.5a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5V21"/>',
   support:'<path d="M8 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8.5-5a2.5 2.5 0 1 1 0 5M2.5 19v-1a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4v1m2-5h2a4 4 0 0 1 4 4v1"/>',
   glossary:'<path d="M12 7c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V6c-3-1-6-1-9 1Zm0 0v13"/>',
  "pin":"<path d=\"m8 8 8-4 4 4-4 8-1 3-4-4-6 6-2-2 6-6-4-4 3-1Z\"/>",
