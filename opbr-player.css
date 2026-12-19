@@ -271,3 +271,23 @@
 }
 
 @media(min-width:1091px){.player-editor-tabs [data-editor-tab=backdrop]{gap:5px}.player-editor-tabs [data-editor-tab=backdrop] .player-tab-ico{width:23px;height:23px}.player-editor-tabs [data-editor-tab=backdrop] strong{font-size:.8rem}}
+
+/* Owner finishes use their own light profiles; avatar artwork stays unfiltered. */
+.player-showcase[data-frame=copper-glow]{--ring-light:#ffb483;--ring-glow:#ff8756a2}
+.player-showcase[data-frame=copper-glow] .player-ring{box-shadow:0 0 10px 1px var(--ring-glow),0 0 21px #fb7a432b,inset 0 0 5px #ffd1a852}
+.player-showcase[data-frame=silver-glow]{--ring-light:#e9f6ff;--ring-glow:#c0e6ffa4;--ring-speed:5.4s}
+.player-showcase[data-frame=silver-glow] .player-ring::after{
+ content:"";position:absolute;z-index:3;inset:-8%;pointer-events:none;border-radius:50%;
+ background:radial-gradient(ellipse at 18% 18%,#fff 0 1px,#c2ecffcc 2px,transparent 4.5px),radial-gradient(ellipse at 91% 68%,#fff 0 1px,#bedbffb8 2px,transparent 4px),radial-gradient(ellipse at 30% 95%,#f0faffd9 0 .7px,#c0e5ff7d 1.7px,transparent 3.2px);
+ animation:profile-silver-twinkle 3.8s ease-in-out infinite;opacity:.78
+}
+@keyframes profile-silver-twinkle{0%,100%{opacity:.33;transform:rotate(-7deg)}32%{opacity:1}53%{opacity:.55}73%{opacity:.92;transform:rotate(8deg)}}
+.player-showcase[data-frame=gold-glow]{--ring-bright:#fffbe1;--ring-light:#ffe6a0;--ring-tone:#efb842;--ring-glow:#ffc849b8;--ring-speed:5.8s}
+.player-showcase[data-frame=gold-glow] .player-ring{box-shadow:0 0 12px 1px var(--ring-glow),0 0 23px #ffb92f42,inset 0 0 7px #fff1a074}
+.player-showcase[data-frame=gold-glow] .player-ring::after{
+ content:"";position:absolute;inset:-2%;z-index:3;border-radius:50%;pointer-events:none;padding:3px;
+ background:conic-gradient(from 0deg,transparent 0 38%,#ffc65755 40%,#fff5b6 45%,#fffef0 48%,#fff7b9 51%,#ffa72a44 56%,transparent 61%);
+ mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+ filter:drop-shadow(0 0 3px #ffe686);animation:profile-metal-sweep 5.8s linear infinite
+}
+@media(prefers-reduced-motion:reduce){.player-showcase[data-frame=silver-glow] .player-ring::after,.player-showcase[data-frame=gold-glow] .player-ring::after{animation:none}}

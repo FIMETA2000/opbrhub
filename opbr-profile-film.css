@@ -31,3 +31,7 @@
 .player-showcase .player-hero[data-profile-film]{border-top:0;background:#0b1827}
 .player-showcase .player-hero[data-profile-film] :is(.player-kicker,.player-tagline){color:#d1e3f3}
 .player-showcase .player-hero[data-profile-film] .player-game{border-color:#617e97}
+
+.player-workbench .profile-film-option.is-locked,.player-workbench .profile-film-option.is-locked input{cursor:not-allowed}
+.profile-film-swatch.is-deck:has(.profile-film-lock){filter:saturate(.65)}
+.profile-film-lock{position:absolute;right:6px;top:6px;display:inline-flex;align-items:center;gap:4px;padding:3px 5px;border:1px solid #9db7cf69;border-radius:4px;background:#081521e8;color:#e8f0f7;font-size:.7rem}

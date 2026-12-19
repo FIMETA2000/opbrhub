@@ -507,10 +507,11 @@ service cloud.firestore {
   function visualIds(a) { return a is list && a.size() == 3 && visualId(a[0]) && visualId(a[1]) && visualId(a[2]); }
   function validCardStyle(s) {
    return s is map && s.keys().hasOnly(['cover','frame','background','effect','characters','medals','motionCard','motionBackground'])
-    && (!('motionBackground' in s) || s.motionBackground == 'night-deck')
+    && (!('motionBackground' in s) || (s.motionBackground == 'night-deck' && siteOwner()))
     && (!('motionCard' in s) || (s.motionCard == 'gunko' && siteOwner()))
     && s.cover in ['flag','navy','storm','flame','jade','cherry','dusk','glacier','abyss','sand','ink']
     && s.frame in ['gold','steel','violet','mint','ruby','sapphire','copper','pearl','obsidian','rose','copper-glow','silver-glow','gold-glow','obsidian-glow']
+    && (!(s.frame in ['copper-glow','silver-glow','gold-glow','obsidian-glow']) || siteOwner())
     && s.background in ['portrait','lead','off'] && s.effect in ['shine','embers','charge','off','snow','rain','cracks']
     && visualIds(s.characters) && visualIds(s.medals);
   }
