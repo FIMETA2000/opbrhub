@@ -14,8 +14,11 @@
 @media(hover:hover){.opbr-token-wallet:hover .opbr-token-tooltip{display:block}}
 .opbr-token-card:focus-within,.opbr-token-card:has(.opbr-token-wallet[open]),.opbr-token-card:hover{z-index:2}
 .opbr-token-items{border-top:1px solid var(--line,#40516b);padding-top:1rem;margin-top:1.1rem}
-.opbr-hidden-token{position:relative;display:inline-grid;vertical-align:middle;place-items:center;margin:0 .19em 0 .27em;width:1.15em;height:1.15em;padding:0;border:0;border-radius:3px;background:transparent;cursor:pointer;line-height:1}.opbr-hidden-token::after{content:"";position:absolute;inset:-8px -5px}.opbr-hidden-token[data-token-placement=block]{margin:.35em .5em}
-.opbr-hidden-token img{display:block;width:100%;height:100%;object-fit:contain;border-radius:2px;opacity:.97;transform:rotate(-7deg)}
+.opbr-hidden-token{position:relative;display:inline-grid;vertical-align:middle;place-items:center;margin:.05em .32em;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;cursor:pointer;line-height:1;isolation:isolate}.opbr-hidden-token::after{content:"";position:absolute;inset:-8px -5px}.opbr-hidden-token[data-token-placement=block]{margin:.35em .5em}
+.opbr-hidden-token::before{content:"";position:absolute;z-index:-1;inset:-7px;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse,rgba(255,148,208,.74) 10%,rgba(242,94,179,.37) 48%,transparent 72%);opacity:.72;animation:opbr-hidden-glow 2.6s ease-in-out infinite}
+.opbr-hidden-token img{display:block;width:100%;height:100%;object-fit:contain;border-radius:4px;opacity:1;transform:rotate(-4deg);filter:drop-shadow(0 0 2px #ffbee4)}
+@keyframes opbr-hidden-glow{0%,100%{transform:scale(.9);opacity:.57}50%{transform:scale(1.17);opacity:1}}
+@media(prefers-reduced-motion:reduce){.opbr-hidden-token::before{animation:none;opacity:.86}}
 .opbr-hidden-token:hover img,.opbr-hidden-token:focus-visible img{opacity:1;filter:drop-shadow(0 0 7px #ff8fc8);transform:none}
 .opbr-token-counter:focus-visible,.opbr-hidden-token:focus-visible{outline:2px solid #f59cc8;outline-offset:2px}
 .opbr-hidden-token:disabled{opacity:.4;cursor:wait}
