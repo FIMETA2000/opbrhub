@@ -243,7 +243,7 @@ function productPreview(item,dialog){
  const close=el('button','chip',tr('Закрыть','Close'));close.type='button';close.onclick=()=>dialog.close();
  const title=el('h3','',productName(item));title.id='opbr-market-preview-title';
  dialog.setAttribute('aria-labelledby',title.id);
- const head=el('header','opbr-market-dialog-head');head.append(title,close);dialog.replaceChildren(head,media);dialog.showModal();
+ const head=el('header','opbr-market-dialog-head');head.append(title,close);dialog.replaceChildren(head,media);if(!dialog.open)dialog.showModal();
 }
 function products(root,currency){
  const cards=items().filter(x=>x.currency===currency);if(!cards.length)return false;
@@ -251,7 +251,7 @@ function products(root,currency){
  const grid=el('div','opbr-market-grid'),status=el('p','opbr-market-status');
  status.setAttribute('role','status');status.hidden=true;
  const modal=el('dialog','opbr-market-dialog');
- modal.addEventListener('close',()=>modal.replaceChildren());
+ modal.addEventListener('close',()=>{if(!modal.open)modal.replaceChildren();});
  modal.addEventListener('click',e=>{if(e.target===modal)modal.close();});
  if(mirror&&!showcase){
   const info=el('p','opbr-market-note',demoMode?tr('Тестовые покупки: валюту на основном сайте не списываем.','Demo purchases: nothing is charged to your real account.'):tr('Тестовые покупки не затрагивают основной сайт.','Demo purchases do not affect the live site.'));
