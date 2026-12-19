@@ -66,7 +66,8 @@
    ['+1',tr('За сообщение в чате. Гем начисляется не чаще раза в 5 минут. Повтор текста подряд не засчитывается.','For a chat message. Earn at most one gem every 5 minutes. Identical messages in a row do not count.')],
    ['+1',tr('За новый комментарий. Комментировать в одном разделе можно раз в 10 минут.','For a new comment. Comment in the same section once every 10 minutes.')],
    ['+10',tr('За первый вход за день. Награда приходит в почту.','For your first visit of the day. The reward appears in Mail.')],
-   ['+20',tr('За подтверждённую ошибку. 20 гемов по умолчанию, администратор может изменить сумму.','For a confirmed bug. 20 gems by default; the administrator can change the amount.')]
+   ['+20',tr('За подтверждённую ошибку. 20 гемов по умолчанию, администратор может изменить сумму.','For a confirmed bug. 20 gems by default; the administrator can change the amount.')],
+   ['🎮',tr('В мини-играх. Награда будет зависеть от режима и результата, в том числе от победы.','In mini-games. Rewards will depend on the mode and result, including wins.')]
   ]){
    const item=document.createElement('li'),label=document.createElement('strong'),text=document.createElement('span');label.textContent=amount;text.textContent=reason;item.append(label,text);list.append(item);
   }
