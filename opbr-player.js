@@ -280,7 +280,7 @@
    if(key==='effect')ordered.sort(([a],[b])=>Number(b==='off')-Number(a==='off'));
    return '<div class="profile-film-options profile-look-options look-options-'+key+'" role="group" aria-label="'+title+'">'+ordered.map(([value,label])=>{
     const locked=!allowed&&(key==='frame'&&reservedFrames.has(value)||key==='cover'&&reservedCovers.has(value));
-    const art='<span class="profile-film-swatch profile-look-swatch">'+swatch(key,value)+(rarity?.badge(key,value)||'')+'<span class="profile-look-title">'+esc(label)+'</span>'+(locked?'<small class="profile-film-lock">'+lockedIcon+tr('Только просмотр','Preview only')+'</small>':'')+'</span>';
+    const art='<span class="profile-film-swatch profile-look-swatch">'+swatch(key,value)+(rarity?.badge(key,value)||'')+'<span class="profile-look-title">'+esc(label)+'</span>'+(locked?'<span class="profile-film-lock" title="'+tr('Только просмотр','Preview only')+'" aria-hidden="true">'+lockedIcon+'</span>':'')+'</span>';
     const tag=rarity?.attr(key,value)||'';
     if(locked)return '<button type="button" class="profile-film-option profile-look-option is-locked"'+tag+' data-try-style="'+key+'" data-try-value="'+value+'" aria-pressed="false" aria-label="'+tr('Посмотреть: ','Preview: ')+esc(label)+'">'+art+'</button>';
     return '<label class="profile-film-option profile-look-option"'+tag+'><input type="radio" name="'+key+'" value="'+value+'" '+(draft[key]===value?'checked ':'')+'aria-label="'+esc(label)+'">'+art+'</label>';

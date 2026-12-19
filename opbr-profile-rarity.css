@@ -18,6 +18,8 @@
 .player-workbench .motion-card-face .profile-rarity-badge{top:34px}
 @media(max-width:620px){
  .player-workbench button.profile-rarity-button{min-height:36px}
- .player-workbench [data-rarity-item]:not([data-rarity-item=neutral]) .profile-film-lock{font-size:0;gap:0}
 }
 @media(forced-colors:active){.player-workbench .profile-rarity-button[aria-pressed=true]{outline:2px solid Highlight}}
+
+/* A compact status glyph leaves the entire rarity badge readable on narrow tiles. */
+.player-workbench :is(.profile-film-lock,.motion-card-lock){position:absolute;z-index:4;inset:6px 6px auto auto;box-sizing:border-box;display:grid;place-items:center;width:21px;height:21px;padding:0;border:1px solid #b7ddff60;border-radius:4px;background:#080f1a;color:#eaf5ff}
