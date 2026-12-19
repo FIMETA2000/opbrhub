@@ -33,7 +33,7 @@ const clock=()=>Date.now(), stamp=x=>typeof x==='number'?x:Date.parse(x);
 const cooldownWindow=3*24*60*60*1000;
 const demoBalances=Object.create(null),demoTrials=new Map(),liveTrials=new Map(),demoOwned=new Set();
 const demoMode=mirror?new URLSearchParams(location.search).get('shopDemo')||'':'';
-let demoGemTotal=12,demoGemSpent=0,demoGiftsSeeded=false,demoGemsSeeded=false;
+let demoGemTotal=12,demoGemSpent=0,demoGiftsSeeded=false,demoGemsSeeded=false,demoNewYearSeeded=false;
 const items=()=>globalThis.OPBRTokenCosmetics?.items||[];
 const itemFor=id=>items().find(row=>row.id===id);
 const validOwned=list=>Array.isArray(list)?[...new Set(list.filter(id=>typeof id==='string'&&itemFor(id)))]:[];
@@ -51,16 +51,17 @@ function readSample(){
   for(const id of validOwned(old.owned))demoOwned.add(id);
   demoGemTotal=validCount(old.gemTotal)?old.gemTotal:12;
   demoGemSpent=validCount(old.gemSpent)?old.gemSpent:0;
-  demoGiftsSeeded=old.giftsSeeded===true;demoGemsSeeded=old.gemsSeeded===true;
+  demoGiftsSeeded=old.giftsSeeded===true;demoGemsSeeded=old.gemsSeeded===true;demoNewYearSeeded=old.newYearSeeded===true;
  }catch{}
  if(demoMode==='halloween'&&!demoGiftsSeeded){demoBalances.halloween=(demoBalances.halloween||0)+6;demoGiftsSeeded=true;saveSample();}
+ if(demoMode==='new-year'&&!demoNewYearSeeded){demoBalances['new-year']=(demoBalances['new-year']||0)+6;demoNewYearSeeded=true;saveSample();}
  if(demoMode==='gems'&&!demoGemsSeeded){demoGemTotal=Math.max(190,demoGemTotal);demoGemsSeeded=true;saveSample();}
 }
 function saveSample(){
  if(!mirror||showcase)return;
  try{
   const trials=[...demoTrials].filter(([,r])=>stamp(r.retryAt)>clock()).slice(-150);
-  sessionStorage.setItem(demoStorage,JSON.stringify({trials,balances:normalize(demoBalances),owned:[...demoOwned],gemTotal:demoGemTotal,gemSpent:demoGemSpent,giftsSeeded:demoGiftsSeeded,gemsSeeded:demoGemsSeeded}));
+  sessionStorage.setItem(demoStorage,JSON.stringify({trials,balances:normalize(demoBalances),owned:[...demoOwned],gemTotal:demoGemTotal,gemSpent:demoGemSpent,giftsSeeded:demoGiftsSeeded,gemsSeeded:demoGemsSeeded,newYearSeeded:demoNewYearSeeded}));
  }catch{}
 }
 function pendingMarker(user,id){return 'opbr.tokens.pending.v2:'+user+':'+id;}
@@ -231,9 +232,9 @@ function products(root,currency){
  if(mirror&&!showcase){
   const info=el('p','opbr-market-note',demoMode?tr('Тестовые покупки: валюту на основном сайте не списываем.','Demo purchases: nothing is charged to your real account.'):tr('Тестовые покупки не затрагивают основной сайт.','Demo purchases do not affect the live site.'));
   region.append(info);
-  if((currency==='halloween'&&!demoGiftsSeeded)||(currency==='gems'&&!demoGemsSeeded)){
+  if((currency==='halloween'&&!demoGiftsSeeded)||(currency==='gems'&&!demoGemsSeeded)||(currency==='new-year'&&!demoNewYearSeeded)){
    const demoLink=el('a','chip opbr-market-demo',tr('Попробовать покупку','Try a purchase'));
-   demoLink.href=currency==='gems'?'?shopDemo=gems#shop/gems':'?shopDemo=halloween#shop/tokens/halloween';
+   demoLink.href=currency==='gems'?'?shopDemo=gems#shop/gems':'?shopDemo='+currency+'#shop/tokens/'+currency;
    region.append(demoLink);
   }
  }
@@ -252,9 +253,9 @@ function products(root,currency){
   thumb.onclick=()=>productPreview(item,modal);
   const body=el('div','opbr-market-body');body.append(el('h3','',productName(item)));
   const price=el('span','opbr-market-price');
-  const currencyIcon=currency==='gems'?el('img',''):image('halloween');
+  const currencyIcon=currency==='gems'?el('img',''):image(currency);
   if(currency==='gems'){currencyIcon.src='assets/shop/gem.png';currencyIcon.alt='';}
-  price.append(currencyIcon,el('b','',String(item.price)),el('span','',currency==='gems'?tr('гемов','gems'):tr('токен','token')));
+  price.append(currencyIcon,el('b','',String(item.price)),el('span','',currency==='gems'?tr('гемов','gems'):item.price===1?tr('токен','token'):tr('токенов','tokens')));
   const footer=el('div','opbr-market-card-actions');
   const button=el('button','chip opbr-market-buy',tr('Купить','Buy'));button.type='button';button.dataset.buyCosmetic=item.id;
   const equip=el('a','chip opbr-market-equip',tr('В профиль','Open profile'));equip.href='#player/edit';equip.hidden=true;
@@ -264,7 +265,7 @@ function products(root,currency){
    try{
     const result=await buy(item.id);
     if(!region.isConnected)return;
-    setStatus(result==='insufficient'?(currency==='gems'?tr('Не хватает гемов.','Not enough gems.'):tr('Не хватает хэллоуинских токенов.','Not enough Halloween tokens.')):tr('Фон доступен в профиле: ','Background unlocked in your profile: ')+productName(item));
+    setStatus(result==='insufficient'?(currency==='gems'?tr('Не хватает гемов.','Not enough gems.'):tr('Не хватает токенов этого раздела.','Not enough tokens for this category.')):tr('Фон доступен в профиле: ','Background unlocked in your profile: ')+productName(item));
    }catch{if(region.isConnected)setStatus(tr('Не удалось купить фон. Попробуй ещё раз.','Purchase failed. Please try again.'));}
    finally{waiting=false;if(region.isConnected)void refresh();}
   };
