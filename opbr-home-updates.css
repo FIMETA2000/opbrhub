@@ -11,3 +11,8 @@
 .tool-updates .news-entry{scroll-margin-top:95px}
 [data-style=arcade] .home-release{border-radius:0}
 @media(max-width:950px){.home-overview{grid-template-columns:minmax(0,1fr);gap:12px}}
+
+/* Shared by the live home and the shop's read-only preview. */
+.hero.home-hero .home-hero-flag{position:absolute;inset:0 5% 0 auto;width:29%;height:82%;max-height:330px;margin:auto;object-fit:contain;filter:drop-shadow(0 14px 24px #0008) drop-shadow(0 0 18px var(--pop));transform:rotate(-6deg);pointer-events:none}
+:root:is([data-theme=copper],[data-theme=silver],[data-theme=gold],[data-theme=diamond]) .home-hero-flag{filter:drop-shadow(0 14px 24px #0009) drop-shadow(0 0 18px var(--pop))}
+@media(max-width:700px){.hero.home-hero .home-hero-flag{inset:18px 6% auto auto;width:20%;height:auto;max-height:85px}.hero.home-hero>div:first-child{max-width:78%}}
