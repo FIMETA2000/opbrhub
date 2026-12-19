@@ -119,3 +119,19 @@
 .opbr-market-theme-host,.opbr-market-profile-host{width:100%;min-width:0}
 .opbr-market-theme-frame{display:block;width:100%;height:min(70vh,660px);height:min(70dvh,660px);border:1px solid #485469;border-radius:6px;background:#0e1522}
 .opbr-market-preview-info{margin:.65rem 0;color:var(--muted,#abc0d6);font-size:.83rem}
+
+.opbr-market-sale-badge {display:inline-flex;align-items:center;gap:5px;background:#b4244b;color:#fff6f7;min-height:25px;padding:3px 7px;border:1px solid #ff9ab0;border-radius:3px;letter-spacing:.018em;font-size:.72rem;font-weight:850;white-space:nowrap}
+.opbr-market-sale-badge[hidden]{display:none}
+.opbr-market-sale-badge::before{content:"";width:4px;height:4px;flex:0 0 4px;border-radius:50%;background:#ffe0e5}
+.opbr-market-preview>.opbr-market-sale-badge{position:absolute;left:8px;bottom:8px;transform:rotate(-5deg);box-shadow:0 3px 11px #0a071abf;z-index:2}
+.opbr-market-price[data-sale=true]{border-color:#f487a6;color:#ffe3ec}
+.opbr-market-old-price{color:var(--muted,#bcc7d4);font-weight:500}
+.opbr-market-preview-price{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 8px}
+.opbr-market-price-feedback{margin:8px 0 0;font-size:.8rem;color:#ffcc8d}
+.opbr-market-price-edit{margin-top:8px;min-height:36px}
+.opbr-shop-price-dialog{width:min(540px, calc(100vw - 22px))}
+.opbr-shop-price-fields{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));margin-bottom:8px}
+.opbr-shop-price-fields label{display:grid;gap:4px;font-size:.84rem}
+.opbr-shop-price-fields input{width:100%;min-width:0;min-height:40px;border:1px solid var(--border,#506580);color:var(--text,#e8f0fb);background:var(--panel,#101925);border-radius:4px;padding:6px}
+.opbr-shop-price-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.opbr-shop-price-status:empty{display:none}

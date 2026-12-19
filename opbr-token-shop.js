@@ -134,7 +134,9 @@ async function request(path,body){
  const base=endpoint(),who=uid();if(!base||!who)throw Error('TOKEN_AUTH');
  const auth=await account().identity();if(auth?.id!==who||!auth.token||uid()!==who)throw Error('TOKEN_AUTH');
  const r=await fetch(base+path,{method:body?'POST':'GET', credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(8000),headers:{Authorization:'Bearer '+auth.token,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
- if(!r.ok||uid()!==who)throw Error('TOKEN_REQUEST');
+ if(uid()!==who)throw Error('TOKEN_AUTH');
+ if(path==='/buy'&&r.status===409){const data=await r.json();if(data?.status==='price_changed')return data;}
+ if(!r.ok)throw Error(r.status===503?'PRICE_UNAVAILABLE':'TOKEN_REQUEST');
  return r.json();
 }
 function announce(){
@@ -190,16 +192,16 @@ async function gemSpent(){
  return uid()===who&&walletCache?.who===who?walletCache.gemSpent||0:0;
 }
 let buying=false;
-async function buy(id){
- const item=itemFor(id);if(!item||item.source==='achievement'||buying)throw Error('TOKEN_BUY');
+async function buy(id,shown){
+ const item=itemFor(id);if(!item||item.source==='achievement'||buying||!Number.isSafeInteger(shown)||shown<1)throw Error('TOKEN_BUY');
  if(mirror){
   if(demoOwned.has(id))return 'owned';
   if(item.currency==='gems'){
-   if(demoGemBalance()<item.price)return 'insufficient';
-   demoGemSpent+=item.price;
+   if(demoGemBalance()<shown)return 'insufficient';
+   demoGemSpent+=shown;
   }else{
-   if((demoBalances[item.currency]||0)<item.price)return 'insufficient';
-   demoBalances[item.currency]-=item.price;
+   if((demoBalances[item.currency]||0)<shown)return 'insufficient';
+   demoBalances[item.currency]-=shown;
   }
   demoOwned.add(id);saveSample();announce();
   window.dispatchEvent(new Event('opbr:gems-changed'));
@@ -208,7 +210,8 @@ async function buy(id){
  if(!endpoint()||!uid())throw Error('TOKEN_AUTH');
  buying=true;
  try{
-  const who=uid(),result=await request('/buy',{itemId:id});
+  const who=uid(),result=await request('/buy',{itemId:id,expectedPrice:shown});
+  if(result?.status==='price_changed'&&result.itemId===id&&result.currency===item.currency)return 'price_changed';
   if(!['purchased','owned','insufficient'].includes(result.status)||result.itemId!==id)throw Error('TOKEN_BUY');
   walletCache={who,balances:normalize(result.balances),owned:validOwned(result.owned??result.shopOwned),gemSpent:validCount(result.gemSpent)?result.gemSpent:0,at:clock()};
   announce();window.dispatchEvent(new Event('opbr:gems-changed'));return result.status;
@@ -220,6 +223,23 @@ function priceUnit(currency,count){
  const form=ruUnits.select(count);
  if(currency==='gems')return tr(form==='one'?'гем':form==='few'?'гема':'гемов',count===1?'gem':'gems');
  return tr(form==='one'?'токен':form==='few'?'токена':'токенов',count===1?'token':'tokens');
+}
+const resolvedPrice=item=>globalThis.OPBRShopPrices?.current(item)||{base:item.price,sale:0,effective:item.price};
+function paintPrice(node,item,price){
+ const symbol=item.currency==='gems'?el('img',''):image(item.currency);
+ if(item.currency==='gems'){symbol.src='assets/shop/gem.png';symbol.alt='';}
+ const old=price.sale?el('del','opbr-market-old-price',String(price.base)):null;
+ node.dataset.sale=String(Boolean(old));
+ node.setAttribute('aria-label',old?tr('Обычная цена: ','Regular price: ')+price.base+'. '+tr('Со скидкой: ','Sale price: ')+price.effective+' '+priceUnit(item.currency,price.effective):
+  tr('Цена: ','Price: ')+price.effective+' '+priceUnit(item.currency,price.effective));
+ node.replaceChildren(symbol,...(old?[old]:[]),el('b','',String(price.effective)),el('span','',priceUnit(item.currency,price.effective)));
+}
+function paintSale(flag,price){
+ flag.hidden=!price.sale;
+ if(price.sale){
+  const pct=Math.floor((price.base-price.sale)*100/price.base);
+  flag.textContent=tr('Скидка','Sale')+(pct?' −'+pct+'%':'');
+ }
 }
 function effectPreview(item,thumb=false){
  const canvas=el('div',thumb?'opbr-market-effect-art':'opbr-market-effect-demo');
@@ -308,7 +328,8 @@ function productPreview(item,dialog,opener){
  const close=el('button','chip',tr('Закрыть','Close'));close.type='button';close.autofocus=true;close.onclick=()=>dialog.close();
  const title=el('h3','',productName(item));title.id='opbr-market-preview-title';
  dialog.setAttribute('aria-labelledby',title.id);
- const head=el('header','opbr-market-dialog-head');head.append(title,close);dialog.replaceChildren(head,media);if(motion)dialog.append(motion);if(!dialog.open)dialog.showModal();
+ const head=el('header','opbr-market-dialog-head');head.append(title,close);const summary=el('div','opbr-market-preview-price'),cost=el('span','opbr-market-price'),tag=el('span','opbr-market-sale-badge');
+ const p=resolvedPrice(item);paintPrice(cost,item,p);paintSale(tag,p);summary.append(cost,tag);dialog.replaceChildren(head,summary,media);if(motion)dialog.append(motion);if(!dialog.open)dialog.showModal();
  dialog.opbrPreviewOpener=opener;rich?.load();
  if(motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches)void media.play().catch(()=>{});
 }
@@ -343,8 +364,16 @@ function products(root,currency,requestedItem){
  if(!mirror&&!endpoint())region.append(el('p','opbr-market-note',tr('Покупки пока не запущены. Фоны можно посмотреть.','Purchases aren’t live yet. You can preview the backgrounds.')));
  if(sections.length>1)region.append(groupNav);
  region.append(...sections,status,modal);root.append(region);
- const actions=new Map();let refreshID=0,waiting=false;
+ const actions=new Map();let refreshID=0,waiting=false,priceLoading=Boolean(globalThis.OPBRShopPrices),priceUnavailable=false;
+ const openPrices=globalThis.OPBRShopPrices?.editor(region,paintCardPrices);
  function setStatus(text){status.hidden=!text;status.textContent=text;}
+ function paintCardPrices(){for(const row of actions.values()){const p=resolvedPrice(row.item);row.shown=p.effective;paintPrice(row.price,row.item,p);paintSale(row.saleTag,p);}}
+ async function loadPrices(force=false){
+  if(!globalThis.OPBRShopPrices)return;
+  priceLoading=true;void refresh();
+  priceUnavailable=!await globalThis.OPBRShopPrices.load(force);priceLoading=false;
+  if(region.isConnected){paintCardPrices();void refresh();if(priceUnavailable&&!force)setStatus(tr('Не удалось обновить цены. Магазин покажет последние известные цены.','Could not refresh prices. The shop is showing the last known prices.'));}
+ }
  for(const item of cards){
   const article=el('article','opbr-market-card');article.dataset.cosmetic=item.id;article.dataset.rarity=item.rarity;
   const thumb=el('button','opbr-market-preview');thumb.type='button';
@@ -353,32 +382,39 @@ function products(root,currency,requestedItem){
   const pic=visualStyle(item)?stylePreview(item,true):item.kind==='effect'?effectPreview(item,true):el('img','');
   if(item.kind!=='effect'&&!visualStyle(item)){pic.loading='lazy';pic.decoding='async';pic.width=420;pic.height=220;pic.alt='';pic.src=item.asset;pic.style.objectPosition=item.position;}
   const badge=el('span','opbr-market-rarity',rarityText[item.rarity]||'Common');
-  thumb.append(pic,badge);
+  const saleTag=el('span','opbr-market-sale-badge');saleTag.hidden=true;
+  thumb.append(pic,badge,saleTag);
   if(['animated','effect'].includes(item.kind)){
    const action=el('span','opbr-market-motion',item.kind==='animated'?tr('▶ Анимация','▶ Animation'):'▶');action.setAttribute('aria-hidden','true');thumb.append(action);
   }
   thumb.onclick=()=>productPreview(item,modal,thumb);
   const body=el('div','opbr-market-body');body.append(el('h3','',productName(item)));
   const price=el('span','opbr-market-price');
-  const currencyIcon=currency==='gems'?el('img',''):image(currency);
-  if(currency==='gems'){currencyIcon.src='assets/shop/gem.png';currencyIcon.alt='';}
-  price.append(currencyIcon,el('b','',String(item.price)),el('span','',priceUnit(currency,item.price)));
+  const initialPrice=resolvedPrice(item);paintPrice(price,item,initialPrice);paintSale(saleTag,initialPrice);
+  const feedback=el('p','opbr-market-price-feedback');feedback.hidden=true;feedback.setAttribute('role','status');
+  const tell=text=>{feedback.hidden=!text;feedback.textContent=text;};
   const footer=el('div','opbr-market-card-actions');
   const button=el('button','chip opbr-market-buy',tr('Купить','Buy'));button.type='button';button.dataset.buyCosmetic=item.id;
   let equip=el('a','chip opbr-market-equip',tr('В профиль','Open profile'));equip.href=item.kind==='effect'?'#player/effects':'#player/edit';equip.hidden=true;
   if(item.kind==='site-design'){const apply=el('button','chip opbr-market-equip',tr('Применить','Apply'));apply.type='button';apply.dataset.shopSiteTheme=item.id;apply.hidden=true;equip=apply;}
   button.onclick=async()=>{
-   if(waiting)return;
-   waiting=true;actions.forEach(row=>{row.button.disabled=true;});
+   if(waiting||priceLoading)return;
+   const shown=actions.get(item.id)?.shown;
+   tell('');waiting=true;actions.forEach(row=>{row.button.disabled=true;});
    try{
-    const result=await buy(item.id);
+    const result=await buy(item.id,shown);
     if(!region.isConnected)return;
+    if(result==='price_changed'){
+     await loadPrices(true);if(!region.isConnected)return;
+     tell(priceUnavailable?tr('Не удалось обновить цену. Обнови страницу перед покупкой.','Could not refresh the price. Reload the page before buying.'):tr('Цена изменилась. Проверь новую цену и нажми «Купить» снова.','The price changed. Review the new price and choose Buy again.'));
+     return;
+    }
     setStatus(result==='insufficient'?(currency==='gems'?tr('Не хватает гемов.','Not enough gems.'):tr('Не хватает токенов этого раздела.','Not enough tokens for this category.')):(item.kind==='effect'?tr('Эффект доступен в профиле: ','Effect unlocked in your profile: '):item.kind==='site-design'?tr('Оформление куплено: ','Site design unlocked: '):item.kind==='avatar-frame'?tr('Рамка доступна в профиле: ','Avatar frame unlocked: '):tr('Фон доступен в профиле: ','Background unlocked in your profile: '))+productName(item));
-   }catch{if(region.isConnected)setStatus(tr('Не удалось купить фон. Попробуй ещё раз.','Purchase failed. Please try again.'));}
+   }catch(e){if(region.isConnected)tell(e.message==='PRICE_UNAVAILABLE'?tr('Проверка цены временно недоступна. Попробуй позже.','Pricing is temporarily unavailable. Try again later.'):tr('Не удалось купить фон. Попробуй ещё раз.','Purchase failed. Please try again.'));}
    finally{waiting=false;if(region.isConnected)void refresh();}
   };
-  footer.append(price,button,equip);body.append(footer);article.append(thumb,body);grids.get(catalogGroup(item)).append(article);
-  actions.set(item.id,{button,equip,article});
+  footer.append(price,button,equip);body.append(footer,feedback);article.append(thumb,body);grids.get(catalogGroup(item)).append(article);
+  actions.set(item.id,{button,equip,article,item,price,saleTag,shown:initialPrice.effective});
  }
  async function refresh(){
   const id=++refreshID;const purchasable=mirror||Boolean(endpoint()&&uid());
@@ -388,8 +424,8 @@ function products(root,currency,requestedItem){
   for(const [sku,row] of actions){
    const have=inventory.includes(sku);row.article.dataset.owned=String(have);
    row.equip.hidden=!have;row.button.hidden=have;
-   row.button.disabled=!purchasable||waiting;
-   row.button.textContent=purchasable?tr('Купить','Buy'):tr('Закрыто','Not available');
+   row.button.disabled=!purchasable||waiting||priceLoading;
+   row.button.textContent=priceLoading?tr('Загрузка цены…','Loading price…'):purchasable?tr('Купить','Buy'):tr('Закрыто','Not available');
   }
  }
  const target=actions.get(requestedItem)?.article;
@@ -402,7 +438,21 @@ function products(root,currency,requestedItem){
    target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
   });
  }
- root.opbrMarketRefresh=refresh;void refresh();return true;
+ root.opbrMarketRefresh=refresh;
+ if(openPrices){
+  const ownerID=uid();
+  void globalThis.OPBRShopPrices.owner().then(ok=>{
+   if(!ok||!region.isConnected||uid()!==ownerID)return;
+   for(const row of actions.values()){
+    const edit=el('button','chip opbr-market-price-edit',tr('Изменить цену','Edit price'));edit.type='button';
+    edit.setAttribute('aria-label',tr('Изменить цену: ','Edit price: ')+productName(row.item));
+    edit.onclick=()=>void globalThis.OPBRShopPrices.owner().then(allowed=>{if(allowed&&region.isConnected&&uid()===ownerID)openPrices(row.item,edit);});
+    row.article.querySelector('.opbr-market-body').append(edit);
+   }
+  });
+  void loadPrices();
+ }
+ void refresh();return true;
 }
 function panel(root,key,item){
  const selected=key==='uta'?'film-red':tokens.has(key)?key:'';
