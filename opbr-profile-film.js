@@ -10,7 +10,7 @@
  function options(value,allowed=false,materialBackdrop){
   const rarity=globalThis.OPBRProfileRarity;
   const tile=(id,label,art)=>{
-   const locked=art&&!allowed;
+   const locked=art&&(!allowed||id!=='demonic-eyes'&&id!==choice(value));
    const body='<span class="profile-film-swatch'+(art?' is-deck':'')+'" data-film-swatch="'+id+'">'+(materials.has(id)?materialBackdrop?.(id)||'':'')+(rarity?.badge('backdrop',id)||'')+label+(locked?'<span class="profile-film-lock" title="'+tr('Только просмотр','Preview only')+'" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.7"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg></span>':'')+'</span>';
    const tag=rarity?.attr('backdrop',id)||'';
    if(locked)return '<button type="button" class="profile-film-option is-locked"'+tag+' data-try-style="motionBackground" data-try-value="'+id+'" aria-pressed="false" aria-label="'+tr('Посмотреть: ','Preview: ')+label+'">'+body+'</button>';
@@ -19,7 +19,7 @@
   const choices=[['night-deck',tr('Ночная палуба','Night Deck')],['demonic-eyes',tr('Демонические глаза','Demonic Eyes')],
    ['copper-forge',tr('Медная ковка','Copper Forge')],['silver-mist',tr('Серебряный туман','Silver Mist')],
    ['gold-vault',tr('Золотая сокровищница','Gold Vault')],['amethyst-prism',tr('Аметистовая призма','Amethyst Prism')]];
-  return tile('off',tr('Без анимации','No animation'),false)+choices.filter(([id])=>id==='demonic-eyes'||allowed&&id===choice(value)).sort(([a],[b])=>(rarity?.rank('backdrop',a)??0)-(rarity?.rank('backdrop',b)??0)).map(([id,label])=>tile(id,label,true)).join('');
+  return tile('off',tr('Без анимации','No animation'),false)+choices.sort(([a],[b])=>(rarity?.rank('backdrop',a)??0)-(rarity?.rank('backdrop',b)??0)).map(([id,label])=>tile(id,label,true)).join('');
  }
  function panel(value,allowed=false,materialBackdrop){
   const rarity=globalThis.OPBRProfileRarity;
