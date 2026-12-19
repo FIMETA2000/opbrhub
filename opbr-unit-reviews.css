@@ -1,4 +1,3 @@
-.opbr-review-jump{margin-top:.8rem}
 .opbr-character-reviews{display:grid;gap:.65rem;max-width:780px;margin:0 0 3rem;min-width:0}
 .opbr-review-intro,.opbr-review-card-head,.opbr-review-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
 .opbr-review-intro{justify-content:space-between}.opbr-review-intro p{margin:0}

@@ -54,7 +54,9 @@ const mark={
  'Giant':tag('Гигант','Giant','other'),
  'Supreme Grade Sword Wielder':tag('Владелец меча высшего ранга','Supreme Grade Sword Wielder','other',typed('max','Урон по защитникам +@%.','Deal @% more damage to Defenders.',round)),
  'Great Grade Sword Wielder':tag('Владелец меча великого ранга','Great Grade Sword Wielder','other',plain('Захват сокровища сокращает откат навыка 2 на @%.','Capturing treasure cuts the Skill 2 cooldown by @%.',cd)),
- 'Giant Pirate Crew':tag('Пираты-гиганты','Giant Pirate Crew','crew')
+ 'Giant Pirate Crew':tag('Пираты-гиганты','Giant Pirate Crew','crew'),
+ 'The Five Elders':tag('Пять Старейшин','The Five Elders','crew'),
+ 'SWORD':tag('Секретный отряд SWORD','SWORD','crew')
 };
 const catalogTags=c=>[...new Set((Array.isArray(c?.tags)?c.tags:[]).filter(x=>typeof x==='string'&&x.trim()))];
 function evaluate(rows){

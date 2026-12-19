@@ -89,10 +89,11 @@ function mount(host){
   try{const rows=await A().mine(id);if(t!==seq||!host.isConnected)return;records.innerHTML=rows.length?rows.map(r=>card(r,{state:true})).join(''):'<p class="meta">'+tr('Для этого персонажа у тебя пока нет заявок.','You have no submissions for this character.')+'</p>';}
   catch(e){if(t===seq)records.textContent=e.message;}
  }
+ host.opbrSupportPropose=()=>build(host,id,()=>{message.textContent=tr('Саппорт отправлен на рассмотрение.','Lineup submitted for review.');if(records.childNodes.length)void mine();});
  host.addEventListener('click',e=>{
   if(e.target.closest('dialog'))return;
   const a=e.target.closest('[data-support-action]')?.dataset.supportAction;
-  if(a==='propose')build(host,id,()=>{message.textContent=tr('Саппорт отправлен на рассмотрение.','Lineup submitted for review.');if(records.childNodes.length)void mine();});
+  if(a==='propose')host.opbrSupportPropose();
   if(a==='mine')void mine();
   if(a==='more')void pub();
  });
