@@ -8,6 +8,8 @@
       "firebase.json",
       "firestore.rules",
       "**/.*",
+      "**/*.log",
+      "firebase.*-test.json",
       "**/node_modules/**",
       "**/*.md",
       "tools/**",
