@@ -1,0 +1,43 @@
+/* Transparent, clip-safe decorative layers for profile art and shop previews. */
+.opbr-cover-fx { position:absolute; inset:0; overflow:hidden; contain:layout paint; pointer-events:none; }
+.opbr-cover-fx *, .opbr-cover-fx svg { pointer-events:none; }
+.opbr-cover-fx .fx-piece { position:absolute; left:var(--x); top:var(--y); width:clamp(12px,calc(var(--sz)*.076vw),calc(var(--sz)*1px)); aspect-ratio:1; transform:translate(-50%,-50%); display:block; }
+.opbr-cover-fx .fx-piece svg { display:block; width:100%; height:100%; overflow:visible; }
+.opbr-cover-fx .fx-fall { animation:opbr-cover-descent var(--dur) linear var(--delay) infinite; }
+@keyframes opbr-cover-descent {
+  0% { transform:translate(-65%,-125%) rotate(-17deg); opacity:0; }
+  17% { opacity:.92; }
+  55% { transform:translate(-40%,-43%) rotate(6deg); opacity:1; }
+  88% { opacity:.87; }
+  100% { transform:translate(-70%,115%) rotate(23deg); opacity:0; }
+}
+.opbr-cover-fx.fx-bats svg { fill:#171023; stroke:#ad82cc; stroke-width:.85; stroke-linejoin:round; }
+.opbr-cover-fx .fx-fly { animation:opbr-cover-flight var(--dur) ease-in-out var(--delay) infinite alternate; }
+.opbr-cover-fx .fx-wing { transform-box:fill-box; }
+.opbr-cover-fx .fx-wing-a { transform-origin:100% 58%; animation:opbr-cover-wings .87s ease-in-out infinite; }
+.opbr-cover-fx .fx-wing-b { transform-origin:0% 58%; animation:opbr-cover-wings-right .87s ease-in-out infinite; }
+@keyframes opbr-cover-flight { 0%{transform:translate(-76%,-30%) rotate(-9deg)} 100%{transform:translate(-23%,-70%) rotate(8deg)} }
+@keyframes opbr-cover-wings { 0%,100%{scale:1 1} 45%{scale:.79 .52} }
+@keyframes opbr-cover-wings-right { 0%,100%{scale:1 1} 45%{scale:.79 .52} }
+.opbr-cover-fx .fx-sky,.opbr-cover-fx .fx-cords,.opbr-cover-fx .fx-storm,.opbr-cover-fx .fx-surf { position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; }
+.opbr-cover-fx .fx-sky { height:21%; }
+.opbr-cover-fx .fx-cords { height:100%; }
+.opbr-cover-fx .fx-light { animation:opbr-cover-lights 5.6s ease-in-out var(--delay) infinite alternate; }
+@keyframes opbr-cover-lights { 0%,18%{opacity:.62} 100%{opacity:1} }
+.opbr-cover-fx .fx-bob svg { transform-origin:50% 21%; animation:opbr-cover-bob var(--dur) ease-in-out var(--delay) infinite alternate; }
+@keyframes opbr-cover-bob { 0%{transform:rotate(-9deg)} 100%{transform:rotate(10deg)} }
+.opbr-cover-fx.fx-haki path { fill:none; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+.opbr-cover-fx .fx-aura { stroke:#5e1733; stroke-width:9; opacity:.5; }
+.opbr-cover-fx .fx-crimson { stroke:#ea345e; stroke-width:1.7; opacity:.83; }
+.opbr-cover-fx .fx-branches { stroke:#a92554; stroke-width:1.2; opacity:.85; }
+.opbr-cover-fx .fx-shadow-bolt { stroke:#a2254d; stroke-width:5; opacity:.65; }
+.opbr-cover-fx .fx-peak { stroke:#ff8b9f; stroke-width:1.45; }
+.opbr-cover-fx .fx-charge { animation:opbr-cover-charge 6.4s ease-in-out -2s infinite alternate; transform-origin:50% 100%; }
+@keyframes opbr-cover-charge { 0%,16%{opacity:.68;transform:translateY(2px)} 68%,100%{opacity:.98;transform:translateY(-1px)} }
+.opbr-cover-fx.fx-waves.fx-back .fx-surf { opacity:.71; }
+.opbr-cover-fx.fx-waves.fx-front .fx-surf { opacity:.88; }
+.opbr-cover-fx.fx-waves .fx-surf { animation:opbr-cover-waves 7.5s ease-in-out -3s infinite alternate; transform-origin:50% 100%; }
+.opbr-cover-fx.fx-waves.fx-back .fx-surf { animation-delay:-6s; animation-duration:11s; }
+@keyframes opbr-cover-waves { 0%{transform:translate3d(-1%,2%,0) scaleX(1.03)} 100%{transform:translate3d(1%,0,0) scaleX(1.03)} }
+.opbr-market-effect-art:not(:hover):not(:focus-within) .opbr-cover-fx * { animation-play-state:paused; }
+@media (prefers-reduced-motion:reduce) { .opbr-cover-fx *, .opbr-cover-fx svg { animation:none!important; } }
