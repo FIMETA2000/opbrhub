@@ -372,7 +372,7 @@ service cloud.firestore {
      && c.createdAt == request.time && get(cardOwnerPath(c.author)).data.uid == uid;
    }
    allow create: if validTierRate();
-   allow update: if cooled(600) && validTierRate();
+   allow update: if cooled(12) && validTierRate();
   }
 
   match /community_character_reviews/{character}/entries/{card} {
@@ -392,13 +392,8 @@ service cloud.firestore {
      && get(cardOwnerPath(d.card)).data.uid == uid
      && getAfter(characterReviewPath(d.character,d.card)).data.updatedAt == request.time;
    }
-   function isNewCharacterReview() {
-    let d = request.resource.data;
-    return getAfter(characterReviewPath(d.character,d.card)).data.createdAt == request.time;
-   }
-   function reviewSectionOpen() { return gemCommentWindow(ratePath('community_review_reply_rate',uid)); }
-   allow create: if validReviewRate() && (!isNewCharacterReview() || reviewSectionOpen());
-   allow update: if validReviewRate() && (isNewCharacterReview() ? cooled(600) && reviewSectionOpen() : cooled(60));
+   allow create: if validReviewRate();
+   allow update: if cooled(60) && validReviewRate();
   }
 
 
@@ -459,9 +454,8 @@ service cloud.firestore {
      && getAfter(reviewReply(d.character,d.review,d.reply)).data.createdAt == request.time
      && get(cardOwnerPath(getAfter(reviewReply(d.character,d.review,d.reply)).data.author)).data.uid == uid;
    }
-   function reviewSectionOpen() { return gemCommentWindow(ratePath('community_character_review_rate',uid)); }
-   allow create: if rateValid() && reviewSectionOpen();
-   allow update: if cooled(600) && rateValid() && reviewSectionOpen();
+   allow create: if rateValid();
+   allow update: if cooled(20) && rateValid();
   }
   match /community_review_events/{id} {
    function ownerEventValid() {
@@ -945,7 +939,7 @@ service cloud.firestore {
      && reply.createdAt == request.time && get(cardOwnerPath(reply.author)).data.uid == uid;
    }
    allow create: if validCommentRate();
-   allow update: if cooled(600) && validCommentRate();
+   allow update: if cooled(12) && validCommentRate();
   }
 
 
@@ -1074,7 +1068,8 @@ service cloud.firestore {
    return !exists(p) && source.createdAt == request.time
     && uuid(card) && card != '6e3234a3-d89e-4e63-96e6-06414ccdad28'
     && get(cardOwnerPath(card)).data.uid == uid
-    && (d.source != 'chat' || (gemChatNotRepeat(uid,source) && gemChatRewardMarked(uid,d.item)));
+    && (d.source == 'chat' ? gemChatNotRepeat(uid,source) && gemChatRewardMarked(uid,d.item)
+     : gemCommentRewardMarked(uid,d));
   }
   match /gem_accounts/{uid}/rewards/{rewardId} {
    function validActivityReward() {
@@ -1091,8 +1086,30 @@ service cloud.firestore {
    allow create: if validActivityReward();
   }
 
-  function gemCommentWindow(path) {
-   return !existsAfter(path) || request.time >= getAfter(path).data.lastAt + duration.value(600,'s');
+  function gemCommentSection(source) {
+   return source in ['review','reply'] ? 'reviews' : source == 'medal' ? 'medals' : 'tiers';
+  }
+  function gemCommentRatePath(uid,section) {
+   return /databases/$(db)/documents/gem_comment_reward_rate/$(uid)/sections/$(section);
+  }
+  function gemCommentRewardMarked(uid,d) {
+   let rate = getAfter(gemCommentRatePath(uid,gemCommentSection(d.source))).data;
+   return rate.receipt == 'activity-'+d.source+'-'+d.scope+'-'+d.parent+'-'+d.item
+    && rate.lastAt == request.time;
+  }
+  match /gem_comment_reward_rate/{uid}/sections/{section} {
+   function validGemCommentRate() {
+    let d = request.resource.data;
+    let reward = gemDailyReceiptPath(uid,d.receipt);
+    let issued = getAfter(reward).data;
+    return member() && request.auth.uid == uid && section in ['reviews','medals','tiers']
+     && d.keys().hasOnly(['receipt','lastAt']) && d.lastAt == request.time
+     && d.receipt is string && d.receipt.size() <= 160
+     && !exists(reward) && issued.source in ['review','reply','medal','tier']
+     && gemCommentSection(issued.source) == section && issued.createdAt == request.time;
+   }
+   allow create: if validGemCommentRate();
+   allow update: if cooled(600) && validGemCommentRate();
   }
 
   // BEGIN PRIVATE GEM BUG REPORTS

@@ -41,7 +41,7 @@
   const code=r.status;
   if(code===401)throw signIn();
   if(code===409||code===412)throw Object.assign(reason('Данные изменились, попробуй ещё раз.','The data changed. Please try again.'),{code:'RETRY'});
-  if(code===403&&write)throw Object.assign(comment?reason('Новый комментарий в разделе можно оставить раз в 10 минут. Проверь также ограничения аккаунта.','You can post a new comment in this section every 10 minutes. Also check any account restrictions.'):reason('Не удалось сохранить. Проверь профиль и ограничения или попробуй чуть позже.','Could not save. Check your profile and permissions or try again shortly.'),{http:403});
+  if(code===403&&write)throw Object.assign(comment?reason('Между комментариями нужна пауза 12 секунд. Проверь также ограничения аккаунта.','Wait 12 seconds between comments. Also check any account restrictions.'):reason('Не удалось сохранить. Проверь профиль и ограничения или попробуй чуть позже.','Could not save. Check your profile and permissions or try again shortly.'),{http:403});
   throw reason(write?'Не удалось сохранить. Попробуй ещё раз.':'Не удалось загрузить. Попробуй ещё раз.',
    write?'Could not save. Please try again.':'Could not load. Please try again.');
  }

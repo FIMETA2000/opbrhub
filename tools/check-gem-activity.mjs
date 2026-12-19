@@ -5,7 +5,7 @@ import {register,client,seed,identity} from './tanap-bot.mjs';
 const ctx=vm.createContext({Event,dispatchEvent:e=>events.push(e.type),OPBRGemShop:{live:false}});
 const events=[];
 for(const file of ['opbr-gem-activity.js','opbr-bot-fast.js'])vm.runInContext(await fs.readFile(new URL('../'+file,import.meta.url),'utf8'),ctx);
-const {receipt,chatRate,commit}=ctx.OPBRGemActivity, fast=ctx.OPBRBotFast;
+const {receipt,chatRate,commentRate,commit}=ctx.OPBRGemActivity, fast=ctx.OPBRBotFast;
 const s={source:'chat',item:'a8cc1198-b8f0-4792-b534-6372d415a807'};
 assert.equal(receipt('db','Named',s),null,'no live receipt in mirror demo');
 ctx.OPBRGemShop.live=true;
@@ -18,6 +18,11 @@ assert.deepEqual(calls,[4,2]);assert.equal(events.length,0);
 assert.equal(await commit(async w=>w.length,[{},{}],'db','Named',s),4);
 assert.equal(await commit(async w=>w.length,[{},{}],'db','Named',s),2,'rolling client cache does not affect chat');
 assert.deepEqual(events,['opbr:gems-changed']);
+const sampleReview={...s,source:'review',scope:'349'}, sampleReply={...s,source:'reply',scope:'349',parent:s.item};
+const sampleMedal={...sampleReply,source:'medal'};
+assert.equal(await commit(async w=>w.length,[{},{}],'db','Named',sampleReview),4);
+assert.equal(await commit(async w=>w.length,[{},{}],'db','Named',sampleReply),2,'reviews and replies share only the reward cooldown');
+assert.equal(await commit(async w=>w.length,[{},{}],'db','Named',sampleMedal),4,'medal rewards are independent');
 console.log('PASS live-only receipt, exact +1, create-only, fallback, wallet notification');
 if(!process.argv.includes('--emulator'))process.exit();
 
@@ -45,6 +50,10 @@ async function member(label){
 }
 const p=await member('Gem Author'), q=await member('Gem Other');
 const r=(m,source,item,scope='',parent='')=>receipt(db,m.u.uid,{source,item,scope,parent});
+const commentGem=(m,source,id,scope,parent='')=>{
+ const v=r(m,source,id,scope,parent);
+ return [v,commentRate(db,m.u.uid,source,v)];
+};
 const rate=(m,id)=>chatRate(db,m.u.uid,id);
 const gem=(m,id)=>[r(m,'chat',id),rate(m,id)];
 const den=async x=>assert.rejects(x,e=>e.status===403||e.status===409||e.status===412);
@@ -101,7 +110,7 @@ function review(m,scope,n,receipt=true){
  return [entry,
   m.u.write('/community_character_review_rate/'+m.u.uid,{card:sv(m.card),character:sv(scope)},'lastAt'),
   m.u.write('/community_review_events/'+n,{character:sv(scope),review:sv(m.card),subject:sv('review'),actor:sv(m.card),event:sv('comment')},'createdAt',create),
-  ...(receipt?[r(m,'review',m.card,scope)]:[])
+  ...(receipt?commentGem(m,'review',m.card,scope):[])
  ];
 }
 await p.u.commit(review(p,char,key(106)));
@@ -115,25 +124,29 @@ function reply(m,scope,root,n,withNotice=false,receipt=true){
   m.u.write('/community_review_reply_rate/'+m.u.uid,{character:sv(scope),review:sv(root.card),reply:sv(n)},'lastAt'),
   m.u.write('/community_review_events/'+n,info,'createdAt',create),
   ...(withNotice?[m.u.write('/community_mailboxes/'+root.u.uid+'/inbox/review-'+n,{...info,kind:sv('character')},'createdAt',create)]:[]),
-  ...(receipt?[r(m,'reply',n,scope,root.card)]:[])
+  ...(receipt?commentGem(m,'reply',n,scope,root.card):[])
  ];
 }
-await den(p.u.commit(reply(p,char,p,key(109),false,false)));
+await den(p.u.commit(reply(p,char,p,key(109),false,true)));
+await p.u.commit(reply(p,char,p,key(109),false,false));
+assert.equal(await accepted(p,'reply',key(109),char,p.card),null,'posting across review/reply routes works without another gem');
 await q.u.commit(reply(q,char,p,key(110),true));
 assert.equal((await accepted(q,'reply',key(110),char,p.card)).fields.reason.stringValue,'comment');
-await den(q.u.commit(review(q,char2,key(111),false)));
+await den(q.u.commit(review(q,char2,key(111),true)));
+await q.u.commit(review(q,char2,key(111),false));
+assert.equal(await accepted(q,'review',q.card,char2),null);
 function medal(m,n,add=true){
  return [
   m.u.write('/community_medal_sets/'+char+'/sets/'+set+'/comments/'+n,{nick:sv(m.label),author:sv(m.card),text:sv('Legitimate medal comment')},'createdAt',create),
   m.u.write('/community_medal_comment_rate/'+m.u.uid,{character:sv(char),setId:sv(set),commentId:sv(n)},'lastAt'),
-  ...(add?[r(m,'medal',n,char,set)]:[])
+  ...(add?commentGem(m,'medal',n,char,set):[])
  ];
 }
 function tier(m,n,add=true){
  return [
   m.u.write('/community_tier_lists/'+tpost+'/activity/'+epoch+'/comments/'+n,{nick:sv(m.label),author:sv(m.card),text:sv('Legitimate tier comment')},'createdAt',create),
   m.u.write('/community_tier_comment_rate/'+m.u.uid,{post:sv(tpost),comment:sv(n),epoch:sv(epoch)},'lastAt'),
-  ...(add?[r(m,'tier',n,tpost,epoch)]:[])
+  ...(add?commentGem(m,'tier',n,tpost,epoch):[])
  ];
 }
 await p.u.commit(medal(p,key(112)));
@@ -142,8 +155,26 @@ await den(p.u.commit(medal(p,key(113),false)));
 await den(p.u.commit(tier(p,key(115),false)));
 assert.equal((await accepted(p,'medal',key(112),char,set)).fields.amount.integerValue,'1');
 assert.equal((await accepted(p,'tier',key(114),tpost,epoch)).fields.amount.integerValue,'1');
-const weaken=admin.write('/community_medal_comment_rate/'+p.u.uid,{lastAt:ts(new Date(Date.now()-601000).toISOString())});
-await admin.commit([{...weaken,updateMask:{fieldPaths:['lastAt']}}]);
+const age=(p,field,seconds)=>({...admin.write(p,{[field]:stamp(seconds)}),updateMask:{fieldPaths:[field]}});
+const medalPost='/community_medal_comment_rate/'+p.u.uid, tierPost='/community_tier_comment_rate/'+p.u.uid;
+const medalReward='/gem_comment_reward_rate/'+p.u.uid+'/sections/medals';
+const reviewPost='/community_character_review_rate/'+p.u.uid, replyPost='/community_review_reply_rate/'+p.u.uid;
+await admin.commit([age(medalPost,'lastAt',13),age(tierPost,'lastAt',13),age(replyPost,'lastAt',21),age(reviewPost,'lastAt',61)]);
+await den(p.u.commit(medal(p,key(116))));
 await p.u.commit(medal(p,key(116),false));
-assert.equal(await accepted(p,'medal',key(116),char,set),null,'legacy comments remain after cooldown');
-console.log('PASS emulator all five source types, bot and chat cooldown coexist, no duplicate/forged/standalone reward, comments independent and 10-minute rules include legacy clients');
+await den(p.u.commit(tier(p,key(117))));
+await p.u.commit(tier(p,key(117),false));
+await den(p.u.commit(reply(p,char,p,key(118))));
+await p.u.commit(reply(p,char,p,key(118),false,false));
+await den(p.u.commit(review(p,char2,key(119))));
+await p.u.commit(review(p,char2,key(119),false));
+assert.equal(await accepted(p,'medal',key(116),char,set),null);
+assert.equal(await accepted(p,'tier',key(117),tpost,epoch),null);
+assert.equal(await accepted(p,'reply',key(118),char,p.card),null);
+assert.equal(await accepted(p,'review',p.card,char2),null);
+await admin.commit([age(medalPost,'lastAt',13),age(medalReward,'lastAt',601)]);
+await den(p.u.commit(commentGem(p,'medal',key(120),char,set)));
+await den(p.u.commit([...medal(p,key(120),false),r(p,'medal',key(120),char,set)]));
+await p.u.commit(medal(p,key(120)));
+assert.equal((await accepted(p,'medal',key(120),char,set)).fields.amount.integerValue,'1');
+console.log('PASS four original comment posting cooldowns; independent 10-minute gem-only limit; genuine source, receipt and marker required');

@@ -112,7 +112,7 @@ const b=(text)=>{const x=el('button',text,'chip');x.type='button';return x;};
 const actionError=(e,loading=false)=>{
  if(e?.message==='text')return tr('Комментарий должен содержать от 3 до 600 символов.','A comment must contain 3–600 characters.');
  if(e?.message==='profile')return tr('Сначала сохрани ник в своём профиле.','Set a nickname in your profile first.');
- if(e?.message==='commentCooldown')return tr('Новый комментарий в разделе можно оставить раз в 10 минут. Проверь также ограничения аккаунта.','You can post a new comment in this section every 10 minutes. Also check any account restrictions.');
+ if(e?.message==='commentCooldown')return tr('Между комментариями нужна пауза 12 секунд. Проверь также ограничения аккаунта.','Wait 12 seconds between comments. Also check any account restrictions.');
  if(e?.message==='voteCooldown')return tr('Подожди пару секунд перед сменой оценки.','Wait a couple of seconds before changing your vote.');
  return loading?tr('Не удалось загрузить комментарии.','Could not load comments.'):tr('Не удалось сохранить. Проверь вход или попробуй чуть позже.','Could not save. Check your session or try again shortly.');
 };
