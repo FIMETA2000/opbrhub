@@ -20,10 +20,11 @@
   };
   const ep=epic();
   const exactLabel=ep?String(globalThis.OPBRLang?.english?ep.en:ep.ru).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])):'';
-  return tile('off',tr('Без анимации','No animation'),false)+tile('night-deck',tr('Ночная палуба','Night Deck'),true)
-   +tile('demonic-eyes',tr('Демонические глаза','Demonic Eyes'),true)
-   +[['copper-forge',tr('Медная ковка','Copper Forge')],['silver-mist',tr('Серебряный туман','Silver Mist')],['gold-vault',tr('Золотая сокровищница','Gold Vault')],['amethyst-prism',tr('Аметистовая призма','Amethyst Prism')]].map(([id,label])=>tile(id,label,true)).join('')
-   +(ep?tile(token,exactLabel,true):'');
+  const choices=[['night-deck',tr('Ночная палуба','Night Deck')],['demonic-eyes',tr('Демонические глаза','Demonic Eyes')],
+   ['copper-forge',tr('Медная ковка','Copper Forge')],['silver-mist',tr('Серебряный туман','Silver Mist')],
+   ['gold-vault',tr('Золотая сокровищница','Gold Vault')],['amethyst-prism',tr('Аметистовая призма','Amethyst Prism')]];
+  if(ep)choices.push([token,exactLabel]);
+  return tile('off',tr('Без анимации','No animation'),false)+choices.sort(([a],[b])=>(rarity?.rank('backdrop',a)??0)-(rarity?.rank('backdrop',b)??0)).map(([id,label])=>tile(id,label,true)).join('');
  }
  function panel(value,allowed=false,ownsEpic=false,materialBackdrop){
   const rarity=globalThis.OPBRProfileRarity;

@@ -12,7 +12,15 @@
  const english=()=>globalThis.OPBRLang?.english===true;
  const msg=(ru,en)=>english()?en:ru;
  const knownKinds=new Set(['avatar','frame','cover','effect','motion','backdrop']);
- const rarity=(kind,id)=>!knownKinds.has(kind)||kind==='backdrop'&&id==='off'||kind==='avatar'&&Number(id)===0?'':(Object.hasOwn(overrides,kind)&&Object.hasOwn(overrides[kind],id)?overrides[kind][id]:'common');
+ const rarity=(kind,id)=>{
+  if(!knownKinds.has(kind)||kind==='backdrop'&&id==='off'||kind==='avatar'&&Number(id)===0)return '';
+  const item=globalThis.OPBRTokenCosmetics?.items?.find(x=>x.id===id&&x.kind===({cover:'photo',backdrop:'animated',effect:'effect'})[kind]);
+  return item?.rarity||(Object.hasOwn(overrides,kind)&&Object.hasOwn(overrides[kind],id)?overrides[kind][id]:'common');
+ };
+ const rank=(kind,id)=>{
+  const value=rarity(kind,id);
+  return globalThis.OPBRTokenCosmetics?.rank?.(value)??Object.keys(names).indexOf(value);
+ };
  function attr(kind,id){return knownKinds.has(kind)?' data-rarity-item="'+(rarity(kind,id)||'neutral')+'"':''}
  const sourceAssets={halloween:'assets/shop/tokens/halloween.png','new-year':'assets/shop/tokens/new-year.png',pirates:'assets/shop/tokens/pirates.png',strawhat:'assets/shop/tokens/strawhat.png',blackbeard:'assets/shop/tokens/blackbeard.png',egghead:'assets/shop/tokens/egghead.png',gems:'assets/shop/gem.png',achievement:'assets/shop/achievement-cup.webp'};
  const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -49,5 +57,5 @@
    onHidden();
   });
  }
- globalThis.OPBRProfileRarity=Object.freeze({rarity,attr,badge,toolbar,bind});
+ globalThis.OPBRProfileRarity=Object.freeze({rarity,rank,attr,badge,toolbar,bind});
 })();

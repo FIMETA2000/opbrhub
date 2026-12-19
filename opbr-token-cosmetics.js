@@ -49,5 +49,7 @@
   gems:Object.freeze({asset:'assets/shop/gem.png',ru:'За гемы',en:'For gems'}),
   achievement:Object.freeze({asset:'assets/shop/achievement-cup.webp',ru:'За достижение',en:'From an achievement'})
  });
- globalThis.OPBRTokenCosmetics=Object.freeze({items:Object.freeze(items),sources});
+ const levels=Object.freeze(['common','rare','epic','legendary','arcane']);
+ const rank=value=>value?Math.max(0,levels.indexOf(value)):-1;
+ globalThis.OPBRTokenCosmetics=Object.freeze({items:Object.freeze(items),sources,rank});
 })();

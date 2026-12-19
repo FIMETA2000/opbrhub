@@ -312,8 +312,7 @@
   const lockedIcon='<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.7"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>';
   const tiles=(key,title,labels)=>{
    const ordered=Object.entries(labels).filter(([id])=>key!=='cover'||!reservedCovers.has(id));
-   if(key==='cover')ordered.sort(([a],[b])=>Number(reservedCovers.has(b))-Number(reservedCovers.has(a)));
-   if(key==='effect')ordered.sort(([a],[b])=>Number(b==='off')-Number(a==='off'));
+   ordered.sort(([a],[b])=>(key==='effect'?Number(b==='off')-Number(a==='off'):0)||((rarity?.rank(key,a)??0)-(rarity?.rank(key,b)??0)));
    return '<div class="profile-film-options profile-look-options look-options-'+key+'" role="group" aria-label="'+title+'">'+ordered.map(([value,label])=>{
     const token=key==='cover'&&tokenCoverIds.has(value)||key==='effect'&&tokenEffectIds.has(value),locked=token?!ownedTokenCovers.has(value):!allowed&&(key==='frame'&&reservedFrames.has(value)||key==='cover'&&reservedCovers.has(value));
     const art='<span class="profile-film-swatch profile-look-swatch">'+swatch(key,value)+(rarity?.badge(key,value)||'')+'<span class="profile-look-title">'+esc(label)+'</span>'+(locked?'<span class="profile-film-lock" title="'+tr('Только просмотр','Preview only')+'" aria-hidden="true">'+lockedIcon+'</span>':'')+'</span>';
@@ -340,8 +339,7 @@
   }).join('');
   const effectGroups={
    halloween:[tr('Хэллоуин','Halloween'),tr('По 3 жетона Хэллоуина. Все эффекты доступны для предпросмотра.','3 Halloween tokens each. Every effect can be previewed.')],
-   'new-year':[tr('Новый год','New Year'),tr('По 3 новогодних жетона. Все эффекты доступны для предпросмотра.','3 New Year tokens each. Every effect can be previewed.')],
-   gems:[tr('Эффекты за гемы','Gem effects'),tr('Голубые волны: 300. Красная воля: 1 000.','Blue Waves: 300. Red Haki: 1,000.')]
+   'new-year':[tr('Новый год','New Year'),tr('По 3 новогодних жетона. Все эффекты доступны для предпросмотра.','3 New Year tokens each. Every effect can be previewed.')]
   };
   const effectLabels=currency=>Object.fromEntries(tokenEffectList().filter(x=>x.currency===currency).map(x=>[x.id,String(english?x.en:x.ru)]));
   const tokenEffectGroup=()=>Object.entries(effectGroups).map(([currency,[title,copy]])=>{

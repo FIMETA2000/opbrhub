@@ -246,7 +246,8 @@ function productPreview(item,dialog){
  const head=el('header','opbr-market-dialog-head');head.append(title,close);dialog.replaceChildren(head,media);if(!dialog.open)dialog.showModal();
 }
 function products(root,currency){
- const cards=items().filter(x=>x.currency===currency);if(!cards.length)return false;
+ const order=globalThis.OPBRTokenCosmetics?.rank;
+ const cards=items().filter(x=>x.currency===currency).sort((a,b)=>order?order(a.rarity)-order(b.rarity):0);if(!cards.length)return false;
  const region=el('section','opbr-market');region.dataset.noL10n='';
  const grid=el('div','opbr-market-grid'),status=el('p','opbr-market-status');
  status.setAttribute('role','status');status.hidden=true;
