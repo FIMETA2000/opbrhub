@@ -50,7 +50,9 @@ async function list(owner,archive,after){
  const out=await request(':runQuery',s,{structuredQuery});
  const docs=Array.isArray(out)?out.flatMap(x=>x.document?[x.document]:[]):[];
  const rows=docs.map(decode).filter(Boolean).sort((x,y)=>y.created.localeCompare(x.created));
- return {rows,next:docs.length===perPage?docs.at(-1)?.name||null:null};
+ // Use this list's read timestamp, not a later query that could mark an unseen new report.
+ const readTime=Array.isArray(out)?out.find(x=>Number.isFinite(Date.parse(x.readTime)))?.readTime:'';
+ return {rows,readTime,next:docs.length===perPage?docs.at(-1)?.name||null:null};
 }
 const change=(path,fields,{clocks=[],updateTime,mask,exists}={})=>({update:{name:db()+path,fields},...(clocks.length?{updateTransforms:clocks.map(fieldPath=>({fieldPath,setToServerValue:'REQUEST_TIME'}))}:{}),...(mask?{updateMask:{fieldPaths:mask}}:{}),
  ...(updateTime?{currentDocument:{updateTime}}:exists!==undefined?{currentDocument:{exists}}:{})});
@@ -208,7 +210,7 @@ function mount(root,{owner=false,demo=false,onSeen,onDemoAward}={}){
    if(readRev!==rev||!still())return;
    for(const r of result.rows){if(seen.has(r.id))continue;seen.add(r.id);output.append(card(r));}
    cursor=result.next;more.hidden=!cursor;
-   if(owner&&!demo&&!append)onSeen?.();
+   if(owner&&!demo&&!append&&result.readTime)onSeen?.(result.readTime);
    more.textContent=tr('Показать ещё','Show more');more.onclick=()=>{if(!pending&&cursor)void load(true);};
    status.textContent=seen.size?'':owner&&!archive?tr('Нет заявок на рассмотрении.','No reports pending.'):tr('Заявок пока нет.','No reports yet.');
   }catch(ex){

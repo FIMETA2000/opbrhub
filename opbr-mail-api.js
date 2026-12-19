@@ -161,13 +161,6 @@
   return Number(found)||0;
  }
  const cursors=['direct','bulletin','review','wish','bugs'];
- async function latestBugStamp(){
-  if(globalThis.OPBRGemShop?.live!==true)return '';
-  const s=await identify(),structuredQuery={from:[{collectionId:'gem_bug_reports'}],
-   select:{fields:[{fieldPath:'createdAt'}]},orderBy:[{field:{fieldPath:'createdAt'},direction:'DESCENDING'}],limit:1};
-  const result=await http(':runQuery',s,{structuredQuery},{ownerOnly:true});
-  return result.find(x=>x.document)?.document?.fields?.createdAt?.timestampValue||'';
- }
  async function unreadCursors(){
   const s=await identify();
   const doc=await http('/community_mail_reads/'+s.id,s,undefined,{optional:true});
@@ -240,5 +233,5 @@
    return {id,createdAt:r?.writeResults?.[0]?.transformResults?.[0]?.timestampValue||r?.commitTime||''};
   }finally{publishing=false}
  }
- globalThis.OPBRMailAPI=Object.freeze({owner,ownerActual,inbox,sent,unread,latestBugStamp,unreadCursors,markUnreadCursors,stampKey,feedback,myWishes,handleWish,bulletins,send,publish});
+ globalThis.OPBRMailAPI=Object.freeze({owner,ownerActual,inbox,sent,unread,unreadCursors,markUnreadCursors,stampKey,feedback,myWishes,handleWish,bulletins,send,publish});
 })();

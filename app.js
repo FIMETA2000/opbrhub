@@ -51,6 +51,8 @@ function render(){
  }else if(view==='glossary'){markup=globalThis.OPBRGlossary.template();}else if(view==='buffs'){markup=OPBRBuffs.template();}else if(view==='player'){markup='';}else { location.hash='home';return; }
  window.OPBRExperience?.route(view);
  globalThis.OPBRTokens?.clearFind();
+ $('#page').opbrMailDispose?.();
+ $('#page').querySelector('[data-shop-panel]')?.opbrGemBugsDispose?.();
  $('#page').querySelector('[data-character-reviews]')?.opbrReviewDispose?.();
  $('#page').querySelector('[data-player-medal-sets]')?.opbrMedalSetsDispose?.();
  $('#page').querySelector('[data-community-support], .cs-moderation')?.opbrSupportDispose?.();

@@ -109,7 +109,9 @@ function panel(root,key){
   link.href='?tokenDemo=1#profile/'+(film?'216':'296');
   const preview=el('a','chip opbr-token-demo-link',tr('Как выглядит находка','Preview a token find'));
   preview.href='?tokenFoundDemo=1#profile/216';
-  const links=el('div','opbr-token-demo-links');links.append(link,preview);
+  const hidden=el('a','chip opbr-token-demo-link',tr('Посмотреть спрятанный токен','Preview a hidden token'));
+  hidden.href='?tokenHiddenDemo=1#profile/216';
+  const links=el('div','opbr-token-demo-links');links.append(link,hidden,preview);
   root.append(el('p','opbr-token-note',tr('Зеркало: находки и счётчики тестовые.','Mirror: finds and counters are for testing.')),links);
  }else if(!uid()){
   const a=el('a','chip',tr('Войти, чтобы собирать токены','Sign in to collect tokens'));a.href='#player/login';root.append(a);
@@ -179,6 +181,41 @@ function choosePlacement(entries){
  const visible=entries.filter(e=>!e.closest('details:not([open])'));
  return pick(visible.length?visible:entries);
 }
+function attachHidden(section,button){
+ const excluded='a,button,summary,form,input,label,[contenteditable],[data-no-token]';
+ const lines=[...section.querySelectorAll('p,li,td,dd')].filter(e=>
+  !e.closest(excluded+', [hidden]')&&!e.querySelector(excluded)&&e.textContent.trim().length>=28
+ );
+ const displayed=lines.filter(e=>!e.closest('details:not([open])'));
+ const target=displayed.length?displayed:lines;
+ const candidates=[];
+ for(const line of target){
+  const walk=document.createTreeWalker(line,NodeFilter.SHOW_TEXT);
+  for(let t=walk.nextNode();t;t=walk.nextNode()){
+   if(t.parentElement?.closest(excluded))continue;
+   // Only insert in an existing space; leave the words and punctuation intact.
+   for(const hit of t.data.matchAll(/\S[ \t]+(?=\S)/gu)){
+    const at=hit.index+1;
+    if(at>=8&&t.length-at>=8)candidates.push([t,at]);
+   }
+  }
+  if(candidates.length>=96)break;
+ }
+ if(candidates.length){
+  const [node,offset]=pick(candidates);
+  const tail=node.splitText(offset);
+  tail.before(button);
+  button.dataset.tokenPlacement='inline';
+ }else{
+  const text=pick(target);
+  if(text)text.append(button);
+  else{
+   const next=section.querySelector(':scope > .section-head,:scope > .medal-notes,:scope > .eyebrow');
+   if(next)next.after(button);else section.prepend(button);
+  }
+  button.dataset.tokenPlacement='block';
+ }
+}
 function validFound(r,id,eligible){
  return r?.status==='found'&&String(r.characterId)===id&&eligible.includes(r.token)&&spots.includes(r.placement)&&stamp(r.expiresAt)>clock()&&(mirror||(typeof r.challenge==='string'&&r.challenge.length>7&&r.challenge.length<1000));
 }
@@ -202,7 +239,7 @@ function mountProfile(root,id){
   const where=findPlace(root,r.placement);
   const button=el('button','opbr-hidden-token');button.type='button';button.dataset.hiddenToken=r.token;
   button.setAttribute('aria-label',tr('Подобрать токен: ','Collect token: ')+label(r.token));
-  button.append(image(r.token));where.append(button);sceneButton=button;
+  button.dataset.noL10n='';button.append(image(r.token));attachHidden(where,button);sceneButton=button;
   button.onclick=async e=>{
    if(!e.isTrusted||button.disabled)return;
    const old=used();
@@ -222,6 +259,15 @@ function mountProfile(root,id){
     announce();
    }catch{if(button.isConnected){button.disabled=false;button.setAttribute('aria-label',tr('Не удалось подобрать. Попробуй снова.','Could not collect. Try again.'));}}
   };
+ }
+ if(mirror&&id==='216'&&new URLSearchParams(location.search).get('tokenHiddenDemo')==='1'){
+  const trial={status:'found',characterId:id,token:'film-red',placement:'skills',expiresAt:clock()+15*60000};
+  demoTrials.set(id,trial);show(trial);
+  if(sceneButton){
+   for(let e=sceneButton.parentElement;e&&e!==root;e=e.parentElement)if(e.tagName==='DETAILS')e.open=true;
+   requestAnimationFrame(()=>sceneButton?.scrollIntoView({block:'center',behavior:'instant'}));
+  }
+  return;
  }
  function click(e){
   if(!e.isTrusted||!(e.target instanceof Element)||done)return;

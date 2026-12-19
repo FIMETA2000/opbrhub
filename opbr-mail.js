@@ -123,11 +123,8 @@
    }else if(key==='bugs'){
     const bugs=globalThis.OPBRGemBugs;
     if(!bugs){showFailure(tr('Баг-репорты пока недоступны.','Bug reports are unavailable.'),key);return;}
-    bugs.mount(panel,{owner:owner||demo,demo,onDemoAward:reward=>{demoRewards.unshift(reward);},onSeen:async()=>{
-     try{
-      const stamp=await globalThis.OPBRMailAPI?.latestBugStamp();
-      if(stamp&&alive(ticket))globalThis.OPBRMailBadge?.seen('bugs',[{stamp}]);
-     }catch{}
+    bugs.mount(panel,{owner:owner||demo,demo,onDemoAward:reward=>{demoRewards.unshift(reward);},onSeen:stamp=>{
+     if(stamp&&alive(ticket))globalThis.OPBRMailBadge?.seen('bugs',[{stamp}]);
     }});
    }else if(key==='compose'||key==='publish')renderForm(key,ticket);else void renderList(key,ticket);
   }
