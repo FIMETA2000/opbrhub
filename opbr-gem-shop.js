@@ -98,6 +98,7 @@
  function mount(root,selected,category){
   const bar=root.querySelector('.opbr-shop-tabs'),panel=root.querySelector('[data-shop-panel]');if(!bar||!panel)return;
   mountHelp(root);
+  if(selected==='gems'&&category==='help')root.querySelector('[data-gem-help]')?.click();
   const sections=routes(), key=sections.some(([k])=>k===selected)?selected:'gems';
   for(const [id,text] of sections){
    const a=document.createElement('a');a.className='chip';a.href='#shop/'+id;if(id==='gems')a.innerHTML=badge();if(id==='tokens'&&globalThis.OPBRTokens)a.append(globalThis.OPBRTokens.icon());a.append(text);
