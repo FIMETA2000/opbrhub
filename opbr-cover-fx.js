@@ -27,18 +27,11 @@
   const garland = svg('<path d="M-25 2c97 69 230 48 334-9M616-8C737 53 901 69 1025 7" fill="none" stroke="#93aa83" stroke-width="2"/>'+
     [[20,24],[64,37],[110,42],[164,38],[215,24],[730,33],[782,44],[835,47],[894,43],[950,31],[990,19]].map(([x,y],i) => '<g class="fx-light" style="--delay:-'+(i*.43)+'s" transform="translate('+x+' '+y+')"><path d="M-3 0h6v5h-6z" fill="#79877a"/><path d="M-3 5C-8 12-4 18 0 18s8-6 3-13Z" fill="'+['#f4b75f','#f4808b','#a5e5c7','#f1d885'][i%4]+'"/><path d="M-2 8v4" stroke="#ffffdb" stroke-width="1.3" stroke-linecap="round"/></g>').join(''),
     'fx-sky','0 0 1000 64','none');
-  const hakiBack='<path class="fx-aura" d="M-20 115 92 67 65 106 210 71 190 98 311 61 287 95 430 65M1018 10 936 95 951 69 844 128 867 101 735 160M-12 243 105 214 60 247 234 209 207 232 313 192"/><path class="fx-crimson" d="M-20 115 92 67 65 106 210 71 190 98 311 61 287 95 430 65M1018 10 936 95 951 69 844 128 867 101 735 160M-12 243 105 214 60 247 234 209 207 232 313 192"/><path class="fx-branches" d="m164 82-20-26 63-17-25 3m95 59 36 12 47-13-11 14 48-14m452-4-58-8 12-16-49 17m-639 122 41-41 58-14"/>';
-  const hakiFront='<g class="fx-charge"><path class="fx-shadow-bolt" d="m-9 258 102-25-24 26 104-22-20 26 125-22m728-28-109-22 25 28-118-16 21 22-93-4"/><path class="fx-peak" d="m-9 258 102-25-24 26 104-22-20 26 125-22m728-28-109-22 25 28-118-16 21 22-93-4"/></g><path class="fx-branches" d="m972 218-13 17-31 2 10 11-60 5m-718 4 8 12 53-5 18 11"/>';
-  const waveBack='<path d="M-30 231c67-48 122-68 188-62 25 2 43 14 46 34-28-22-63-8-78 9 65-5 124 19 190 63H-30Zm721 34c94-25 114-81 179-130 53-39 111-39 164-32v172H691Z" fill="#146f9a"/><path d="M-25 228c50-33 119-66 176-57 27 4 43 15 50 28-39-21-59-6-76 8M831 182c58-69 119-85 190-79" fill="none" stroke="#6ad5ef" stroke-width="2.2"/>';
-  const waveFront='<path d="M-30 224c70 21 119 26 219 35 57 5 113 11 177 27H-30Zm624 62c93-25 154-20 235-57 77-35 106-112 190-118v175Z" fill="#148cb4"/><path d="M-25 228c71 24 140 26 208 31 52 5 88 11 113 17m427-6c61-14 98-27 142-62 56-43 71-85 148-96" fill="none" stroke="#acedfc" stroke-width="3" stroke-linecap="round"/><path d="M-15 246c54 17 113 18 147 25m659-3c52-12 80-31 102-53 21-22 63-32 88-32m-144 73c20-7 32-15 49-27" fill="none" stroke="#79d7eb" stroke-width="1.6" stroke-linecap="round"/>';
-  const shape=(inner,cls)=>svg(inner,cls,'0 0 1000 275','none');
   const effects=Object.freeze({
     'fx-halloween-pumpkins':['pumpkins',set(pumpkin,'fx-fall',[[8,19,39,12,2],[86,38,43,11,5],[25,73,28,13,9],[95,8,24,10,1]]),set(pumpkin,'fx-fall',[[5,63,54,10,4],[93,74,52,13,8]])],
     'fx-halloween-bats':['bats',set(bat,'fx-fly',[[9,19,42,14,1],[81,28,51,15,4],[96,46,33,12,4],[19,45,31,14,8]]),set(bat,'fx-fly',[[11,73,55,13,9],[89,70,61,12,8]])],
     'fx-new-year-garlands':['garlands',garland+stars,set(sparkle,'fx-fall',[[3,60,19,12,7],[97,72,19,14,3]])],
-    'fx-new-year-ornaments':['ornaments',ornamentCanopy,sprite(bauble,'fx-fall',5,69,44,12,7,colors[0])+sprite(drop,'fx-fall',96,63,44,13,8,colors[1])],
-    'fx-gem-red-haki':['haki',shape(hakiBack,'fx-storm'),shape(hakiFront,'fx-storm')],
-    'fx-gem-blue-waves':['waves',shape(waveBack,'fx-surf'),shape(waveFront,'fx-surf')]
+    'fx-new-year-ornaments':['ornaments',ornamentCanopy,sprite(bauble,'fx-fall',5,69,44,12,7,colors[0])+sprite(drop,'fx-fall',96,63,44,13,8,colors[1])]
   });
   globalThis.OPBRCoverFX=Object.freeze({
     layers(id) {
