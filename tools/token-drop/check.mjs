@@ -1,0 +1,129 @@
+import assert from 'node:assert/strict';
+import {createTokenService, compileRoster, createHttpHandler, RequestError, PLACEMENTS, POLICY} from './core.mjs';
+import {firebasePlayerAuth, firestoreTokenStore} from './firebase.mjs';
+
+class MemoryCAS {
+ constructor(){this.value=new Map();this.conflicts=0;}
+ async read(uid){return structuredClone(this.value.get(uid)?.data||null);}
+ async update(uid,fn){
+  for(let pass=0;pass<10;pass++){
+   const before=this.value.get(uid), out=fn(structuredClone(before?.data||null));
+   if(!out.write)return out.response;
+   await Promise.resolve();
+   if(before!==this.value.get(uid)){this.conflicts++;continue;}
+   this.value.set(uid,{data:structuredClone(out.write)});return out.response;
+  }
+  throw Error('test storage stuck');
+ }
+}
+const original=Date.parse('2026-12-19T13:20:00Z');
+let tick=original, counter=0, choices=[];
+const n=()=>String(++counter).padStart(64,'0');
+const select=k=>{choices.push(k);return k===20?0:k-1;};
+const roster=compileRoster({'12':['navy','new-world','new-world'],'13':['navy'],'14':['captain','navy']});
+assert.throws(()=>compileRoster({'12':['../bad']}));
+assert.throws(()=>compileRoster({'all':['navy']}));
+const store=new MemoryCAS(), service=createTokenService({store,roster,clock:()=>tick,roll:select,challenge:n});
+assert.deepEqual(await service.balance('tester'),{balances:{}});
+const won=await service.start('tester',{characterId:12});
+assert.equal(won.status,'found');assert.equal(won.token,'new-world');assert.equal(won.placement,PLACEMENTS.at(-1));
+assert.deepEqual(choices,[20,2,PLACEMENTS.length],'one combined lottery with conditional type + placement picks');
+assert.deepEqual(await service.start('tester',{characterId:'12'}),won,'repeat pending start restores same challenge');
+assert.equal((await service.start('tester',{characterId:13})).status,'cooldown','no cross-character overwrite while pending');
+assert.equal((await service.claim('tester',{...won,placement:'skills'})).status,'invalid_claim');
+assert.equal((await service.claim('tester',{...won,characterId:13})).status,'invalid_claim');
+assert.equal((await service.claim('different',{...won})).status,'invalid_claim');
+const all=await Promise.all(Array.from({length:12},()=>service.claim('tester',won)));
+assert(all.every(x=>x.status==='claimed'&&x.balances['new-world']===1));
+assert(store.conflicts>=1);
+assert.deepEqual(await service.balance('tester'),{balances:{'new-world':1}});
+assert.equal((await service.start('tester',{characterId:12})).reason,'character_daily');
+assert.equal((await service.start('tester',{characterId:13})).status,'cooldown');
+tick+=POLICY.attemptMs+1;
+const another=await service.start('tester',{characterId:13});
+assert.equal(another.status,'found');
+tick+=POLICY.challengeMs;
+assert.equal((await service.claim('tester',another)).status,'expired');
+assert.deepEqual(await service.balance('tester'),{balances:{'new-world':1}},'expired challenge never credits');
+assert.equal((await service.start('tester',{characterId:13})).reason,'character_daily');
+tick=Date.parse('2026-12-20T00:00:00Z');
+assert.equal((await service.start('tester',{characterId:13})).status,'found','UTC daily character reset');
+assert.equal((await service.claim('tester',won)).balances['new-world'],1,'old valid claim retry remains idempotent');
+
+const wide=compileRoster(Object.fromEntries(Array.from({length:31},(_,i)=>[i+1,['navy']])));
+let count=0;tick=original;
+const miss=createTokenService({store:new MemoryCAS(),roster:wide,clock:()=>tick,roll:k=>{assert.equal(k,20);count++;return 3;},challenge:n});
+for(let i=1;i<=30;i++){
+ assert.equal((await miss.start('daily',{characterId:i})).status,'miss');
+ tick+=POLICY.attemptMs+1;
+}
+assert.equal((await miss.start('daily',{characterId:31})).reason,'account_daily');
+assert.equal((await miss.start('daily',{characterId:1})).reason,'character_daily');
+assert.equal(count,30);
+const collision=createTokenService({store:new MemoryCAS(),roster,clock:()=>tick,roll:select,challenge:n});
+const found=await Promise.all(Array.from({length:8},()=>collision.start('concurrent',{characterId:12})));
+assert(found.every(x=>x.status==='found'&&x.challenge===found[0].challenge),'temporary concurrent draws cannot replace accepted draw');
+
+const ORIGIN='https://opbrbase.web.app', mockToken='not-a-jwt-but-test-token';
+const url='https://local.example';
+const handler=createHttpHandler({service,origins:[ORIGIN],authenticate:async token=>{
+ if(token!==mockToken)throw new RequestError(401,'AUTH_REQUIRED');return 'tester';
+}});
+const http=(resource,{origin=ORIGIN,method='GET',data,auth=mockToken}={})=>handler(new Request(url+resource,{method,
+ headers:{Origin:origin,'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},...(data===undefined?{}:{body:JSON.stringify(data)})}));
+assert.equal((await http('/balance',{origin:'https://other.example'})).status,403);
+assert.equal((await http('/balance',{auth:null})).status,401);
+assert.equal((await http('/start',{method:'OPTIONS'})).status,204);
+assert.equal((await http('/start')).status,405);
+assert.equal((await http('/balance')).headers.get('Cache-Control'),'no-store');
+assert.equal((await http('/start',{method:'POST',data:{characterId:12,extra:'x'.repeat(1024)}})).status,413);
+assert.equal((await http('/start',{method:'POST',data:{characterId:'bad'}})).status,400);
+assert.equal((await http('/claim',{method:'POST',data:{characterId:12,placement:'skills',challenge:'deterministic'}})).status,400);
+assert.deepEqual(await (await http('/balance')).json(),{balances:{'new-world':1}});
+
+let lookedUp=0;
+const project='opbrbase';
+const toJwt=(sub,aud=project,provider='password')=>['a',Buffer.from(JSON.stringify({aud,iss:'https://securetoken.google.com/'+aud,sub,firebase:{sign_in_provider:provider}})).toString('base64url'),'c'].join('.');
+const check=firebasePlayerAuth({project,apiKey:'fixture',authBase:'http://localhost',fetcher:async(url,options)=>{
+ lookedUp++;assert.equal(JSON.parse(options.body).idToken,toJwt('alice'));return Response.json({users:[{localId:'alice'}]});
+}});
+await assert.rejects(check(toJwt('alice','other-project')),e=>e.status===401);
+await assert.rejects(check(toJwt('alice',project,'anonymous')),e=>e.status===401);
+assert.equal(lookedUp,0,'foreign or anonymous claims rejected before any service read');
+assert.equal(await check(toJwt('alice')),'alice');
+assert.equal(lookedUp,1,'same-project claim still requires authoritative token validation');
+
+console.log('PASS exact odds, per-account/character limits, UTC reset, challenge expiry, idempotency, concurrent state, protected HTTP/auth');
+
+if(!process.argv.includes('--emulator'))process.exit();
+const demo='demo-token-drop';
+const authHost=process.env.FIREBASE_AUTH_EMULATOR_HOST, firestoreHost=process.env.FIRESTORE_EMULATOR_HOST;
+if(!/^127\.0\.0\.1:\d+$/.test(authHost||'')||!/^127\.0\.0\.1:\d+$/.test(firestoreHost||''))throw Error('Only the loopback demo emulator is supported');
+const registerEmulated=async email=>{
+ const r=await fetch('http://'+authHost+'/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key',{method:'POST',
+  headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:'LocalEmulatorOnly-1234',returnSecureToken:true})});
+ if(!r.ok)throw Error('Emulated Auth setup failed');
+ return r.json();
+};
+const [writer,player]=await Promise.all([registerEmulated('writer@local.test'),registerEmulated('player@local.test')]);
+const dbase='projects/'+demo+'/databases/(default)/documents';
+const endpoint='http://'+firestoreHost+'/v1/'+dbase;
+const setRole=await fetch(endpoint+':commit',{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:JSON.stringify({writes:[{
+ update:{name:dbase+'/token_runtime/writer',fields:{uid:{stringValue:writer.localId}}}
+}]})});
+assert(setRole.ok,'emulator-only admin fixture creates narrow worker role');
+const realStore=firestoreTokenStore({project:demo,token:async()=>writer.idToken,firestoreBase:'http://'+firestoreHost});
+const publicStore=firestoreTokenStore({project:demo,token:async()=>player.idToken,firestoreBase:'http://'+firestoreHost});
+await assert.rejects(publicStore.read(player.localId),/read failed/);
+const protectedService=createTokenService({store:realStore,roster,clock:()=>tick,roll:select,challenge:n});
+const pending=await protectedService.start(player.localId,{characterId:12});
+assert.equal(pending.status,'found');
+const persisted=await Promise.all(Array.from({length:6},()=>protectedService.claim(player.localId,pending)));
+assert(persisted.every(v=>v.status==='claimed'&&v.balances['new-world']===1));
+await assert.rejects(publicStore.read(player.localId),/read failed/);
+const forged=await fetch(endpoint+':commit',{method:'POST',headers:{Authorization:'Bearer '+player.idToken,'Content-Type':'application/json'},body:JSON.stringify({writes:[{
+ update:{name:dbase+'/token_drop_accounts/'+player.localId,fields:{state:{stringValue:'{"balances":{"new-world":1000}}'}}}
+}]})});
+assert.equal(forged.status,403);
+assert.deepEqual(await protectedService.balance(player.localId),{balances:{'new-world':1}});
+console.log('PASS scoped Writer Firebase Rules and Firestore REST CAS with real Auth/Firestore emulator transactions');

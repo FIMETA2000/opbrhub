@@ -1,0 +1,11 @@
+
+  // TOKEN-DROP WORKER ONLY. Install only when a scoped worker account is provisioned.
+  function tokenDropWriter() {
+   return member() && request.auth.uid == get(/databases/$(db)/documents/token_runtime/writer).data.uid;
+  }
+  match /token_drop_accounts/{accountUid} {
+   allow get: if tokenDropWriter();
+   allow create, update: if tokenDropWriter() && accountUid.matches('[A-Za-z0-9_-]{1,128}')
+    && request.resource.data.keys().hasOnly(['state'])
+    && request.resource.data.state is string && request.resource.data.state.size() <= 32768;
+  }

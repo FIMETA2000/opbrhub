@@ -1,0 +1,133 @@
+/* Worker-side only. Never ship this module in the Firebase Hosting public root. */
+export const POLICY=Object.freeze({attemptMs:90000,challengeMs:900000,attemptsPerDay:30,claimedHistory:24});
+export const PLACEMENTS=Object.freeze(['skills','traits','support','medals','reviews','overview']);
+const UID=/^[A-Za-z0-9_-]{1,128}$/, ID=/^[1-9]\d{0,8}$/, SLUG=/^[a-z0-9](?:[a-z0-9-]{0,31})$/, NONCE=/^[a-f0-9]{64}$/;
+export class RequestError extends Error {
+ constructor(status, code){super(code);this.status=status;this.code=code;}
+}
+function randomInt(n) {
+ if(!Number.isSafeInteger(n)||n<1||n>1024)throw Error('invalid range');
+ const values=new Uint32Array(1), limit=4294967296-(4294967296%n);
+ do { crypto.getRandomValues(values); } while(values[0]>=limit);
+ return values[0]%n;
+}
+function nonce() {
+ return Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
+}
+export function compileRoster(data) {
+ if(!data||typeof data!=='object'||Array.isArray(data))throw Error('invalid token roster');
+ const out=new Map();
+ for(const [k,v] of Object.entries(data)){
+  if(!ID.test(k)||!Array.isArray(v)||v.length<1||v.length>32||v.some(t=>typeof t!=='string'||!SLUG.test(t)))throw Error('invalid eligible token mapping');
+  out.set(k,Object.freeze([...new Set(v)]));
+ }
+ if(!out.size)throw Error('empty token roster');
+ return out;
+}
+function account(uid){if(typeof uid!=='string'||!UID.test(uid))throw new RequestError(401,'AUTH_REQUIRED');return uid;}
+function charId(value){
+ if(typeof value!=='string'&&typeof value!=='number')throw new RequestError(400,'INVALID_CHARACTER');
+ const id=String(value);if(!ID.test(id))throw new RequestError(400,'INVALID_CHARACTER');return id;
+}
+const stateDefault=()=>({day:'',tries:[],lastAttempt:0,pending:null,claims:[],balances:{}});
+const iso=t=>new Date(t).toISOString();
+const dayOf=t=>iso(t).slice(0,10);
+const nextDay=t=>Date.parse(dayOf(t)+'T00:00:00.000Z')+86400000;
+const tokenFound=p=>({status:'found',characterId:p.characterId,challenge:p.challenge,expiresAt:iso(p.expiresAt),placement:p.placement,token:p.token});
+const limit=(reason,t)=>({status:'used',reason,retryAt:iso(t)});
+function outBalance(s){return {...(s?.balances||{})};}
+export function createTokenService({store,roster,clock=Date.now,roll=randomInt,challenge=nonce,policy=POLICY}){
+ if(!store?.read||!store?.update||!(roster instanceof Map))throw Error('trusted dependencies required');
+ async function start(uid,{characterId}={}){
+  account(uid);const id=charId(characterId), choices=roster.get(id);
+  if(!choices)throw new RequestError(404,'CHARACTER_NOT_ELIGIBLE');
+  const now=clock(), today=dayOf(now);
+  // Hold one sampled transition per server request even if the storage CAS must retry.
+  // Concurrent losers read the winning transition (never replace it).
+  let draw;
+  return store.update(uid,old=>{
+   const s=old||stateDefault();
+   const active=s.pending?.expiresAt>now?s.pending:null;
+   if(active&&active.characterId===id)return {response:tokenFound(active)};
+   if(active)return {response:{status:'cooldown',retryAt:iso(active.expiresAt)}};
+   const tries=s.day===today?s.tries:[];
+   if(tries.includes(id))return {response:limit('character_daily',nextDay(now))};
+   if(tries.length>=policy.attemptsPerDay)return {response:limit('account_daily',nextDay(now))};
+   if(s.lastAttempt&&s.lastAttempt+policy.attemptMs>now)return {response:{status:'cooldown',retryAt:iso(s.lastAttempt+policy.attemptMs)}};
+   if(draw===undefined){
+    // Exactly one 1-in-20 check for the entire eligible set, regardless of its size.
+    if(roll(20)===0){
+     const value=challenge();
+     if(typeof value!=='string'||!NONCE.test(value))throw Error('invalid trusted nonce');
+     draw={characterId:id,token:choices[roll(choices.length)],placement:PLACEMENTS[roll(PLACEMENTS.length)],challenge:value,expiresAt:now+policy.challengeMs};
+    }else draw=null;
+   }
+   return {write:{...s,day:today,tries:[...tries,id],lastAttempt:now,pending:draw},response:draw?tokenFound(draw):{status:'miss'}};
+  });
+ }
+ async function claim(uid,input={}){
+  account(uid);const id=charId(input.characterId), {challenge:code,placement}=input;
+  if(typeof code!=='string'||!NONCE.test(code)||!PLACEMENTS.includes(placement))throw new RequestError(400,'INVALID_CLAIM');
+  const now=clock();
+  return store.update(uid,old=>{
+   const s=old||stateDefault();
+   const before=s.claims.find(c=>c.challenge===code);
+   if(before&&before.characterId===id&&before.placement===placement)
+    return {response:{status:'claimed',token:before.token,balances:outBalance(s)}};
+   const p=s.pending;
+   if(!p||p.challenge!==code||p.characterId!==id||p.placement!==placement)return {response:{status:'invalid_claim'}};
+   if(p.expiresAt<=now)return {response:{status:'expired'}};
+   const oldCount=Object.hasOwn(s.balances,p.token)?s.balances[p.token]:0;
+   if(!Number.isSafeInteger(oldCount)||oldCount<0)throw Error('invalid token balance');
+   const next={...outBalance(s),[p.token]:oldCount+1};
+   const retained=[...s.claims.slice(-(policy.claimedHistory-1)),{...p,claimedAt:now}];
+   return {write:{...s,pending:null,claims:retained,balances:next},response:{status:'claimed',token:p.token,balances:next}};
+  });
+ }
+ const balance=async uid=>({balances:outBalance(await store.read(account(uid)))});
+ return Object.freeze({start,claim,balance});
+}
+
+async function smallJson(request) {
+ if((request.headers.get('content-type')||'').split(';')[0].trim().toLowerCase()!=='application/json')throw new RequestError(415,'JSON_REQUIRED');
+ if(Number(request.headers.get('content-length')||0)>1024||!request.body)throw new RequestError(413,'REQUEST_SIZE');
+ const reader=request.body.getReader(), buf=new Uint8Array(1024);
+ let len=0;
+ try{
+  while(true){const {done,value}=await reader.read();if(done)break;
+   if(len+value.byteLength>buf.length){await reader.cancel();throw new RequestError(413,'REQUEST_SIZE');}
+   buf.set(value,len);len+=value.byteLength;
+  }
+ }finally{reader.releaseLock();}
+ let obj;
+ try{obj=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(buf.subarray(0,len)));}catch{throw new RequestError(400,'INVALID_JSON');}
+ if(!obj||typeof obj!=='object'||Array.isArray(obj))throw new RequestError(400,'INVALID_JSON');
+ return obj;
+}
+export function createHttpHandler({service,authenticate,origins,gate=null,allowOverride=null,paths={start:'/start',claim:'/claim',balance:'/balance'}}){
+ return async request=>{
+  const origin=request.headers.get('origin')||'';
+  const allowed=origins.includes(origin);
+  const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8',Vary:'Origin','X-Content-Type-Options':'nosniff',
+   ...(allowed?{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type'}:{})};
+  const reply=(value,status=200)=>new Response(JSON.stringify(value),{status,headers});
+  if(!allowed)return reply({error:'ORIGIN_NOT_ALLOWED'},403);
+  const path=new URL(request.url).pathname;
+  const operation=Object.keys(paths).find(k=>paths[k]===path);
+  if(!operation)return reply({error:'NOT_FOUND'},404);
+  if(request.method==='OPTIONS')return new Response(null,{status:204,headers});
+  if(request.method!==(operation==='balance'?'GET':'POST'))return reply({error:'METHOD'},405);
+  try{
+   if(gate&&!(await gate(request)))throw new RequestError(429,'RATE_LIMITED');
+   const auth=/^Bearer ([A-Za-z0-9._-]{20,6144})$/i.exec(request.headers.get('authorization')||'');
+   if(!auth)throw new RequestError(401,'AUTH_REQUIRED');
+   const uid=account(await authenticate(auth[1]));
+   if(allowOverride&&!(await allowOverride(uid,request)))throw new RequestError(429,'RATE_LIMITED');
+   const data=operation==='balance'?undefined:await smallJson(request);
+   return reply(await service[operation](uid,data));
+  }catch(e){
+   if(e instanceof RequestError)return reply({error:e.code},e.status);
+   return reply({error:'TEMPORARILY_UNAVAILABLE'},503);
+  }
+ };
+}
