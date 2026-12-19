@@ -19,7 +19,7 @@
   const choices=[['night-deck',tr('Ночная палуба','Night Deck')],['demonic-eyes',tr('Демонические глаза','Demonic Eyes')],
    ['copper-forge',tr('Медная ковка','Copper Forge')],['silver-mist',tr('Серебряный туман','Silver Mist')],
    ['gold-vault',tr('Золотая сокровищница','Gold Vault')],['amethyst-prism',tr('Аметистовая призма','Amethyst Prism')]];
-  return tile('off',tr('Без анимации','No animation'),false)+choices.sort(([a],[b])=>(rarity?.rank('backdrop',a)??0)-(rarity?.rank('backdrop',b)??0)).map(([id,label])=>tile(id,label,true)).join('');
+  return tile('off',tr('Без анимации','No animation'),false)+choices.filter(([id])=>id==='demonic-eyes'||allowed&&id===choice(value)).sort(([a],[b])=>(rarity?.rank('backdrop',a)??0)-(rarity?.rank('backdrop',b)??0)).map(([id,label])=>tile(id,label,true)).join('');
  }
  function panel(value,allowed=false,materialBackdrop){
   const rarity=globalThis.OPBRProfileRarity;

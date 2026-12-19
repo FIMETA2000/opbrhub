@@ -14,7 +14,7 @@
  const knownKinds=new Set(['avatar','frame','cover','effect','motion','backdrop']);
  const rarity=(kind,id)=>{
   if(!knownKinds.has(kind)||kind==='backdrop'&&id==='off'||kind==='avatar'&&Number(id)===0)return '';
-  const item=globalThis.OPBRTokenCosmetics?.items?.find(x=>x.id===id&&x.kind===({cover:'photo',backdrop:'animated',effect:'effect'})[kind]);
+  const item=findItem(kind,id);
   return item?.rarity||(Object.hasOwn(overrides,kind)&&Object.hasOwn(overrides[kind],id)?overrides[kind][id]:'common');
  };
  const rank=(kind,id)=>{
@@ -24,19 +24,19 @@
  function attr(kind,id){return knownKinds.has(kind)?' data-rarity-item="'+(rarity(kind,id)||'neutral')+'"':''}
  const sourceAssets={halloween:'assets/shop/tokens/halloween.png','new-year':'assets/shop/tokens/new-year.png',pirates:'assets/shop/tokens/pirates.png',strawhat:'assets/shop/tokens/strawhat.png',blackbeard:'assets/shop/tokens/blackbeard.png',egghead:'assets/shop/tokens/egghead.png',gems:'assets/shop/gem.png',achievement:'assets/shop/achievement-cup.webp'};
  const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
- const findItem=id=>globalThis.OPBRTokenCosmetics?.items?.find(item=>item.id===id);
+ const findItem=(kind,id)=>globalThis.OPBRTokenCosmetics?.items?.find(item=>kind==='frame'?item.kind==='avatar-frame'&&item.style===id&&item.id==='avatar-'+id:item.id===id&&item.kind===({cover:'photo',backdrop:'animated',effect:'effect'})[kind]);
  function sourceInfo(kind,id){
-  const item=findItem(id),source=item?.source||item?.currency,meta=globalThis.OPBRTokenCosmetics?.sources?.[source];
+  const item=findItem(kind,id),source=item?.source||item?.currency,meta=globalThis.OPBRTokenCosmetics?.sources?.[source];
   if(!knownKinds.has(kind)||!meta||!Object.hasOwn(sourceAssets,source))return null;
   const name=msg(item.ru,item.en);
   if(source==='achievement')return {name,text:msg('Только за достижения','Only from achievements')};
   const route=source==='gems'?'#shop/gems':/^[a-z0-9-]+$/.test(source)?'#shop/tokens/'+source:'';
-  return route?{name,text:msg(meta.ru,meta.en),href:route+'?item='+encodeURIComponent(id)}:null;
+  return route?{name,text:msg(meta.ru,meta.en),href:route+'?item='+encodeURIComponent(item.id)}:null;
  }
  function badge(kind,id){
   const key=rarity(kind,id);if(!key)return '';
   const catalog=globalThis.OPBRTokenCosmetics;
-  const item=catalog?.items?.find(x=>x.id===id);
+  const item=findItem(kind,id);
   const source=item?.source||item?.currency,meta=catalog?.sources?.[source];
   const buyIcon=Object.hasOwn(sourceAssets,source)&&meta?.asset===sourceAssets[source]?
    '<img class="profile-rarity-source" src="'+meta.asset+'" alt="'+esc(msg(meta.ru,meta.en))+'" title="'+esc(msg(meta.ru,meta.en))+'" width="13" height="13">':'';
