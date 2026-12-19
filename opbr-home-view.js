@@ -2,7 +2,8 @@
  'use strict';
  function markup(glyph=()=>'',english=false){
   const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-  const button=(to,label)=>'<a class="btn" href="#'+to+'">'+glyph(to==='catalog'?'search':to)+label+'</a>';
+  const homeFlag='<svg class="home-hero-flag" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" aria-hidden="true" focusable="false"><path class="home-flag-mast" d="M12 85 28 12" fill="none" stroke="#70e4ff" stroke-width="9" stroke-linecap="round"/><path class="home-flag-cloth" d="M30 13c21-13 38 8 61 1l-9 38c-22 8-39-11-61 2Z" fill="#62eadf"/><path class="home-flag-trim" d="M24 58c21-10 39 9 60 1l-2 8c-21 8-39-11-60-1z" fill="#70e4ff"/><path class="home-flag-mark" d="M43 20h15c8 0 12 4 11 10 0 3-2 5-5 7 3 1 4 4 3 7-1 5-5 7-12 6l-18-3zm5 6-1 6 9 2c4 1 6-3 5-4-1-2-5-3-13-4zm-2 12-1 5 10 2c4 1 5-3 3-4-2-1-8-2-12-3z" fill="#091924"/></svg>';
+ const button=(to,label)=>'<a class="btn" href="#'+to+'">'+glyph(to==='catalog'?'search':to)+label+'</a>';
   const intro=(label,title,desc)=>'<p class="eyebrow">'+label+'</p><h1>'+title+'</h1><p class="sub">'+desc+'</p>';
   const out=html=>{
    if(!english)return html;
@@ -12,7 +13,7 @@
    ])html=html.replaceAll(ru,esc(en));
    return html;
   };
-  return out('<section class="hero home-hero"><div>'+intro('Фан-база One Piece Bounty Rush','Всё для твоей команды','Найди нужную версию персонажа, собери набор медалей или составь свой тир-лист.')+'<div class="row">'+button('catalog','Найти персонажа')+'<a class="btn alt support-cta" href="support.html">'+glyph('heart')+'Поддержать проект</a>'+'</div></div>'+'<img class="home-hero-flag" src="assets/opbr-flag.svg" width="96" height="96" alt=""></section>'+
+  return out('<section class="hero home-hero"><div>'+intro('Фан-база One Piece Bounty Rush','Всё для твоей команды','Найди нужную версию персонажа, собери набор медалей или составь свой тир-лист.')+'<div class="row">'+button('catalog','Найти персонажа')+'<a class="btn alt support-cta" href="support.html">'+glyph('heart')+'Поддержать проект</a>'+'</div></div>' +homeFlag+'</section>'+
 
  '<div class="home-overview"><section class="home-dock" aria-labelledby="home-dock-title"><div class="home-dock-head"><h2 id="home-dock-title">Инструменты и новости</h2></div>'+
  '<div class="home-dock-grid">'+[['medals','Конструктор медалей','Собери набор из трёх медалей и посмотри его бонусы.'],['support','Собрать саппорт','Выбери до 10 персонажей и проверь эффекты саппорта.'],['tier','Тир-лист','Расставь персонажей по рангам и сохрани результат в PNG.'],['news','Новости игры','Анонсы разработчиков на русском.']].map(([id,title,desc])=>'<a class="home-tool" data-home-tool="'+id+'" href="#'+id+'"><span class="home-tool-mark">'+glyph(id)+'</span><div><h3>'+title+'</h3><p>'+desc+'</p></div><span class="home-tool-arrow">'+glyph('chevron')+'</span></a>').join('')+'</div></section><aside class="home-release" data-home-release aria-label="Последнее обновление сайта">'+
