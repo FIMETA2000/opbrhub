@@ -31,7 +31,7 @@
    kind==='title'?'Use a single-line title of 3 to 60 characters.':kind==='description'?'Description: up to 600 characters.':'Comment: 3 to 600 characters.');
   return v;
  };
- async function request(path,{data,token,missing=false,write=false}={}){
+ async function request(path,{data,token,missing=false,write=false,comment=false}={}){
   if(!base)throw reason('Медали игроков временно недоступны.','Player medal sets are temporarily unavailable.');
   const r=await fetch(base+path,{method:data?'POST':'GET',
    headers:{...(data?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},
@@ -41,7 +41,7 @@
   const code=r.status;
   if(code===401)throw signIn();
   if(code===409||code===412)throw Object.assign(reason('Данные изменились, попробуй ещё раз.','The data changed. Please try again.'),{code:'RETRY'});
-  if(code===403&&write)throw reason('Не удалось сохранить. Проверь профиль и ограничения или попробуй чуть позже.','Could not save. Check your profile and permissions or try again shortly.');
+  if(code===403&&write)throw Object.assign(comment?reason('Новый комментарий в разделе можно оставить раз в 10 минут. Проверь также ограничения аккаунта.','You can post a new comment in this section every 10 minutes. Also check any account restrictions.'):reason('Не удалось сохранить. Проверь профиль и ограничения или попробуй чуть позже.','Could not save. Check your profile and permissions or try again shortly.'),{http:403});
   throw reason(write?'Не удалось сохранить. Попробуй ещё раз.':'Не удалось загрузить. Попробуй ещё раз.',
    write?'Could not save. Please try again.':'Could not load. Please try again.');
  }
@@ -62,7 +62,7 @@
   return {update:{name:db+path,fields},...(clock?{updateTransforms:[{fieldPath:clock,setToServerValue:'REQUEST_TIME'}]}:{}),
    ...(mask?{updateMask:{fieldPaths:mask}}:{}),...(pre?{currentDocument:pre}:{})};
  }
- const commit=(s,writes)=>{checkSession(s);return request(':commit',{token:s.token,data:{writes},write:true});};
+ const commit=(s,writes,comment=false)=>{checkSession(s);return request(':commit',{token:s.token,data:{writes},write:true,comment});};
  const ordering=(field)=>[{field:{fieldPath:field},direction:'DESCENDING'},{field:{fieldPath:'__name__'},direction:'DESCENDING'}];
  function setRow(d,id){
    const medals=array(d),author=val(d,'author'),created=stamp(d,'createdAt');
@@ -151,10 +151,13 @@
  async function comment(character,setId,content){
   const c=String(character),subject=pool(c,setId),text=clean(content,3,600,'comment');
   const [s,a]=await author(), id=crypto.randomUUID();
-  await commit(s,[
+  const writes=[
    update(subject+'/comments/'+id,{author:str(a.id),nick:str(a.nick),text:str(text)},{clock:'createdAt',pre:{exists:false}}),
    update(commentRatePath(s.id),{character:str(c),setId:str(setId),commentId:str(id)},{clock:'lastAt'})
-  ]);
+  ];
+  const send=next=>commit(s,next,true);
+  if(globalThis.OPBRGemActivity)await globalThis.OPBRGemActivity.commit(send,writes,db,s.id,{source:'medal',scope:c,parent:setId,item:id});
+  else await send(writes);
   return id;
  }
  globalThis.OPBRPlayerMedalSetsAPI=Object.freeze({viewer,loginUrl,list,create,deleteSet,vote,comments,comment});

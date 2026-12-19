@@ -356,7 +356,7 @@ service cloud.firestore {
      && c.createdAt == request.time && get(cardOwnerPath(c.author)).data.uid == uid;
    }
    allow create: if validTierRate();
-   allow update: if cooled(12) && validTierRate();
+   allow update: if cooled(600) && validTierRate();
   }
 
   match /community_character_reviews/{character}/entries/{card} {
@@ -376,8 +376,13 @@ service cloud.firestore {
      && get(cardOwnerPath(d.card)).data.uid == uid
      && getAfter(characterReviewPath(d.character,d.card)).data.updatedAt == request.time;
    }
-   allow create: if validReviewRate();
-   allow update: if cooled(60) && validReviewRate();
+   function isNewCharacterReview() {
+    let d = request.resource.data;
+    return getAfter(characterReviewPath(d.character,d.card)).data.createdAt == request.time;
+   }
+   function reviewSectionOpen() { return gemCommentWindow(ratePath('community_review_reply_rate',uid)); }
+   allow create: if validReviewRate() && (!isNewCharacterReview() || reviewSectionOpen());
+   allow update: if validReviewRate() && (isNewCharacterReview() ? cooled(600) && reviewSectionOpen() : cooled(60));
   }
 
 
@@ -438,8 +443,9 @@ service cloud.firestore {
      && getAfter(reviewReply(d.character,d.review,d.reply)).data.createdAt == request.time
      && get(cardOwnerPath(getAfter(reviewReply(d.character,d.review,d.reply)).data.author)).data.uid == uid;
    }
-   allow create: if rateValid();
-   allow update: if cooled(20) && rateValid();
+   function reviewSectionOpen() { return gemCommentWindow(ratePath('community_character_review_rate',uid)); }
+   allow create: if rateValid() && reviewSectionOpen();
+   allow update: if cooled(600) && rateValid() && reviewSectionOpen();
   }
   match /community_review_events/{id} {
    function ownerEventValid() {
@@ -913,7 +919,7 @@ service cloud.firestore {
      && reply.createdAt == request.time && get(cardOwnerPath(reply.author)).data.uid == uid;
    }
    allow create: if validCommentRate();
-   allow update: if cooled(12) && validCommentRate();
+   allow update: if cooled(600) && validCommentRate();
   }
 
 
@@ -991,5 +997,48 @@ service cloud.firestore {
    allow list: if siteOwner();
   }
 
+
+  // Activity receipts are issued in the same transaction as a new, authenticated source post.
+  // The key is canonical per source; the paper trail survives deletion/recreation of a review.
+  function gemActivityPath(d) {
+   return d.source == 'chat' ? postPath('community_chat',d.item)
+    : d.source == 'review' ? characterReviewPath(d.scope,d.item)
+    : d.source == 'reply' ? reviewReply(d.scope,d.parent,d.item)
+    : d.source == 'medal' ? medalSetCommentPath(d.scope,d.parent,d.item)
+    : tsrComment(d.scope,d.parent,d.item);
+  }
+  function gemActivityScope(d) {
+   return (d.source == 'chat' && d.scope == '' && d.parent == '')
+    || (d.source == 'review' && characterKey(d.scope) && d.parent == '')
+    || (d.source in ['reply','medal'] && characterKey(d.scope) && uuid(d.parent))
+    || (d.source == 'tier' && d.scope.matches('[0-9a-f-]{36}-(all|Attacker|Defender|Runner)')
+       && d.parent.matches('[0-9]{1,15}-[0-9]{1,9}'));
+  }
+  function gemActivitySource(d,uid) {
+   let p = gemActivityPath(d);
+   let source = getAfter(p).data;
+   let card = d.source == 'chat' ? source.authorId : d.source == 'review' ? d.item : source.author;
+   return !exists(p) && source.createdAt == request.time
+    && uuid(card) && card != '6e3234a3-d89e-4e63-96e6-06414ccdad28'
+    && get(cardOwnerPath(card)).data.uid == uid;
+  }
+  match /gem_accounts/{uid}/rewards/{rewardId} {
+   function validActivityReward() {
+    let d = request.resource.data;
+    return member() && request.auth.uid == uid
+     && d.keys().hasOnly(['amount','reason','createdAt','source','scope','parent','item'])
+     && d.amount is int && d.amount == 1 && d.createdAt == request.time
+     && d.source in ['chat','review','reply','medal','tier'] && uuid(d.item)
+     && d.reason == (d.source == 'chat' ? 'chat' : 'comment')
+     && d.scope is string && d.parent is string && gemActivityScope(d)
+     && rewardId == 'activity-'+d.source+'-'+d.scope+'-'+d.parent+'-'+d.item
+     && gemActivitySource(d,uid);
+   }
+   allow create: if validActivityReward();
+  }
+
+  function gemCommentWindow(path) {
+   return !existsAfter(path) || request.time >= getAfter(path).data.lastAt + duration.value(600,'s');
+  }
  }
 }

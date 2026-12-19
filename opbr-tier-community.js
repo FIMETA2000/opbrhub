@@ -1,4 +1,4 @@
-import {mountTierReactions, playerVotes, decodeCounts, canParticipate} from './opbr-tier-reactions.js?v=1';
+import {mountTierReactions, playerVotes, decodeCounts, canParticipate} from './opbr-tier-reactions.js?v=2';
 const modes=['all','Attacker','Defender','Runner'];
 const idPattern=/^[0-9a-f-]{36}$/;
 const ranks=['SS','S+','S','A','B','C','D'];

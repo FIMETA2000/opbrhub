@@ -16,7 +16,7 @@
   if(r.ok)return r.json();
   if(r.status===401)throw fail('Войди в профиль ещё раз.');
   if(r.status===409||r.status===412)throw Object.assign(fail('Запись только что изменилась. Попробуй ещё раз.'),{code:'RETRY'});
-  if(r.status===403&&token)throw fail(denial||'Не удалось сохранить. Между публикациями нужна пауза. Проверь также ограничения аккаунта.');
+  if(r.status===403&&token)throw Object.assign(fail(denial||'Не удалось сохранить. Новый комментарий в разделе можно оставить раз в 10 минут. Проверь также ограничения аккаунта.'),{http:403});
   throw fail(data&&path===':commit'?'Не удалось сохранить отзыв. Попробуй ещё раз.':'Не удалось загрузить отзывы. Попробуй ещё раз.');
  }
  const parent=id=>'/community_character_reviews/'+id;
@@ -63,7 +63,9 @@
   if(!editing){
    const n=crypto.randomUUID();fields.notice=sv(n);writes.push(ownerEvent(reviewEvent('comment',id,card.id,'review',card.id),n));
   }
-  await request(':commit',{token:s.token,data:{writes}});
+  const commit=next=>request(':commit',{token:s.token,data:{writes:next}});
+  if(!editing&&globalThis.OPBRGemActivity)await globalThis.OPBRGemActivity.commit(commit,writes,db,s.id,{source:'review',scope:id,item:card.id});
+  else await commit(writes);
   return card.id;
  }
  async function remove(id,card){
@@ -122,7 +124,9 @@
    if(field(owner,'cardId')!==root.card)writes.push(inboxEvent(event,await recipient(root.card,s),r));
   }
   if(s.id!==account()?.session?.()?.id)throw fail('Сессия изменилась. Войди ещё раз.');
-  await request(':commit',{token:s.token,data:{writes},denial:'Не удалось отправить ответ. Между ответами нужна пауза 20 секунд.'});
+  const commit=next=>request(':commit',{token:s.token,data:{writes:next},denial:'Не удалось отправить ответ. Новый комментарий в разделе можно оставить раз в 10 минут.'});
+  if(globalThis.OPBRGemActivity)await globalThis.OPBRGemActivity.commit(commit,writes,db,s.id,{source:'reply',scope:id,parent:root.card,item:r});
+  else await commit(writes);
  }
  const score=(d,at)=>stamp(d,'epoch')===at?{up:Number(d.fields?.up?.integerValue||0),down:Number(d.fields?.down?.integerValue||0)}:{up:0,down:0};
  function voteState(d,at){

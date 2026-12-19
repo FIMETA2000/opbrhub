@@ -92,10 +92,15 @@ export async function addComment(post,text){
  const p=pathInfo(post), s=await identity(), card=await globalThis.OPBRPublicCard?.forChat();
  if(!uuid.test(card?.id||'')||!card?.nick)throw Error('profile');
  const id=crypto.randomUUID(), nick=card.nick;
- await commit(s,[
+ const writes=[
   change(p.base+'/comments/'+id,{author:str(card.id),nick:str(nick),text:str(text)},{clocks:['createdAt']}),
   change('/community_tier_comment_rate/'+s.id,{post:str(p.id),epoch:str(p.epoch),comment:str(id)},{clocks:['lastAt'],pre:false})
- ]);
+ ];
+ const send=next=>commit(s,next);
+ try{
+  if(globalThis.OPBRGemActivity)await globalThis.OPBRGemActivity.commit(send,writes,db(),s.id,{source:'tier',scope:p.id,parent:p.epoch,item:id});
+  else await send(writes);
+ }catch(e){if(e.http===403)throw Object.assign(Error('commentCooldown'),{http:e.http});throw e;}
 }
 export async function deleteComment(post,row){
  const p=pathInfo(post), s=await identity();
@@ -107,6 +112,7 @@ const b=(text)=>{const x=el('button',text,'chip');x.type='button';return x;};
 const actionError=(e,loading=false)=>{
  if(e?.message==='text')return tr('Комментарий должен содержать от 3 до 600 символов.','A comment must contain 3–600 characters.');
  if(e?.message==='profile')return tr('Сначала сохрани ник в своём профиле.','Set a nickname in your profile first.');
+ if(e?.message==='commentCooldown')return tr('Новый комментарий в разделе можно оставить раз в 10 минут. Проверь также ограничения аккаунта.','You can post a new comment in this section every 10 minutes. Also check any account restrictions.');
  if(e?.message==='voteCooldown')return tr('Подожди пару секунд перед сменой оценки.','Wait a couple of seconds before changing your vote.');
  return loading?tr('Не удалось загрузить комментарии.','Could not load comments.'):tr('Не удалось сохранить. Проверь вход или попробуй чуть позже.','Could not save. Check your session or try again shortly.');
 };

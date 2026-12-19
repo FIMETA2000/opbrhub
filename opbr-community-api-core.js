@@ -98,16 +98,19 @@
    const bot=globalThis.OPBRBotIdentity, fast=globalThis.OPBRBotFast;
    const instant=kind===undefined&&bot&&card.id!==bot.id?fast?.answer(text):'';
    const instantId=instant?fast.replyId(messageId):'';
+   const submit=next=>request('commit',{writes:next},identity.token);
+   const sendWithGem=next=>kind===undefined&&globalThis.OPBRGemActivity?
+    globalThis.OPBRGemActivity.commit(submit,next,db,uid,{source:'chat',item:messageId}):submit(next);
    let result, instantSaved=false;
    try{
     if(instantId){
      const botFields={nick:asString(bot.name),text:asString(instant),authorId:asString(bot.id),avatarId:{integerValue:String(bot.avatar)},replyTo:asString(messageId)};
      const writeBot={update:{name:db+'/'+CHAT+'/'+instantId,fields:botFields},currentDocument:{exists:false},updateTransforms:[serverTime('createdAt')]};
-     try{result=await request('commit',{writes:[...writes,writeBot]},identity.token);instantSaved=true;}
+     try{result=await sendWithGem([...writes,writeBot]);instantSaved=true;}
      catch(e){if(e.code!=='WRITE_DENIED')throw e;}
     }
     // One atomic failure must never prevent the real chat post. The same ID is create-only.
-    if(!result)result=await request('commit',{writes},identity.token);
+    if(!result)result=await sendWithGem(writes);
    }catch(e){
     if(kind===undefined&&e.code==='WRITE_DENIED'){
      globalThis.OPBRPublicCard?.invalidateChat();
