@@ -38,6 +38,14 @@
   .catch(e=>{medalsPromise=null;throw e});
  }
  function image(src,alt='',cls=''){return src?'<img class="'+cls+'" src="'+esc(src)+'" alt="'+esc(alt)+'" decoding="async">':''}
+ function avatarArt(person, alt='', cls=''){
+  const crop=globalThis.OPBRAvatarCrops?.[person.id];
+  if(!crop)return image(person.img,alt,cls);
+  const [x,y,side,aspect]=crop, width=aspect/side*100, height=1/side*100;
+  const pct=n=>n.toFixed(2)+'%';
+  const style='--avatar-art-width:'+pct(width)+';--avatar-art-x:'+pct(50-x*width)+';--avatar-art-y:'+pct(50-y*height);
+  return '<span class="player-framed-art '+cls+'" style="'+style+'"><span class="player-framed-square">'+image(person.img,alt)+'</span></span>';
+ }
  function updateTop(){
   const t=$('#player-entry'),mail=$('#player-mail-entry');
   if(t){t.hidden=!(api.local||api.portal);t.href=api.local?'#player':(api.portal?api.portal+'/#player':'#player');}
@@ -73,7 +81,7 @@
   const background=p.background==='off'?null:p.background==='lead'?people.find(x=>x.id===p.characters.find(Boolean)&&x.img):avatar;
   const liveCover=motion()?.layers(p.motionCard)||'', animatedFx=motion()?.fx(p.effect)||'', animatedBackground=film()?.layer(p.motionBackground)||'';
   const name=esc(p.name||'Мой профиль');
-  const portrait=avatar?image(avatar.img,avatar.name,'player-avatar'):'<span class="player-avatar player-initial" aria-hidden="true">'+esc((p.name||'П').slice(0,1).toUpperCase())+'</span>';
+  const portrait=avatar?avatarArt(avatar,avatar.name,'player-avatar'):'<span class="player-avatar player-initial" aria-hidden="true">'+esc((p.name||'П').slice(0,1).toUpperCase())+'</span>';
   const contact=p.telegram?'<a class="chip" href="https://t.me/'+p.telegram+'" target="_blank" rel="noopener noreferrer">Telegram · @'+esc(p.telegram)+'</a>':'';
   const menu=preview||guest?'':'<nav class="player-community-nav" aria-label="Сообщество игрока"><a class="chip" href="#player/friends">Друзья</a></nav>';
   return '<article class="player-showcase'+(preview?' player-compact':guest?' player-public-showcase':' player-own-showcase')+'" data-cover="'+p.cover+'" data-frame="'+p.frame+'" data-player-effect="'+p.effect+'"><div class="player-hero"'+(liveCover?' data-motion-enabled':'')+(animatedBackground?' data-profile-film':'')+(liveCover||animatedFx||animatedBackground?' data-animated-cover':'')+'>'+animatedBackground+(liveCover||(!animatedBackground&&background?'<div class="player-art-veiled" aria-hidden="true">'+image(background.img,'','player-cover-art')+'</div>':''))+(animatedFx||playerFx(p.effect))+'<div class="player-hero-copy"><p class="player-kicker">OPBRBase / Карточка игрока</p><div class="player-identity"><div class="player-ring">'+portrait+'</div><div class="player-name">'+(preview?'<h3>'+name+'</h3>':'<h1>'+name+'</h1>')+(p.tagline?'<p class="player-tagline">'+esc(p.tagline)+'</p>':'')+'</div></div>'+(p.game?'<div class="player-game">ID игрока: <strong>'+esc(p.game)+'</strong></div>':'')+'</div></div>'+(!guest?'<div class="player-info"><div><p class="player-bio">'+esc(p.bio||'Расскажи немного о себе.')+'</p>'+(!preview?contact:'')+'</div>'+(!preview?'<div class="player-links"><button class="btn" type="button" data-edit>Редактировать профиль</button></div>':'')+'</div>':'')+menu+'<section class="player-collection">'+favoriteSection('characters',p,people,!guest)+favoriteSection('medals',p,medals,!guest)+'</section></article>';
@@ -200,7 +208,7 @@
    const matches=q?pool.filter(v=>(v.name+' '+v.sub+' '+v.search).toLocaleLowerCase('ru').includes(q)):pool;
    const cur=pool.find(x=>x.id===draft.avatarId);
    status.textContent=cur?cur.name+' · '+cur.sub:'Авто: первый любимый персонаж';
-   list.innerHTML=matches.slice(0,limit).map(v=>'<button class="player-portrait-choice" type="button" data-portrait="'+v.id+'" aria-pressed="'+(draft.avatarId===v.id)+'">'+image(v.img,'')+'<span>'+esc(v.name)+'<small>'+esc(v.sub)+'</small></span></button>').join('')||'<p>Не нашёл персонажа по этому запросу.</p>';
+   list.innerHTML=matches.slice(0,limit).map(v=>'<button class="player-portrait-choice" type="button" data-portrait="'+v.id+'" aria-pressed="'+(draft.avatarId===v.id)+'">'+avatarArt(v)+'<span class="player-portrait-caption">'+esc(v.name)+'<small>'+esc(v.sub)+'</small></span></button>').join('')||'<p>Не нашёл персонажа по этому запросу.</p>';
    more.hidden=matches.length<=limit;
   };
   search.addEventListener('input',()=>{limit=18;paint()});

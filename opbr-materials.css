@@ -19,10 +19,10 @@
  --material-label:linear-gradient(122deg,#edb642,#90591b 34%,#fff2ad 64%,#ae741a);
 }
 :root[data-theme=diamond]{
- --bg:#091723;--panel:#142a3d;--hi:#21445c;--ink:#f1fcff;--muted:#c5deee;--accent:#a8f4ff;--accent2:#d9bdff;--on:#102638;--border:#618ba5;--pop:#7ae9ff45;
- --material-art:url(assets/material-diamond.svg);--material-spark:#91efff;--material-hot:#f8fdff;--material-alt:#dbadff;--material-face:linear-gradient(137deg,#607a9d,#b6f5ff 19%,#586ca8 35%,#e4c9ff 48%,#32718b 60%,#12243c 83%);--material-gloss:linear-gradient(122deg,transparent 40%,#69eeff29 45%,#faffff61 48%,#d9adff3d 50%,#8dc2ff13 53%,transparent 59%);
- --material-ground:radial-gradient(ellipse at 84% 16%,#347fa0be,transparent 44%),radial-gradient(ellipse at 8% 67%,#6353a086,transparent 41%),linear-gradient(145deg,#081521,#0d1c31 52%,#162a40);
- --material-label:conic-gradient(from 55deg,#73d8ee,#e5cdff,#5389d4,#aff9ff,#5c7dcd,#73d8ee);
+ --bg:#150e25;--panel:#211632;--hi:#39234f;--ink:#fbf5ff;--muted:#ddcbe9;--accent:#dfbaff;--accent2:#bcb5ff;--on:#251439;--border:#845ca4;--pop:#c086f94d;
+ --material-art:url(assets/material-diamond.svg?v=2);--material-spark:#d998ff;--material-hot:#fff2ff;--material-alt:#938cff;--material-face:linear-gradient(137deg,#705784,#e6bbff 19%,#68499b 35%,#f6d6ff 48%,#4d387f 60%,#201438 83%);--material-gloss:linear-gradient(122deg,transparent 40%,#bf6eff29 45%,#fff3ff65 48%,#d496ff45 50%,#ad86ff18 53%,transparent 59%);
+ --material-ground:radial-gradient(ellipse at 84% 16%,#7146aee0,transparent 44%),radial-gradient(ellipse at 8% 67%,#5626809a,transparent 41%),linear-gradient(145deg,#150d24,#22143b 52%,#30204b);
+ --material-label:conic-gradient(from 55deg,#b98ffc,#f0c9ff,#8959d0,#efd1ff,#7065bd,#b98ffc);
 }
 .material-field{display:none}
 :root:is([data-theme=copper],[data-theme=silver],[data-theme=gold],[data-theme=diamond]) .material-field{display:block;position:absolute;inset:0;isolation:isolate;overflow:hidden;background:var(--material-art) center/cover no-repeat,var(--material-ground)}
@@ -40,7 +40,7 @@
 .theme-menu [data-theme-option=copper] i{background:linear-gradient(135deg,#e6a078,#784229 45%,#ffc79a 60%,#509c83)}
 .theme-menu [data-theme-option=silver] i{background:linear-gradient(135deg,#acc1d6,#596b7c 42%,#f1fcff 60%,#869bb1)}
 .theme-menu [data-theme-option=gold] i{background:linear-gradient(135deg,#f3c453,#a56f25 41%,#fff1a0 62%,#805019)}
-.theme-menu [data-theme-option=diamond] i{background:conic-gradient(from 55deg,#79e5fa,#e5cfff,#598bd5,#adf9ff,#687ad1,#79e5fa)}
+.theme-menu [data-theme-option=diamond] i{background:conic-gradient(from 55deg,#be8fff,#efd2ff,#8656c9,#edbaff,#7664c6,#be8fff)}
 .material-burst{position:fixed;z-index:2147482000;display:block;width:1px;height:1px;pointer-events:none;color:var(--material-spark);contain:layout style}
 .material-burst::before{content:"";position:absolute;left:-9px;top:-9px;width:18px;height:18px;border:1px solid currentColor;border-radius:50%;box-shadow:0 0 6px var(--material-hot);animation:material-click-ring .36s ease-out both}
 .material-burst i{position:absolute;left:-5px;top:-5px;width:var(--spark-size);height:var(--spark-size);background:currentColor;color:inherit;clip-path:var(--spark-shape,polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%));animation:material-click-shard var(--spark-time) cubic-bezier(.16,.55,.36,1) both;--spark-spin:32deg}

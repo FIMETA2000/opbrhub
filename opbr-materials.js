@@ -27,12 +27,13 @@
  document.addEventListener('click',event=>{
   if(rest.matches||event.button!==0||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.defaultPrevented)return;
   const control=event.target instanceof Element&&event.target.closest('button,a[href],summary,[role="button"],input[type=button],input[type=submit],input[type=checkbox],input[type=radio]');
-  if(!control||control.closest(':disabled,[aria-disabled="true"],[inert]')||control.id==='arcade-motion')return;
-  const next=control.dataset.themeOption, theme=root.dataset.theme;
+  if(event.detail===0&&!control)return;
+  if(control?.closest(':disabled,[aria-disabled="true"],[inert]'))return;
+  const next=control?.dataset.themeOption, theme=root.dataset.theme;
   if(!themes.has(next||theme))return;
-  const box=control.getBoundingClientRect();
-  if(!box.width||!box.height)return;
-  const x=event.detail===0?box.left+box.width/2:event.clientX,y=event.detail===0?box.top+box.height/2:event.clientY;
+  const box=event.detail===0?control.getBoundingClientRect():null;
+  if(box&&(!box.width||!box.height))return;
+  const x=box?box.left+box.width/2:event.clientX,y=box?box.top+box.height/2:event.clientY;
   if(next&&next!==theme)requestAnimationFrame(()=>{if(root.dataset.theme===next)spark(x,y,next)});
   else spark(x,y,theme);
  },{passive:true,capture:true});

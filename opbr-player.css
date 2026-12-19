@@ -220,5 +220,13 @@
 .player-portrait-choice{position:relative;isolation:isolate;min-height:116px;aspect-ratio:1.18;display:block;padding:0;overflow:hidden;text-align:left;background:var(--bg)}
 .player-portrait-choice img{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block}
 .player-portrait-choice::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#080b13 0%,#080b13b5 28%,transparent 66%);pointer-events:none}
-.player-portrait-choice>span{position:absolute;inset:auto 7px 7px;color:#fff;font-weight:800;text-shadow:0 1px 3px #000}.player-portrait-choice small{margin-top:2px;color:#e0e7ef;font-weight:500}
+.player-portrait-choice>span:not(.player-framed-art){position:absolute;inset:auto 7px 7px;color:#fff;font-weight:800;text-shadow:0 1px 3px #000}.player-portrait-choice small{margin-top:2px;color:#e0e7ef;font-weight:500}
 .player-portrait-choice[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent);border-color:var(--accent)}
+
+/* Profile-only portraits, with a stable square crop shared by the picker and ring. */
+.player-framed-art{display:block;position:relative;overflow:hidden}
+.player-ring .player-framed-art{isolation:isolate}
+.player-portrait-choice>.player-framed-art{position:absolute;inset:0;z-index:-2}
+.player-framed-art .player-framed-square{position:absolute;display:block;left:0;top:50%;width:100%;aspect-ratio:1;transform:translateY(-50%)}
+.player-framed-art .player-framed-square>img{position:absolute;display:block;left:var(--avatar-art-x);top:var(--avatar-art-y);width:var(--avatar-art-width);max-width:none;height:auto;object-fit:initial;z-index:auto;inset-inline-end:auto;inset-block-end:auto}
+.player-portrait-choice>.player-framed-art .player-framed-square{top:48%}
