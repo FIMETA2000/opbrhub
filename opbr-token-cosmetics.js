@@ -13,7 +13,6 @@
   Object.freeze({id:'gem-dressrosa-tyrant',ru:'Тиран Дрессрозы',en:'Tyrant of Dressrosa',asset:'assets/profile/gem-dressrosa-tyrant.webp',position:'65% 47%',currency:'gems',price:50,rarity:'rare',kind:'photo'}),
   Object.freeze({id:'gem-soul-king',ru:'Король душ',en:'Soul King',asset:'assets/profile/gem-soul-king.webp',position:'60% 43%',currency:'gems',price:50,rarity:'rare',kind:'photo'})
  );
- items.push(Object.freeze({id:'gem-prism-drift',ru:'Призматический поток',en:'Prism Drift',asset:'assets/profile/gem-prism-drift.webp',videoBase:'assets/profile/gem-prism-drift',position:'50% 50%',currency:'gems',price:90,rarity:'epic',kind:'animated'}));
  items.push(
   Object.freeze({id:'new-year-festive-castle',ru:'Праздничный замок',en:'Holiday Castle',asset:'assets/profile/new-year-festive-castle.webp',position:'63% 50%',currency:'new-year',price:5,rarity:'epic',kind:'photo'}),
   Object.freeze({id:'new-year-snowbound-castle',ru:'Заснеженный замок',en:'Snowbound Castle',asset:'assets/profile/new-year-snowbound-castle.webp',position:'35% 51%',currency:'new-year',price:1,rarity:'common',kind:'photo'})

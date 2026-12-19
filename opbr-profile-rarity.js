@@ -7,7 +7,7 @@
   cover:Object.freeze({'gem-dressrosa-tyrant':'rare','gem-soul-king':'rare','new-year-festive-castle':'epic','blackbeard-hachinosu':'rare'}),
   effect:Object.freeze({'fx-halloween-pumpkins':'rare','fx-halloween-bats':'rare','fx-new-year-garlands':'rare','fx-new-year-ornaments':'rare'}),
   motion:Object.freeze({gunko:'arcane'}),
-  backdrop:Object.freeze({'night-deck':'common','demonic-eyes':'arcane','gem-prism-drift':'epic','copper-forge':'rare','silver-mist':'epic','gold-vault':'legendary','amethyst-prism':'arcane'})
+  backdrop:Object.freeze({'night-deck':'common','demonic-eyes':'arcane','copper-forge':'rare','silver-mist':'epic','gold-vault':'legendary','amethyst-prism':'arcane'})
  };
  const english=()=>globalThis.OPBRLang?.english===true;
  const msg=(ru,en)=>english()?en:ru;

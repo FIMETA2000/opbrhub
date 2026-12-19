@@ -1,10 +1,9 @@
 /* Private Worker modules only; Hosting excludes tools/**. */
 export const GEM_SHOP_ITEMS=Object.freeze([
- Object.freeze({id:'gem-prism-drift',price:90,currency:'gems'}),
  Object.freeze({id:'gem-dressrosa-tyrant',price:50,currency:'gems'}),
  Object.freeze({id:'gem-soul-king',price:50,currency:'gems'})
 ]);
-export const GEM_PRISM_ITEM=GEM_SHOP_ITEMS[0];
+export const DEFAULT_GEM_ITEM=GEM_SHOP_ITEMS[0];
 const products=new Map(GEM_SHOP_ITEMS.map(item=>[item.id,item]));
 const UID=/^[A-Za-z0-9_-]{1,128}$/, PROJECT=/^[a-z][a-z0-9-]{5,29}$/;
 const ITEM=/^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -61,7 +60,7 @@ const purchaseReply=(item,status,s,owned,spent,available,walletOf)=>({
  ...(walletOf?walletOf(s):{}),status,itemId:item.id,balances:{...(s.balances||{})},owned,gemSpent:spent,
  ...(available===undefined?{}:{gemAvailable:available})
 });
-export function planGemPurchase(s,gross,walletOf,itemId=GEM_PRISM_ITEM.id){
+export function planGemPurchase(s,gross,walletOf,itemId=DEFAULT_GEM_ITEM.id){
  const item=products.get(itemId);if(!item)throw Error('invalid gem purchase');
  const owned=ownedOf(s), prior=gemSpentOf(s), available=gemAvailable(gross,prior);
  if(owned.includes(item.id))return {response:purchaseReply(item,'owned',s,owned,prior,available,walletOf)};

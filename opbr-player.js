@@ -28,13 +28,9 @@
   const anchor=pos&&parseFloat(pos[1])<=100&&parseFloat(pos[2])<=100?pos[1]+' '+pos[2]:'50% 50%';
   return '<img class="profile-token-backdrop" data-token-backdrop="'+id+'" src="'+expected+'" style="--profile-photo-pos:'+anchor+'" alt="" decoding="async" loading="lazy" draggable="false">';
  }
- const tokenFilm='gem-prism-drift';
- const demoFilmKey='opbr.profile.demo.token-film.v1';
- function demoFilm(){try{return localStorage.getItem(demoFilmKey)===tokenFilm?tokenFilm:'off';}catch{return 'off';}}
- function rememberDemoFilm(value){try{if(value===tokenFilm)localStorage.setItem(demoFilmKey,value);else localStorage.removeItem(demoFilmKey);}catch{}}
  const reservedCovers=new Set(['copper-forge','silver-mist','gold-vault','amethyst-prism']);
  const coverFor=(cover,allowed)=>!allowed&&reservedCovers.has(cover)?'flag':cover;
- const stylesFor=(p,allowed)=>allowed?p:{...p,cover:coverFor(p.cover,false),frame:frameFor(p.frame,false),motionCard:'off',motionBackground:p.motionBackground===tokenFilm?tokenFilm:'off'};
+ const stylesFor=(p,allowed)=>allowed?p:{...p,cover:coverFor(p.cover,false),frame:frameFor(p.frame,false),motionCard:'off',motionBackground:'off'};
  const framesEn={steel:'Steel',violet:'Amethyst',mint:'Neon',ruby:'Ruby',sapphire:'Sapphire',copper:'Copper',pearl:'Pearl',obsidian:'Obsidian',rose:'Rose gold','copper-glow':'Copper glow','silver-glow':'Silver shimmer','gold-glow':'Gold sweep','obsidian-glow':'Obsidian sparks'};
  const tokenEffectIds=new Set(['fx-halloween-pumpkins','fx-halloween-bats','fx-new-year-garlands','fx-new-year-ornaments']);
  const tokenEffectList=()=>Array.isArray(globalThis.OPBRTokenCosmetics?.items)?
@@ -287,7 +283,7 @@
  }
  function edit(root,p,medals,startTab,allowed=false,demo=false){
   root.opbrTokenCoverDispose?.();
-  let ownedTokenCovers=new Set(),filmTouched=false;
+  let ownedTokenCovers=new Set();
   const draft=stylesFor(clean(p),allowed);
   if(reservedCovers.has(draft.cover)){if(draft.motionBackground==='off')draft.motionBackground=draft.cover;draft.cover='flag';}
   const tr=(ru,en)=>english?en:ru;
@@ -349,7 +345,7 @@
    ['backdrop',tr('Анимированный фон','Animated background'),tr('Фон обложки','Cover backdrop'),'unit-media'],
    ['about','О себе','Ник, титул и ссылки','profile']
   ];
-  root.innerHTML='<section class="player-editor"><div class="player-editor-heading"><p class="eyebrow">Настрой свою карточку</p><h1>Облик игрока</h1></div><div class="player-session-bar">'+logoutButton+'</div><div class="player-editor-grid"><form class="player-workbench"><div class="player-editor-tabs" role="group" aria-label="Разделы редактора">'+groups.map(([key,label,desc,glyph],i)=>'<button type="button" class="chip" data-editor-tab="'+key+'" aria-pressed="'+(i===0)+'" aria-controls="player-tab-'+key+'"><span class="player-tab-ico">'+icon(glyph)+'</span><span><strong>'+label+'</strong><small>'+desc+'</small></span></button>').join('')+'</div>'+panel('avatar',tr('Аватарка','Avatar'),"<section class=\"player-portrait-picker\"><h3>Аватар из игры</h3><p class=\"player-selected-portrait\" data-avatar-value></p><div class=\"player-search-row\"><input type=\"search\" data-avatar-search aria-label=\"Найти персонажа для аватара\" placeholder=\"Искать по имени или версии\"></div><div class=\"player-avatar-results\"></div><button type=\"button\" class=\"chip\" data-avatar-more>Показать ещё</button></section>",true)+panel('frame',tr('Рамка аватарки','Avatar frame'),tiles('frame',tr('Рамка аватара','Avatar frame'),english?framesEn:frames))+panel('cover',tr('Обложка','Cover'),'<div class="player-cover-chooser" role="region" aria-label="'+tr('Список фонов обложки','List of cover backgrounds')+'">'+tiles('cover',tr('Обложка','Cover'),english?coversEn:covers)+tokenCoverGroup()+'</div>')+panel('effect',tr('Эффект обложки','Cover effect'),'<div class="player-cover-chooser player-effect-chooser" role="region" aria-label="'+tr('Список эффектов','List of effects')+'">'+tiles('effect',tr('Эффект обложки','Cover effect'),english?effectsEn:effects)+tokenEffectGroup()+'</div>')+(motion()?.panel(draft.motionCard,allowed)||'')+(film()?.panel(draft.motionBackground,allowed,ownedTokenCovers.has(tokenFilm),materialBackdrop)||'')+'<section id="player-tab-about" data-editor-panel="about" hidden><h2>О себе</h2><div class="player-fields"><label>Имя<input name="name" maxlength="30" aria-describedby="player-nick-hint" required value="'+esc(draft.name)+'" placeholder="Твой ник"><small id="player-nick-hint" class="player-nick-hint">Уникальный ник: латиница, кириллица, цифры, пробел, точка, дефис и подчёркивание. Сменить ник можно раз в 7 дней.</small></label><label>Титул<input name="tagline" maxlength="36" value="'+esc(draft.tagline)+'" placeholder="Например, Фанат Насдзюро"></label><label>ID в игре<input name="game" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" value="'+esc(draft.game)+'"></label><label>Telegram<input name="telegram" maxlength="65" value="'+esc(draft.telegram)+'" placeholder="@username или t.me/username"></label><label class="player-description">Описание<textarea name="bio" maxlength="240" rows="3">'+esc(draft.bio)+'</textarea></label></div></section><div class="player-links"><button class="btn" type="submit">Сохранить</button><button type="button" class="chip" data-back>Отмена</button></div><p class="player-status" role="status"></p></form><aside class="player-preview"><h2>Предпросмотр</h2><p class="player-preview-hint">Чтобы изменить подборку, нажми на слот персонажа или медали.</p><p class="player-preview-hint">Другим игрокам видны ник, оформление и подборки. Описание, Telegram и игровой ID остаются в твоём профиле.</p><div class="player-locked-preview" data-locked-preview-notice hidden><p role="status">'+tr('Только предпросмотр. В профиле не сохранится.','Preview only. This won’t be saved to your profile.')+'</p><button type="button" class="chip" data-clear-style-preview>'+tr('Сбросить предпросмотр','Clear preview')+'</button></div><button type="button" class="chip player-photo-return" data-photo-return hidden>'+tr('← К выбору фона','← Back to backgrounds')+'</button><div data-player-preview></div></aside></div></section>';
+  root.innerHTML='<section class="player-editor"><div class="player-editor-heading"><p class="eyebrow">Настрой свою карточку</p><h1>Облик игрока</h1></div><div class="player-session-bar">'+logoutButton+'</div><div class="player-editor-grid"><form class="player-workbench"><div class="player-editor-tabs" role="group" aria-label="Разделы редактора">'+groups.map(([key,label,desc,glyph],i)=>'<button type="button" class="chip" data-editor-tab="'+key+'" aria-pressed="'+(i===0)+'" aria-controls="player-tab-'+key+'"><span class="player-tab-ico">'+icon(glyph)+'</span><span><strong>'+label+'</strong><small>'+desc+'</small></span></button>').join('')+'</div>'+panel('avatar',tr('Аватарка','Avatar'),"<section class=\"player-portrait-picker\"><h3>Аватар из игры</h3><p class=\"player-selected-portrait\" data-avatar-value></p><div class=\"player-search-row\"><input type=\"search\" data-avatar-search aria-label=\"Найти персонажа для аватара\" placeholder=\"Искать по имени или версии\"></div><div class=\"player-avatar-results\"></div><button type=\"button\" class=\"chip\" data-avatar-more>Показать ещё</button></section>",true)+panel('frame',tr('Рамка аватарки','Avatar frame'),tiles('frame',tr('Рамка аватара','Avatar frame'),english?framesEn:frames))+panel('cover',tr('Обложка','Cover'),'<div class="player-cover-chooser" role="region" aria-label="'+tr('Список фонов обложки','List of cover backgrounds')+'">'+tiles('cover',tr('Обложка','Cover'),english?coversEn:covers)+tokenCoverGroup()+'</div>')+panel('effect',tr('Эффект обложки','Cover effect'),'<div class="player-cover-chooser player-effect-chooser" role="region" aria-label="'+tr('Список эффектов','List of effects')+'">'+tiles('effect',tr('Эффект обложки','Cover effect'),english?effectsEn:effects)+tokenEffectGroup()+'</div>')+(motion()?.panel(draft.motionCard,allowed)||'')+(film()?.panel(draft.motionBackground,allowed,materialBackdrop)||'')+'<section id="player-tab-about" data-editor-panel="about" hidden><h2>О себе</h2><div class="player-fields"><label>Имя<input name="name" maxlength="30" aria-describedby="player-nick-hint" required value="'+esc(draft.name)+'" placeholder="Твой ник"><small id="player-nick-hint" class="player-nick-hint">Уникальный ник: латиница, кириллица, цифры, пробел, точка, дефис и подчёркивание. Сменить ник можно раз в 7 дней.</small></label><label>Титул<input name="tagline" maxlength="36" value="'+esc(draft.tagline)+'" placeholder="Например, Фанат Насдзюро"></label><label>ID в игре<input name="game" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" value="'+esc(draft.game)+'"></label><label>Telegram<input name="telegram" maxlength="65" value="'+esc(draft.telegram)+'" placeholder="@username или t.me/username"></label><label class="player-description">Описание<textarea name="bio" maxlength="240" rows="3">'+esc(draft.bio)+'</textarea></label></div></section><div class="player-links"><button class="btn" type="submit">Сохранить</button><button type="button" class="chip" data-back>Отмена</button></div><p class="player-status" role="status"></p></form><aside class="player-preview"><h2>Предпросмотр</h2><p class="player-preview-hint">Чтобы изменить подборку, нажми на слот персонажа или медали.</p><p class="player-preview-hint">Другим игрокам видны ник, оформление и подборки. Описание, Telegram и игровой ID остаются в твоём профиле.</p><div class="player-locked-preview" data-locked-preview-notice hidden><p role="status">'+tr('Только предпросмотр. В профиле не сохранится.','Preview only. This won’t be saved to your profile.')+'</p><button type="button" class="chip" data-clear-style-preview>'+tr('Сбросить предпросмотр','Clear preview')+'</button></div><button type="button" class="chip player-photo-return" data-photo-return hidden>'+tr('← К выбору фона','← Back to backgrounds')+'</button><div data-player-preview></div></aside></div></section>';
   bindLogout(root);
   const form=$('form',root),status=$('.player-status',root),button=$('button[type=submit]',form);
   if(demo){
@@ -398,7 +394,6 @@
   form.addEventListener('input',e=>{if(e.target.name&&e.target.type!=='radio'&&e.target.type!=='checkbox')paint()});
   form.addEventListener('change',e=>{if(e.target.name){
    trial=null;trialButton=null;
-   if(e.target.name==='motionBackground'){filmTouched=true;if(demo)rememberDemoFilm(e.target.value);}
    if(demo&&e.target.name==='effect'&&(!tokenEffectIds.has(e.target.value)||ownedTokenCovers.has(e.target.value)))rememberDemoEffect(e.target.value);
    if(demo&&e.target.name==='cover'){
     const value=e.target.value;
@@ -422,7 +417,7 @@
    const source=e.target.closest('button[data-try-style]');
    if(!source||!form.contains(source))return;
    const key=source.dataset.tryStyle,value=source.dataset.tryValue;
-   const tokenTrial=(key==='cover'&&tokenCoverIds.has(value)||key==='motionBackground'&&value===tokenFilm||key==='effect'&&tokenEffectIds.has(value))&&!ownedTokenCovers.has(value);
+   const tokenTrial=(key==='cover'&&tokenCoverIds.has(value)||key==='effect'&&tokenEffectIds.has(value))&&!ownedTokenCovers.has(value);
    if(!tokenTrial&&(allowed||!(key==='frame'&&reservedFrames.has(value)||key==='cover'&&reservedCovers.has(value)||key==='motionCard'&&value==='gunko'||key==='motionBackground'&&film()?.choice(value)===value&&value!=='off')))return;
    if(trialButton===source){trial=null;trialButton=null;paint();return}
    trial={key,value};trialButton=source;paint();
@@ -462,14 +457,11 @@
      const owned=await tokenApi.owned();
      if(!form.isConnected||controller.signal.aborted||v!==ownRevision||!Array.isArray(owned))return;
      const before=new FormData(form),selected=before.get('cover')||draft.cover,selectedEffect=before.get('effect')||draft.effect;
-     const selectedFilm=!filmTouched&&before.get('motionBackground')==='off'&&draft.motionBackground===tokenFilm?tokenFilm:before.get('motionBackground')||draft.motionBackground;
-     ownedTokenCovers=new Set(owned.filter(id=>tokenCoverIds.has(id)||tokenEffectIds.has(id)||id===tokenFilm));
+     ownedTokenCovers=new Set(owned.filter(id=>tokenCoverIds.has(id)||tokenEffectIds.has(id)));
      draft.cover=tokenCoverIds.has(selected)&&!ownedTokenCovers.has(selected)?'flag':selected;
      draft.effect=tokenEffectIds.has(selectedEffect)&&!ownedTokenCovers.has(selectedEffect)?'off':selectedEffect;
-     draft.motionBackground=selectedFilm===tokenFilm&&!ownedTokenCovers.has(selectedFilm)?'off':selectedFilm;
      for(const region of tokenRegions)region.innerHTML=tiles('cover',tokenTitle(region.dataset.tokenCoverTiles),tokenLabels(region.dataset.tokenCoverTiles));
      for(const region of effectRegions)region.innerHTML=tiles('effect',effectGroups[region.dataset.tokenEffectTiles][0],effectLabels(region.dataset.tokenEffectTiles));
-     if(filmRegion)filmRegion.innerHTML=film()?.options(draft.motionBackground,allowed,ownedTokenCovers.has(tokenFilm),materialBackdrop)||'';
      const checked=$('input[name="cover"][value="'+draft.cover+'"]',form);
      if(checked)checked.checked=true;
      const checkedEffect=$('input[name="effect"][value="'+draft.effect+'"]',form);
@@ -513,7 +505,7 @@
    if(mirrorPreview&&(!mode||mode==='preview'||mode==='edit'||mode==='effects')){
     root.innerHTML='<p class="player-auth" role="status">'+(english?'Loading demo…':'Загружаю тестовый профиль…')+'</p>';
     const library=await getMedals().catch(()=>[]);
-    if(turn===epoch)edit(root,clean({name:english?'Demo player':'Тестовый игрок',avatarId:365,characters:[365],cover:demoCover(),motionBackground:demoFilm(),effect:demoEffect()}),library,mode==='effects'?'effect':'cover',false,true);
+    if(turn===epoch)edit(root,clean({name:english?'Demo player':'Тестовый игрок',avatarId:365,characters:[365],cover:demoCover(),effect:demoEffect()}),library,mode==='effects'?'effect':'cover',false,true);
     return;
    }
    if(api.portal){

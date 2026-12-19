@@ -664,8 +664,7 @@ service cloud.firestore {
   function validCardStyle(s) {
    return s is map && s.keys().hasOnly(['cover','frame','background','effect','characters','medals','motionCard','motionBackground','coverCharacterId'])
     && (!('motionBackground' in s)
-        || (s.motionBackground in ['night-deck','demonic-eyes','copper-forge','silver-mist','gold-vault','amethyst-prism'] && siteOwner())
-        || (s.motionBackground == 'gem-prism-drift' && ownsPurchasedProfileCover(s.motionBackground)))
+        || (s.motionBackground in ['night-deck','demonic-eyes','copper-forge','silver-mist','gold-vault','amethyst-prism'] && siteOwner()))
     && (!('motionCard' in s) || (s.motionCard == 'gunko' && siteOwner()))
     && (s.cover in ['flag','navy','storm','flame','jade','cherry','dusk','glacier','abyss','ink','copper-forge','silver-mist','gold-vault','amethyst-prism']
         || (purchasedProfileCover(s.cover) && ownsPurchasedProfileCover(s.cover)))

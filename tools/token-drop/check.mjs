@@ -119,7 +119,7 @@ const [first,second,third]=TOKEN_SHOP_ITEMS;
 await store.update('shopper',()=>({write:{balances:{halloween:2,navy:3}}}));
 assert.deepEqual(await service.balance('shopper'),{balances:{halloween:2,navy:3},owned:[],shopOwned:[],gemSpent:0});
 await assert.rejects(service.buy('shopper',{itemId:'not-for-sale'}),e=>e.status===400);
-await assert.rejects(service.buy('shopper',{itemId:'gem-prism-drift'}),e=>e.status===503);
+await assert.rejects(service.buy('shopper',{itemId:'gem-dressrosa-tyrant'}),e=>e.status===503);
 await assert.rejects(service.buy(null,{itemId:first}),e=>e.status===401);
 const copies=await Promise.all(Array.from({length:8},()=>service.buy('shopper',{itemId:first})));
 assert.equal(copies.filter(v=>v.status==='purchased').length,1);
@@ -266,7 +266,7 @@ const denied=await fetch(endpoint+':commit',{method:'POST',headers:{Authorizatio
 }]})});
 assert.equal(denied.status,403,'ordinary Firebase users cannot forge profile ownership');
 const fakeAwards=await fetch(endpoint+':commit',{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:JSON.stringify({writes:[{
- update:{name:dbase+'/gem_accounts/'+player.localId+'/rewards/emulator-test-only',fields:{amount:{integerValue:'100'}}}
+ update:{name:dbase+'/gem_accounts/'+player.localId+'/rewards/emulator-test-only',fields:{amount:{integerValue:'75'}}}
 }]})});
 assert(fakeAwards.ok,'emulator-only earned gems fixture');
 const gemService=createTokenService({store:realStore,roster,buyGem:(uid,itemId,{playerToken})=>buyWithGems({
@@ -281,10 +281,11 @@ const buyGem=async itemId=>{
  const r=await demoHandler(new Request(url+'/buy',{method:'POST',headers:{Origin:ORIGIN,Authorization:'Bearer '+player.idToken,'Content-Type':'application/json'},body:JSON.stringify({itemId})}));
  assert.equal(r.status,200);return r.json();
 };
-const gemRace=await Promise.all(['gem-prism-drift','gem-dressrosa-tyrant'].map(buyGem));
+await assert.rejects(gemService.buy(player.localId,{itemId:'gem-prism-drift'}),e=>e.status===400);
+const gemRace=await Promise.all(['gem-soul-king','gem-dressrosa-tyrant'].map(buyGem));
 assert.deepEqual(gemRace.map(x=>x.status).sort(),['insufficient','purchased']);
 const winner=gemRace.find(x=>x.status==='purchased'), projected=await gemService.balance(player.localId);
-assert.equal(winner.gemSpent,winner.itemId==='gem-prism-drift'?90:50);
+assert.equal(winner.gemSpent,50);
 assert.equal(projected.gemSpent,winner.gemSpent);
 assert.deepEqual(projected.shopOwned,winner.shopOwned);
 assert.equal((await buyGem(winner.itemId)).status,'owned');

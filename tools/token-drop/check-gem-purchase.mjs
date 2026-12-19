@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {GEM_PRISM_ITEM, GEM_SHOP_ITEMS, gemSpentOf, gemAvailable, planGemPurchase, createFirestoreGemSum, buyWithGems} from './gem-purchase.mjs';
+import {DEFAULT_GEM_ITEM, GEM_SHOP_ITEMS, gemSpentOf, gemAvailable, planGemPurchase, createFirestoreGemSum, buyWithGems} from './gem-purchase.mjs';
 
-const id=GEM_PRISM_ITEM.id;
-assert.deepEqual(GEM_PRISM_ITEM,{id:'gem-prism-drift',price:90,currency:'gems'});
+const id=DEFAULT_GEM_ITEM.id;
+assert.deepEqual(DEFAULT_GEM_ITEM,{id:'gem-dressrosa-tyrant',price:50,currency:'gems'});
 const initialState=()=>({day:'2026-12-19',tries:[],attempts:{},lastAttempt:0,pending:{},claims:[],balances:{halloween:3},owned:[]});
 const wallet=s=>({shopOwned:s.owned});
 const open=initialState();
@@ -11,20 +11,20 @@ assert.equal(gemAvailable(70,120),0);
 assert.throws(()=>gemSpentOf({gemSpent:'30'}),/invalid/);
 assert.throws(()=>gemSpentOf({gemSpent:-1}),/invalid/);
 assert.throws(()=>gemSpentOf({gemSpent:Infinity}),/invalid/);
-assert.throws(()=>planGemPurchase({...open,owned:{}},90),/invalid/);
+assert.throws(()=>planGemPurchase({...open,owned:{}},50),/invalid/);
 assert.throws(()=>planGemPurchase(open,NaN),/invalid/);
 
-const rejected=planGemPurchase(open,89);
-assert.deepEqual(rejected,{response:{status:'insufficient',itemId:id,balances:{halloween:3},owned:[],gemSpent:0,gemAvailable:89}});
-const bought=planGemPurchase(open,90,wallet);
-assert.deepEqual(bought.response,{status:'purchased',itemId:id,balances:{halloween:3},owned:[id],shopOwned:[id],gemSpent:90,gemAvailable:0});
-assert.equal(bought.write.gemSpent,90);
+const rejected=planGemPurchase(open,49);
+assert.deepEqual(rejected,{response:{status:'insufficient',itemId:id,balances:{halloween:3},owned:[],gemSpent:0,gemAvailable:49}});
+const bought=planGemPurchase(open,50,wallet);
+assert.deepEqual(bought.response,{status:'purchased',itemId:id,balances:{halloween:3},owned:[id],shopOwned:[id],gemSpent:50,gemAvailable:0});
+assert.equal(bought.write.gemSpent,50);
 assert.equal(open.gemSpent,undefined);
 assert.equal(planGemPurchase(bought.write,1000).response.status,'owned');
 assert(!Object.hasOwn(planGemPurchase(bought.write,1000),'write'));
-assert.equal(planGemPurchase({...open,gemSpent:90},100).response.gemAvailable,10);
-assert.equal(planGemPurchase({...open,gemSpent:90},100).response.status,'insufficient');
-assert.equal(planGemPurchase({...open,gemSpent:Number.MAX_SAFE_INTEGER-90},Number.MAX_SAFE_INTEGER).write.gemSpent,Number.MAX_SAFE_INTEGER);
+assert.equal(planGemPurchase({...open,gemSpent:50},60).response.gemAvailable,10);
+assert.equal(planGemPurchase({...open,gemSpent:50},60).response.status,'insufficient');
+assert.equal(planGemPurchase({...open,gemSpent:Number.MAX_SAFE_INTEGER-50},Number.MAX_SAFE_INTEGER).write.gemSpent,Number.MAX_SAFE_INTEGER);
 
 let requested=0,auth=0, rows=[{result:{aggregateFields:{gemTotal:{integerValue:'105'}}},readTime:'2026-12-19T22:00:00Z'}];
 const gemSum=createFirestoreGemSum({
@@ -75,14 +75,14 @@ function testStore(initial){
  };
 }
 const store=testStore(initialState());
-const spend=(opts={})=>buyWithGems({uid:'Tester_01',itemId:id,store,initialState,sumGemAwards:async()=>135,wallet,...opts});
+const spend=(opts={})=>buyWithGems({uid:'Tester_01',itemId:id,store,initialState,sumGemAwards:async()=>95,wallet,...opts});
 const buyToken=()=>store.update('Tester_01',old=>({
  write:{...old,balances:{...old.balances,halloween:old.balances.halloween-1},owned:[...old.owned,'token-test-frame']},
  response:{status:'token-purchased'}
 }));
 const outcomes=await Promise.all([spend(),buyToken(),spend()]);
 assert.deepEqual(outcomes.map(r=>r.status).sort(),['owned','purchased','token-purchased']);
-assert.equal(store.get().gemSpent,90);
+assert.equal(store.get().gemSpent,50);
 assert.equal(store.get().balances.halloween,2);
 assert.deepEqual(store.get().owned.sort(),[id,'token-test-frame'].sort());
 assert.ok(store.conflicts()>=1);
@@ -90,13 +90,13 @@ assert.equal((await spend()).gemAvailable,45);
 const before=store.get();await assert.rejects(spend({itemId:'token-test-frame'}),/invalid gem purchase/);
 assert.deepEqual(store.get(),before);
 const empty=testStore(null);
-let written=await spend({store:empty,sumGemAwards:async()=>89});assert.equal(written.status,'insufficient');assert.equal(empty.get(),null);
-written=await spend({store:empty,sumGemAwards:async()=>90});assert.equal(written.status,'purchased');assert.equal(empty.get().gemSpent,90);
+let written=await spend({store:empty,sumGemAwards:async()=>49});assert.equal(written.status,'insufficient');assert.equal(empty.get(),null);
+written=await spend({store:empty,sumGemAwards:async()=>50});assert.equal(written.status,'purchased');assert.equal(empty.get().gemSpent,50);
 await assert.rejects(spend({store:empty,sumGemAwards:async()=>{throw Error('unavailable');}}),/unavailable/);
-assert.equal(empty.get().gemSpent,90);
+assert.equal(empty.get().gemSpent,50);
 const dress='gem-dressrosa-tyrant', soul='gem-soul-king';
-assert.deepEqual(GEM_SHOP_ITEMS.map(x=>[x.id,x.price]),[[id,90],[dress,50],[soul,50]]);
-for(const itemId of ['fx-gem-red-haki','fx-gem-blue-waves']){
+assert.deepEqual(GEM_SHOP_ITEMS.map(x=>[x.id,x.price]),[[dress,50],[soul,50]]);
+for(const itemId of ['fx-gem-red-haki','fx-gem-blue-waves','gem-prism-drift']){
  const retired=testStore(initialState()), before=structuredClone(retired.get());
  await assert.rejects(spend({itemId,store:retired,sumGemAwards:async()=>2000}),/invalid gem purchase/);
  assert.deepEqual(retired.get(),before);
@@ -119,4 +119,4 @@ const enough=testStore(initialState());
 const both=await Promise.all([dress,soul].map(itemId=>spend({itemId,store:enough,sumGemAwards:async()=>100})));
 assert(both.every(x=>x.status==='purchased'));
 assert.equal(enough.get().gemSpent,100);assert.equal(enough.get().owned.length,2);
-console.log('PASS all three exact prices; retired effects cannot be bought, untrusted amount ignored, verified read shape, exact integer limits, atomic gem/token and distinct gem races, no overspend or duplicate debit.');
+console.log('PASS both exact prices; retired cosmetics cannot be bought, untrusted amount ignored, verified read shape, exact integer limits, atomic gem/token and distinct gem races, no overspend or duplicate debit.');
