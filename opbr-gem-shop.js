@@ -86,7 +86,7 @@
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
   trigger.onclick=()=>{if(!dialog.open)dialog.showModal();};
  }
- function earnPanel(node){
+ function earnPanel(node,item){
   showInfo(node,tr('За гемы','For gems'),tr('Оформление для твоего профиля.','Cosmetics for your profile.'));
   node.classList.add('opbr-shop-gem-panel');
   const art=document.createElement('img');art.className='opbr-shop-gem-display';art.src='assets/shop/gem.png';art.alt='';art.width=112;art.height=112;node.prepend(art);
@@ -95,9 +95,9 @@
   if(!demo&&!uid())links.push(['#player/login',tr('Войти в аккаунт','Sign in')]);
   for(const [href,label] of links){const a=document.createElement('a');a.className='chip';a.href=href;a.textContent=label;buttons.append(a);}
   node.append(buttons);
-  globalThis.OPBRTokens?.products?.(node,'gems');
+  globalThis.OPBRTokens?.products?.(node,'gems',item);
  }
- function mount(root,selected,category){
+ function mount(root,selected,category,item){
   const bar=root.querySelector('.opbr-shop-tabs'),panel=root.querySelector('[data-shop-panel]');if(!bar||!panel)return;
   mountHelp(root);
   if(selected==='gems'&&category==='help')root.querySelector('[data-gem-help]')?.click();
@@ -109,8 +109,8 @@
   }
   if(demo){const count=root.querySelector('[data-gem-count]');if(count)count.textContent=number(globalThis.OPBRTokens?.demoGemBalance?.()??12);}
   else if(uid())void wallet().then(value=>{if(root.isConnected)paintBalance(value)}).catch(()=>{});
-  if(key==='gems')earnPanel(panel);
-  else if(key==='tokens')globalThis.OPBRTokens?.panel(panel,category);
+  if(key==='gems')earnPanel(panel,selected==='gems'&&!category?item:'');
+  else if(key==='tokens')globalThis.OPBRTokens?.panel(panel,category,item);
   else bugs(panel);
  }
  function minigames(){

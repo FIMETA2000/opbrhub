@@ -91,3 +91,5 @@
 .opbr-market-effect-demo .opbr-market-effect-card-context strong{font-size:clamp(1.15rem,2.6vw,2rem)}
 
 .opbr-market-play{display:block;margin:.65rem auto 0;min-height:36px}
+
+.opbr-market-card[data-shop-target]{outline:2px solid var(--accent,#ffb66c);outline-offset:-2px;scroll-margin-block:16px}

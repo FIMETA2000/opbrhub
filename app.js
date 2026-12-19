@@ -21,7 +21,12 @@ async function showLatestUpdate(root){
  }catch{if(root.isConnected)root.querySelector('[data-home-release-title]').textContent='Все обновления сайта';}
 }
 function render(){
- const [route,id,...pathParts]=(location.hash.slice(1)||'home').split('/');
+ const fragment=location.hash.slice(1)||'home';
+ const shopQuery=fragment.startsWith('shop/')?fragment.indexOf('?'):-1;
+ const routePath=shopQuery<0?fragment:fragment.slice(0,shopQuery);
+ const [route,id,...pathParts]=routePath.split('/');
+ const itemParams=shopQuery<0?[]:new URLSearchParams(fragment.slice(shopQuery+1)).getAll('item');
+ const shopItem=itemParams.length===1&&/^[a-z0-9][a-z0-9-]{0,95}$/.test(itemParams[0])?itemParams[0]:'';
  if(route==='shop'&&id==='minigames'){location.replace('#minigames');return;}
  if(route==='shop'&&['rewards','bug-demo'].includes(id)){location.replace('#player/mail?tab='+(id==='rewards'?'rewards':'bugs'));return;}
  const view=route==='logos'?'home':route;
@@ -65,7 +70,7 @@ function render(){
  if(view==='akainu'||(view==='profile'&&id==='178')){OPBRPreview.bootProfile();OPBRPreview.mountLegacyGuide();globalThis.OPBRTokens?.mountProfile($('#page'),178);}
  if(view==='profile'&&id!=='178')OPBRPreview.mountProfile(id);
  if(view==='support')globalThis.OPBRSupportBuilder.mount($('#page'),id);
- if(view==='shop')globalThis.OPBRGemShop.mount($('#page'),id,pathParts[0]);
+ if(view==='shop')globalThis.OPBRGemShop.mount($('#page'),id,pathParts[0],pathParts.length<2?shopItem:'');
  if(view==='home')void showLatestUpdate($('[data-home-release]'));
  if(['medals','tier','news','updates'].includes(view))LiveTabs.boot(view,id);
  document.title=(view==='support'?(globalThis.OPBRLang?.language==='en'?'Support Builder':'Собрать саппорт'):view==='akainu'?'Акаину · Fleet Admiral':tabs.find(x=>x[0]===active)?.[1]||(view==='player'?'Мой профиль':'Превью'))+' · OPBRBase';
