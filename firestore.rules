@@ -736,6 +736,67 @@ service cloud.firestore {
    allow update: if cooled(12) && validCommentRate();
   }
 
+
+  // Support submissions are private. Approval and creation of the public card are one commit.
+  function supportProposal(id) { return /databases/$(db)/documents/community_support_submissions/$(id); }
+  function supportThrottle(uid) { return /databases/$(db)/documents/community_support_rate/$(uid); }
+  function supportPublished(c,id) { return /databases/$(db)/documents/community_support/$(c)/sets/$(id); }
+  function supportUnit(n) { return n is int && n > 0 && n < 1000000000; }
+  function supportLineup(l) {
+   return l is list && l.size() == 10 && l.toSet().size() == 10
+    && supportUnit(l[0]) && supportUnit(l[1]) && supportUnit(l[2]) && supportUnit(l[3]) && supportUnit(l[4])
+    && supportUnit(l[5]) && supportUnit(l[6]) && supportUnit(l[7]) && supportUnit(l[8]) && supportUnit(l[9]);
+  }
+  function supportContent(d) {
+   return characterKey(d.character) && uuid(d.author) && validNick(d.nick)
+    && d.title is string && d.title == d.title.trim() && d.title.size() >= 3 && d.title.size() <= 64
+    && d.note is string && d.note == d.note.trim() && d.note.size() <= 500 && supportLineup(d.lineup);
+  }
+  match /community_support_submissions/{id} {
+   function ownSubmission() { return member() && resource.data.uid == request.auth.uid; }
+   function submitSupport() {
+    let d = request.resource.data;
+    let rate = getAfter(supportThrottle(request.auth.uid)).data;
+    return uuid(id) && d.keys().hasOnly(['uid','character','author','nick','title','note','lineup','status','createdAt'])
+     && d.uid == request.auth.uid && d.status == 'pending' && d.createdAt == request.time
+     && supportContent(d) && get(cardOwnerPath(d.author)).data.uid == request.auth.uid
+     && d.nick == get(profilePath(request.auth.uid)).data.nickname
+     && rate.id == id && rate.lastAt == request.time;
+   }
+   allow get: if siteOwner() || ownSubmission();
+   allow list: if request.query.limit <= 30 && (siteOwner() || ownSubmission());
+   allow create: if namedMember() && notMuted() && submitSupport();
+   allow update: if siteOwner() && resource.data.status == 'pending'
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt'])
+    && request.resource.data.reviewedAt == request.time
+    && (request.resource.data.status == 'declined'
+     || (request.resource.data.status == 'approved'
+      && getAfter(supportPublished(resource.data.character,id)).data.approvedAt == request.time));
+  }
+  match /community_support_rate/{uid} {
+   function supportRateValid() {
+    let d = request.resource.data;
+    let submission = getAfter(supportProposal(d.id)).data;
+    return member() && request.auth.uid == uid && d.keys().hasOnly(['id','lastAt']) && uuid(d.id)
+     && d.lastAt == request.time && submission.uid == uid && submission.createdAt == request.time;
+   }
+   allow create: if supportRateValid();
+   allow update: if cooled(60) && supportRateValid();
+  }
+  match /community_support/{c}/sets/{id} {
+   function matchesReviewed() {
+    let d = request.resource.data;
+    let s = getAfter(supportProposal(id)).data;
+    return d.keys().hasOnly(['character','author','nick','title','note','lineup','approvedAt'])
+     && uuid(id) && characterKey(c) && d.character == c && d.approvedAt == request.time
+     && s.status == 'approved' && s.reviewedAt == request.time && s.character == c
+     && s.author == d.author && s.nick == d.nick && s.title == d.title && s.note == d.note && s.lineup == d.lineup;
+   }
+   allow get: if characterKey(c);
+   allow list: if characterKey(c) && request.query.limit <= 10;
+   allow create: if siteOwner() && matchesReviewed();
+  }
+
   // Visits are anonymous browser/day markers. Only the signed-in site owner can aggregate them.
   match /site_visit_days/{day}/visits/{uid} {
    function visitDay(t) {

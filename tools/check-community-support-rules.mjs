@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const project='demo-opbr-support', db='projects/'+project+'/databases/(default)/documents';
+const FIRE=process.env.FIRESTORE_EMULATOR_HOST, AUTH=process.env.FIREBASE_AUTH_EMULATOR_HOST;
+if(!/^127\.0\.0\.1:\d+$|^localhost:\d+$/.test(FIRE||'')||!/^127\.0\.0\.1:\d+$|^localhost:\d+$/.test(AUTH||''))throw Error('Local emulators required');
+const signed=async nickname=>{
+ const r=await fetch('http://'+AUTH+'/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:nickname.toLowerCase()+'@test.invalid',password:'Demo-only-12345',returnSecureToken:true})});
+ assert.equal(r.status,200,await r.clone().text());const j=await r.json();return {token:j.idToken,id:j.localId,nickname};
+};
+const str=stringValue=>({stringValue}), int=n=>({integerValue:String(n)});
+const path=(...parts)=>'/'+parts.join('/');
+const t1=await signed('SupportAuthor'), t2=await signed('SupportOther'), admin=await signed('SupportOwner');
+const author=crypto.randomUUID(), c='293';
+async function request(suffix,body,token){
+ return fetch('http://'+FIRE+'/v1/'+db+suffix,{method:body?'POST':'GET',headers:{...(body?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});
+}
+const write=(p,fields,clock)=>({update:{name:db+p,fields},...(clock?{updateTransforms:[{fieldPath:clock,setToServerValue:'REQUEST_TIME'}]}:{})});
+const commit=(writes,token)=>request(':commit',{writes},token);
+async function ok(r){assert.equal(r.status,200,await r.clone().text());return r.json();}
+const profile=(u)=>path('player_profiles',u.id);
+await ok(await commit([write(profile(t1),{nickname:str(t1.nickname)}),write(profile(t2),{nickname:str(t2.nickname)}),write(profile(admin),{nickname:str(admin.nickname)}),write(path('community_card_owners',author),{uid:str(t1.id)}),write(path('site_roles',admin.id),{owner:{booleanValue:true}})],'owner'));
+const source=fs.readFileSync('opbr-community-support-api.js','utf8');
+let logged=t1;
+const proxy=(u,opts)=>fetch('http://'+FIRE+new URL(u).pathname,opts);
+const ctx={AbortSignal,crypto,fetch:proxy,OPBRPlayerConfig:{projectId:project},OPBRAccountAPI:{local:true,session:()=>logged,identity:async()=>logged},OPBRPublicCard:{forChat:async()=>({id:author,nick:t1.nickname})},REAL_OPBR:{characters:[293,1,2,3,4,5,6,7,8,9,10].map(id=>({id}))}};
+vm.runInNewContext(source,ctx);const api=ctx.OPBRCommunitySupportAPI;
+const ids=[1,2,3,4,5,6,7,8,9,10];
+await assert.rejects(api.submit(c,{title:'Valid title',ids:[...ids.slice(1),10]}));
+await api.submit(c,{title:'Blue Duel',note:'Test focus',ids});
+const mine=await api.mine(c);assert.equal(mine.length,1);assert.equal(mine[0].status,'pending');const id=mine[0].id;
+const priv=path('community_support_submissions',id), pub=path('community_support',c,'sets',id);
+assert.equal((await request(priv)).status,403,'no public pending reads');
+assert.equal((await request(priv,null,t2.token)).status,403,'another player cannot read private submission');
+assert.equal((await request(priv,null,t1.token)).status,200,'author reads own submission');
+assert.equal((await api.list(c)).rows.length,0,'no public card before approval');
+await assert.rejects(api.submit(c,{title:'Rate test',ids}), 'server cooldown');
+await assert.rejects(api.queue(), 'author cannot open global queue');
+await assert.rejects(api.resolve(mine[0],true),'author cannot approve');
+logged=t2;
+await assert.rejects(api.queue(),'another player cannot open global queue');
+assert.equal((await api.mine(c)).length,0,'another player sees only own submissions');
+logged=admin;
+const queue=await api.queue();assert.equal(queue.length,1);
+const rename=write(priv,{title:str('Different Title'),status:str('approved')},'reviewedAt');
+assert.equal((await commit([rename],admin.token)).status,403,'no standalone approval or changed contents');
+await api.resolve(queue[0],true);
+assert.equal((await api.queue()).length,0);
+assert.equal((await request(pub)).status,200);
+const publicData=(await ok(await request(pub))).fields;
+assert(!('uid' in publicData)&&!('status' in publicData),'no private fields published');
+assert.equal((await api.list(c)).rows[0].title,'Blue Duel','published on target page');
+assert.equal((await api.list('178')).rows.length,0,'no cross-character listing');
+logged=t1;assert.equal((await api.mine(c))[0].status,'approved','author sees approval');
+// Simulate a later request by moving the rate marker in the local emulator only.
+await ok(await commit([write(path('community_support_rate',t1.id),{id:str(id),lastAt:{timestampValue:'2020-01-01T00:00:00Z'}})],'owner'));
+await api.submit(c,{title:'Second Support',ids});
+logged=admin;const queued=(await api.queue())[0];await api.resolve(queued,false);
+assert.equal((await api.list(c)).rows.length,1,'declining has no public effect');
+logged=t1;assert.equal((await api.mine(c)).find(r=>r.id===queued.id).status,'declined','author sees decline');
+console.log('PASS emulated registered users and owner, accepted rules, cooldown, private queue, publish and decline');

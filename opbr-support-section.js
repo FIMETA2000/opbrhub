@@ -5,7 +5,7 @@
  function render(entry,profileLink) {
   const cards=Array.isArray(globalThis.REAL_OPBR?.characters)?globalThis.REAL_OPBR.characters:typeof REAL_OPBR==='object'?REAL_OPBR.characters:[];
   const units=new Map(cards.map(c=>[Number(c.id),c]));
-  const clean=(entry.support||[]).map(b=>{
+  const clean=(entry?.support||[]).map(b=>{
    const ids=Array.isArray(b.ids)?b.ids:[];
    const roster=ids.length===10&&ids.every(id=>units.has(Number(id)))?ids.map(id=>units.get(Number(id))):[];
    const tags=(b.tags||[]).map(t=>typeof t==='string'?{name:t}:t).filter(t=>t?.name);

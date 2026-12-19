@@ -44,6 +44,7 @@ function render(){
  window.OPBRExperience?.route(view);
  $('#page').querySelector('[data-character-reviews]')?.opbrReviewDispose?.();
  $('#page').querySelector('[data-player-medal-sets]')?.opbrMedalSetsDispose?.();
+ $('#page').querySelector('[data-community-support]')?.opbrSupportDispose?.();
  $('#page').innerHTML=markup;
  globalThis.OPBRBackdrop?.update(view);
  if(view==='buffs')OPBRBuffs.mount($('#page'));

@@ -91,6 +91,7 @@
    if(allowed!==true||!page.isConnected||api.session()?.id!==accountId)return;
    menu.insertAdjacentHTML('beforeend','<a class="chip" href="#player/moderation">Модерация</a>');
    menu.insertAdjacentHTML('beforeend','<a class="chip" href="#player/visits">'+(english?'Site visits':'Посещения')+'</a>');
+   menu.insertAdjacentHTML('beforeend','<a class="chip" href="#player/support-queue">'+(english?'Support submissions':'Заявки на саппорт')+'</a>');
    renderAdminBadge(page);
    globalThis.OPBRPublicCard?.ensureOwnerBadge().catch(()=>{});
   }).catch(()=>{});
@@ -263,6 +264,14 @@
   }
   if(!api.session()){auth(root,mode==='register'?'register':'login');return;}
   const [pageMode='',search='']=String(mode||'').split('?');
+  if(pageMode==='support-queue'){
+   root.innerHTML='<p class="player-auth" role="status">'+(english?'Checking access…':'Проверяем доступ…')+'</p>';
+   const owner=await globalThis.OPBRMailAPI?.owner().catch(()=>false);
+   if(turn!==epoch||location.hash!=='#player/support-queue')return;
+   if(owner===true&&globalThis.OPBRCommunitySupport)globalThis.OPBRCommunitySupport.moderation(root);
+   else root.innerHTML='<section class="player-auth"><h1>'+(english?'Support submissions':'Заявки на саппорт')+'</h1><p>'+(english?'Only the site owner can open this page.':'Раздел доступен только владельцу сайта.')+'</p><a class="btn alt" href="#player">'+(english?'Back to profile':'В профиль')+'</a></section>';
+   return;
+  }
   if(pageMode==='visits'){
    const title=english?'Site visits':'Посещения сайта';
    const permission=english?'Only the site owner can open this page.':'Этот раздел доступен только владельцу сайта.';
