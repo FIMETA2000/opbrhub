@@ -18,7 +18,25 @@
   Object.freeze({id:'new-year-festive-castle',ru:'Праздничный замок',en:'Holiday Castle',asset:'assets/profile/new-year-festive-castle.webp',position:'63% 50%',currency:'new-year',price:5,rarity:'epic',kind:'photo'}),
   Object.freeze({id:'new-year-snowbound-castle',ru:'Заснеженный замок',en:'Snowbound Castle',asset:'assets/profile/new-year-snowbound-castle.webp',position:'35% 51%',currency:'new-year',price:1,rarity:'common',kind:'photo'})
  );
+ const extra=[
+  ['pirates','sunflower-field','Подсолнечное поле','Sunflower Field','50% 51%',1,'common'],
+  ['pirates','drum-island','Остров Драм','Drum Island','70% 53%',1,'common'],
+  ['pirates','coral-reef','Коралловый риф','Coral Reef','59% 55%',1,'common'],
+  ['pirates','bubble-grove','Роща пузырей','Bubble Grove','65% 52%',1,'common'],
+  ['pirates','colosseum','Колизей','Colosseum','54% 62%',1,'common'],
+  ['strawhat','going-merry','Гоинг Мерри','Going Merry','76% 54%',1,'common'],
+  ['blackbeard','hachinosu','Хатиносу','Hachinosu','42% 47%',2,'rare'],
+  ['egghead','future-island','Эггхед','Egghead','58% 50%',1,'common']
+ ];
+ for(const [currency,slug,ru,en,position,price,rarity] of extra){
+  const id=currency+'-'+slug;
+  items.push(Object.freeze({id,ru,en,asset:'assets/profile/'+id+'.webp',position,currency,price,rarity,kind:'photo'}));
+ }
  const sources=Object.freeze({
+  pirates:Object.freeze({asset:'assets/shop/tokens/pirates.png',ru:'За пиратские токены',en:'For Pirate tokens'}),
+  strawhat:Object.freeze({asset:'assets/shop/tokens/strawhat.png',ru:'За токены Мугивар',en:'For Straw Hat tokens'}),
+  blackbeard:Object.freeze({asset:'assets/shop/tokens/blackbeard.png',ru:'За токены Пиратов Чёрной Бороды',en:'For Blackbeard Pirates tokens'}),
+  egghead:Object.freeze({asset:'assets/shop/tokens/egghead.png',ru:'За токены Эггхеда',en:'For Egghead tokens'}),
   'new-year':Object.freeze({asset:'assets/shop/tokens/new-year.png',ru:'За новогодние токены',en:'For New Year tokens'}),
   halloween:Object.freeze({asset:'assets/shop/tokens/halloween.png',ru:'За хэллоуинские токены',en:'For Halloween tokens'}),
   gems:Object.freeze({asset:'assets/shop/gem.png',ru:'За гемы',en:'For gems'}),

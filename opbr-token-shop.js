@@ -33,7 +33,7 @@ const clock=()=>Date.now(), stamp=x=>typeof x==='number'?x:Date.parse(x);
 const cooldownWindow=3*24*60*60*1000;
 const demoBalances=Object.create(null),demoTrials=new Map(),liveTrials=new Map(),demoOwned=new Set();
 const demoMode=mirror?new URLSearchParams(location.search).get('shopDemo')||'':'';
-let demoGemTotal=12,demoGemSpent=0,demoGiftsSeeded=false,demoGemsSeeded=false,demoNewYearSeeded=false;
+let demoGemTotal=12,demoGemSpent=0;const demoSeeds=new Set();
 const items=()=>globalThis.OPBRTokenCosmetics?.items||[];
 const itemFor=id=>items().find(row=>row.id===id);
 const validOwned=list=>Array.isArray(list)?[...new Set(list.filter(id=>typeof id==='string'&&itemFor(id)))]:[];
@@ -51,17 +51,21 @@ function readSample(){
   for(const id of validOwned(old.owned))demoOwned.add(id);
   demoGemTotal=validCount(old.gemTotal)?old.gemTotal:12;
   demoGemSpent=validCount(old.gemSpent)?old.gemSpent:0;
-  demoGiftsSeeded=old.giftsSeeded===true;demoGemsSeeded=old.gemsSeeded===true;demoNewYearSeeded=old.newYearSeeded===true;
+  for(const id of (Array.isArray(old.seeds)?old.seeds:[]))if(id==='gems'||tokens.has(id))demoSeeds.add(id);
+  if(old.giftsSeeded===true)demoSeeds.add('halloween');if(old.gemsSeeded===true)demoSeeds.add('gems');if(old.newYearSeeded===true)demoSeeds.add('new-year');
  }catch{}
- if(demoMode==='halloween'&&!demoGiftsSeeded){demoBalances.halloween=(demoBalances.halloween||0)+6;demoGiftsSeeded=true;saveSample();}
- if(demoMode==='new-year'&&!demoNewYearSeeded){demoBalances['new-year']=(demoBalances['new-year']||0)+6;demoNewYearSeeded=true;saveSample();}
- if(demoMode==='gems'&&!demoGemsSeeded){demoGemTotal=Math.max(190,demoGemTotal);demoGemsSeeded=true;saveSample();}
+ const seed=items().filter(x=>x.currency===demoMode).reduce((total,x)=>total+x.price,0);
+ if(seed>0&&!demoSeeds.has(demoMode)){
+  if(demoMode==='gems')demoGemTotal=Math.max(seed,demoGemTotal);
+  else demoBalances[demoMode]=(demoBalances[demoMode]||0)+seed;
+  demoSeeds.add(demoMode);saveSample();
+ }
 }
 function saveSample(){
  if(!mirror||showcase)return;
  try{
   const trials=[...demoTrials].filter(([,r])=>stamp(r.retryAt)>clock()).slice(-150);
-  sessionStorage.setItem(demoStorage,JSON.stringify({trials,balances:normalize(demoBalances),owned:[...demoOwned],gemTotal:demoGemTotal,gemSpent:demoGemSpent,giftsSeeded:demoGiftsSeeded,gemsSeeded:demoGemsSeeded,newYearSeeded:demoNewYearSeeded}));
+  sessionStorage.setItem(demoStorage,JSON.stringify({trials,balances:normalize(demoBalances),owned:[...demoOwned],gemTotal:demoGemTotal,gemSpent:demoGemSpent,seeds:[...demoSeeds]}));
  }catch{}
 }
 function pendingMarker(user,id){return 'opbr.tokens.pending.v2:'+user+':'+id;}
@@ -232,7 +236,7 @@ function products(root,currency){
  if(mirror&&!showcase){
   const info=el('p','opbr-market-note',demoMode?tr('Тестовые покупки: валюту на основном сайте не списываем.','Demo purchases: nothing is charged to your real account.'):tr('Тестовые покупки не затрагивают основной сайт.','Demo purchases do not affect the live site.'));
   region.append(info);
-  if((currency==='halloween'&&!demoGiftsSeeded)||(currency==='gems'&&!demoGemsSeeded)||(currency==='new-year'&&!demoNewYearSeeded)){
+  if(!demoSeeds.has(currency)){
    const demoLink=el('a','chip opbr-market-demo',tr('Попробовать покупку','Try a purchase'));
    demoLink.href=currency==='gems'?'?shopDemo=gems#shop/gems':'?shopDemo='+currency+'#shop/tokens/'+currency;
    region.append(demoLink);
