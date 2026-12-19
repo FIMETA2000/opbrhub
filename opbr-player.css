@@ -104,8 +104,8 @@
 .player-collection .player-slot-filled,.player-collection .player-medals .player-slot{transition:background .2s,border-color .2s,box-shadow .2s}
 .player-collection .player-slot-filled:is(:hover,:focus-visible){border-color:var(--player-a);box-shadow:inset 0 -2px 0 var(--player-a)}
 .player-collection .player-lineup .player-slot-filled{display:flex;align-items:flex-end;isolation:isolate;justify-items:unset;text-align:left;background:radial-gradient(ellipse at 75% 54%,color-mix(in srgb,var(--player-a) 40%,var(--panel)),var(--bg) 85%)}
-.player-collection .player-lineup .player-slot-filled img{inset:0 0 0 auto;width:77%;height:100%;object-fit:cover;object-position:70% 19%;mask-image:linear-gradient(90deg,transparent,#0006 19%,#000 45%,#000 84%,#0009 97%,transparent),linear-gradient(180deg,transparent,#000 10%,#000 64%,transparent 100%);mask-composite:intersect;transition:transform .23s ease}
-.player-collection .player-lineup .player-slot-filled span{position:relative;max-width:100%;line-height:1.16;padding:22px 6px 7px;background:linear-gradient(0deg,#080b12e8,transparent)}
+.player-collection .player-lineup .player-slot-filled img{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;mask-image:none;transition:transform .23s ease}
+.player-collection .player-lineup .player-slot-filled span{position:relative;max-width:100%;line-height:1.16;padding:18px 7px 7px;background:linear-gradient(0deg,#080b12e8,transparent);text-shadow:0 1px 3px #04060b}
 .player-collection .player-lineup .player-slot-filled:is(:hover,:focus-visible) img{transform:scale(1.05)}
 .player-collection .player-medals .player-slot:hover{border-color:var(--player-frame);box-shadow:inset 0 -2px 0 var(--player-frame)}
 @keyframes player-shine{0%,51%{transform:translateX(-105%)}77%,100%{transform:translateX(105%)}}
