@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createTokenService, compileRoster, createHttpHandler, RequestError, PLACEMENTS, POLICY, TOKEN_SHOP_ITEMS, stateDefault, wallet as projectWallet} from './core.mjs';
 import {buyWithGems,createFirestoreGemSum} from './gem-purchase.mjs';
+import {decodeShopPrice,firestoreShopPrice} from './price-config.mjs';
 import {firebasePlayerAuth, firestoreTokenStore} from './firebase.mjs';
 
 class MemoryCAS {
@@ -200,6 +201,31 @@ for(const [currency, ids] of [
  await store.update(uid,s=>({write:{...s,balances:{...s.balances,[currency]:5}}}));
  assert.deepEqual((await service.buy(uid,{itemId:ids.find(v=>v!==first.itemId)})).balances,{[currency]:2,pirates:12});
 }
+const testSku=TOKEN_SHOP_ITEMS[0], fixed=decodeShopPrice({basePrice:{integerValue:'6'},salePrice:{integerValue:'4'}});
+assert.deepEqual(fixed,{basePrice:6,salePrice:4});
+for(const v of [{},{basePrice:{integerValue:'0'}},{basePrice:{integerValue:'100001'}},
+ {basePrice:{doubleValue:6}},{basePrice:{integerValue:'6'},salePrice:{integerValue:'6'}},
+ {basePrice:{integerValue:'6'},currency:{stringValue:'pirates'}}])assert.throws(()=>decodeShopPrice(v));
+let config=fixed, hooked;
+const priceService=createTokenService({store,roster,readPrice:async()=>config,buyGem:async(uid,itemId,ctx)=>{hooked=ctx.trustedPrice;return {status:'owned'};}});
+const buyAt=(expectedPrice,itemId=testSku)=>priceService.buy('priceTester',{itemId,expectedPrice});
+await store.update('priceTester',()=>({write:{balances:{halloween:10}}}));
+for(const stale of [undefined,1,5])await assert.rejects(buyAt(stale),e=>e.status===409&&e.payload.price===4);
+assert.deepEqual((await priceService.balance('priceTester')).balances,{halloween:10});
+assert.deepEqual((await buyAt(4)).balances,{halloween:6});
+assert.equal((await buyAt(4)).status,'owned');
+await buyAt(4,'site-silver-mist');
+assert.equal(hooked,4,'gem handler receives exact validated override, not client input');
+config=null;
+await assert.rejects(buyAt(4),e=>e.status===409&&e.payload.price===1);
+assert.equal((await buyAt(1)).status,'owned');
+const priceHttp=createHttpHandler({service:priceService,origins:[ORIGIN],authenticate:async()=> 'priceTester'});
+const priceCall=async expectedPrice=>priceHttp(new Request(url+'/buy',{method:'POST',headers:{Origin:ORIGIN,'Content-Type':'application/json',Authorization:'Bearer '+mockToken},body:JSON.stringify({itemId:testSku,expectedPrice})}));
+const mismatch=await priceCall(5);
+assert.equal(mismatch.status,409);
+assert.deepEqual(await mismatch.json(),{status:'price_changed',itemId:testSku,price:1,currency:'halloween'});
+const reader=firestoreShopPrice({project:'opbrbase',fetcher:async()=>Response.json({error:{status:'PERMISSION_DENIED'}},{status:403})});
+await assert.rejects(reader(testSku),/unavailable/);
 let lookedUp=0;
 const project='opbrbase';
 const toJwt=(sub,aud=project,provider='password')=>['a',Buffer.from(JSON.stringify({aud,iss:'https://securetoken.google.com/'+aud,sub,firebase:{sign_in_provider:provider}})).toString('base64url'),'c'].join('.');
@@ -291,3 +317,25 @@ assert.deepEqual(projected.shopOwned,winner.shopOwned);
 assert.equal((await buyGem(winner.itemId)).status,'owned');
 assert.deepEqual(await gemService.balance(player.localId),projected);
 console.log('PASS scoped Writer Firebase Rules and Firestore REST CAS with real Auth/Firestore emulator transactions');
+
+const pDoc='shop_price_config/'+testSku;
+const writePrice=(token,fields,path=pDoc)=>fetch(endpoint+':commit',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({writes:[{update:{name:dbase+'/'+path,fields}}]})});
+const siteAdmin=await registerEmulated('stage-admin@local.test');
+const seedAdmin=await fetch(endpoint+':commit',{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:JSON.stringify({writes:[
+ {update:{name:dbase+'/player_profiles/'+siteAdmin.localId,fields:{nickname:{stringValue:'PriceAdmin'}}}},
+ {update:{name:dbase+'/site_roles/'+siteAdmin.localId,fields:{owner:{booleanValue:true}}}}
+]})});
+assert(seedAdmin.ok);
+const liveReader=firestoreShopPrice({project:demo,firestoreBase:'http://'+firestoreHost});
+assert.equal(await liveReader(testSku),null);
+const cut={basePrice:{integerValue:'8'},salePrice:{integerValue:'5'}};
+assert.equal((await writePrice(player.idToken,cut)).status,403);
+assert.equal((await writePrice(writer.idToken,cut)).status,403);
+assert.equal((await writePrice(siteAdmin.idToken,{basePrice:{integerValue:'8'},salePrice:{integerValue:'8'}})).status,403);
+assert.equal((await writePrice(siteAdmin.idToken,cut,'shop_price_config/unused-showcase')).status,403);
+assert.equal((await writePrice(siteAdmin.idToken,cut)).status,200);
+assert.deepEqual(await liveReader(testSku),{basePrice:8,salePrice:5});
+const clearance=await fetch(endpoint+':commit',{method:'POST',headers:{Authorization:'Bearer '+siteAdmin.idToken,'Content-Type':'application/json'},body:JSON.stringify({writes:[{delete:dbase+'/'+pDoc}]})});
+assert.equal(clearance.status,200);
+assert.equal(await liveReader(testSku),null);
+console.log('PASS public price read and exact allowlisted owner-only write/delete through emulator');

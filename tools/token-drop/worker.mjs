@@ -3,6 +3,8 @@ import {compileRoster, createTokenService, createHttpHandler, stateDefault, wall
 import {buyWithGems, createFirestoreGemSum} from './gem-purchase.mjs';
 import {firebasePlayerAuth, firebaseWriterAuth, firestoreTokenStore} from './firebase.mjs';
 
+import {firestoreShopPrice} from './price-config.mjs';
+
 const options=compileRoster(roster);
 const projects=new Set(['opbrbase','opbrbase-stage-261220']);
 let handler=null;
@@ -14,8 +16,8 @@ function configured(env){
  const token=firebaseWriterAuth({...shared,uid:env.OPBR_TOKEN_WRITER_UID,refreshToken:env.OPBR_TOKEN_WRITER_REFRESH_TOKEN});
  const store=firestoreTokenStore({...shared,token});
  return createHttpHandler({
-  service:createTokenService({store,roster:options,buyGem:(uid,itemId,{playerToken}={})=>buyWithGems({
-   uid,itemId,store,initialState:stateDefault,wallet,
+  service:createTokenService({store,roster:options,readPrice:firestoreShopPrice(shared),buyGem:(uid,itemId,{playerToken,trustedPrice}={})=>buyWithGems({
+   uid,itemId,store,initialState:stateDefault,wallet,trustedPrice,
    sumGemAwards:createFirestoreGemSum({project:shared.project,token:async()=>playerToken})
   })}),
   authenticate:firebasePlayerAuth(shared),origins,

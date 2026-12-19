@@ -1,5 +1,6 @@
 /* Worker-side only. Never ship this module in the Firebase Hosting public root. */
 import {GEM_SHOP_ITEMS as GEM_CATALOGUE} from './gem-purchase.mjs';
+import {isShopPrice} from './price-config.mjs';
 export const POLICY=Object.freeze({attemptMs:90000,characterMs:259200000,challengeMs:259200000,attemptsPerDay:30,claimedHistory:24});
 const TOKEN_SHOP_PRICES=Object.freeze(Object.fromEntries([
  ...['pumpkin-plaza','shadow-castle','moonlit-village','midnight-ball','pumpkin-courtyard','clocktower']
@@ -22,7 +23,7 @@ const SHOP_ITEMS=Object.freeze([...TOKEN_SHOP_ITEMS,...GEM_SHOP_ITEMS]);
 export const PLACEMENTS=Object.freeze(['skills','traits','support','medals','reviews','overview']);
 const UID=/^[A-Za-z0-9_-]{1,128}$/, ID=/^[1-9]\d{0,8}$/, SLUG=/^[a-z0-9](?:[a-z0-9-]{0,31})$/, NONCE=/^[a-f0-9]{64}$/;
 export class RequestError extends Error {
- constructor(status, code){super(code);this.status=status;this.code=code;}
+ constructor(status, code, payload=null){super(code);this.status=status;this.code=code;this.payload=payload;}
 }
 function randomInt(n) {
  if(!Number.isSafeInteger(n)||n<1||n>1024)throw Error('invalid range');
@@ -69,7 +70,7 @@ export function shopOwned(s){
  return [...owned];
 }
 export function wallet(s){const owned=shopOwned(s);return {balances:outBalance(s),owned,shopOwned:[...owned]};}
-export function createTokenService({store,roster,clock=Date.now,roll=randomInt,challenge=nonce,policy=POLICY,buyGem=null}){
+export function createTokenService({store,roster,clock=Date.now,roll=randomInt,challenge=nonce,policy=POLICY,buyGem=null,readPrice=null}){
  if(!store?.read||!store?.update||!(roster instanceof Map))throw Error('trusted dependencies required');
  async function start(uid,{characterId}={}){
   account(uid);const id=charId(characterId), choices=roster.get(id);
@@ -120,14 +121,22 @@ export function createTokenService({store,roster,clock=Date.now,roll=randomInt,c
    return {write:{...s,pending,claims:retained,balances:next},response:{status:'claimed',token:p.token,balances:next}};
   });
  }
- async function buy(uid,{itemId}={},context){
+ async function buy(uid,{itemId,expectedPrice}={},context){
   account(uid);
-  if(GEM_SHOP_ITEMS.includes(itemId)){
+  const gem=GEM_CATALOGUE.find(item=>item.id===itemId);
+  if(!gem&&!TOKEN_SHOP_ITEMS.includes(itemId))throw new RequestError(400,'INVALID_SHOP_ITEM');
+  if(expectedPrice!==undefined&&!isShopPrice(expectedPrice))throw new RequestError(400,'INVALID_EXPECTED_PRICE');
+  const defaults=gem||TOKEN_SHOP_PRICES[itemId], {currency}=defaults;
+  const override=readPrice?await readPrice(itemId):null;
+  const price=override?.salePrice??override?.basePrice??defaults.price;
+  if(!isShopPrice(price))throw Error('invalid shop price');
+  // Capture exactly the price confirmed by the customer. Race retries never substitute a price.
+  if((override&&expectedPrice===undefined)||(expectedPrice!==undefined&&expectedPrice!==price))
+   throw new RequestError(409,'PRICE_CHANGED',{status:'price_changed',itemId,price,currency});
+  if(gem){
    if(typeof buyGem!=='function')throw new RequestError(503,'GEM_SHOP_UNAVAILABLE');
-   return buyGem(uid,itemId,context);
+   return buyGem(uid,itemId,{...context,trustedPrice:price});
   }
-  if(!TOKEN_SHOP_ITEMS.includes(itemId))throw new RequestError(400,'INVALID_SHOP_ITEM');
-  const {currency,price}=TOKEN_SHOP_PRICES[itemId];
   return store.update(uid,old=>{
    const s=old||stateDefault(), {balances,owned}=wallet(s);
    const reply=status=>({status,itemId,balances,owned,shopOwned:[...owned]});
@@ -194,7 +203,7 @@ export function createHttpHandler({service,authenticate,origins,gate=null,allowO
    const data=operation==='balance'?undefined:operation==='restore'?{characterId:url.searchParams.get('characterId')}:await smallJson(request);
    return reply(await service[operation](uid,data,operation==='buy'?{playerToken:auth[1]}:undefined));
   }catch(e){
-   if(e instanceof RequestError)return reply({error:e.code},e.status);
+   if(e instanceof RequestError)return reply(e.payload||{error:e.code},e.status);
    return reply({error:'TEMPORARILY_UNAVAILABLE'},503);
   }
  };

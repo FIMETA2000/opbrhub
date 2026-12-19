@@ -1153,5 +1153,26 @@ service cloud.firestore {
   }
   // END PRIVATE GEM BUG REPORTS
 
+  // Server and storefront read the same owner-managed, static SKU price overrides.
+  match /shop_price_config/{sku} {
+   function pricedSku() {
+    return sku in ['halloween-pumpkin-plaza','halloween-shadow-castle',
+     'halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower','gem-dressrosa-tyrant','gem-soul-king','new-year-festive-castle','new-year-snowbound-castle',
+     'pirates-sunflower-field','pirates-drum-island','pirates-coral-reef','pirates-bubble-grove','pirates-colosseum','strawhat-going-merry','blackbeard-hachinosu','egghead-future-island',
+     'fx-halloween-pumpkins','fx-halloween-bats','fx-new-year-garlands','fx-new-year-ornaments',
+     'site-copper-forge','site-silver-mist','site-gold-vault','site-amethyst-prism',
+     'avatar-copper-glow','avatar-silver-glow','avatar-gold-glow','avatar-obsidian-glow'];
+   }
+   function validShopPrice(d) {
+    return d.keys().hasOnly(['basePrice','salePrice'])
+     && d.basePrice is int && d.basePrice > 0 && d.basePrice <= 100000
+     && (!('salePrice' in d) || (d.salePrice is int && d.salePrice > 0 && d.salePrice < d.basePrice));
+   }
+   allow get, list: if true;
+   allow create, update: if siteOwner() && pricedSku() && validShopPrice(request.resource.data);
+   allow delete: if siteOwner() && pricedSku();
+  }
+
+
  }
 }

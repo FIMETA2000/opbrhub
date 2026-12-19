@@ -21,6 +21,12 @@ The account document's top-level `shopOwned` is a list of purchased IDs for Fire
 
 The three actions that reveal an attempt are an honest UX requirement, **not a verified server signal**. Direct API calls still cannot reroll, exceed the account limits, choose the outcome/type/placement, or credit themselves. The placement is display locality, not a score or game rank.
 
+## Owner-managed prices
+
+Public Firestore `shop_price_config/{sku}` exposes the base and optional sale price only. Valid rows contain `basePrice` (1–100000 integer), optionally `salePrice` (positive integer below base). Only the established site owner can write/delete the exact catalog IDs. A deleted/absent row falls back to the shipped price. Do not add non-price metadata or permit other account writes.
+
+Send `expectedPrice` with every buy. It is checked against the price read immediately before checkout, not used to choose a price. With an override, requests lacking it also receive HTTP 409 `{status:"price_changed",itemId,price,currency}`. Explicitly reconfirm a changed total before retrying. Default-only rows accept older requests omitting the field. Unexpected/malformed Firestore responses reject checkout with 503. An accepted checkout locks the exact approved price in its in-flight atomic debit, including transaction retries; a concurrent owner change does not retroactively change that price. Publish public price rules before enabling the pricing Worker.
+
 ## Free-only deployment prerequisites
 
 1. An authorized Cloudflare account on **Workers Free**. No Cloudflare account access was verified and no sign-up or payment was performed. Cloud Functions for Firebase cannot deploy on Spark. GitHub Actions is for scheduled jobs and not a synchronous HTTP endpoint; a suspended desktop/cloud dev environment is not a guaranteed always-on host.
