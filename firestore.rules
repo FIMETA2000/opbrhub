@@ -590,7 +590,7 @@ service cloud.firestore {
   function visualIds(a) { return a is list && a.size() == 3 && visualId(a[0]) && visualId(a[1]) && visualId(a[2]); }
   function validCardStyle(s) {
    return s is map && s.keys().hasOnly(['cover','frame','background','effect','characters','medals','motionCard','motionBackground','coverCharacterId'])
-    && (!('motionBackground' in s) || (s.motionBackground == 'night-deck' && siteOwner()))
+    && (!('motionBackground' in s) || (s.motionBackground in ['night-deck','demonic-eyes'] && siteOwner()))
     && (!('motionCard' in s) || (s.motionCard == 'gunko' && siteOwner()))
     && s.cover in ['flag','navy','storm','flame','jade','cherry','dusk','glacier','abyss','ink','copper-forge','silver-mist','gold-vault','amethyst-prism']
     && (!(s.cover in ['copper-forge','silver-mist','gold-vault','amethyst-prism']) || siteOwner())

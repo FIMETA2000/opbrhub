@@ -65,7 +65,7 @@
   if(!N.test(nick))throw badCard();
   const f=x?.fields?.style?.mapValue?.fields||{};
   const ids=k=>(f[k]?.arrayValue?.values||[]).slice(0,3).map(v=>Number(v.integerValue));
-  const style={cover:f.cover?.stringValue,frame:f.frame?.stringValue,background:f.background?.stringValue,coverCharacterId:Number(f.coverCharacterId?.integerValue)||0,effect:f.effect?.stringValue,motionCard:f.motionCard?.stringValue==='gunko'?'gunko':'off',motionBackground:f.motionBackground?.stringValue==='night-deck'?'night-deck':'off',characters:ids('characters'),medals:ids('medals')};
+  const style={cover:f.cover?.stringValue,frame:f.frame?.stringValue,background:f.background?.stringValue,coverCharacterId:Number(f.coverCharacterId?.integerValue)||0,effect:f.effect?.stringValue,motionCard:f.motionCard?.stringValue==='gunko'?'gunko':'off',motionBackground:['night-deck','demonic-eyes'].includes(f.motionBackground?.stringValue)?f.motionBackground.stringValue:'off',characters:ids('characters'),medals:ids('medals')};
   return {id:cardId,nick,avatarId:Number.isSafeInteger(avatarId)&&avatarId>=0?avatarId:0,style};
  }
  let badgeCache=null;

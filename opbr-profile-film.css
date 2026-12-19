@@ -126,3 +126,10 @@
 #player-tab-motion .motion-card-face img{object-position:center 32%}
 @media(max-width:620px){.player-hero[data-profile-film=gunko-scene][data-motion-enabled] .motion-cover-art{width:98%;right:-22%;top:52%}}
 @media(prefers-reduced-motion:reduce){.player-hero[data-profile-film=gunko-scene] .motion-cover-art{transform:translate3d(0,-33%,0) scale(1.03);opacity:.97}.player-hero[data-profile-film=gunko-scene] .motion-cover-echo{display:none}}
+
+/* Frame the illuminated eyes while preserving enough contrast for profile text. */
+.profile-film[data-film=demonic-eyes],.profile-film-swatch[data-film-swatch=demonic-eyes]{background:#071717 url(assets/profile/demonic-eyes.webp) center 42%/cover no-repeat}
+.profile-film[data-film=demonic-eyes] video{object-position:center 42%}
+.player-showcase .player-hero[data-profile-film=demonic-eyes]::after{background:linear-gradient(90deg,#041012eb 0%,#06131691 24%,#06131618 48%,transparent 76%),linear-gradient(0deg,#040d107d,transparent 42%)}
+.player-showcase .player-hero[data-profile-film=demonic-eyes] :is(.player-kicker,.player-tagline){color:#dafff6}
+@media(max-width:620px){.player-showcase .player-hero[data-profile-film=demonic-eyes]::after{background:linear-gradient(90deg,#041012da 0%,#06131680 30%,transparent 66%),linear-gradient(0deg,#040d10a0,transparent 48%)}}

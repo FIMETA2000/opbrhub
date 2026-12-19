@@ -316,6 +316,7 @@
    form.querySelectorAll('[data-static-cover-note]').forEach(note=>note.hidden=p.motionBackground==='off'&&p.motionCard==='off');
    const liveNote=$('[data-live-cover-note]',form);if(liveNote)liveNote.hidden=p.motionCard!=='gunko';
    if(allowed&&activeTab==='motion')p.motionCard='gunko';
+   if(allowed&&activeTab==='backdrop'&&p.motionBackground!=='off')p.motionCard='off';
    if(trial)p[trial.key]=trial.value;
    $('[data-locked-preview-notice]',root).hidden=!trial;
    form.querySelectorAll('button[data-try-style]').forEach(b=>b.setAttribute('aria-pressed',String(b===trialButton)));
@@ -331,7 +332,7 @@
    const source=e.target.closest('button[data-try-style]');
    if(!source||!form.contains(source)||allowed)return;
    const key=source.dataset.tryStyle,value=source.dataset.tryValue;
-   if(!(key==='frame'&&reservedFrames.has(value)||key==='cover'&&reservedCovers.has(value)||key==='motionCard'&&value==='gunko'||key==='motionBackground'&&value==='night-deck'))return;
+   if(!(key==='frame'&&reservedFrames.has(value)||key==='cover'&&reservedCovers.has(value)||key==='motionCard'&&value==='gunko'||key==='motionBackground'&&film()?.choice(value)===value&&value!=='off'))return;
    if(trialButton===source){trial=null;trialButton=null;paint();return}
    trial={key,value};trialButton=source;paint();
    const host=$('[data-locked-preview-notice]',root);
