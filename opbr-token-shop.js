@@ -366,6 +366,25 @@ function products(root,currency,requestedItem){
  region.append(...sections,status,modal);root.append(region);
  const actions=new Map();let refreshID=0,waiting=false,priceLoading=Boolean(globalThis.OPBRShopPrices),priceUnavailable=false;
  const openPrices=globalThis.OPBRShopPrices?.editor(region,paintCardPrices);
+ let priceActor;
+ function priceActorKey(){return globalThis.OPBRVisitorView?.enabled()?'':uid();}
+ function refreshPriceOwner(){
+  if(!openPrices)return;
+  const ownerID=priceActorKey();if(ownerID===priceActor)return;
+  priceActor=ownerID;
+  region.querySelectorAll('.opbr-market-price-edit').forEach(node=>node.remove());
+  const editDialog=region.querySelector('.opbr-shop-price-dialog');if(editDialog?.open)editDialog.close();
+  if(!ownerID)return;
+  void globalThis.OPBRShopPrices.owner().then(ok=>{
+   if(!ok||!region.isConnected||priceActorKey()!==ownerID)return;
+   for(const row of actions.values()){
+    const edit=el('button','chip opbr-market-price-edit',tr('Изменить цену','Edit price'));edit.type='button';
+    edit.setAttribute('aria-label',tr('Изменить цену: ','Edit price: ')+productName(row.item));
+    edit.onclick=()=>void globalThis.OPBRShopPrices.owner().then(allowed=>{if(allowed&&region.isConnected&&priceActorKey()===ownerID)openPrices(row.item,edit);});
+    row.article.querySelector('.opbr-market-body').append(edit);
+   }
+  });
+ }
  function setStatus(text){status.hidden=!text;status.textContent=text;}
  function paintCardPrices(){for(const row of actions.values()){const p=resolvedPrice(row.item);row.shown=p.effective;paintPrice(row.price,row.item,p);paintSale(row.saleTag,p);}}
  async function loadPrices(force=false){
@@ -417,6 +436,7 @@ function products(root,currency,requestedItem){
   actions.set(item.id,{button,equip,article,item,price,saleTag,shown:initialPrice.effective});
  }
  async function refresh(){
+  refreshPriceOwner();
   const id=++refreshID;const purchasable=mirror||Boolean(endpoint()&&uid());
   let inventory=[];
   try{if(purchasable)inventory=await owned();}catch{}
@@ -439,19 +459,7 @@ function products(root,currency,requestedItem){
   });
  }
  root.opbrMarketRefresh=refresh;
- if(openPrices){
-  const ownerID=uid();
-  void globalThis.OPBRShopPrices.owner().then(ok=>{
-   if(!ok||!region.isConnected||uid()!==ownerID)return;
-   for(const row of actions.values()){
-    const edit=el('button','chip opbr-market-price-edit',tr('Изменить цену','Edit price'));edit.type='button';
-    edit.setAttribute('aria-label',tr('Изменить цену: ','Edit price: ')+productName(row.item));
-    edit.onclick=()=>void globalThis.OPBRShopPrices.owner().then(allowed=>{if(allowed&&region.isConnected&&uid()===ownerID)openPrices(row.item,edit);});
-    row.article.querySelector('.opbr-market-body').append(edit);
-   }
-  });
-  void loadPrices();
- }
+ if(openPrices)void loadPrices();
  void refresh();return true;
 }
 function panel(root,key,item){
