@@ -89,3 +89,5 @@
 .opbr-market-effect-card-context i{width:clamp(23px,4vw,46px);height:clamp(23px,4vw,46px);border-radius:50%;border:1px solid #a8acc8;background:#10182e url(assets/opbr-flag.svg) center/70% no-repeat;box-shadow:0 2px 12px #05071798;flex:none}
 .opbr-market-effect-card-context small{display:block;font-size:clamp(.53rem,.9vw,.78rem);line-height:1.1;letter-spacing:.07em;text-transform:uppercase;color:#b8c4e0}.opbr-market-effect-card-context strong{display:block;font-size:clamp(.69rem,1.35vw,1.12rem);line-height:1.2;margin-top:.2em}
 .opbr-market-effect-demo .opbr-market-effect-card-context strong{font-size:clamp(1.15rem,2.6vw,2rem)}
+
+.opbr-market-play{display:block;margin:.65rem auto 0;min-height:36px}

@@ -231,19 +231,24 @@ function effectPreview(item,thumb=false){
  return canvas;
 }
 function productPreview(item,dialog){
+ let motion=null;
  const media=item.kind==='effect'?effectPreview(item):item.kind==='animated'?el('video','opbr-market-full-media'):el('img','opbr-market-full-media');
  if(item.kind==='animated'){
-  media.poster=item.asset;media.playsInline=true;media.muted=true;media.loop=true;media.controls=true;
+  media.poster=item.asset;media.playsInline=true;media.defaultMuted=media.muted=true;media.loop=true;media.controls=true;media.preload='metadata';
+  motion=el('button','chip opbr-market-play',tr('Смотреть анимацию','Play animation'));motion.type='button';
+  const sync=()=>{motion.textContent=media.paused?tr('Смотреть анимацию','Play animation'):tr('Пауза','Pause');};
+  media.addEventListener('play',sync);media.addEventListener('pause',sync);
+  motion.onclick=()=>{if(media.paused)void media.play().catch(sync);else media.pause();};
   for(const [ext,type] of [['webm','video/webm'],['mp4','video/mp4']]){
    const src=document.createElement('source');src.src=item.videoBase+'.'+ext;src.type=type;media.append(src);
   }
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)media.autoplay=true;
  }else if(item.kind!=='effect'){media.src=item.asset;media.alt=productName(item);media.decoding='async';}
  if(item.position)media.style.objectPosition=item.position;
  const close=el('button','chip',tr('Закрыть','Close'));close.type='button';close.onclick=()=>dialog.close();
  const title=el('h3','',productName(item));title.id='opbr-market-preview-title';
  dialog.setAttribute('aria-labelledby',title.id);
- const head=el('header','opbr-market-dialog-head');head.append(title,close);dialog.replaceChildren(head,media);if(!dialog.open)dialog.showModal();
+ const head=el('header','opbr-market-dialog-head');head.append(title,close);dialog.replaceChildren(head,media);if(motion)dialog.append(motion);if(!dialog.open)dialog.showModal();
+ if(motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches)void media.play().catch(()=>{});
 }
 function products(root,currency){
  const order=globalThis.OPBRTokenCosmetics?.rank;
@@ -270,14 +275,14 @@ function products(root,currency){
  for(const item of cards){
   const article=el('article','opbr-market-card');article.dataset.cosmetic=item.id;article.dataset.rarity=item.rarity;
   const thumb=el('button','opbr-market-preview');thumb.type='button';
-  thumb.setAttribute('aria-label',tr('Посмотреть: ','Preview: ')+productName(item));
+  thumb.setAttribute('aria-label',(item.kind==='animated'?tr('Смотреть анимацию: ','Play animation: '):tr('Посмотреть: ','Preview: '))+productName(item));
   article.dataset.cosmeticKind=item.kind;
   const pic=item.kind==='effect'?effectPreview(item,true):el('img','');
   if(item.kind!=='effect'){pic.loading='lazy';pic.decoding='async';pic.width=420;pic.height=220;pic.alt='';pic.src=item.asset;pic.style.objectPosition=item.position;}
   const badge=el('span','opbr-market-rarity',item.rarity==='arcane'?'Arcane':item.rarity==='epic'?'Epic':item.rarity==='rare'?'Rare':'Common');
   thumb.append(pic,badge);
   if(['animated','effect'].includes(item.kind)){
-   const action=el('span','opbr-market-motion','▶');action.setAttribute('aria-hidden','true');thumb.append(action);
+   const action=el('span','opbr-market-motion',item.kind==='animated'?tr('▶ Анимация','▶ Animation'):'▶');action.setAttribute('aria-hidden','true');thumb.append(action);
   }
   thumb.onclick=()=>productPreview(item,modal);
   const body=el('div','opbr-market-body');body.append(el('h3','',productName(item)));
