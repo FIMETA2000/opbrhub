@@ -17,8 +17,18 @@
    return {index,title:names[k]||title,scope,ru:final(items(r.ru)),en:final(items(r.en)),boost};
   }).filter(g=>g.ru.length||g.en.length);
  }
- const stripped=s=>s.replace(/<br\s*\/?>/gi,'\n').replace(/<\/?(?:b|strong|i|em)>/gi,'').replace(/\.\s+and\s+/gi,'. ').replace(/\.\s+и\s+(?=[А-ЯЁ])/g,'. ');
- const list=lines=>'<ul class="opbr-trait-list">'+lines.map(s=>'<li>'+esc(stripped(s)).replace(/(\b\d+(?:[.,]\d+)?\s?%)/g,'<strong>$1</strong>')+'</li>').join('')+'</ul>';
+
+ // The original Akainu data stores bilingual terms as inline HTML; newer cards use plain text.
+ // Read the inert fragment as text, then escape it again before emitting any markup.
+ const stripped=s=>{
+  const source=s.replace(/<br\s*\/?>/gi,'\n');
+  if(!/[<&]/.test(source))return source;
+  const template=document.createElement('template');template.innerHTML=source;
+  template.content.querySelectorAll('script,style,template,noscript').forEach(node=>node.remove());
+  return template.content.textContent;
+ };
+ const format=s=>esc(stripped(s).replace(/\.\s+and\s+/gi,'. ').replace(/\.\s+и\s+(?=[А-ЯЁ])/g,'. ')).replace(/(\b\d+(?:[.,]\d+)?\s?%)/g,'<strong>$1</strong>');
+ const list=lines=>'<ul class="opbr-trait-list">'+lines.map(s=>'<li>'+format(s)+'</li>').join('')+'</ul>';
  function render(traits){
   const measured=groups(traits);
   if(!measured.length)return '';
