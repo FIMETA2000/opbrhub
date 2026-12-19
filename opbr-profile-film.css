@@ -193,3 +193,5 @@
 .player-token-effect-group .look-banner-demo .player-hero{background:radial-gradient(ellipse at 80% 23%,var(--shop-fx-a),transparent 31%),linear-gradient(145deg,#101421 40%,var(--shop-fx-b) 70%,#0b101f)}
 .player-token-effect-group .look-banner-demo .player-hero::after{background:linear-gradient(0deg,#0a0e18c7,transparent 42%)}
 .player-token-effect-group .look-options-effect{max-height:none;overflow:visible}
+
+@media(max-width:790px){.player-effect-chooser{overflow-x:hidden}}
