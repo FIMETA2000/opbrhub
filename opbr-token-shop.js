@@ -550,7 +550,11 @@ function panel(root,key,item){
  if(selected){
   const shop=el('section','opbr-token-items');
   shop.append(el('h3','',tr('Товары категории','Category items')));root.append(shop);
-  if(!products(shop,selected,item))shop.append(el('p','',tr('Товаров пока нет.','No items yet.')));
+  if(!products(shop,selected,item)){
+   const placeholder=el('div','opbr-token-store-empty');
+   const icon=image(selected);icon.alt='';icon.setAttribute('aria-hidden','true');
+   placeholder.append(icon,el('p','',tr('Ожидаем пополнения','More items coming soon')));shop.append(placeholder);
+  }
   else root.opbrMarketRefresh=shop.opbrMarketRefresh;
  }
  let generation=0;

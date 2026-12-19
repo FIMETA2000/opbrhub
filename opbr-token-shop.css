@@ -146,3 +146,7 @@
 .opbr-market-sale-timing[hidden]{display:none}
 .opbr-market-sale-remaining{color:#ff9ab0;font-weight:700;font-variant-numeric:tabular-nums}
 .opbr-market-preview-price>.opbr-market-sale-timing{flex:1 0 100%;margin-top:0}
+
+.opbr-token-store-empty{display:flex;align-items:center;gap:12px;min-height:76px;padding:11px 14px;border:1px dashed var(--border,#3c4e66);border-radius:7px;background:var(--panel,#101925);color:var(--muted,#c0c9d9)}
+.opbr-token-store-empty>img{height:36px;width:36px;object-fit:contain;flex:none}
+.opbr-token-store-empty>p{margin:0;font-size:.94rem;font-weight:650}
