@@ -78,3 +78,11 @@
 @media(prefers-reduced-motion:reduce){.opbr-market-preview img{transition:none}}
 
 .opbr-market-card[data-rarity=rare]{border-color:#5ebfc9}.opbr-market-card[data-rarity=rare] .opbr-market-rarity{border-color:#73cad1;color:#b8fcff;background:#112b37f0}
+
+.opbr-market-card[data-rarity=arcane]{border-color:#cf657b}.opbr-market-card[data-rarity=arcane] .opbr-market-rarity{border-color:#e57e92;color:#ffe1e9;background:#3f1c35f0}
+.opbr-market-effect-art,.opbr-market-effect-demo{position:relative;isolation:isolate;overflow:hidden;width:100%;background:radial-gradient(ellipse at 57% 75%,#344151 0%,#161b30 52%,#0e1323 100%);pointer-events:none}
+.opbr-market-effect-art{height:100%}.opbr-market-effect-demo{aspect-ratio:2.1;min-height:145px;border-radius:6px}
+.opbr-market-effect-art[data-cover-fx-preview^=fx-halloween],.opbr-market-effect-demo[data-cover-fx-preview^=fx-halloween]{background:radial-gradient(ellipse at 52% 79%,#332944,#141428 62%,#0b101d)}
+.opbr-market-effect-art[data-cover-fx-preview^=fx-new-year],.opbr-market-effect-demo[data-cover-fx-preview^=fx-new-year]{background:radial-gradient(ellipse at 54% 73%,#294551,#12283a 58%,#101424)}
+.opbr-market-effect-art[data-cover-fx-preview=fx-gem-red-haki],.opbr-market-effect-demo[data-cover-fx-preview=fx-gem-red-haki]{background:radial-gradient(ellipse at 57% 66%,#451c36,#222037 60%,#100e1b)}
+.opbr-market-effect-art[data-cover-fx-preview=fx-gem-blue-waves],.opbr-market-effect-demo[data-cover-fx-preview=fx-gem-blue-waves]{background:radial-gradient(ellipse at 62% 67%,#164a67,#112844 63%,#0a1427)}

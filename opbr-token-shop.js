@@ -33,9 +33,11 @@ const clock=()=>Date.now(), stamp=x=>typeof x==='number'?x:Date.parse(x);
 const cooldownWindow=3*24*60*60*1000;
 const demoBalances=Object.create(null),demoTrials=new Map(),liveTrials=new Map(),demoOwned=new Set();
 const demoMode=mirror?new URLSearchParams(location.search).get('shopDemo')||'':'';
-let demoGemTotal=12,demoGemSpent=0;const demoSeeds=new Set();
+let demoGemTotal=12,demoGemSpent=0;const demoSeeds=Object.create(null);
+const previousSampleSeeds=Object.freeze({gems:190,halloween:6,'new-year':6,pirates:5,strawhat:1,blackbeard:2,egghead:1});
 const items=()=>globalThis.OPBRTokenCosmetics?.items||[];
 const itemFor=id=>items().find(row=>row.id===id);
+const sampleTotal=currency=>items().filter(x=>x.currency===currency).reduce((total,x)=>total+x.price,0);
 const validOwned=list=>Array.isArray(list)?[...new Set(list.filter(id=>typeof id==='string'&&itemFor(id)))]:[];
 const demoGemBalance=()=>Math.max(0,demoGemTotal-demoGemSpent);
 const demoStorage='opbr.tokens.mirror.v2';
@@ -51,21 +53,23 @@ function readSample(){
   for(const id of validOwned(old.owned))demoOwned.add(id);
   demoGemTotal=validCount(old.gemTotal)?old.gemTotal:12;
   demoGemSpent=validCount(old.gemSpent)?old.gemSpent:0;
-  for(const id of (Array.isArray(old.seeds)?old.seeds:[]))if(id==='gems'||tokens.has(id))demoSeeds.add(id);
-  if(old.giftsSeeded===true)demoSeeds.add('halloween');if(old.gemsSeeded===true)demoSeeds.add('gems');if(old.newYearSeeded===true)demoSeeds.add('new-year');
+  const raw=old.seedTotals;
+  if(raw&&typeof raw==='object')for(const [id,n] of Object.entries(raw))if((id==='gems'||tokens.has(id))&&validCount(n))demoSeeds[id]=n;
+  for(const id of (Array.isArray(old.seeds)?old.seeds:[]))if((id==='gems'||tokens.has(id))&&!Object.hasOwn(demoSeeds,id))demoSeeds[id]=previousSampleSeeds[id]||0;
+  if(old.giftsSeeded===true)demoSeeds.halloween??=6;if(old.gemsSeeded===true)demoSeeds.gems??=190;if(old.newYearSeeded===true)demoSeeds['new-year']??=6;
  }catch{}
- const seed=items().filter(x=>x.currency===demoMode).reduce((total,x)=>total+x.price,0);
- if(seed>0&&!demoSeeds.has(demoMode)){
-  if(demoMode==='gems')demoGemTotal=Math.max(seed,demoGemTotal);
-  else demoBalances[demoMode]=(demoBalances[demoMode]||0)+seed;
-  demoSeeds.add(demoMode);saveSample();
+ const seed=sampleTotal(demoMode),oldSeed=demoSeeds[demoMode]||0;
+ if(seed>oldSeed){
+  if(demoMode==='gems')demoGemTotal=oldSeed?demoGemTotal+(seed-oldSeed):Math.max(seed,demoGemTotal);
+  else demoBalances[demoMode]=(demoBalances[demoMode]||0)+seed-oldSeed;
+  demoSeeds[demoMode]=seed;saveSample();
  }
 }
 function saveSample(){
  if(!mirror||showcase)return;
  try{
   const trials=[...demoTrials].filter(([,r])=>stamp(r.retryAt)>clock()).slice(-150);
-  sessionStorage.setItem(demoStorage,JSON.stringify({trials,balances:normalize(demoBalances),owned:[...demoOwned],gemTotal:demoGemTotal,gemSpent:demoGemSpent,seeds:[...demoSeeds]}));
+  sessionStorage.setItem(demoStorage,JSON.stringify({trials,balances:normalize(demoBalances),owned:[...demoOwned],gemTotal:demoGemTotal,gemSpent:demoGemSpent,seedTotals:{...demoSeeds}}));
  }catch{}
 }
 function pendingMarker(user,id){return 'opbr.tokens.pending.v2:'+user+':'+id;}
@@ -210,16 +214,23 @@ async function buy(id){
  }finally{buying=false;}
 }
 function productName(item){return tr(item.ru,item.en);}
+function effectPreview(item,thumb=false){
+ const canvas=el('div',thumb?'opbr-market-effect-art':'opbr-market-effect-demo');
+ canvas.dataset.coverFxPreview=item.id;canvas.setAttribute('aria-hidden','true');
+ const fx=globalThis.OPBRCoverFX?.layers(item.id);
+ if(fx)canvas.innerHTML=String(fx.back||'')+String(fx.front||'');
+ return canvas;
+}
 function productPreview(item,dialog){
- const media=item.kind==='animated'?el('video','opbr-market-full-media'):el('img','opbr-market-full-media');
+ const media=item.kind==='effect'?effectPreview(item):item.kind==='animated'?el('video','opbr-market-full-media'):el('img','opbr-market-full-media');
  if(item.kind==='animated'){
   media.poster=item.asset;media.playsInline=true;media.muted=true;media.loop=true;media.controls=true;
   for(const [ext,type] of [['webm','video/webm'],['mp4','video/mp4']]){
    const src=document.createElement('source');src.src=item.videoBase+'.'+ext;src.type=type;media.append(src);
   }
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)media.autoplay=true;
- }else{media.src=item.asset;media.alt=productName(item);media.decoding='async';}
- media.style.objectPosition=item.position;
+ }else if(item.kind!=='effect'){media.src=item.asset;media.alt=productName(item);media.decoding='async';}
+ if(item.position)media.style.objectPosition=item.position;
  const close=el('button','chip',tr('Закрыть','Close'));close.type='button';close.onclick=()=>dialog.close();
  const title=el('h3','',productName(item));title.id='opbr-market-preview-title';
  dialog.setAttribute('aria-labelledby',title.id);
@@ -236,7 +247,7 @@ function products(root,currency){
  if(mirror&&!showcase){
   const info=el('p','opbr-market-note',demoMode?tr('Тестовые покупки: валюту на основном сайте не списываем.','Demo purchases: nothing is charged to your real account.'):tr('Тестовые покупки не затрагивают основной сайт.','Demo purchases do not affect the live site.'));
   region.append(info);
-  if(!demoSeeds.has(currency)){
+  if((demoSeeds[currency]||0)<sampleTotal(currency)){
    const demoLink=el('a','chip opbr-market-demo',tr('Попробовать покупку','Try a purchase'));
    demoLink.href=currency==='gems'?'?shopDemo=gems#shop/gems':'?shopDemo='+currency+'#shop/tokens/'+currency;
    region.append(demoLink);
@@ -250,10 +261,14 @@ function products(root,currency){
   const article=el('article','opbr-market-card');article.dataset.cosmetic=item.id;article.dataset.rarity=item.rarity;
   const thumb=el('button','opbr-market-preview');thumb.type='button';
   thumb.setAttribute('aria-label',tr('Посмотреть: ','Preview: ')+productName(item));
-  const pic=el('img','');pic.loading='lazy';pic.decoding='async';pic.width=420;pic.height=220;pic.alt='';pic.src=item.asset;pic.style.objectPosition=item.position;
-  const badge=el('span','opbr-market-rarity',item.rarity==='epic'?'Epic':item.rarity==='rare'?'Rare':'Common');
+  article.dataset.cosmeticKind=item.kind;
+  const pic=item.kind==='effect'?effectPreview(item,true):el('img','');
+  if(item.kind!=='effect'){pic.loading='lazy';pic.decoding='async';pic.width=420;pic.height=220;pic.alt='';pic.src=item.asset;pic.style.objectPosition=item.position;}
+  const badge=el('span','opbr-market-rarity',item.rarity==='arcane'?'Arcane':item.rarity==='epic'?'Epic':item.rarity==='rare'?'Rare':'Common');
   thumb.append(pic,badge);
-  if(item.kind==='animated')thumb.append(el('span','opbr-market-motion','▶'));
+  if(['animated','effect'].includes(item.kind)){
+   const action=el('span','opbr-market-motion','▶');action.setAttribute('aria-hidden','true');thumb.append(action);
+  }
   thumb.onclick=()=>productPreview(item,modal);
   const body=el('div','opbr-market-body');body.append(el('h3','',productName(item)));
   const price=el('span','opbr-market-price');
@@ -262,14 +277,14 @@ function products(root,currency){
   price.append(currencyIcon,el('b','',String(item.price)),el('span','',currency==='gems'?tr('гемов','gems'):item.price===1?tr('токен','token'):tr('токенов','tokens')));
   const footer=el('div','opbr-market-card-actions');
   const button=el('button','chip opbr-market-buy',tr('Купить','Buy'));button.type='button';button.dataset.buyCosmetic=item.id;
-  const equip=el('a','chip opbr-market-equip',tr('В профиль','Open profile'));equip.href='#player/edit';equip.hidden=true;
+  const equip=el('a','chip opbr-market-equip',tr('В профиль','Open profile'));equip.href=item.kind==='effect'?'#player/effects':'#player/edit';equip.hidden=true;
   button.onclick=async()=>{
    if(waiting)return;
    waiting=true;actions.forEach(row=>{row.button.disabled=true;});
    try{
     const result=await buy(item.id);
     if(!region.isConnected)return;
-    setStatus(result==='insufficient'?(currency==='gems'?tr('Не хватает гемов.','Not enough gems.'):tr('Не хватает токенов этого раздела.','Not enough tokens for this category.')):tr('Фон доступен в профиле: ','Background unlocked in your profile: ')+productName(item));
+    setStatus(result==='insufficient'?(currency==='gems'?tr('Не хватает гемов.','Not enough gems.'):tr('Не хватает токенов этого раздела.','Not enough tokens for this category.')):(item.kind==='effect'?tr('Эффект доступен в профиле: ','Effect unlocked in your profile: '):tr('Фон доступен в профиле: ','Background unlocked in your profile: '))+productName(item));
    }catch{if(region.isConnected)setStatus(tr('Не удалось купить фон. Попробуй ещё раз.','Purchase failed. Please try again.'));}
    finally{waiting=false;if(region.isConnected)void refresh();}
   };

@@ -32,6 +32,15 @@
   const id=currency+'-'+slug;
   items.push(Object.freeze({id,ru,en,asset:'assets/profile/'+id+'.webp',position,currency,price,rarity,kind:'photo'}));
  }
+ const effects=[
+  ['fx-halloween-pumpkins','Падающие тыквы','Falling Pumpkins','halloween',3,'rare'],
+  ['fx-halloween-bats','Летучие мыши','Bats','halloween',3,'rare'],
+  ['fx-new-year-garlands','Новогодние гирлянды','Holiday Garlands','new-year',3,'rare'],
+  ['fx-new-year-ornaments','Новогодние игрушки','Holiday Ornaments','new-year',3,'rare'],
+  ['fx-gem-red-haki','Красные молнии хаки','Red Haki Lightning','gems',1000,'arcane'],
+  ['fx-gem-blue-waves','Синие волны воды','Blue Water Waves','gems',300,'epic']
+ ];
+ for(const [id,ru,en,currency,price,rarity] of effects)items.push(Object.freeze({id,ru,en,currency,price,rarity,kind:'effect'}));
  const sources=Object.freeze({
   pirates:Object.freeze({asset:'assets/shop/tokens/pirates.png',ru:'За пиратские токены',en:'For Pirate tokens'}),
   strawhat:Object.freeze({asset:'assets/shop/tokens/strawhat.png',ru:'За токены Мугивар',en:'For Straw Hat tokens'}),
