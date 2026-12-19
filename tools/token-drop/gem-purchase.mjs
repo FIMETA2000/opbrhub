@@ -81,12 +81,15 @@ export function planGemPurchase(s,gross,walletOf,itemId=DEFAULT_GEM_ITEM.id,trus
  const nextOwned=[...owned,item.id], next={...s,owned:nextOwned,gemSpent:nextSpent};
  return {write:next,response:purchaseReply(item,'purchased',next,nextOwned,nextSpent,available-item.price,walletOf)};
 }
-export async function buyWithGems({uid,itemId,store,initialState,sumGemAwards,wallet,trustedPrice}){
+export async function buyWithGems({uid,itemId,store,initialState,sumGemAwards,wallet,trustedPrice,validateQuote}){
  if(!products.has(itemId)||typeof uid!=='string'||!UID.test(uid))throw Error('invalid gem purchase');
  if(!store?.update||typeof initialState!=='function'||typeof sumGemAwards!=='function')throw Error('trusted gem dependencies required');
  // Receipts are append-only with nonnegative amounts. A strong sum read outside the
  // state CAS can be conservatively stale if an award is added, but never overcredits.
  // Re-evaluate spend/ownership on each CAS retry against the current private state.
  const gross=await sumGemAwards(uid);
- return store.update(uid,old=>planGemPurchase(old||initialState(),gross,wallet,itemId,trustedPrice));
+ return store.update(uid,old=>{
+  validateQuote?.();
+  return planGemPurchase(old||initialState(),gross,wallet,itemId,trustedPrice);
+ });
 }

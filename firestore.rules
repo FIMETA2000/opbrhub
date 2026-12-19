@@ -1181,9 +1181,11 @@ service cloud.firestore {
      'avatar-copper-glow','avatar-silver-glow','avatar-gold-glow','avatar-obsidian-glow'];
    }
    function validShopPrice(d) {
-    return d.keys().hasOnly(['basePrice','salePrice'])
+    return d.keys().hasOnly(['basePrice','salePrice','saleEndsAt'])
      && d.basePrice is int && d.basePrice > 0 && d.basePrice <= 100000
-     && (!('salePrice' in d) || (d.salePrice is int && d.salePrice > 0 && d.salePrice < d.basePrice));
+     && ((!('salePrice' in d) && !('saleEndsAt' in d))
+      || (d.keys().hasAll(['salePrice','saleEndsAt']) && d.salePrice is int && d.salePrice > 0
+       && d.salePrice < d.basePrice && d.saleEndsAt is timestamp && d.saleEndsAt > request.time));
    }
    allow get, list: if true;
    allow create, update: if siteOwner() && pricedSku() && validShopPrice(request.resource.data);

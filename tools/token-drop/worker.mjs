@@ -16,8 +16,8 @@ function configured(env){
  const token=firebaseWriterAuth({...shared,uid:env.OPBR_TOKEN_WRITER_UID,refreshToken:env.OPBR_TOKEN_WRITER_REFRESH_TOKEN});
  const store=firestoreTokenStore({...shared,token});
  return createHttpHandler({
-  service:createTokenService({store,roster:options,readPrice:firestoreShopPrice(shared),buyGem:(uid,itemId,{playerToken,trustedPrice}={})=>buyWithGems({
-   uid,itemId,store,initialState:stateDefault,wallet,trustedPrice,
+  service:createTokenService({store,roster:options,readPrice:firestoreShopPrice(shared),buyGem:(uid,itemId,{playerToken,trustedPrice,validateQuote}={})=>buyWithGems({
+   uid,itemId,store,initialState:stateDefault,wallet,trustedPrice,validateQuote,
    sumGemAwards:createFirestoreGemSum({project:shared.project,token:async()=>playerToken})
   })}),
   authenticate:firebasePlayerAuth(shared),origins,

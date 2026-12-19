@@ -9,12 +9,20 @@ function fieldPrice(field){
 }
 export function decodeShopPrice(fields){
  if(!fields||typeof fields!=='object'||Array.isArray(fields)||
-    Object.keys(fields).some(k=>k!=='basePrice'&&k!=='salePrice'))throw Error('invalid price configuration');
+    Object.keys(fields).some(k=>k!=='basePrice'&&k!=='salePrice'&&k!=='saleEndsAt'))throw Error('invalid price configuration');
  const basePrice=fieldPrice(fields.basePrice);
- if(!Object.hasOwn(fields,'salePrice'))return {basePrice};
+ if(!Object.hasOwn(fields,'salePrice')){
+  if(Object.hasOwn(fields,'saleEndsAt'))throw Error('expiry requires sale price');
+  return {basePrice};
+ }
  const salePrice=fieldPrice(fields.salePrice);
  if(salePrice>=basePrice)throw Error('invalid sale price');
- return {basePrice,salePrice};
+ if(!Object.hasOwn(fields,'saleEndsAt'))return {basePrice,salePrice}; // Legacy rows are readable until replaced.
+ const text=fields.saleEndsAt?.timestampValue;
+ if(typeof text!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/.test(text))throw Error('invalid sale expiry');
+ const saleEndsAt=Date.parse(text);
+ if(!Number.isFinite(saleEndsAt)||new Date(saleEndsAt).toISOString().slice(0,19)!==text.slice(0,19))throw Error('invalid sale expiry');
+ return {basePrice,salePrice,saleEndsAt};
 }
 export function firestoreShopPrice({project,apiKey,fetcher=fetch,firestoreBase=DB}){
  if(typeof project!=='string'||!PROJECT.test(project))throw Error('invalid price project');

@@ -128,16 +128,23 @@ export function createTokenService({store,roster,clock=Date.now,roll=randomInt,c
   if(expectedPrice!==undefined&&!isShopPrice(expectedPrice))throw new RequestError(400,'INVALID_EXPECTED_PRICE');
   const defaults=gem||TOKEN_SHOP_PRICES[itemId], {currency}=defaults;
   const override=readPrice?await readPrice(itemId):null;
-  const price=override?.salePrice??override?.basePrice??defaults.price;
+  const basePrice=override?.basePrice??defaults.price;
+  const currentPrice=()=>override?.salePrice!==undefined&&(override.saleEndsAt===undefined||clock()<override.saleEndsAt)?override.salePrice:basePrice;
+  const price=currentPrice();
   if(!isShopPrice(price))throw Error('invalid shop price');
   // Capture exactly the price confirmed by the customer. Race retries never substitute a price.
   if((override&&expectedPrice===undefined)||(expectedPrice!==undefined&&expectedPrice!==price))
    throw new RequestError(409,'PRICE_CHANGED',{status:'price_changed',itemId,price,currency});
+  function validateQuote(){
+   const latest=currentPrice();
+   if(latest!==price)throw new RequestError(409,'PRICE_CHANGED',{status:'price_changed',itemId,price:latest,currency});
+  }
   if(gem){
    if(typeof buyGem!=='function')throw new RequestError(503,'GEM_SHOP_UNAVAILABLE');
-   return buyGem(uid,itemId,{...context,trustedPrice:price});
+   return buyGem(uid,itemId,{...context,trustedPrice:price,validateQuote});
   }
   return store.update(uid,old=>{
+   validateQuote();
    const s=old||stateDefault(), {balances,owned}=wallet(s);
    const reply=status=>({status,itemId,balances,owned,shopOwned:[...owned]});
    if(owned.includes(itemId))return {response:reply('owned')};
