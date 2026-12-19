@@ -1,4 +1,5 @@
 import {roster} from './preview-db.js';
+import {mountTierCommunity} from './opbr-tier-community.js?v=1';
 import {renderTierPoster} from './tier-export-art.js?v=2';
 export const tierRanks=['SS','S+','S','A','B','C','D'];
 export function tierGrade(c){
@@ -28,6 +29,8 @@ export async function mountTier(root){
  if(!root.isConnected)return;
  root.classList.add('tier-workshop');
  root.innerHTML=`
+ <nav class="tier-community-nav" data-tier-community-nav></nav>
+ <section class="tier-community-panel" data-tier-community-panel hidden></section>
  <section class="tier-board-area" aria-labelledby="tier-board-title">
   <div class="tier-section-bar"><div><p class="eyebrow">ТАБЛИЦА РАНГОВ</p><h2 id="tier-board-title">Мой тир-лист</h2></div><div class="tier-board-toolbar"><label>Список <select id="tier-board-mode" aria-label="Сохранённый тир-лист"><option value="">Общий</option><option value="Attacker">Атакеры</option><option value="Defender">Защитники</option><option value="Runner">Раннеры</option></select></label><span id="tier-rank-count" class="tier-count"></span></div></div>
   <div id="board" aria-label="Строки рейтинга"></div>
@@ -74,6 +77,7 @@ export async function mountTier(root){
   byId=new Map(rows.map(c=>[c.id,c]));
   visible=60;render();
  }
+ mountTierCommunity(root,{characters,imageFor,display,snapshot:()=>({mode:mode.value||"all",layout:{order:[...layout.order],labels:{...layout.labels}},entries:rows.filter(c=>order(c)).map(c=>[c.id,order(c)])})});
  function assign(id,value){
   const c=byId.get(Number(id));if(!c||value&&!tierRanks.includes(value))return;
   if(order(c)===value)return;

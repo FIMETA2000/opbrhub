@@ -170,6 +170,35 @@ service cloud.firestore {
     && d.updatedAt == request.time && rate.lastAt == request.time
     && rate.card == card && rate.character == character;
   }
+
+  // Public snapshots: one per player and class. No authentication UID is stored publicly.
+  match /community_tier_lists/{id} {
+   function validTierMode(mode) { return mode in ['all','Attacker','Defender','Runner']; }
+   function tierSnapshotValid() {
+    let d = request.resource.data;
+    let rankIds = ['SS','S+','S','A','B','C','D'];
+    return d.keys().hasOnly(['author','nick','mode','title','ranking','order','labels','createdAt','updatedAt'])
+     && validTierMode(d.mode) && reviewAuthor(d.author) && notMuted()
+     && id == d.author + '-' + d.mode
+     && d.nick == get(profilePath(request.auth.uid)).data.nickname
+     && reviewField(d.title,1,64) && !d.title.matches('[\\s\\S]*[\\r\\n][\\s\\S]*')
+     && d.ranking is string && d.ranking.size() <= 4800
+     && d.ranking.matches('[1-9][0-9]{0,8}:[0-6](,[1-9][0-9]{0,8}:[0-6]){0,399}')
+     && d.order is list && d.order.size() == 7 && d.order.toSet() == rankIds.toSet()
+     && d.labels is map && d.labels.keys().hasOnly(rankIds)
+     && reviewField(d.labels['SS'],1,18) && reviewField(d.labels['S+'],1,18)
+     && reviewField(d.labels['S'],1,18) && reviewField(d.labels['A'],1,18)
+     && reviewField(d.labels['B'],1,18) && reviewField(d.labels['C'],1,18)
+     && reviewField(d.labels['D'],1,18) && d.updatedAt == request.time;
+   }
+   allow get: if true;
+   allow list: if request.query.limit <= 20;
+   allow create: if tierSnapshotValid() && request.resource.data.createdAt == request.time;
+   allow update: if tierSnapshotValid() && request.resource.data.createdAt == resource.data.createdAt
+    && request.time >= resource.data.updatedAt + duration.value(15,'s');
+   allow delete: if reviewAuthor(resource.data.author) || siteOwner();
+  }
+
   match /community_character_reviews/{character}/entries/{card} {
    allow get: if characterKey(character);
    allow list: if characterKey(character) && request.query.limit <= 25;
