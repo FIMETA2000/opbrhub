@@ -117,11 +117,12 @@
 @media(max-width:790px){.player-cover-art{width:71%;right:0;--player-art-h:112%;opacity:.74}.player-compact .player-cover-art{width:67%;opacity:.65}}
 @media(prefers-reduced-motion:reduce){.player-fx,.player-showcase .player-hero-copy,.player-showcase .player-slot,.player-showcase .player-slot img{animation:none!important;transition:none!important}.player-fx{display:none}.player-showcase .player-slot img{transform:none!important}}
 
-/* Fade the painted area itself. object-fit:contain used to put a blank gutter before the pixels. */
-.player-art-veiled{position:absolute;inset:0 0 0 auto;width:64%;z-index:-1;pointer-events:none;overflow:hidden;mask-image:linear-gradient(90deg,transparent 0%,#0001 9%,#0006 25%,#000b 40%,#000 62%,#000 89%,#000a 96%,transparent 100%)}
-.player-art-veiled>.player-cover-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right 30%;opacity:.88;mask-image:linear-gradient(180deg,transparent 0%,#0007 6%,#000 18%,#000 63%,#000b 83%,#0005 94%,transparent 100%);mask-composite:add}
-.player-compact .player-art-veiled{width:69%}.player-compact .player-art-veiled>.player-cover-art{object-position:right 29%;opacity:.82}
-@media(max-width:790px){.player-art-veiled{width:75%}.player-art-veiled>.player-cover-art{opacity:.69}.player-compact .player-art-veiled>.player-cover-art{opacity:.68}}
+/* Fade only the edge nearest the identity; the image keeps its native cutout. */
+.player-art-veiled{position:absolute;inset:0 0 0 auto;width:64%;z-index:1;pointer-events:none;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 14%)}
+.player-art-veiled>.player-cover-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right 30%;opacity:1;mask-image:none;filter:drop-shadow(0 2px 8px #080b16ad)}
+.player-compact .player-art-veiled{width:69%}.player-compact .player-art-veiled>.player-cover-art{object-position:right 29%}
+@media(max-width:790px){.player-art-veiled{width:75%}}
+
 
 /* Profile workbench: three large switches instead of the small utility chips. */
 .player-workbench{border-top:2px solid var(--accent)}

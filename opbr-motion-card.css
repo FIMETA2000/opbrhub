@@ -15,11 +15,10 @@
 }
 .player-showcase .player-hero[data-animated-cover] .player-hero-copy{position:relative;z-index:3;animation:none;opacity:1;transform:none}
 .motion-cover-paint,.cover-decoration{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.motion-cover-paint::after{content:"";position:absolute;inset:0;opacity:.17;background:linear-gradient(90deg,transparent 68%,var(--player-base));}
 .player-hero .motion-cover-art{
  position:absolute;right:-1.5%;top:52%;width:min(77%,830px);height:auto;max-width:none;object-fit:contain;display:block;
  transform-origin:59% 43%;transform:translate3d(0,-37%,0) scale(1.06);animation:motion-cover-zoom 12s ease-in-out infinite paused;
- mask-image:linear-gradient(90deg,transparent 1%,#000 19%,#000 97%,transparent 100%);
+ mask-image:linear-gradient(90deg,transparent 1%,#000 13%);
 }
 .player-compact .player-hero[data-motion-enabled]{min-height:183px}
 .player-compact .motion-cover-art{right:-3%;width:82%;top:52%}
@@ -67,7 +66,7 @@
 }
 .player-workbench:has([data-editor-tab=motion]) .player-editor-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:620px){
- .player-hero .motion-cover-art{right:-21%;width:117%;top:49%;mask-image:linear-gradient(90deg,transparent 0%,#000 22%,#000 96%,transparent)}
+ .player-hero .motion-cover-art{right:-21%;width:117%;top:49%;mask-image:linear-gradient(90deg,transparent 0%,#000 15%)}
  .player-showcase .player-hero[data-motion-enabled]::after{background:linear-gradient(92deg,var(--player-base) 0%,color-mix(in srgb,var(--player-base) 88%,transparent) 24%,color-mix(in srgb,var(--player-base) 48%,transparent) 54%,transparent 89%),linear-gradient(0deg,#080b1488,transparent 34%)}
  .cover-crack-svg{width:128%;margin-left:-19%}
 }

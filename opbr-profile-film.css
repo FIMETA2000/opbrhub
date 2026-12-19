@@ -4,8 +4,8 @@
 .profile-film video[data-playing]{opacity:1}
 .player-showcase .player-hero[data-profile-film]{min-height:clamp(212px,25vw,330px);isolation:isolate}
 .player-showcase .player-hero[data-profile-film]::after{z-index:1;background:linear-gradient(90deg,#050d18eb 0%,#071020be 25%,#0715233d 54%,transparent 86%),linear-gradient(0deg,#03081094 0%,transparent 32%)}
-.player-hero[data-profile-film] .motion-cover-paint{z-index:1}
-.player-hero[data-profile-film] .motion-cover-art{mask-image:linear-gradient(90deg,transparent 0%,#000 19%,#000 98%,transparent 100%)}
+.player-hero[data-profile-film] .motion-cover-paint{z-index:2}
+.player-hero[data-profile-film] .motion-cover-art{mask-image:linear-gradient(90deg,transparent 0%,#000 13%)}
 .player-compact .player-hero[data-profile-film]{min-height:181px}
 .player-workbench:has([data-editor-tab=backdrop]) .player-editor-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .profile-film-panel h2{margin:0}
@@ -23,7 +23,7 @@
 /* Leave the moon on the opposite side of the portrait when both are selected. */
 .player-hero[data-profile-film=night-deck][data-motion-enabled] .profile-film{transform:scaleX(-1)}
 @media(max-width:620px){
- .player-hero[data-profile-film][data-motion-enabled] .motion-cover-art{width:110%;right:-26%;mask-image:linear-gradient(90deg,transparent 0%,#000 25%,#000 98%,transparent 100%)}
+ .player-hero[data-profile-film][data-motion-enabled] .motion-cover-art{width:110%;right:-26%;mask-image:linear-gradient(90deg,transparent 0%,#000 15%)}
  .player-showcase .player-hero[data-profile-film][data-motion-enabled]::after{background:linear-gradient(90deg,#050d18b5 0%,#07102080 40%,transparent 76%),linear-gradient(0deg,#03081074,transparent 43%)}
 }
 
@@ -109,13 +109,13 @@
 .player-hero[data-profile-film=gunko-scene] .motion-cover-art.motion-cover-echo{animation-name:profile-gunko-echo;opacity:0;mix-blend-mode:screen;pointer-events:none}
 .player-hero.cover-visible[data-profile-film=gunko-scene] .motion-cover-art{animation-play-state:running}
 @keyframes profile-gunko-presence{
- 0%,100%{transform:translate3d(-1%,-33%,0) scale(1.02);opacity:.97}
- 28%{transform:translate3d(.4%,-33.5%,0) scale(1.055);opacity:1}
- 45%{transform:translate3d(1%,-34%,0) scale(1.06);opacity:.85}
- 46.2%{transform:translate3d(1.9%,-34%,0) scale(1.06);opacity:.75;filter:drop-shadow(-1px 0 #90b5ff80)}
- 47.3%{transform:translate3d(.3%,-34%,0) scale(1.06);opacity:.92;filter:none}
- 66%{transform:translate3d(.8%,-33%,0) scale(1.04);opacity:1}
- 83%{transform:translate3d(-.3%,-33%,0) scale(1.025);opacity:.86}
+ 0%,100%{transform:translate3d(-1%,-33%,0) scale(1.02)}
+ 28%{transform:translate3d(.4%,-33.5%,0) scale(1.055)}
+ 45%{transform:translate3d(1%,-34%,0) scale(1.06)}
+ 46.2%{transform:translate3d(1.9%,-34%,0) scale(1.06);filter:drop-shadow(-1px 0 #90b5ff80)}
+ 47.3%{transform:translate3d(.3%,-34%,0) scale(1.06);filter:none}
+ 66%{transform:translate3d(.8%,-33%,0) scale(1.04)}
+ 83%{transform:translate3d(-.3%,-33%,0) scale(1.025)}
 }
 @keyframes profile-gunko-echo{
  0%,45.3%,48%,100%{transform:translate3d(1%,-34%,0) scale(1.06);opacity:0}
@@ -125,7 +125,7 @@
 }
 #player-tab-motion .motion-card-face img{object-position:center 32%}
 @media(max-width:620px){.player-hero[data-profile-film=gunko-scene][data-motion-enabled] .motion-cover-art{width:98%;right:-22%;top:52%}}
-@media(prefers-reduced-motion:reduce){.player-hero[data-profile-film=gunko-scene] .motion-cover-art{transform:translate3d(0,-33%,0) scale(1.03);opacity:.97}.player-hero[data-profile-film=gunko-scene] .motion-cover-echo{display:none}}
+@media(prefers-reduced-motion:reduce){.player-hero[data-profile-film=gunko-scene] .motion-cover-art{transform:translate3d(0,-33%,0) scale(1.03)}.player-hero[data-profile-film=gunko-scene] .motion-cover-echo{display:none}}
 
 /* Frame the illuminated eyes while preserving enough contrast for profile text. */
 .profile-film[data-film=demonic-eyes],.profile-film-swatch[data-film-swatch=demonic-eyes]{background:#071717 url(assets/profile/demonic-eyes.webp) center 42%/cover no-repeat}
@@ -134,14 +134,8 @@
 .player-showcase .player-hero[data-profile-film=demonic-eyes] :is(.player-kicker,.player-tagline){color:#dafff6}
 @media(max-width:620px){.player-showcase .player-hero[data-profile-film=demonic-eyes]::after{background:linear-gradient(90deg,#041012da 0%,#06131680 30%,transparent 66%),linear-gradient(0deg,#040d10a0,transparent 48%)}}
 
-/* The chosen static character is a foreground layer, independent of the film. */
-.player-hero[data-profile-film] .player-art-veiled{z-index:1}
-.player-hero[data-profile-film] .player-art-veiled>.player-cover-art{opacity:.92}
-.player-compact .player-hero[data-profile-film] .player-art-veiled>.player-cover-art{opacity:.88}
-@media(max-width:790px){
- .player-hero[data-profile-film] .player-art-veiled>.player-cover-art,
- .player-compact .player-hero[data-profile-film] .player-art-veiled>.player-cover-art{opacity:.82}
-}
+/* The film and its readability gradient sit behind the separately chosen art. */
+.player-hero[data-profile-film] .player-art-veiled{z-index:2}
 
 /* Static Halloween photographs never replace the separately chosen character. */
 .player-showcase:is([data-cover^="halloween-"],[data-cover="gem-dressrosa-tyrant"],[data-cover="gem-soul-king"],[data-cover="new-year-festive-castle"],[data-cover="new-year-snowbound-castle"],[data-cover^="pirates-"],[data-cover="strawhat-going-merry"],[data-cover="blackbeard-hachinosu"],[data-cover="egghead-future-island"]){--player-base:#211828;--player-a:#dbad77;--player-b:#ffe2b5}
