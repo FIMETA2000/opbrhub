@@ -109,6 +109,7 @@ const OPBRPreview=(()=>{
    count.textContent='Найдено: '+list.length;
    reset.hidden=!(state.q||state.role||state.color||state.year||state.order!=='new');
    output.innerHTML=list.length?list.slice((state.page-1)*rowsPerPage,state.page*rowsPerPage).map(c=>tile(c)).join(''):'<p class="no-results">Нет совпадений. Попробуй убрать фильтр или сократить запрос.</p>';
+   globalThis.OPBRTokens?.catalogBadges(output);
    nav.innerHTML=n>1?'<button type="button" class="chip" data-page="'+(state.page-1)+'" '+(state.page===1?'disabled':'')+'>Назад</button><span aria-live="polite">Страница '+state.page+' из '+n+'</span><button type="button" class="chip" data-page="'+(state.page+1)+'" '+(state.page===n?'disabled':'')+'>Дальше</button>':'';
   }
   function onInput(){Object.assign(state,Object.fromEntries(new FormData(form)),{page:1});for(const b of form.querySelectorAll('[data-roster-filter]'))b.setAttribute('aria-pressed',String(state[b.dataset.rosterFilter]===b.dataset.value));draw();}

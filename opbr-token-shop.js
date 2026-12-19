@@ -4,18 +4,18 @@ const tr=(ru,en)=>globalThis.OPBRLang?.english===true?en:ru;
 const mirror=location.origin==='https://fimeta2000.github.io'&&/^\/opbrhub\/(?:index\.html)?$/.test(location.pathname);
 const live=location.origin==='https://opbrbase.web.app';
 const examples=[
- ['halloween','Хеллоуин','Halloween','Мория, Перона, Рюма и другие хэллоуинские персонажи.','Moria, Perona, Ryuma and other Halloween characters.'],
- ['pirates','Пираты','Pirates','Карибу, Бартоломео, Кавендиш и другие пираты без отдельной категории.','Caribou, Bartolomeo, Cavendish and other pirates without a dedicated category.'],
- ['roger','Пираты Роджера','Roger Pirates','Участники команды Гол Д. Роджера.','Members of Gol D. Roger’s crew.'],
- ['whitebeard','Пираты Белоуса','Whitebeard Pirates','Белоус и участники его команды.','Whitebeard and members of his crew.'],
- ['egghead','Эггхед','Egghead','Персонажи, связанные с Эггхедом в соответствующих версиях.','Character versions associated with Egghead.'],
- ['strawhat','Пираты Мугивары','Straw Hat Pirates','Луффи и команда Мугивар.','Luffy and the Straw Hat crew.'],
- ['film-red','Фильм RED','Film RED','Ута, Луффи, Шанкс, Нами, Усопп, Чоппер, Бекман и Ясопп в версиях FILM RED.','FILM RED versions of Uta, Luffy, Shanks, Nami, Usopp, Chopper, Beckman and Yasopp.'],
- ['redhair','Пираты Рыжеволосого','Red Hair Pirates','Шанкс, Бекман, Ясопп и другие участники команды.','Shanks, Beckman, Yasopp and other members of the crew.'],
- ['marine','Дозорные','Marines','На страницах морских дозорных.','On Marine character pages.'],
- ['blackbeard','Пираты Чёрной Бороды','Blackbeard Pirates','Тич и участники его команды.','Teach and members of his crew.'],
- ['cooks','Повара','Cooks','Санджи, Зефф и другие повара.','Sanji, Zeff and other cooks.'],
- ['new-year','Новый год','New Year','Праздничные версии Чоппера, Фрэнки и Робин (Happy Holiday).','Happy Holiday versions of Chopper, Franky and Robin.']
+ ['halloween','Хеллоуин','Halloween'],
+ ['pirates','Пираты','Pirates'],
+ ['roger','Пираты Роджера','Roger Pirates'],
+ ['whitebeard','Пираты Белоуса','Whitebeard Pirates'],
+ ['egghead','Эггхед','Egghead'],
+ ['strawhat','Пираты Мугивары','Straw Hat Pirates'],
+ ['film-red','Фильм RED','Film RED'],
+ ['redhair','Пираты Рыжеволосого','Red Hair Pirates'],
+ ['marine','Дозорные','Marines'],
+ ['blackbeard','Пираты Чёрной Бороды','Blackbeard Pirates'],
+ ['cooks','Повара','Cooks'],
+ ['new-year','Новый год','New Year']
 ];
 const tokens=new Map(examples.map(row=>[row[0],row]));
 const spotIDs={skills:['#skills'],traits:['#traits'],support:['#support'],medals:['#build','#player-medal-sets'],reviews:['#character-reviews'],overview:['.fighter-copy']};
@@ -30,7 +30,37 @@ function endpoint(){
  try{const u=new URL(globalThis.OPBRPlayerConfig?.tokenApiUrl);return u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash?u.href.replace(/\/$/,''):null;}catch{return null;}
 }
 const clock=()=>Date.now(), stamp=x=>typeof x==='number'?x:Date.parse(x);
+const cooldownWindow=3*24*60*60*1000;
 const demoBalances=Object.create(null),demoTrials=new Map(),liveTrials=new Map();
+const demoStorage='opbr.tokens.mirror.v2';
+const showcase=mirror&&['tokenDemo','tokenHiddenDemo','tokenFoundDemo'].some(k=>new URLSearchParams(location.search).get(k)==='1');
+function readSample(){
+ if(!mirror||showcase)return;
+ try{
+  const old=JSON.parse(sessionStorage.getItem(demoStorage)||'{}');
+  for(const [id,r] of (Array.isArray(old.trials)?old.trials:[]).slice(-150)){
+   if(/^\d{1,10}$/.test(id)&&r&&stamp(r.retryAt)>clock()&&['found','miss','claimed'].includes(r.status))demoTrials.set(id,r);
+  }
+  Object.assign(demoBalances,normalize(old.balances));
+ }catch{}
+}
+function saveSample(){
+ if(!mirror||showcase)return;
+ try{
+  const trials=[...demoTrials].filter(([,r])=>stamp(r.retryAt)>clock()).slice(-150);
+  sessionStorage.setItem(demoStorage,JSON.stringify({trials,balances:normalize(demoBalances)}));
+ }catch{}
+}
+function pendingMarker(user,id){return 'opbr.tokens.pending.v2:'+user+':'+id;}
+function storePending(user,id,until=0){
+ try{
+  const k=pendingMarker(user,id);
+  if(until)sessionStorage.setItem(k,String(until));else sessionStorage.removeItem(k);
+ }catch{}
+}
+function hasPending(user,id){
+ try{return Number(sessionStorage.getItem(pendingMarker(user,id)))>clock();}catch{return false;}
+}
 let walletCache=null, walletPending=null, rosterJob=null;
 const empty=()=>Object.fromEntries(examples.map(([id])=>[id,0]));
 const validCount=n=>Number.isSafeInteger(n)&&n>=0;
@@ -42,9 +72,41 @@ function image(id,cls=''){
 function el(tag,cls='',text=''){
  const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;
 }
-function huntText(id){
- const row=tokens.get(id);
- return tr(row[3]+' Взаимодействуй с разными блоками страницы: шанс появления тайника 5% за попытку.',''+row[4]+' Interact with different areas on the page: a 5% chance of a hidden token per attempt.');
+const eligibilityTitle=()=>tr('Этот персонаж может дать токен','This character can drop a token');
+const eligibilityCopy=()=>tr('Шанс найти токен: 5%. Новая попытка у этого персонажа раз в 3 дня. Обновление страницы возвращает уже выпавший, но не подобранный токен.','5% chance to find a token. A new attempt for this character is available every three days. Reloading restores an already found but unclaimed token.');
+let eligibilityID=0;
+function profileBadge(root,id){
+ const host=root.querySelector('.fighter-tokens');if(!host)return;
+ void getRoster().then(roster=>{
+  if(!host.isConnected||!roster?.[id]?.some(k=>tokens.has(k))||host.querySelector('[data-token-eligible]'))return;
+  const wrap=el('span','opbr-token-eligibility');wrap.dataset.tokenEligible=id;wrap.dataset.noL10n='';
+  const chip=el('button','opbr-token-skull-button');chip.type='button';
+  chip.setAttribute('aria-label',eligibilityTitle());chip.setAttribute('aria-expanded','false');
+  const tip=el('span','opbr-token-eligibility-tip');tip.id='opbr-token-eligibility-'+(++eligibilityID);tip.setAttribute('role','tooltip');
+  chip.setAttribute('aria-describedby',tip.id);tip.append(el('strong','',eligibilityTitle()),el('span','',eligibilityCopy()));
+  chip.append(image('shop'));wrap.append(chip,tip);host.append(wrap);
+  const fit=()=>{
+   const x=wrap.getBoundingClientRect(),width=Math.min(265,innerWidth-24),mid=x.left+x.width/2;
+   wrap.style.setProperty('--token-tooltip-shift',Math.max(12+width/2-mid,Math.min(0,innerWidth-12-width/2-mid))+'px');
+  };
+  const set=open=>{wrap.classList.toggle('is-open',open);chip.setAttribute('aria-expanded',String(open));};
+  chip.addEventListener('pointerenter',fit);chip.addEventListener('focus',fit);chip.addEventListener('blur',()=>set(false));
+  chip.onclick=()=>{fit();set(!wrap.classList.contains('is-open'));};
+  chip.addEventListener('keydown',e=>{if(e.key==='Escape'){set(false);chip.blur();}});
+ });
+}
+function catalogBadges(root){
+ if(!root?.querySelector('.real-unit-link'))return;
+ void getRoster().then(roster=>{
+  if(!root.isConnected||!roster)return;
+  for(const a of root.querySelectorAll('.real-unit-link')){
+   const m=/^#profile\/(\d{1,10})$/.exec(a.getAttribute('href')||'');const id=m?.[1]||(a.hash==='#akainu'?'178':'');
+   const header=a.querySelector('.unit-copy h3');
+   if(!header||!roster[id]?.some(k=>tokens.has(k))||header.querySelector('.opbr-token-catalog-badge'))continue;
+   const icon=el('span','opbr-token-catalog-badge');icon.dataset.noL10n='';icon.dataset.tokenEligible=id;icon.title=eligibilityTitle();
+   icon.setAttribute('role','img');icon.setAttribute('aria-label',eligibilityTitle());icon.append(image('shop'));header.append(icon);
+  }
+ });
 }
 async function request(path,body){
  const base=endpoint(),who=uid();if(!base||!who)throw Error('TOKEN_AUTH');
@@ -104,8 +166,7 @@ function panel(root,key){
   balance.append(image(selected),el('span','',tr('Мои токены','My tokens')),amount);
   heading.append(balance);
  }
- const small=el('p','opbr-token-lead',selected?huntText(selected):tr('Токены спрятаны на страницах персонажей. У каждой категории свои находки.','Tokens are hidden on character pages. Each category has its own finds.'));
- root.replaceChildren(heading,small);
+ root.replaceChildren(heading);
  if(mirror){
   const film=selected==='film-red',year=selected==='new-year';
   const demoCharacter=year?'96':film?'216':'296';
@@ -121,15 +182,12 @@ function panel(root,key){
   const a=el('a','chip',tr('Войти, чтобы собирать токены','Sign in to collect tokens'));a.href='#player/login';root.append(a);
  }
  const grid=el('div','opbr-token-grid');root.append(grid);
- for(const [i,[id]] of examples.entries()){
+ for(const [id] of examples){
   const card=el('article','opbr-token-card');
   const a=el('a','opbr-token-category');
   a.href='#shop/tokens/'+id;a.append(image(id),el('span','',label(id)));
   if(id===selected)a.setAttribute('aria-current','page');
-  const details=el('details','opbr-token-wallet');const counter=el('summary','opbr-token-counter','?');
-  const tip=el('div','opbr-token-tooltip',huntText(id));
-  tip.id='opbr-token-tip-'+i;counter.setAttribute('aria-describedby',tip.id);counter.setAttribute('aria-label',label(id)+': '+tr('как получить','how to earn'));
-  details.append(counter,tip);details.addEventListener('toggle',()=>{if(details.open)grid.querySelectorAll('.opbr-token-wallet[open]').forEach(d=>{if(d!==details)d.open=false;});});card.append(a,details);grid.append(card);
+  card.append(a);grid.append(card);
  }
  if(selected){
   const shop=el('section','opbr-token-items');
@@ -164,10 +222,11 @@ function pick(options){
 }
 function isDemoExample(id){return mirror&&Object.hasOwn(demoTokens,id)&&new URLSearchParams(location.search).get('tokenDemo')==='1';}
 function demoStart(id,eligible){
- if(demoTrials.has(id))return demoTrials.get(id);
- const test=isDemoExample(id);
- const found=(test||Math.random()<0.05)?{status:'found',characterId:id,token:test?demoTokens[id]:pick(eligible),placement:test?'skills':pick(spots),expiresAt:clock()+15*60000}:null;
- const trial=found||{status:'miss'};demoTrials.set(id,trial);return trial;
+ const previous=demoTrials.get(id);
+ if(previous&&stamp(previous.retryAt)>clock())return previous;
+ const test=isDemoExample(id),retryAt=clock()+cooldownWindow;
+ const found=(test||Math.random()<0.05)?{status:'found',characterId:id,token:test?demoTokens[id]:pick(eligible),placement:test?'skills':pick(spots),expiresAt:retryAt,retryAt}:null;
+ const trial=found||{status:'miss',retryAt};demoTrials.set(id,trial);saveSample();return trial;
 }
 function findPlace(root,placement){
  const section=spotIDs[placement].map(s=>root.querySelector(s)).find(Boolean);
@@ -224,8 +283,10 @@ function validFound(r,id,eligible){
  return r?.status==='found'&&String(r.characterId)===id&&eligible.includes(r.token)&&spots.includes(r.placement)&&stamp(r.expiresAt)>clock()&&(mirror||(typeof r.challenge==='string'&&r.challenge.length>7&&r.challenge.length<1000));
 }
 function mountProfile(root,id){
- if(!root?.isConnected||root.dataset.opbrTokenMounted==='true'||(!mirror&&(!uid()||!endpoint())))return;
+ if(!root?.isConnected)return;
  id=String(id);if(!/^\d{1,10}$/.test(id))return;
+ profileBadge(root,id);
+ if(root.dataset.opbrTokenMounted==='true'||(!mirror&&(!uid()||!endpoint())))return;
  root.dataset.opbrTokenMounted='true';
  if(mirror&&Object.hasOwn(demoTokens,id)&&new URLSearchParams(location.search).get('tokenFoundDemo')==='1'){
   showFound(demoTokens[id],{demoOnly:true});return;
@@ -251,11 +312,12 @@ function mountProfile(root,id){
    if(stamp(r.expiresAt)<=clock()){button.remove();return;}
    button.disabled=true;
    try{
-    if(mirror){demoTrials.set(id,{status:'claimed'});demoBalances[r.token]=(demoBalances[r.token]||0)+1;}
+    if(mirror){demoTrials.set(id,{status:'claimed',retryAt:stamp(r.retryAt)||clock()+cooldownWindow});demoBalances[r.token]=(demoBalances[r.token]||0)+1;saveSample();}
     else{
      const result=await request('/claim',{characterId:id,placement:r.placement,challenge:r.challenge});
      if(result.status!=='claimed'||result.token!==r.token)throw Error('TOKEN_CLAIM');
-     liveTrials.set(cacheKey,{status:'claimed',day:new Date().toISOString().slice(0,10)});
+     storePending(identity,id);
+     liveTrials.set(cacheKey,{status:'claimed',retryAt:stamp(r.retryAt)||stamp(r.expiresAt)||clock()+cooldownWindow});
      walletCache=result.balances?{who:identity,balances:normalize(result.balances),at:clock()}:null;
     }
     button.remove();
@@ -265,7 +327,8 @@ function mountProfile(root,id){
   };
  }
  if(mirror&&Object.hasOwn(demoTokens,id)&&new URLSearchParams(location.search).get('tokenHiddenDemo')==='1'){
-  const trial={status:'found',characterId:id,token:demoTokens[id],placement:'skills',expiresAt:clock()+15*60000};
+  const until=clock()+cooldownWindow;
+  const trial={status:'found',characterId:id,token:demoTokens[id],placement:'skills',expiresAt:until,retryAt:until};
   demoTrials.set(id,trial);show(trial);
   if(sceneButton){
    for(let e=sceneButton.parentElement;e&&e!==root;e=e.parentElement)if(e.tagName==='DETAILS')e.open=true;
@@ -276,7 +339,7 @@ function mountProfile(root,id){
  function click(e){
   if(!e.isTrusted||!(e.target instanceof Element)||done)return;
   const control=e.target.closest('summary,button,[role=tab]');
-  if(!control||!root.contains(control)||control.closest('.opbr-hidden-token,form,[data-character-reviews],[data-player-medal-sets],[data-community-support]'))return;
+  if(!control||!root.contains(control)||control.closest('.opbr-token-eligibility,.opbr-hidden-token,form,[data-character-reviews],[data-player-medal-sets],[data-community-support]'))return;
   const area=control.dataset.section||control.closest('.profile-section')?.id;
   if(!area)return;
   const detail=control.closest('details');
@@ -294,11 +357,12 @@ function mountProfile(root,id){
    if(!root.isConnected||(!mirror&&uid()!==identity))return;
    if(!list?.length){done=true;root.removeEventListener('click',click);return;}
    let r=used();
-   if(!r||(r.status==='cooldown'&&clock()>=r.retryAt)||(!mirror&&r.day&&r.day!==new Date().toISOString().slice(0,10))){
+   if(!r||(Number.isFinite(stamp(r.retryAt))&&clock()>=stamp(r.retryAt))){
     r=mirror?demoStart(id,list):await request('/start',{characterId:id});
     if(!mirror){
-     if(r.status==='cooldown')r.retryAt=Math.max(clock()+10000,stamp(r.retryAt)||clock()+90000);
-     r.day=new Date().toISOString().slice(0,10);
+     if(r.status==='found')storePending(identity,id,stamp(r.expiresAt));
+     const next=stamp(r.retryAt)||stamp(r.expiresAt);
+     r.retryAt=next||clock()+(r.status==='cooldown'?90000:cooldownWindow);
      liveTrials.set(cacheKey,r);
      if(liveTrials.size>384)liveTrials.delete(liveTrials.keys().next().value);
     }
@@ -309,11 +373,24 @@ function mountProfile(root,id){
  }
  root.addEventListener('click',click);
  root.opbrDisposeToken=()=>root.removeEventListener('click',click);
- if(used()?.status==='found'){
-  getRoster().then(roster=>{
-   const r=used(),list=roster?.[id]||[];
-   if(validFound(r,id,list)){done=true;root.removeEventListener('click',click);show(r);}
-  });
+ if(used()?.status==='found'||(!mirror&&hasPending(identity,id))){
+  pending=true;
+  void (async()=>{
+   try{
+    const roster=await getRoster(),list=roster?.[id]||[];
+    if(!root.isConnected||!list.length||(!mirror&&uid()!==identity))return;
+    let r=used();
+    if(!r&&!mirror){
+     r=await request('/restore?characterId='+encodeURIComponent(id));
+     if(validFound(r,id,list)){
+      r.retryAt=stamp(r.expiresAt);liveTrials.set(cacheKey,r);
+     }else storePending(identity,id);
+    }
+    if(validFound(r,id,list)){
+     done=true;root.removeEventListener('click',click);show(r);
+    }
+   }catch{}finally{pending=false;}
+  })();
  }
 }
 function refreshOpenWallet(){
@@ -331,5 +408,6 @@ window.addEventListener('opbr:community-auth',()=>{
  if(root?.dataset.opbrTokenMounted){root.opbrDisposeToken?.();root.querySelector('.opbr-hidden-token')?.remove();delete root.dataset.opbrTokenMounted;}
  refreshProfile();
 });
-globalThis.OPBRTokens=Object.freeze({panel,mountProfile,clearFind,icon:()=>image('shop','opbr-shop-token-icon')});
+readSample();
+globalThis.OPBRTokens=Object.freeze({panel,mountProfile,catalogBadges,clearFind,icon:()=>image('shop','opbr-shop-token-icon')});
 })();
