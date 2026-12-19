@@ -1,6 +1,30 @@
 (() => {
  'use strict';
  const account=()=>globalThis.OPBRAccountAPI;
+ const ratingKeys=['ease','usefulness','design','performance'];
+ const ratingLive=()=>{try{return account()?.local===true&&location.origin===new URL(cfg.accountSite).origin}catch{return false}};
+ function ratingValues(doc){
+  const f=doc?.fields?.ratings?.mapValue?.fields;
+  if(!f)return null;
+  const values=Object.fromEntries(ratingKeys.map(k=>[k,Number(f[k]?.integerValue)]));
+  return Object.values(values).every(v=>Number.isInteger(v)&&v>=1&&v<=5)?values:null;
+ }
+ async function mineRating(){
+  if(!ratingLive())throw login();
+  const s=await identify(),doc=await http('/community_site_ratings/'+s.id,s,undefined,{optional:true});
+  return ratingValues(doc);
+ }
+ async function sendRating(values){
+  if(!ratingLive())throw login();
+  if(!values||!ratingKeys.every(k=>Number.isInteger(values[k])&&values[k]>=1&&values[k]<=5))throw fail('RATING_INVALID','Choose a rating from 1 to 5 for each criterion.');
+  const s=await identify(),profile=await account().profile();
+  if(account()?.session?.()?.id!==s.id)throw login();
+  const nick=String(profile?.name||'').trim();
+  if(!nick)throw fail('PROFILE_REQUIRED','Set a nickname in your profile first.');
+  const ratings={mapValue:{fields:Object.fromEntries(ratingKeys.map(k=>[k,{integerValue:String(values[k])}]))}};
+  const entry=newDoc('/community_site_ratings/'+s.id,{uid:sv(s.id),nick:sv(nick),kind:sv('rating'),ratings});
+  await http(':commit',s,{writes:[entry]});
+ }
  const cfg=globalThis.OPBRPlayerConfig||{};
  const project=typeof cfg.projectId==='string'&&/^[a-z][a-z0-9-]{5,29}$/.test(cfg.projectId)?cfg.projectId:'';
  const db=project?'projects/'+project+'/databases/(default)/documents':'';
@@ -90,8 +114,8 @@
   const docs=data.flatMap(r=>r.document?[r.document]:[]);
   records.push(...docs.flatMap(d=>{
    if(typeof d?.name!=='string'||!d.name.startsWith(prefix)||d.name.slice(prefix.length).includes('/'))return [];
-   const item={id:d.name.slice(prefix.length),stamp:d.fields?.createdAt?.timestampValue,nick:options.nick?field(d,options.nick):'',text:field(d,'text'),createdAt:when(d),title:field(d,'title'),kind:field(d,'kind'),event:field(d,'event'),character:field(d,'character'),review:field(d,'review'),subject:field(d,'subject'),uid:options.ownerOnly?field(d,'uid'):'',answer:field(d,'answer'),reviewed:!!d.fields?.reviewedAt?.timestampValue};
-   return item.createdAt&&(item.text||item.kind==='character'||options.characterEvents||item.kind==='wish'&&item.event==='review')&&(!options.kind||item.kind===options.kind)?[item]:[];
+   const item={ratings:ratingValues(d),id:d.name.slice(prefix.length),stamp:d.fields?.createdAt?.timestampValue,nick:options.nick?field(d,options.nick):'',text:field(d,'text'),createdAt:when(d),title:field(d,'title'),kind:field(d,'kind'),event:field(d,'event'),character:field(d,'character'),review:field(d,'review'),subject:field(d,'subject'),uid:options.ownerOnly?field(d,'uid'):'',answer:field(d,'answer'),reviewed:!!d.fields?.reviewedAt?.timestampValue};
+   return item.createdAt&&(item.text||item.kind==='rating'&&item.ratings||item.kind==='character'||options.characterEvents||item.kind==='wish'&&item.event==='review')&&(!options.kind||item.kind===options.kind)?[item]:[];
   }));
    if(options.onlyMine){
     if(docs.length<100)return records.sort((a,b)=>stampKey(b.stamp).localeCompare(stampKey(a.stamp))).slice(0,50);
@@ -129,6 +153,7 @@
  async function feedback(kind){
   const s=await identify();
   if(!await role(s))throw denied();
+  if(kind==='rating')return rows(s,'','community_site_ratings',{ownerOnly:true,nick:'nick',fields:['uid','nick','kind','ratings','createdAt'],kind:'rating'});
   return rows(s,'','community_feedback',{ownerOnly:true,nick:'nick',fields:['uid','nick','kind','text','createdAt','reviewedAt','answer'],kind:kind==='review'||kind==='wish'?kind:null});
  }
  async function myWishes(){
@@ -160,7 +185,7 @@
   if(found===undefined)throw reading();
   return Number(found)||0;
  }
- const cursors=['direct','bulletin','review','wish','bugs'];
+ const cursors=['direct','bulletin','review','wish','bugs','rating'];
  async function unreadCursors(){
   const s=await identify();
   const doc=await http('/community_mail_reads/'+s.id,s,undefined,{optional:true});
@@ -190,8 +215,8 @@
     q.startAt={values:[last.fields.createdAt,{referenceValue:last.name}],before:false};
    }
   };
-  const [direct,bulletin,feedback,ownerActivity,bugs]=await Promise.all([count(s,'/community_mailboxes/'+s.id,'inbox',f.direct),count(s,'','community_bulletins',f.bulletin),feedbackCount(),admin?count(s,'','community_review_events',f.direct).catch(()=>0):0,admin&&globalThis.OPBRGemShop?.live===true?count(s,'','gem_bug_reports',f.bugs,{limit:20,ownerOnly:true}).catch(()=>0):0]);
-  return {inbox:direct+bulletin+ownerActivity,...feedback,bugs};
+  const [direct,bulletin,feedback,ownerActivity,bugs,rating]=await Promise.all([count(s,'/community_mailboxes/'+s.id,'inbox',f.direct),count(s,'','community_bulletins',f.bulletin),feedbackCount(),admin?count(s,'','community_review_events',f.direct).catch(()=>0):0,admin&&globalThis.OPBRGemShop?.live===true?count(s,'','gem_bug_reports',f.bugs,{limit:20,ownerOnly:true}).catch(()=>0):0,admin&&ratingLive()?count(s,'','community_site_ratings',f.rating,{limit:50,ownerOnly:true}).catch(()=>0):0]);
+  return {inbox:direct+bulletin+ownerActivity,...feedback,bugs,rating};
  }
  const stampKey=v=>String(v||'').replace(/(?:\.(\d+))?Z$/,(_,digits)=>'.'+(digits||'').padEnd(9,'0')+'Z');
  const uuid=()=>globalThis.crypto.randomUUID();
@@ -233,5 +258,5 @@
    return {id,createdAt:r?.writeResults?.[0]?.transformResults?.[0]?.timestampValue||r?.commitTime||''};
   }finally{publishing=false}
  }
- globalThis.OPBRMailAPI=Object.freeze({owner,ownerActual,inbox,sent,unread,unreadCursors,markUnreadCursors,stampKey,feedback,myWishes,handleWish,bulletins,send,publish});
+ globalThis.OPBRMailAPI=Object.freeze({owner,ownerActual,inbox,sent,unread,unreadCursors,markUnreadCursors,stampKey,feedback,ratingLive,mineRating,sendRating,myWishes,handleWish,bulletins,send,publish});
 })();

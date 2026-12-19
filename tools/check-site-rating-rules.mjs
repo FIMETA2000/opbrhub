@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+const [pid='demo-opbr-site-rating']=process.argv.slice(2);
+const firestore=process.env.FIRESTORE_EMULATOR_HOST,auth=process.env.FIREBASE_AUTH_EMULATOR_HOST;
+assert(/^demo-[a-z-]+$/.test(pid)&&/^127\.0\.0\.1:\d+$/.test(firestore||'')&&/^127\.0\.0\.1:\d+$/.test(auth||''),'Local emulators only');
+const db='projects/'+pid+'/databases/(default)/documents';
+const S=stringValue=>({stringValue}),T=timestampValue=>({timestampValue}),I=number=>({integerValue:String(number)});
+const post=async(host,path,body,token)=>fetch('http://'+host+path,{method:body?'POST':'GET',headers:{...(body?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},body:body&&JSON.stringify(body)});
+async function signup(nick,anon=false){
+ const data=anon?{}:{email:nick+'@ratings.test',password:'OnlyForThisEmulator-2525'};
+ const r=await post(auth,'/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo',{...data,returnSecureToken:true});
+ assert.equal(r.status,200);const u=await r.json();return {id:u.localId,token:u.idToken,nick};
+}
+const req=(path,body,token)=>post(firestore,'/v1/'+db+path,body,token);
+const write=(path,fields,serverTime=false)=>({update:{name:db+path,fields},...(serverTime?{updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}]}:{})});
+const commit=(tok,...writes)=>req(':commit',{writes},tok);
+async function status(p,expected){const r=await p;assert.equal(r.status,expected,await r.clone().text());return r;}
+const [admin,author,other,guest]=await Promise.all([signup('Owner'),signup('Player'),signup('Other'),signup('Anonymous',true)]);
+await status(commit('owner',...([admin,author,other,guest].map(u=>write('/player_profiles/'+u.id,{nickname:S(u.nick)}))),
+ write('/site_roles/'+admin.id,{owner:{booleanValue:true}})),200);
+const path=u=>'/community_site_ratings/'+u.id;
+const scores={ease:I(1),usefulness:I(2),design:I(3),performance:I(5)};
+const rating=(u,{id=path(u),nick=u.nick,points=scores,server=true}={})=>
+ write(id,{uid:S(u.id),nick:S(nick),kind:S('rating'),ratings:{mapValue:{fields:points}},...(!server?{createdAt:T('2025-01-01T00:00:00Z')}:{})},server);
+await status(req(path(author),null,author.token),404);
+await status(commit(null,rating(author)),403);
+await status(commit(guest.token,rating(guest)),403);
+await status(commit(author.token,rating(author,{id:path(other)})),403);
+await status(commit(author.token,rating(author,{nick:'Owner'})),403);
+await status(commit(author.token,rating(author,{points:{...scores,ease:I(0)}})),403);
+await status(commit(author.token,rating(author,{points:{...scores,ease:I(6)}})),403);
+await status(commit(author.token,rating(author,{points:{...scores,ease:S('5')}})),403);
+await status(commit(author.token,rating(author,{points:{...scores,extra:I(5)}})),403);
+await status(commit(author.token,rating(author,{points:{ease:I(5)}})),403);
+await status(commit(author.token,rating(author,{server:false})),403);
+const race=await Promise.all([commit(author.token,rating(author)),commit(author.token,rating(author))]);
+assert.equal(race.filter(r=>r.ok).length,1);
+await status(commit(author.token,rating(author)),403);
+await status(commit(admin.token,rating(author)),403);
+await status(commit(author.token,{delete:db+path(author)}),403);
+await status(req(path(author),null,other.token),403);
+await status(req(path(author),null,null),403);
+await status(req(path(author),null,author.token),200);
+const ownerRow=await (await status(req(path(author),null,admin.token),200)).json();
+assert.equal(ownerRow.fields.ratings.mapValue.fields.performance.integerValue,'5');
+const stamp=ownerRow.fields.createdAt.timestampValue;
+const feed=stamp=>({structuredQuery:{from:[{collectionId:'community_site_ratings'}],select:{fields:[{fieldPath:'kind'},{fieldPath:'createdAt'}]},where:{fieldFilter:{field:{fieldPath:'createdAt'},op:'GREATER_THAN',value:T(stamp)}},orderBy:[{field:{fieldPath:'createdAt'},direction:'DESCENDING'},{field:{fieldPath:'__name__'},direction:'DESCENDING'}],limit:50}});
+const initial='1970-01-01T00:00:00Z';
+const visible=await (await status(req(':runQuery',feed(initial),admin.token),200)).json();
+assert.equal(visible.filter(x=>x.document?.fields?.kind?.stringValue==='rating').length,1);
+await status(req(':runQuery',feed(initial),author.token),403);
+const cursor='/community_mail_reads/'+admin.id;
+await status(commit(admin.token,write(cursor,{rating:T(stamp)})),200);
+await status(commit(admin.token,write(cursor,{rating:T(initial)})),403);
+await status(req(cursor,null,author.token),403);
+const query={structuredAggregationQuery:{structuredQuery:feed(stamp).structuredQuery,aggregations:[{alias:'unread',count:{}}]}};
+const allQuery={structuredAggregationQuery:{...query.structuredAggregationQuery,structuredQuery:feed(initial).structuredQuery}};
+const countResult=async(p)=>Number((await (await status(p,200)).json()).find(x=>x.result).result.aggregateFields.unread.integerValue);
+assert.equal(await countResult(req(':runAggregationQuery',allQuery,admin.token)),1);
+assert.equal(await countResult(req(':runAggregationQuery',query,admin.token)),0);
+await status(req(':runAggregationQuery',allQuery,author.token),403);
+const seen=await (await status(req(':runQuery',feed(stamp),admin.token),200)).json();
+assert.equal(seen.filter(x=>x.document).length,0);
+console.log('PASS: four integer criteria, one account/atomic uniqueness, spoof/private access denied, owner notification stream and monotonic seen cursor.');

@@ -44,3 +44,20 @@
 .opbr-mail-demo-reward-list:empty{display:none}
 .opbr-mail-demo-reward{display:flex;gap:9px;align-items:center;margin:0 0 8px;padding:9px 10px;border:1px solid var(--line,var(--border));background:var(--hi)}
 .opbr-mail-demo-reward b{color:var(--accent)}
+
+.opbr-site-rating{max-width:660px;margin-inline:auto}
+.opbr-site-rating-form{display:grid;gap:12px}
+.opbr-rating-row{min-inline-size:0;margin:0;padding:6px 10px 10px;border:1px solid var(--border);border-radius:6px}
+.opbr-rating-row legend{padding:0 6px;font-weight:750}
+.opbr-rating-stars{display:flex;gap:5px;flex-wrap:wrap}
+.opbr-rating-star{position:relative;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--border);border-radius:5px;cursor:pointer;background:var(--bg)}
+.opbr-rating-star input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.opbr-rating-star span{font-size:1.65rem;line-height:1;color:var(--muted);pointer-events:none}
+.opbr-rating-star.rated span,.opbr-rating-star:hover span{color:#ffca66}
+.opbr-rating-star:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.opbr-rating-star:has(:disabled),.opbr-rating-star input:disabled{cursor:default}
+.opbr-site-rating-status{min-height:1.5em}
+.opbr-mail-rating-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:6px;margin:.65em 0 0}
+.opbr-mail-rating-values>div{display:flex;justify-content:space-between;gap:7px;padding:4px 7px;border:1px solid var(--border)}
+.opbr-mail-rating-values dt{font-size:.83rem}.opbr-mail-rating-values dd{margin:0;color:#ffca66;font-weight:800;white-space:nowrap}
+@media(max-width:340px){.opbr-rating-stars{gap:3px}.opbr-rating-star{width:40px}}

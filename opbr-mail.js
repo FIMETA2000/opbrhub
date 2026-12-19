@@ -3,8 +3,8 @@
  const mailEnglish=globalThis.OPBRLang?.english===true;
  const tr=(ru,en)=>mailEnglish?en:ru;
  const demoRewards=[];
- const titles={bugs:tr('Баг-репорты','Bug reports'),inbox:'Входящие',sent:'Отправленные',myWishes:'Мои пожелания',compose:'Написать',rewards:globalThis.OPBRLang?.english?'Rewards':'Награды',review:'Отзывы',wish:'Пожелания',publish:'Рассылка'};
- const empty={inbox:'Входящих сообщений пока нет.',sent:'Ты ещё никому не писал.',myWishes:'У тебя пока нет отправленных пожеланий.',review:'Отзывов пока нет.',wish:'Пожеланий пока нет.'};
+ const titles={rating:tr('Оценки сайта','Site ratings'),bugs:tr('Баг-репорты','Bug reports'),inbox:'Входящие',sent:'Отправленные',myWishes:'Мои пожелания',compose:'Написать',rewards:globalThis.OPBRLang?.english?'Rewards':'Награды',review:'Отзывы',wish:'Пожелания',publish:'Рассылка'};
+ const empty={rating:tr('Оценок сайта пока нет.','No site ratings yet.'),inbox:'Входящих сообщений пока нет.',sent:'Ты ещё никому не писал.',myWishes:'У тебя пока нет отправленных пожеланий.',review:'Отзывов пока нет.',wish:'Пожеланий пока нет.'};
  const failures={
   unauthorized:'Войди в профиль, чтобы открыть почту.',
   unauthenticated:'Войди в профиль, чтобы открыть почту.',
@@ -56,7 +56,7 @@
   return Number.isFinite(d.getTime())?d:null;
  };
  const dateFormatter=new Intl.DateTimeFormat(globalThis.OPBRLang?.language||'ru',{dateStyle:'medium',timeStyle:'short'});
- const unreadTabs=['inbox','review','wish','bugs'];
+ const unreadTabs=['inbox','review','wish','bugs','rating'];
  function paintUnread(tabs,counts={}){
   for(const dot of tabs.querySelectorAll('[data-mail-unread]')){
    const key=dot.dataset.mailUnread,n=counts[key]||0;
@@ -74,7 +74,7 @@
   owner=owner===true;
   const id='opbr-mail-'+(++serial);
   const gems=globalThis.OPBRGemShop?.live===true;
-  const keys=demo?['rewards','bugs']:['inbox','sent','myWishes','compose',...(gems?['rewards','bugs']:[]),...(owner?['review','wish','publish']:[])];
+  const keys=demo?['rewards','bugs','rating']:['inbox','sent','myWishes','compose',...(gems?['rewards','bugs']:[]),...(owner?['review','wish','rating','publish']:[])];
   const shell=node('section','opbr-mail');shell.setAttribute('aria-labelledby',id+'-heading');
   const back=node('a','opbr-mail-back','← Назад в профиль');back.href='#player';
   const title=node('h1','opbr-mail-heading','Почта');title.id=id+'-heading';
@@ -111,7 +111,10 @@
    for(const [k,tab] of buttons){tab.setAttribute('aria-selected',String(k===key));tab.tabIndex=k===key?0:-1;}
    panel.setAttribute('aria-labelledby',buttons.get(key).id);panel.removeAttribute('aria-busy');
    panel.opbrGemBugsDispose?.();
-   if(key==='rewards'){
+   if(key==='rating'&&demo){
+    const score=globalThis.OPBRSiteRating?.demoRating();
+    panel.replaceChildren(score?ratingDetails(score):status(empty.rating));
+   }else if(key==='rewards'){
     if(demo){
      const history=node('div','opbr-mail-demo-reward-list');
      for(const reward of demoRewards){
@@ -128,6 +131,13 @@
     }});
    }else if(key==='compose'||key==='publish')renderForm(key,ticket);else void renderList(key,ticket);
   }
+  function ratingDetails(scores){
+   const values=node('dl','opbr-mail-rating-values');
+   for(const [name,label] of globalThis.OPBRSiteRating?.names()||[]){
+    const pair=node('div');pair.append(node('dt','',label),node('dd','',scores[name]+' / 5'));values.append(pair);
+   }
+   return values;
+  }
   function status(text,role='status'){
    const p=node('p','opbr-mail-status',text);p.setAttribute('role',role);return p;
   }
@@ -141,7 +151,7 @@
    panel.setAttribute('aria-busy','true');panel.replaceChildren(status('Загружаю…'));
    try{
     const api=window.OPBRMailAPI;
-    const feedbackKind=key==='review'||key==='wish'?key:null;
+    const feedbackKind=['review','wish','rating'].includes(key)?key:null;
     const method=feedbackKind?'feedback':key;
     if(typeof api?.[method]!=='function')throw {code:'unavailable'};
     const response=await api[method](...(feedbackKind?[feedbackKind]:[]));
@@ -170,6 +180,7 @@
      if(bulletin)cardHead.append(node('span','opbr-mail-time','Рассылка'));
      if(date){const time=node('time','opbr-mail-time',dateFormatter.format(date));time.dateTime=date.toISOString();cardHead.append(time);}
      card.append(cardHead);
+     if(key==='rating'&&x.ratings)card.append(ratingDetails(x.ratings));
      if(typeof x.text==='string'&&x.text.trim())card.append(node('p','opbr-mail-text',x.text));
      if(charNotice&&/^[1-9][0-9]{0,8}$/.test(x.character||'')){
       const c=typeof REAL_OPBR==='object'?REAL_OPBR.characters.find(item=>String(item.id)===x.character):null;

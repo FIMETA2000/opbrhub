@@ -60,14 +60,14 @@
   if(t){t.hidden=!(api.local||api.portal);t.href=(api.local||mirrorPreview)?'#player':(api.portal?api.portal+'/#player':'#player');}
   if(mail){mail.hidden=!(api.local||api.portal||mirrorPreview);mail.href=api.local||mirrorPreview?'#player/mail':(api.portal?api.portal+'/#player/mail':'#player/mail');}
  }
- function auth(root,mode){
+ function auth(root,mode,nextRating=false){
   const sign=mode==='register', title=sign?'Создать профиль':'Войти в профиль';
-  root.innerHTML='<section class="player-auth"><p class="eyebrow">OPBRBase · Профиль игрока</p><h1>'+title+'</h1><p>'+(sign?'Можно указать выдуманный адрес. Мы не отправляем письма и SMS. Запомни адрес и пароль: восстановление по почте не предусмотрено.':'Введи адрес и пароль. На этом устройстве вход запомнится, пока ты сам не выйдешь.')+'</p><form><label>Почта<input name="email" type="email" autocomplete="username" required maxlength="160" placeholder="pirate@example.com"></label><label>Пароль<input name="password" type="password" autocomplete="'+(sign?'new-password':'current-password')+'" minlength="'+(sign?'8':'1')+'" maxlength="72" required></label><button class="btn" type="submit">'+title+'</button><p class="player-status" role="status"></p></form><p><a class="player-signin" href="#player/'+(sign?'login':'register')+'">'+(sign?'Уже есть профиль? Войти':'Создать новый профиль')+'</a> · <a href="#home">На главную</a></p></section>';
+  root.innerHTML='<section class="player-auth"><p class="eyebrow">OPBRBase · Профиль игрока</p><h1>'+title+'</h1><p>'+(sign?'Можно указать выдуманный адрес. Мы не отправляем письма и SMS. Запомни адрес и пароль: восстановление по почте не предусмотрено.':'Введи адрес и пароль. На этом устройстве вход запомнится, пока ты сам не выйдешь.')+'</p><form><label>Почта<input name="email" type="email" autocomplete="username" required maxlength="160" placeholder="pirate@example.com"></label><label>Пароль<input name="password" type="password" autocomplete="'+(sign?'new-password':'current-password')+'" minlength="'+(sign?'8':'1')+'" maxlength="72" required></label><button class="btn" type="submit">'+title+'</button><p class="player-status" role="status"></p></form><p><a class="player-signin" href="#player/'+(sign?'login':'register')+(nextRating?'?next=rating':'')+'">'+(sign?'Уже есть профиль? Войти':'Создать новый профиль')+'</a> · <a href="#home">На главную</a></p></section>';
   const form=$('form',root);
   form.addEventListener('submit',async e=>{
    e.preventDefault(); const b=$('button',form),status=$('[role=status]',form);
    const f=new FormData(form);b.disabled=true;status.textContent='Подключаюсь…';
-   try{await api.authenticate(sign?'register':'login',String(f.get('email')).trim().toLowerCase(),String(f.get('password')));if(location.hash==='#player')mount(root);else location.hash='player';}
+   try{await api.authenticate(sign?'register':'login',String(f.get('email')).trim().toLowerCase(),String(f.get('password')));if(nextRating)location.hash='player/rating';else if(location.hash==='#player')mount(root);else location.hash='player';}
    catch(err){status.textContent=err instanceof TypeError?'Не удалось связаться с сервером.':err.message}
    finally{b.disabled=false;$('[name=password]',form).value=''}
   });
@@ -394,6 +394,7 @@
  }
  async function mount(root,mode){
   const turn=++epoch;
+  if(mode==='rating'&&(api.local||mirrorPreview)){globalThis.OPBRSiteRating?.mount(root,{demo:mirrorPreview});return;}
   if(mode==='rules'){globalThis.OPBRSocialView?.rules(root);return;}
   if(/^card\/[0-9a-f-]{36}$/.test(mode||'')){globalThis.OPBRSocialView?.mount(root,{id:mode.slice(5),authenticated:api.local&&!!api.session()});return;}
   if(!api.local){
@@ -417,8 +418,8 @@
    root.innerHTML='<section class="player-auth"><h1>Профиль игрока</h1><p>Регистрация ещё не подключена. Остальные разделы открыты гостям.</p><a class="btn alt" href="#home">На главную</a></section>';
    return;
   }
-  if(!api.session()){auth(root,mode==='register'?'register':'login');return;}
   const [pageMode='',search='']=String(mode||'').split('?');
+  if(!api.session()){auth(root,pageMode==='register'?'register':'login',new URLSearchParams(search).get('next')==='rating');return;}
   if(pageMode==='support-queue'){
    root.innerHTML='<p class="player-auth" role="status">'+(english?'Checking access…':'Проверяем доступ…')+'</p>';
    const owner=await globalThis.OPBRMailAPI?.owner().catch(()=>false);

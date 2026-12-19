@@ -6,7 +6,7 @@
  if(!api||!account?.local||!link)return;
  const dot=document.createElement('span');
  dot.className='player-mail-unread';dot.setAttribute('aria-hidden','true');dot.hidden=true;link.append(dot);
- const prefix='opbr.mail.seen.v1:', keys=['direct','bulletin','review','wish','bugs'];
+ const prefix='opbr.mail.seen.v1:', keys=['direct','bulletin','review','wish','bugs','rating'];
  const user=()=>account.session()?.id||'';
  const newer=(a,b)=>api.stampKey(a)>api.stampKey(b);
  function read(uid){try{return JSON.parse(localStorage.getItem(prefix+uid))||{}}catch{return {}}}
@@ -18,7 +18,7 @@
  let sections=Object.freeze({});
  function paint(counts){
   sections=Object.freeze(counts);
-  const n=(counts.inbox||0)+(counts.review||0)+(counts.wish||0)+(counts.bugs||0);
+  const n=(counts.inbox||0)+(counts.review||0)+(counts.wish||0)+(counts.bugs||0)+(counts.rating||0);
   const count=n>99?'99+':String(n);
   dot.hidden=!(n>0);dot.textContent=n>0?count:'';
   const label=n>0?'Почта: непрочитанных '+count:'Почта';

@@ -97,6 +97,8 @@
     const replyDraft=element('div','opbr-chat-reply-draft');replyDraft.hidden=true;
     const replyDraftText=element('div','opbr-chat-reply-draft-text');
     const clearReply=btn('×','opbr-chat-reply-cancel');clearReply.setAttribute('aria-label','Отменить ответ');
+    const ratingLink=element('a','opbr-community-secondary',globalThis.OPBRLang?.english?'Rate the site':'Оценка сайта');
+    ratingLink.href='#player/rating';ratingLink.addEventListener('click',()=>closePanel());
     const myWishes=element('a','opbr-community-secondary','Мои пожелания и статусы');
     myWishes.href='#player/mail?tab=wishes';myWishes.addEventListener('click',()=>closePanel());
     replyDraft.append(replyDraftText,clearReply);chat.form.prepend(replyDraft);
@@ -108,7 +110,7 @@
     clearReply.addEventListener('click',()=>{chooseReply(null);chat.input.focus();});
     const retryKey=(text,replyTo,color)=>JSON.stringify([text,replyTo||'',color||'']);
     chatPanel.append(chatSub, pinBox, chatState, messages, chat.guest, chat.form, chat.status);
-    feedbackPanel.append(feedSub, feedback.guest, feedback.form, feedback.status,myWishes);
+    feedbackPanel.append(feedSub, feedback.guest, feedback.form, feedback.status,myWishes,ratingLink);
     dialog.append(head, chatPanel, feedbackPanel);
     document.body.append(dock, dialog);
     const enableMovement = () => {

@@ -187,6 +187,22 @@ service cloud.firestore {
    allow create: if validRate('community_chat',uid);
    allow update: if validRate('community_chat',uid) && (cooled(15) || siteOwner());
   }
+  function siteScore(v) { return v is int && v >= 1 && v <= 5; }
+  function validSiteRating(id) {
+   let d = request.resource.data;
+   let v = d.ratings;
+   return namedMember() && id == request.auth.uid
+    && d.keys().hasOnly(['uid','nick','kind','ratings','createdAt'])
+    && d.kind == 'rating' && d.uid == request.auth.uid && d.createdAt == request.time
+    && d.nick == get(profilePath(request.auth.uid)).data.nickname
+    && v is map && v.keys().hasOnly(['ease','usefulness','design','performance'])
+    && siteScore(v.ease) && siteScore(v.usefulness) && siteScore(v.design) && siteScore(v.performance);
+  }
+  match /community_site_ratings/{uid} {
+   allow get: if siteOwner() || (member() && uid == request.auth.uid);
+   allow list: if siteOwner() && request.query.limit <= 50;
+   allow create: if validSiteRating(uid);
+  }
   match /community_feedback/{postId} {
    allow get: if siteOwner() || (member() && resource.data.uid == request.auth.uid);
    allow list: if request.query.limit <= 100 && (siteOwner() || (member() && resource.data.uid == request.auth.uid));
@@ -604,10 +620,10 @@ service cloud.firestore {
    function access() { return member() && request.auth.uid == uid; }
    function timing(d,k) { return !d.keys().hasAny([k]) || (d[k] is timestamp && d[k] <= request.time); }
    function forward(d,k) { return !resource.data.keys().hasAny([k]) || (d.keys().hasAny([k]) && d[k] >= resource.data[k]); }
-   function valid(d) { return d.keys().hasOnly(['direct','bulletin','review','wish','bugs']) && timing(d,'direct') && timing(d,'bulletin') && timing(d,'review') && timing(d,'wish') && timing(d,'bugs'); }
+   function valid(d) { return d.keys().hasOnly(['direct','bulletin','review','wish','bugs','rating']) && timing(d,'direct') && timing(d,'bulletin') && timing(d,'review') && timing(d,'wish') && timing(d,'bugs') && timing(d,'rating'); }
    allow get: if access();
    allow create: if access() && valid(request.resource.data);
-   allow update: if access() && valid(request.resource.data) && forward(request.resource.data,'direct') && forward(request.resource.data,'bulletin') && forward(request.resource.data,'review') && forward(request.resource.data,'wish') && forward(request.resource.data,'bugs');
+   allow update: if access() && valid(request.resource.data) && forward(request.resource.data,'direct') && forward(request.resource.data,'bulletin') && forward(request.resource.data,'review') && forward(request.resource.data,'wish') && forward(request.resource.data,'bugs') && forward(request.resource.data,'rating');
   }
   function validMailRate(uid) {
    let d = request.resource.data;
