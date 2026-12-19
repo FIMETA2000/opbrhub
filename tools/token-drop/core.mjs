@@ -35,7 +35,7 @@ function charId(value){
  if(typeof value!=='string'&&typeof value!=='number')throw new RequestError(400,'INVALID_CHARACTER');
  const id=String(value);if(!ID.test(id))throw new RequestError(400,'INVALID_CHARACTER');return id;
 }
-const stateDefault=()=>({day:'',tries:[],attempts:{},lastAttempt:0,pending:{},claims:[],balances:{},owned:[]});
+export const stateDefault=()=>({day:'',tries:[],attempts:{},lastAttempt:0,pending:{},claims:[],balances:{},owned:[]});
 const iso=t=>new Date(t).toISOString();
 const dayOf=t=>iso(t).slice(0,10);
 const nextDay=t=>Date.parse(dayOf(t)+'T00:00:00.000Z')+86400000;
@@ -107,11 +107,11 @@ export function createTokenService({store,roster,clock=Date.now,roll=randomInt,c
    return {write:{...s,pending,claims:retained,balances:next},response:{status:'claimed',token:p.token,balances:next}};
   });
  }
- async function buy(uid,{itemId}={}){
+ async function buy(uid,{itemId}={},context){
   account(uid);
   if(GEM_SHOP_ITEMS.includes(itemId)){
    if(typeof buyGem!=='function')throw new RequestError(503,'GEM_SHOP_UNAVAILABLE');
-   return buyGem(uid,itemId);
+   return buyGem(uid,itemId,context);
   }
   if(!TOKEN_SHOP_ITEMS.includes(itemId))throw new RequestError(400,'INVALID_SHOP_ITEM');
   return store.update(uid,old=>{
@@ -127,7 +127,12 @@ export function createTokenService({store,roster,clock=Date.now,roll=randomInt,c
    return {write:{...s,balances,owned},response:reply('purchased')};
   });
  }
- const balance=async uid=>wallet(await store.read(account(uid)));
+ const balance=async uid=>{
+  const state=await store.read(account(uid));
+  const gemSpent=state?.gemSpent??0;
+  if(!Number.isSafeInteger(gemSpent)||gemSpent<0)throw Error('invalid gem spend');
+  return {...wallet(state),gemSpent};
+ };
  async function restore(uid,{characterId}={}){
   account(uid);const id=charId(characterId);
   if(!roster.has(id))throw new RequestError(404,'CHARACTER_NOT_ELIGIBLE');
@@ -173,7 +178,7 @@ export function createHttpHandler({service,authenticate,origins,gate=null,allowO
    const uid=account(await authenticate(auth[1]));
    if(allowOverride&&!(await allowOverride(uid,request)))throw new RequestError(429,'RATE_LIMITED');
    const data=operation==='balance'?undefined:operation==='restore'?{characterId:url.searchParams.get('characterId')}:await smallJson(request);
-   return reply(await service[operation](uid,data));
+   return reply(await service[operation](uid,data,operation==='buy'?{playerToken:auth[1]}:undefined));
   }catch(e){
    if(e instanceof RequestError)return reply({error:e.code},e.status);
    return reply({error:'TEMPORARILY_UNAVAILABLE'},503);

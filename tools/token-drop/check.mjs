@@ -24,7 +24,7 @@ const roster=compileRoster({'12':['navy','new-world','new-world'],'13':['navy'],
 assert.throws(()=>compileRoster({'12':['../bad']}));
 assert.throws(()=>compileRoster({'all':['navy']}));
 const store=new MemoryCAS(), service=createTokenService({store,roster,clock:()=>tick,roll:select,challenge:n});
-assert.deepEqual(await service.balance('tester'),{balances:{},owned:[],shopOwned:[]});
+assert.deepEqual(await service.balance('tester'),{balances:{},owned:[],shopOwned:[],gemSpent:0});
 const won=await service.start('tester',{characterId:12});
 assert.equal(won.status,'found');assert.equal(won.token,'new-world');assert.equal(won.placement,PLACEMENTS.at(-1));
 assert.deepEqual(choices,[20,2,PLACEMENTS.length],'one combined lottery with conditional type + placement picks');
@@ -43,7 +43,7 @@ assert.equal((await service.claim('different',won)).status,'invalid_claim');
 const all=await Promise.all(Array.from({length:12},()=>service.claim('tester',won)));
 assert(all.every(x=>x.status==='claimed'&&x.balances['new-world']===1));
 assert(store.conflicts>=1);
-assert.deepEqual(await service.balance('tester'),{balances:{'new-world':1},owned:[],shopOwned:[]});
+assert.deepEqual(await service.balance('tester'),{balances:{'new-world':1},owned:[],shopOwned:[],gemSpent:0});
 assert.deepEqual(await service.restore('tester',{characterId:12}),{status:'none'});
 assert.deepEqual(await service.restore('tester',{characterId:13}),another);
 assert.equal((await service.start('tester',{characterId:12})).reason,'character_daily');
@@ -53,7 +53,7 @@ assert.deepEqual(await service.start('tester',{characterId:13}),another,'same pe
 tick=Date.parse(another.expiresAt);
 assert.equal((await service.claim('tester',another)).status,'expired');
 assert.deepEqual(await service.restore('tester',{characterId:13}),{status:'none'});
-assert.deepEqual(await service.balance('tester'),{balances:{'new-world':1},owned:[],shopOwned:[]},'expired challenge never credits');
+assert.deepEqual(await service.balance('tester'),{balances:{'new-world':1},owned:[],shopOwned:[],gemSpent:0},'expired challenge never credits');
 assert.equal((await service.start('tester',{characterId:13})).status,'found','character can reroll at exactly 72 hours');
 assert.equal((await service.claim('tester',won)).balances['new-world'],1,'old valid claim retry remains idempotent');
 
@@ -111,12 +111,12 @@ assert.equal((await http('/balance')).headers.get('Cache-Control'),'no-store');
 assert.equal((await http('/start',{method:'POST',data:{characterId:12,extra:'x'.repeat(1024)}})).status,413);
 assert.equal((await http('/start',{method:'POST',data:{characterId:'bad'}})).status,400);
 assert.equal((await http('/claim',{method:'POST',data:{characterId:12,placement:'skills',challenge:'deterministic'}})).status,400);
-assert.deepEqual(await (await http('/balance')).json(),{balances:{'new-world':1},owned:[],shopOwned:[]});
+assert.deepEqual(await (await http('/balance')).json(),{balances:{'new-world':1},owned:[],shopOwned:[],gemSpent:0});
 
 // Legacy states have no owned array. First purchase initializes it on the same debit.
 const [first,second,third]=TOKEN_SHOP_ITEMS;
 await store.update('shopper',()=>({write:{balances:{halloween:2,navy:3}}}));
-assert.deepEqual(await service.balance('shopper'),{balances:{halloween:2,navy:3},owned:[],shopOwned:[]});
+assert.deepEqual(await service.balance('shopper'),{balances:{halloween:2,navy:3},owned:[],shopOwned:[],gemSpent:0});
 await assert.rejects(service.buy('shopper',{itemId:'not-for-sale'}),e=>e.status===400);
 await assert.rejects(service.buy('shopper',{itemId:'gem-prism-drift'}),e=>e.status===503);
 await assert.rejects(service.buy(null,{itemId:first}),e=>e.status===401);
@@ -180,7 +180,7 @@ const forged=await fetch(endpoint+':commit',{method:'POST',headers:{Authorizatio
  update:{name:dbase+'/token_drop_accounts/'+player.localId,fields:{state:{stringValue:'{"balances":{"new-world":1000}}'}}}
 }]})});
 assert.equal(forged.status,403);
-assert.deepEqual(await protectedService.balance(player.localId),{balances:{'new-world':1},owned:[],shopOwned:[]});
+assert.deepEqual(await protectedService.balance(player.localId),{balances:{'new-world':1},owned:[],shopOwned:[],gemSpent:0});
 // Seed an earned-token fixture using the narrow trusted role, then race real debits.
 await realStore.update(player.localId,prior=>({write:{...prior,balances:{...prior.balances,halloween:2}}}));
 const same=await Promise.all([first,first].map(itemId=>protectedService.buy(player.localId,{itemId})));
