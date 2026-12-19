@@ -26,3 +26,8 @@
  .player-hero[data-profile-film][data-motion-enabled] .motion-cover-art{width:110%;right:-26%;mask-image:linear-gradient(90deg,transparent 0%,#000 25%,#000 98%,transparent 100%)}
  .player-showcase .player-hero[data-profile-film][data-motion-enabled]::after{background:linear-gradient(90deg,#050d18b5 0%,#07102080 40%,transparent 76%),linear-gradient(0deg,#03081074,transparent 43%)}
 }
+
+/* A video background replaces the base cover, not just its artwork. */
+.player-showcase .player-hero[data-profile-film]{border-top:0;background:#0b1827}
+.player-showcase .player-hero[data-profile-film] :is(.player-kicker,.player-tagline){color:#d1e3f3}
+.player-showcase .player-hero[data-profile-film] .player-game{border-color:#617e97}
