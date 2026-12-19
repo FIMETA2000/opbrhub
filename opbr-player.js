@@ -653,9 +653,13 @@
   }
   if(!root.isConnected||storefrontVisits.get(root)!==visit)return false;
   const base=data?.name?data:{name:english?'Your profile':'Твой профиль',avatarId:365,cover:'navy',effect:'off'};
-  const visible=clean({...base,...change,game:'',telegram:'',bio:''});
+  // Permit only fields that are already shown on the public visitor card.
+  const visible=clean({...Object.fromEntries(['name','avatarId','tagline','cover','frame','effect','characters','medals','motionCard','motionBackground'].map(key=>[key,base[key]])),...change,background:'off'});
+  const foundMedals=visible.medals.some(Boolean)?getMedals().catch(()=>[]):Promise.resolve([]);
+  const medals=await foundMedals;
+  if(!root.isConnected||storefrontVisits.get(root)!==visit||identity&&identity!==api.session()?.id)return false;
   motion()?.dispose(root);
-  root.innerHTML=playerCard(visible,[],true,true,true);
+  root.innerHTML=playerCard(visible,medals,false,true);
   motion()?.bind(root);
   return true;
  }
