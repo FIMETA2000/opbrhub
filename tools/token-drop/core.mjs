@@ -1,12 +1,18 @@
 /* Worker-side only. Never ship this module in the Firebase Hosting public root. */
 import {GEM_SHOP_ITEMS as GEM_CATALOGUE} from './gem-purchase.mjs';
 export const POLICY=Object.freeze({attemptMs:90000,characterMs:259200000,challengeMs:259200000,attemptsPerDay:30,claimedHistory:24});
-export const TOKEN_SHOP_ITEMS=Object.freeze([
- 'halloween-pumpkin-plaza','halloween-shadow-castle','halloween-moonlit-village',
- 'halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower',
- 'new-year-festive-castle','new-year-snowbound-castle'
-]);
-const NEW_YEAR_PRICES=Object.freeze({'new-year-festive-castle':5,'new-year-snowbound-castle':1});
+const TOKEN_SHOP_PRICES=Object.freeze(Object.fromEntries([
+ ...['pumpkin-plaza','shadow-castle','moonlit-village','midnight-ball','pumpkin-courtyard','clocktower']
+  .map(name=>['halloween-'+name,Object.freeze({currency:'halloween',price:1})]),
+ ...['sunflower-field','drum-island','coral-reef','bubble-grove','colosseum']
+  .map(name=>['pirates-'+name,Object.freeze({currency:'pirates',price:1})]),
+ ['new-year-festive-castle',Object.freeze({currency:'new-year',price:5})],
+ ['new-year-snowbound-castle',Object.freeze({currency:'new-year',price:1})],
+ ['strawhat-going-merry',Object.freeze({currency:'strawhat',price:1})],
+ ['blackbeard-hachinosu',Object.freeze({currency:'blackbeard',price:2})],
+ ['egghead-future-island',Object.freeze({currency:'egghead',price:1})]
+]));
+export const TOKEN_SHOP_ITEMS=Object.freeze(Object.keys(TOKEN_SHOP_PRICES));
 export const GEM_SHOP_ITEMS=Object.freeze(GEM_CATALOGUE.map(item=>item.id));
 const SHOP_ITEMS=Object.freeze([...TOKEN_SHOP_ITEMS,...GEM_SHOP_ITEMS]);
 export const PLACEMENTS=Object.freeze(['skills','traits','support','medals','reviews','overview']);
@@ -117,7 +123,7 @@ export function createTokenService({store,roster,clock=Date.now,roll=randomInt,c
    return buyGem(uid,itemId,context);
   }
   if(!TOKEN_SHOP_ITEMS.includes(itemId))throw new RequestError(400,'INVALID_SHOP_ITEM');
-  const isNewYear=Object.hasOwn(NEW_YEAR_PRICES,itemId), currency=isNewYear?'new-year':'halloween', price=isNewYear?NEW_YEAR_PRICES[itemId]:1;
+  const {currency,price}=TOKEN_SHOP_PRICES[itemId];
   return store.update(uid,old=>{
    const s=old||stateDefault(), {balances,owned}=wallet(s);
    const reply=status=>({status,itemId,balances,owned,shopOwned:[...owned]});
