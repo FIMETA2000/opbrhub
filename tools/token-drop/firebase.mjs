@@ -1,4 +1,4 @@
-import {RequestError} from './core.mjs';
+import {RequestError, shopOwned} from './core.mjs';
 
 const API=/^AIza[A-Za-z0-9_-]{20,120}$/, UID=/^[A-Za-z0-9_-]{1,128}$/, PROJECT=/^[a-z][a-z0-9-]{5,29}$/;
 const AUTH='https://identitytoolkit.googleapis.com', TOKEN='https://securetoken.googleapis.com';
@@ -64,7 +64,10 @@ export function firestoreTokenStore({project,token,fetcher=fetch,firestoreBase=D
   if(!r.ok)throw Error('token store read failed');
   const d=await r.json();
   if(typeof d?.fields?.state?.stringValue!=='string'||typeof d.updateTime!=='string')throw Error('invalid token state');
-  return {state:JSON.parse(d.fields.state.stringValue),version:d.updateTime};
+  const state=JSON.parse(d.fields.state.stringValue), expected=shopOwned(state);
+  const actual=d.fields.shopOwned?.arrayValue?.values??[];
+  if(!Array.isArray(actual)||actual.length!==expected.length||actual.some((v,i)=>v.stringValue!==expected[i]))throw Error('shop ownership mismatch');
+  return {state,version:d.updateTime};
  }
  async function put(uid,state,version){
   const stateValue=JSON.stringify(state);
@@ -72,7 +75,7 @@ export function firestoreTokenStore({project,token,fetcher=fetch,firestoreBase=D
   const r=await fetcher(endpoint+':commit',{
    method:'POST',headers:{...header(await token()),'Content-Type':'application/json'},redirect:'error',signal:AbortSignal.timeout(6500),
    body:JSON.stringify({writes:[{
-    update:{name:db+path(uid),fields:{state:{stringValue:stateValue}}},
+    update:{name:db+path(uid),fields:{state:{stringValue:stateValue},shopOwned:{arrayValue:{values:shopOwned(state).map(id=>({stringValue:id}))}}}},
     currentDocument:version?{updateTime:version}:{exists:false}
    }]})
   });

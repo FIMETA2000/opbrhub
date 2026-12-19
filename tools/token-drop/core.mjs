@@ -1,5 +1,11 @@
 /* Worker-side only. Never ship this module in the Firebase Hosting public root. */
 export const POLICY=Object.freeze({attemptMs:90000,characterMs:259200000,challengeMs:259200000,attemptsPerDay:30,claimedHistory:24});
+export const TOKEN_SHOP_ITEMS=Object.freeze([
+ 'halloween-pumpkin-plaza','halloween-shadow-castle','halloween-moonlit-village',
+ 'halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower'
+]);
+export const GEM_SHOP_ITEMS=Object.freeze(['gem-prism-drift']);
+const SHOP_ITEMS=Object.freeze([...TOKEN_SHOP_ITEMS,...GEM_SHOP_ITEMS]);
 export const PLACEMENTS=Object.freeze(['skills','traits','support','medals','reviews','overview']);
 const UID=/^[A-Za-z0-9_-]{1,128}$/, ID=/^[1-9]\d{0,8}$/, SLUG=/^[a-z0-9](?:[a-z0-9-]{0,31})$/, NONCE=/^[a-f0-9]{64}$/;
 export class RequestError extends Error {
@@ -29,7 +35,7 @@ function charId(value){
  if(typeof value!=='string'&&typeof value!=='number')throw new RequestError(400,'INVALID_CHARACTER');
  const id=String(value);if(!ID.test(id))throw new RequestError(400,'INVALID_CHARACTER');return id;
 }
-const stateDefault=()=>({day:'',tries:[],attempts:{},lastAttempt:0,pending:{},claims:[],balances:{}});
+const stateDefault=()=>({day:'',tries:[],attempts:{},lastAttempt:0,pending:{},claims:[],balances:{},owned:[]});
 const iso=t=>new Date(t).toISOString();
 const dayOf=t=>iso(t).slice(0,10);
 const nextDay=t=>Date.parse(dayOf(t)+'T00:00:00.000Z')+86400000;
@@ -43,7 +49,14 @@ function attemptMap(s){return s.attempts??Object.fromEntries(s.tries.map(id=>[id
 function retain(obj,keep){return Object.fromEntries(Object.entries(obj).filter(([,v])=>keep(v)));}
 
 function outBalance(s){return {...(s?.balances||{})};}
-export function createTokenService({store,roster,clock=Date.now,roll=randomInt,challenge=nonce,policy=POLICY}){
+export function shopOwned(s){
+ const owned=s?.owned??[];
+ if(!Array.isArray(owned)||owned.length>SHOP_ITEMS.length||new Set(owned).size!==owned.length||
+    owned.some(id=>!SHOP_ITEMS.includes(id)))throw Error('invalid shop ownership');
+ return [...owned];
+}
+export function wallet(s){const owned=shopOwned(s);return {balances:outBalance(s),owned,shopOwned:[...owned]};}
+export function createTokenService({store,roster,clock=Date.now,roll=randomInt,challenge=nonce,policy=POLICY,buyGem=null}){
  if(!store?.read||!store?.update||!(roster instanceof Map))throw Error('trusted dependencies required');
  async function start(uid,{characterId}={}){
   account(uid);const id=charId(characterId), choices=roster.get(id);
@@ -94,14 +107,34 @@ export function createTokenService({store,roster,clock=Date.now,roll=randomInt,c
    return {write:{...s,pending,claims:retained,balances:next},response:{status:'claimed',token:p.token,balances:next}};
   });
  }
- const balance=async uid=>({balances:outBalance(await store.read(account(uid)))});
+ async function buy(uid,{itemId}={}){
+  account(uid);
+  if(GEM_SHOP_ITEMS.includes(itemId)){
+   if(typeof buyGem!=='function')throw new RequestError(503,'GEM_SHOP_UNAVAILABLE');
+   return buyGem(uid,itemId);
+  }
+  if(!TOKEN_SHOP_ITEMS.includes(itemId))throw new RequestError(400,'INVALID_SHOP_ITEM');
+  return store.update(uid,old=>{
+   const s=old||stateDefault(), {balances,owned}=wallet(s);
+   const reply=status=>({status,itemId,balances,owned,shopOwned:[...owned]});
+   if(owned.includes(itemId))return {response:reply('owned')};
+   const count=balances.halloween??0;
+   if(!Number.isSafeInteger(count)||count<0)throw Error('invalid Halloween balance');
+   if(count<1)return {response:reply('insufficient')};
+   if(count===1)delete balances.halloween;
+   else balances.halloween=count-1;
+   owned.push(itemId);
+   return {write:{...s,balances,owned},response:reply('purchased')};
+  });
+ }
+ const balance=async uid=>wallet(await store.read(account(uid)));
  async function restore(uid,{characterId}={}){
   account(uid);const id=charId(characterId);
   if(!roster.has(id))throw new RequestError(404,'CHARACTER_NOT_ELIGIBLE');
   const state=await store.read(uid), p=state&&pendingFor(state,id);
   return p?.expiresAt>clock()?tokenFound(p):{status:'none'};
  }
- return Object.freeze({start,claim,balance,restore});
+ return Object.freeze({start,claim,balance,restore,buy});
 }
 
 async function smallJson(request) {
@@ -120,7 +153,7 @@ async function smallJson(request) {
  if(!obj||typeof obj!=='object'||Array.isArray(obj))throw new RequestError(400,'INVALID_JSON');
  return obj;
 }
-export function createHttpHandler({service,authenticate,origins,gate=null,allowOverride=null,paths={start:'/start',claim:'/claim',balance:'/balance',restore:'/restore'}}){
+export function createHttpHandler({service,authenticate,origins,gate=null,allowOverride=null,paths={start:'/start',claim:'/claim',balance:'/balance',restore:'/restore',buy:'/buy'}}){
  return async request=>{
   const origin=request.headers.get('origin')||'';
   const allowed=origins.includes(origin);

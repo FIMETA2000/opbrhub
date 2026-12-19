@@ -12,7 +12,10 @@ Use Firebase ID token as `Authorization: Bearer <id token>`, `Content-Type: appl
 - `POST /claim` with `{characterId, placement, challenge}`: `{status:"claimed",token,balances}` or `{status:"expired"|"invalid_claim"}`. A retry with the same successful challenge returns current balances without a second credit.
 - `GET /restore?characterId=293`: same `found` payload as start for that character if an unclaimed challenge is still valid, or `{status:"none"}`. Requires authentication, does not create an attempt or modify storage. Restore only when resuming an indicated pending win, not on every browsing session. The existing status reason `character_daily` is retained for compatibility but its `retryAt` now reflects 72 hours since the accepted attempt.
 
-- `GET /balance`: `{balances:{"token-slug":count}}` for the authenticated account only.
+- `GET /balance`: `{balances:{"token-slug":count},owned:["item-id"],shopOwned:["item-id"]}` for the authenticated account only. Zero-balance entries are omitted.
+- `POST /buy` with `{"itemId":"halloween-pumpkin-plaza"}`: `{status:"purchased"|"owned"|"insufficient",itemId,balances,owned,shopOwned}`. The Worker has six fixed Halloween profile background IDs, all at one Halloween token each. Each belongs to the purchasing account once, no transfers or refunds. The balance debit and ownership are one CAS write. No client-supplied price, token, user ID or ownership is trusted.
+
+The account document's top-level `shopOwned` is a list of purchased IDs for Firestore profile-equipment rules to check without reading JSON in Rules. The list is mirrored in the state JSON within the same write. Existing accounts without ownership fields start with none. Only the worker may modify either field; profile gating must also reject absent ownership. This feature stays unactivated until Worker, Rules and client configuration are verified together.
 
 The three actions that reveal an attempt are an honest UX requirement, **not a verified server signal**. Direct API calls still cannot reroll, exceed the account limits, choose the outcome/type/placement, or credit themselves. The placement is display locality, not a score or game rank.
 
