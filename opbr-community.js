@@ -340,6 +340,9 @@
      const last=lastRows.at(-1);if(last?.time)window.OPBRChatUnread?.mark(last.time);
     }
     messages.addEventListener('scroll',consumeVisibleChat,{passive:true});
+    let botPhoto=globalThis.OPBRBotProfile?.portrait();
+    const syncBotPhoto=style=>{const next=globalThis.OPBRBotProfile?.portrait(style);if(next&&next!==botPhoto){botPhoto=next;if(lastRows.length)readMessages(lastRows);}};
+    window.addEventListener('opbr:bot-profile-changed',()=>syncBotPhoto());
     function readMessages(list, jumpToEnd = false) {
       if (!Array.isArray(list)) return;
       const atEnd = jumpToEnd || !chatPopulated || messages.scrollHeight - messages.scrollTop - messages.clientHeight <= 40;
@@ -363,20 +366,24 @@
         .sort((a,b)=>(Date.parse(a.time)||0)-(Date.parse(b.time)||0)).slice(-80);
       const originals=new Map(valid.filter(r=>!r.localState).map(r=>[r.id,r]));
       for (const row of valid) {
-        const item = element('article', 'opbr-community-message');
+        const isBot=globalThis.OPBRBotIdentity?.matches(row)===true;
+        if(isBot)globalThis.OPBRBotProfile?.get().then(syncBotPhoto);
+        const item = element('article', 'opbr-community-message'+(isBot?' opbr-chat-is-bot':''));
         const meta = element('div', 'opbr-community-message-meta');
         const validAuthor=/^[0-9a-f-]{36}$/.test(row.authorId||'');
         const sender = element(validAuthor?'a':'span', 'opbr-chat-sender');
         if(validAuthor){sender.href='#player/card/'+row.authorId;sender.addEventListener('click',()=>closePanel())}
         const avatar=element('span','opbr-chat-avatar');
         const unit=typeof REAL_OPBR==='object'?REAL_OPBR.characters.find(c=>c.id===row.avatarId):null;
-        if(unit?.img&&/^(?:images|assets)\/[a-z0-9_.\/ -]+\.(?:webp|png|jpe?g|avif)$/i.test(unit.img)&&!unit.img.includes('..')){
+        if(isBot&&botPhoto){
+         const portrait=element('img');portrait.alt='';portrait.loading='lazy';portrait.src=botPhoto;avatar.append(portrait);
+        }else if(unit?.img&&/^(?:images|assets)\/[a-z0-9_.\/ -]+\.(?:webp|png|jpe?g|avif)$/i.test(unit.img)&&!unit.img.includes('..')){
          const portrait=element('img');portrait.alt='';portrait.loading='lazy';portrait.src=unit.img;avatar.append(portrait);
         }else avatar.textContent=Array.from(row.nick).slice(0,2).join('').toUpperCase();
         avatar.setAttribute('aria-hidden','true');
         const nick = element('strong', '', row.nick.slice(0, 60));
-        sender.append(avatar,nick);
-        if(globalThis.OPBRBotIdentity?.matches(row))sender.append(element('span','opbr-bot-badge',globalThis.OPBRLang?.english?'OPBRBase Bot':'Бот OPBRBase'));
+        if(isBot){const label=element('span','opbr-bot-name-stack'),badge=element('span','opbr-bot-badge','BOT');badge.title=globalThis.OPBRLang?.english?'Unofficial OPBRBase bot':'Неофициальный бот OPBRBase';label.append(badge,nick);sender.append(avatar,label);}
+        else sender.append(avatar,nick);
         meta.append(sender);
         if (typeof row.time === 'string' || typeof row.time === 'number' || row.time instanceof Date) {
           const t = new Date(row.time);

@@ -509,6 +509,18 @@ service cloud.firestore {
    allow get: if !exists(cardPath(id)) || resource.data.nick == get(profilePath(get(cardOwnerPath(id)).data.uid)).data.nickname;
    allow create, update: if publicCardValid(id);
   }
+
+  // Only the verified site owner edits the unofficial bot's public appearance.
+  match /site_bot_profiles/{slug} {
+   allow get: if slug == 'tanap';
+   allow create, update: if slug == 'tanap' && siteOwner()
+    && request.resource.data.keys().hasOnly(['bio','cover','frame','photo'])
+    && request.resource.data.bio is string && request.resource.data.bio.size() <= 300
+    && request.resource.data.cover in ['navy','storm','sand','ink','glacier','dusk']
+    && request.resource.data.frame in ['gold','steel','mint','rose','ruby','sapphire','obsidian']
+    && request.resource.data.photo in ['portrait','akainu'];
+  }
+
   function ownerBadgeActive(cardId) {
    let uid = get(cardOwnerPath(cardId)).data.uid;
    return get(/databases/$(db)/documents/site_roles/$(uid)).data.owner == true;

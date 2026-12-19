@@ -190,16 +190,29 @@
    const row=make('div','opbr-social-card opbr-social-deck');
    const skin=make('div','opbr-social-custom');
    row.append(skin);view.section.insertBefore(row,live);
-   if(globalThis.OPBRPlayer?.publicCard)globalThis.OPBRPlayer.publicCard(skin,card);
-   else {const photo=make('div','opbr-social-avatar');avatar(nick,card.avatarId,photo);skin.append(photo,make('h2','opbr-social-nick',nick));}
-   const isBot=globalThis.OPBRBotIdentity?.matches(card)===true;
+   const isBot=globalThis.OPBRBotIdentity?.matches(card)===true, bot=globalThis.OPBRBotProfile;
+   async function renderSkin(prefs){
+    if(!state.alive())return;
+    const shown=prefs?{...card,style:{...card.style,cover:prefs.cover,frame:prefs.frame}}:card;
+    if(globalThis.OPBRPlayer?.publicCard)await globalThis.OPBRPlayer.publicCard(skin,shown);
+    else {const photo=make('div','opbr-social-avatar');avatar(nick,card.avatarId,photo);skin.replaceChildren(photo,make('h2','opbr-social-nick',nick));}
+    if(isBot&&bot&&state.alive()){
+     let photo=skin.querySelector('img.player-avatar,.opbr-social-avatar-img');
+     if(!photo){const blank=skin.querySelector('.player-initial,.opbr-social-avatar-fallback');if(blank){photo=make('img',blank.classList.contains('player-initial')?'player-avatar':'opbr-social-avatar-img');blank.replaceWith(photo);}}
+     if(photo){photo.src=bot.portrait(prefs);photo.alt='';photo.classList.add('opbr-bot-profile-photo');}
+    }
+   }
+   const prefs=isBot&&bot?await bot.get():null;
+   if(!state.alive())return;await renderSkin(prefs);if(!state.alive())return;
    const en=globalThis.OPBRLang?.english===true;
    if(isBot){
     const about=make('div','opbr-social-bot-about');
-    about.append(make('span','opbr-bot-badge',en?'OPBRBase Bot':'Бот OPBRBase'));
+    about.append(make('span','opbr-bot-badge','BOT'));
+    const bio=make('p','opbr-bot-bio',prefs?.bio||'');bio.hidden=!prefs?.bio;about.append(bio);
     about.append(make('p','',en?'Unofficial fan assistant. Not Tana P or Bandai Namco. Mention @TanaP in the public chat to ask about a character, a term or a site feature.':'Неофициальный фан-бот, не Tana P и не Bandai Namco. Напиши @TanaP в общем чате, чтобы спросить о персонаже, термине или разделе сайта.'));
     about.append(make('p','',en?'The bot processes friend requests periodically. It does not read or reply to private mail.':'Бот периодически принимает заявки в друзья. Личную почту не читает и не отвечает на неё.'));
     row.append(about);
+    if(prefs)bot.editor(about,prefs,async next=>{bio.textContent=next.bio;bio.hidden=!next.bio;await renderSkin(next);});
    }
    if(card.own===true)return;
    let relation={friendStatus:'none',blocked:false},signed=authenticated===true,busy=false;

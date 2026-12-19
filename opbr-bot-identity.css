@@ -1,1 +1,15 @@
 .opbr-bot-badge{display:inline-flex;align-items:center;background:color-mix(in srgb,var(--accent) 17%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 52%,var(--border));color:var(--ink);border-radius:5px;padding:.19rem .38rem;font-size:.68rem;font-weight:800;line-height:1.25;white-space:normal}.opbr-social-bot-about{border:1px solid var(--border);border-inline-start:3px solid var(--accent);padding:.65rem .8rem;margin-top:.65rem;background:var(--panel);border-radius:6px}.opbr-social-bot-about p{margin:.45rem 0 0;color:var(--muted);font-size:.9rem}
+.opbr-chat-is-bot{--opbr-bot-yellow:#ffdf59;border-inline-start:2px solid #dfb642}
+.opbr-chat-is-bot .opbr-chat-sender strong,.opbr-chat-is-bot .opbr-chat-message-text{color:var(--opbr-bot-yellow)}
+.opbr-bot-name-stack{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:3px}
+.opbr-chat-is-bot .opbr-bot-badge,.opbr-social-bot-about>.opbr-bot-badge{color:#261d04;background:#ffdf59;border:1px solid #ffdf59;font-size:.61rem;letter-spacing:.11em;line-height:1;padding:.18rem .26rem}
+.opbr-chat-is-bot .opbr-chat-avatar img,.opbr-bot-profile-photo{object-fit:cover;object-position:50% 34%}
+.opbr-bot-bio{white-space:pre-wrap;overflow-wrap:anywhere}
+.opbr-bot-editor{margin-top:12px;border-top:1px solid var(--border);padding-top:8px}
+.opbr-bot-editor summary{color:var(--accent);cursor:pointer;font-weight:750}
+.opbr-bot-editor form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:8px;padding-top:8px}
+.opbr-bot-editor form label{display:grid;gap:4px;min-width:0}
+.opbr-bot-editor form label:first-child{grid-column:1/-1}
+.opbr-bot-editor :is(textarea,select){max-width:100%;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:6px}
+.opbr-bot-editor form p[role=status]{grid-column:1/-1}
+@media(max-width:460px){.opbr-bot-editor form{grid-template-columns:1fr}}
