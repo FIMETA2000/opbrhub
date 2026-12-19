@@ -19,10 +19,23 @@
 .opbr-hidden-token:hover img,.opbr-hidden-token:focus-visible img{opacity:1;filter:drop-shadow(0 0 7px #ff8fc8);transform:none}
 .opbr-token-counter:focus-visible,.opbr-hidden-token:focus-visible{outline:2px solid #f59cc8;outline-offset:2px}
 .opbr-hidden-token:disabled{opacity:.4;cursor:wait}
-.opbr-token-found{display:inline-block;margin:.35rem;padding:.4rem .68rem;border-radius:6px;background:#231630;color:#ffc5e4;font-weight:700}
 @media(max-width:520px){.opbr-token-grid{grid-template-columns:minmax(0,1fr)}.opbr-token-tooltip{font-size:.87rem}}
 .opbr-token-demo-hunt{margin:.75rem 0;padding:.7rem .9rem;border:1px dashed #d48bb0;border-radius:8px;color:inherit;background:#af36671a}
 
 .opbr-token-heading{display:flex;align-items:center;gap:8px 13px;flex-wrap:wrap;justify-content:space-between}
 .opbr-token-selected-wallet{display:inline-flex;align-items:center;gap:7px;padding:5px 9px;background:#17182a;color:#ffc4df;border:1px solid #ad5e85;border-radius:7px;font-size:.88rem}
 .opbr-token-selected-wallet img{height:22px;width:22px;border-radius:4px}.opbr-token-selected-wallet strong{font-size:1rem;min-width:1ch;font-variant-numeric:tabular-nums}
+
+.opbr-found-toast{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 24px));z-index:4700;padding:12px;border:1px solid #fd99c5;border-radius:13px;color:#fff4fc;background:radial-gradient(ellipse at 0% 0%,#6a274e,transparent 62%),linear-gradient(120deg,#28182d,#101829);box-shadow:0 13px 47px #08040f9e,0 0 20px #f471b34a;display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:5px 10px;align-items:center;animation:opbr-found-arrive .27s ease-out both}
+.opbr-found-image{width:56px;height:56px;object-fit:contain;border-radius:9px;filter:drop-shadow(0 0 8px #f87cba99)}
+.opbr-found-copy{min-width:0}.opbr-found-copy p{margin:0;color:#ffd0e6;font-size:.76rem;line-height:1.15;letter-spacing:.07em;text-transform:uppercase;font-weight:800}
+.opbr-found-copy strong{display:block;margin-top:.21em;font-weight:850;font-size:clamp(1.05rem,4vw,1.35rem);line-height:1.13;overflow-wrap:anywhere}
+.opbr-found-copy small{display:block;margin-top:.25rem;font-size:.74rem;color:#efbdd9}
+.opbr-found-value{border:1px solid #df82b2;background:#411f3d;border-radius:7px;color:#ffe2f0;text-align:center;padding:.23em .45em;font-size:1.1rem;font-weight:850;white-space:nowrap}
+.opbr-found-actions{grid-column:2 / -1;display:flex;align-items:center;justify-content:flex-end;gap:7px}
+.opbr-found-actions .chip{border-radius:7px;min-height:36px;line-height:1.12;padding:5px 8px;color:#fff4fc;background:#1d1e32;border:1px solid #986387}
+.opbr-found-actions .chip:hover,.opbr-found-actions .chip:focus-visible{border-color:#ffbfdf;background:#522741}
+.opbr-token-demo-links{display:flex;flex-wrap:wrap;gap:6px}
+@keyframes opbr-found-arrive{from{opacity:0;transform:translate(-50%,10px) scale(.98)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.opbr-found-toast{animation:none}}
+@media(max-width:450px){.opbr-found-toast{bottom:max(11px,env(safe-area-inset-bottom));padding:9px;grid-template-columns:46px minmax(0,1fr) auto}.opbr-found-image{width:44px;height:44px}.opbr-found-actions .chip{min-height:44px}}

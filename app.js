@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s), glyph=k=>globalThis.OPBRIcons?.icon(k)||'';
-const tabs=[['home','Главная'],['catalog','Персонажи'],['medals','Медали'],['tier','Тир-лист'],['buffs','Баффы'],['news','Новости'],['glossary',globalThis.OPBRLang?.english?'Glossary':'Словарь'],['updates','Обновления сайта'],['support',globalThis.OPBRLang?.english?'Support':'Саппорт'],['shop',globalThis.OPBRLang?.english?'Shop':'Магазин']];
+const tabs=[['home','Главная'],['catalog','Персонажи'],['medals','Медали'],['tier','Тир-лист'],['buffs','Баффы'],['news','Новости'],['glossary',globalThis.OPBRLang?.english?'Glossary':'Словарь'],['updates','Обновления сайта'],['support',globalThis.OPBRLang?.english?'Support':'Саппорт'],['shop',globalThis.OPBRLang?.english?'Shop':'Магазин'],['minigames',globalThis.OPBRLang?.english?'Mini-games':'Мини-игры']];
 const freeThemes=new Set(['ocean','violet','red','orange','green']);
 const img=(n,cls='')=>'<img class="'+cls+'" src="assets/'+n+'.webp" alt="">';
 const button=(to,label,alt=false)=>'<a class="btn'+(alt?' alt':'')+'" href="#'+to+'">'+glyph(to==='catalog'?'search':to)+label+'</a>';
@@ -22,12 +22,16 @@ async function showLatestUpdate(root){
 }
 function render(){
  const [route,id,...pathParts]=(location.hash.slice(1)||'home').split('/');
+ if(route==='shop'&&id==='minigames'){location.replace('#minigames');return;}
+ if(route==='shop'&&['rewards','bug-demo'].includes(id)){location.replace('#player/mail?tab='+(id==='rewards'?'rewards':'bugs'));return;}
  const view=route==='logos'?'home':route;
  const active=['akainu','profile','catalog'].includes(view)?'catalog':view;
- $('.shell>header nav').innerHTML=tabs.map(([route,label])=>'<a '+(route===active?'aria-current="page" ':'')+'href="#'+route+'">'+(route==='shop'?'<img class="opbr-shop-nav-gem" src="assets/shop/gem.png" alt="" width="17" height="14">':glyph(route==='buffs'?'up':route))+label+'</a>').join('');
+ $('.shell>header nav').innerHTML=tabs.map(([route,label])=>'<a '+(route===active?'aria-current="page" ':'')+'href="#'+route+'">'+(route==='shop'?'<span class="opbr-shop-nav-cart" aria-hidden="true">🛒</span>':route==='minigames'?'<span class="opbr-shop-nav-game" aria-hidden="true">🎮</span>':glyph(route==='buffs'?'up':route))+label+'</a>').join('');
  let markup='';
  if(view==='shop'){
  markup=globalThis.OPBRGemShop.template();
+ }else if(view==='minigames'){
+ markup=globalThis.OPBRGemShop.minigames();
  }else if(view==='support'){
  markup=globalThis.OPBRSupportBuilder.template();
  }else if(view==='home'){
@@ -46,6 +50,7 @@ function render(){
  markup=LiveTabs.page(view);
  }else if(view==='glossary'){markup=globalThis.OPBRGlossary.template();}else if(view==='buffs'){markup=OPBRBuffs.template();}else if(view==='player'){markup='';}else { location.hash='home';return; }
  window.OPBRExperience?.route(view);
+ globalThis.OPBRTokens?.clearFind();
  $('#page').querySelector('[data-character-reviews]')?.opbrReviewDispose?.();
  $('#page').querySelector('[data-player-medal-sets]')?.opbrMedalSetsDispose?.();
  $('#page').querySelector('[data-community-support], .cs-moderation')?.opbrSupportDispose?.();

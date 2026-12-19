@@ -23,7 +23,7 @@
 .opbr-wallet-chip .opbr-shop-gem{width:20px;height:17px}
 @media(max-width:620px){.opbr-shop-balance{padding:8px 10px}.opbr-shop-tabs .chip,.opbr-shop-actions .chip{min-height:44px}}
 
-.opbr-shop-nav-gem{display:inline-block;object-fit:contain;flex:none}
+.opbr-shop-nav-cart,.opbr-shop-nav-game{display:inline-block;flex:none;font-size:1em;line-height:1}.opbr-minigames-mark{font-size:clamp(34px,7vw,72px);line-height:1}
 
 .opbr-shop-hero{border-radius:15px;background:radial-gradient(ellipse at 82% -15%,color-mix(in srgb,var(--accent) 32%,transparent),transparent 61%),linear-gradient(120deg,var(--panel),var(--bg));box-shadow:inset 3px 0 0 var(--accent)}
 .opbr-shop-wallet-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;max-width:100%}

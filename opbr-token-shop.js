@@ -53,6 +53,31 @@ async function request(path,body){
 function announce(){
  window.dispatchEvent(new Event('opbr:tokens-changed'));
 }
+let foundTimer=null;
+function clearFind(){
+ clearTimeout(foundTimer);foundTimer=null;
+ document.querySelector('.opbr-found-toast')?.remove();
+}
+function showFound(token,{demoOnly=false}={}){
+ if(!tokens.has(token))return;
+ clearFind();
+ const toast=el('aside','opbr-found-toast');toast.dataset.noL10n='';
+ toast.setAttribute('aria-label',tr('Находка токена','Token find'));
+ const copy=el('div','opbr-found-copy');
+ copy.setAttribute('role','status');copy.setAttribute('aria-live','polite');
+ copy.append(el('p','',tr('Токен найден','Token found')),el('strong','',label(token)));
+ if(demoOnly)copy.append(el('small','',tr('Предпросмотр · баланс не изменился','Preview · balance unchanged')));
+ else if(mirror)copy.append(el('small','',tr('Тестовый токен','Demo token')));
+ const amount=el('b','opbr-found-value','+1');
+ const actions=el('div','opbr-found-actions'), shop=el('a','chip',tr('В магазин','Open shop')), close=el('button','chip',tr('Закрыть','Dismiss'));
+ shop.href='#shop/tokens/'+token;close.type='button';close.onclick=clearFind;
+ actions.append(shop,close);toast.append(image(token,'opbr-found-image'),copy,amount,actions);
+ document.body.append(toast);
+ if(!demoOnly){
+  const dismiss=()=>{if(!toast.matches(':hover,:focus-within'))clearFind();else foundTimer=setTimeout(dismiss,1500);};
+  foundTimer=setTimeout(dismiss,9000);
+ }
+}
 async function wallet(){
  if(mirror)return normalize(demoBalances);
  const who=uid();if(!endpoint()||!who)return null;
@@ -82,7 +107,10 @@ function panel(root,key){
   const film=selected==='film-red';
   const link=el('a','chip opbr-token-demo-link',film?tr('Попробовать поиск у Уты','Try the hunt on Uta'):tr('Попробовать поиск у Шанкса','Try the hunt on Shanks'));
   link.href='?tokenDemo=1#profile/'+(film?'216':'296');
-  root.append(el('p','opbr-token-note',tr('Зеркало: находки и счётчики тестовые.','Mirror: finds and counters are for testing.')),link);
+  const preview=el('a','chip opbr-token-demo-link',tr('Как выглядит находка','Preview a token find'));
+  preview.href='?tokenFoundDemo=1#profile/216';
+  const links=el('div','opbr-token-demo-links');links.append(link,preview);
+  root.append(el('p','opbr-token-note',tr('Зеркало: находки и счётчики тестовые.','Mirror: finds and counters are for testing.')),links);
  }else if(!uid()){
   const a=el('a','chip',tr('Войти, чтобы собирать токены','Sign in to collect tokens'));a.href='#player/login';root.append(a);
  }
@@ -158,6 +186,9 @@ function mountProfile(root,id){
  if(!root?.isConnected||root.dataset.opbrTokenMounted==='true'||(!mirror&&(!uid()||!endpoint())))return;
  id=String(id);if(!/^\d{1,10}$/.test(id))return;
  root.dataset.opbrTokenMounted='true';
+ if(mirror&&id==='216'&&new URLSearchParams(location.search).get('tokenFoundDemo')==='1'){
+  showFound('film-red',{demoOnly:true});return;
+ }
  if(isDemoExample(id)&&!root.querySelector('[data-token-demo-instructions]')){
   const guide=el('p','opbr-token-demo-hunt',tr('Тестовый поиск: открой разные разделы профиля, затем проверь навыки.','Demo hunt: open different profile sections, then check the skills.'));
   guide.dataset.tokenDemoInstructions='';guide.dataset.noL10n='';root.querySelector('.profile-tabs')?.after(guide);
@@ -187,10 +218,7 @@ function mountProfile(root,id){
      walletCache=result.balances?{who:identity,balances:normalize(result.balances),at:clock()}:null;
     }
     button.remove();
-    if(root.isConnected){
-     const note=el('span','opbr-token-found',tr('Найден токен: ','Token found: ')+label(r.token));
-     note.setAttribute('role','status');where.append(note);setTimeout(()=>note.remove(),5000);
-    }
+    if(root.isConnected)showFound(r.token);
     announce();
    }catch{if(button.isConnected){button.disabled=false;button.setAttribute('aria-label',tr('Не удалось подобрать. Попробуй снова.','Could not collect. Try again.'));}}
   };
@@ -253,5 +281,5 @@ window.addEventListener('opbr:community-auth',()=>{
  if(root?.dataset.opbrTokenMounted){root.opbrDisposeToken?.();root.querySelector('.opbr-hidden-token')?.remove();delete root.dataset.opbrTokenMounted;}
  refreshProfile();
 });
-globalThis.OPBRTokens=Object.freeze({panel,mountProfile,icon:()=>image('shop','opbr-shop-token-icon')});
+globalThis.OPBRTokens=Object.freeze({panel,mountProfile,clearFind,icon:()=>image('shop','opbr-shop-token-icon')});
 })();

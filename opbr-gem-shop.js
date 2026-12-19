@@ -11,9 +11,7 @@
  const routes=()=>[
   ['gems',tr('За гемы','For gems')],
   ['tokens',tr('За токены','For tokens')],
-  ['minigames',tr('Мини-игры','Mini-games')],
-  ['bugs',tr('Сообщить об ошибке','Report a bug')],
-  ...(demo?[['rewards',tr('Почта: награды','Mail: rewards')],['bug-demo',tr('Пример проверки','Review demo')]]:[])
+  ['bugs',tr('Сообщить об ошибке','Report a bug')]
  ];
  const messages=()=>({
   chat:tr('Сообщение в чате','Chat message'),
@@ -91,10 +89,7 @@
   node.classList.add('opbr-shop-gem-panel');
   const art=document.createElement('img');art.className='opbr-shop-gem-display';art.src='assets/shop/gem.png';art.alt='';art.width=112;art.height=112;node.prepend(art);
   const buttons=document.createElement('div');buttons.className='opbr-shop-actions';
-  const links=[
-   ['#shop/bugs',tr('Сообщить об ошибке','Report a bug')],
-   [...(demo?['#shop/rewards']:['#player/mail?tab=rewards']),tr('Награды в почте','Rewards in Mail')]
-  ];
+  const links=[['#shop/bugs',tr('Сообщить об ошибке','Report a bug')]];
   if(!demo&&!uid())links.push(['#player/login',tr('Войти в аккаунт','Sign in')]);
   for(const [href,label] of links){const a=document.createElement('a');a.className='chip';a.href=href;a.textContent=label;buttons.append(a);}
   node.append(buttons);
@@ -104,7 +99,7 @@
   mountHelp(root);
   const sections=routes(), key=sections.some(([k])=>k===selected)?selected:'gems';
   for(const [id,text] of sections){
-   const a=document.createElement('a');a.className='chip';a.href='#shop/'+id;if(id==='tokens'&&globalThis.OPBRTokens)a.append(globalThis.OPBRTokens.icon());a.append(text);
+   const a=document.createElement('a');a.className='chip';a.href='#shop/'+id;if(id==='gems')a.innerHTML=badge();if(id==='tokens'&&globalThis.OPBRTokens)a.append(globalThis.OPBRTokens.icon());a.append(text);
    if(id===key)a.setAttribute('aria-current','page');
    bar.append(a);
   }
@@ -112,18 +107,18 @@
   else if(uid())void wallet().then(value=>{if(root.isConnected)paintBalance(value)}).catch(()=>{});
   if(key==='gems')earnPanel(panel);
   else if(key==='tokens')globalThis.OPBRTokens?.panel(panel,category);
-  else if(key==='minigames')showInfo(panel,tr('Мини-игры','Mini-games'),tr('Здесь появятся мини-игры с наградами в гемах. Пока игр нет.','Gem-reward mini-games will appear here. None are available yet.'));
-  else if(key==='rewards')void mail(panel,{demo:true});
-  else void bugs(panel,key==='bug-demo');
+  else bugs(panel);
  }
- async function bugs(node,pretendOwner=false){
+ function minigames(){
+  return '<section class="opbr-shop" data-no-l10n><header class="opbr-shop-hero"><div><p class="eyebrow">OPBRBASE</p><h1>'+tr('Мини-игры','Mini-games')+'</h1><p>'+tr('Здесь появятся мини-игры с наградами в гемах. Пока игр нет.','Gem-reward mini-games will appear here. None are available yet.')+'</p></div><span class="opbr-minigames-mark" aria-hidden="true">🎮</span></header></section>';
+ }
+ function bugs(node){
   if(!demo&&!uid()){
    showInfo(node,tr('Сообщить об ошибке','Report a bug'),tr('Войди в профиль, чтобы отправить ошибку на рассмотрение.','Sign in to submit a bug for review.'));
    const a=document.createElement('a');a.className='btn';a.href='#player/login';a.textContent=tr('Войти','Sign in');node.append(a);return;
   }
-  const owner=demo?pretendOwner:await globalThis.OPBRMailAPI?.owner().catch(()=>false)===true;
   if(!node.isConnected)return;
-  if(globalThis.OPBRGemBugs)globalThis.OPBRGemBugs.mount(node,{owner,demo});
+  if(globalThis.OPBRGemBugs)globalThis.OPBRGemBugs.mount(node,{owner:false,demo});
   else showInfo(node,tr('Сообщить об ошибке','Report a bug'),tr('Форма пока недоступна.','The form is not available yet.'));
  }
  const sample=()=>['daily','chat','comment'].map((reason,i)=>({reason,amount:i===0?10:1,at:new Date(Date.now()-i*840000),name:''}));
@@ -176,7 +171,7 @@
   lastClaim=Date.now();
   try{if((await globalThis.OPBRGemDaily?.claim())?.status==='claimed')window.dispatchEvent(new Event('opbr:gems-changed'));}catch{}
  }
- globalThis.OPBRGemShop=Object.freeze({live,demo,template,mount,mail,wallet});
+ globalThis.OPBRGemShop=Object.freeze({live,demo,template,mount,minigames,mail,wallet});
  let balanceTimer;
  window.addEventListener('opbr:gems-changed',()=>{if(live&&uid()){cache=null;clearTimeout(balanceTimer);balanceTimer=setTimeout(()=>{const maybe=pending?.promise;void Promise.resolve(maybe).catch(()=>{}).then(()=>wallet(true)).catch(()=>{});},750);}});
  window.addEventListener('opbr:community-auth',()=>{lastClaim=0;visit();});
