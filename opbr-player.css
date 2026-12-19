@@ -46,7 +46,6 @@
 .player-showcase[data-frame=violet]{--player-frame:#ead1ff;--player-frame-shadow:#9655e1}
 .player-showcase[data-frame=mint]{--player-frame:#bcffe5;--player-frame-shadow:#18a88b}
 .player-hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(208px,25vw,350px);display:flex;align-items:center;padding:clamp(17px,4.2vw,58px);color:#fcfaff;border-top:3px solid var(--player-a);background:radial-gradient(circle,#fff2 1px,transparent 1.5px) 0 0/9px 9px,repeating-linear-gradient(131deg,transparent 0 122px,#fff2 123px 125px,transparent 127px 190px),radial-gradient(ellipse at 84% 25%,var(--player-a),transparent 58%),var(--player-base)}
-.player-cover-art{z-index:-1;position:absolute;inset:-11% 0 -11% auto;width:66%;height:122%;object-fit:contain;object-position:center 20%;opacity:.94;mask-image:linear-gradient(90deg,transparent 5%,#000 42%,#000 94%,transparent 100%);pointer-events:none}
 .player-hero:after{content:"";z-index:-1;position:absolute;inset:0;background:linear-gradient(94deg,var(--player-base) 4%,color-mix(in srgb,var(--player-base) 94%,transparent) 34%,transparent 80%),linear-gradient(0deg,#0008,transparent 50%);pointer-events:none}
 .player-hero-copy{width:min(78%,760px);min-width:0}
 .player-kicker{font-weight:850;letter-spacing:.14em;font-size:.73rem;text-transform:uppercase;color:var(--player-b);margin:0 0 12px}
@@ -81,7 +80,7 @@
 .player-portrait-choice[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:-2px;background:var(--hi)}
 .player-portrait-choice:hover{background:var(--hi)}
 .player-editor [hidden]{display:none!important}
-@media(max-width:790px){.player-preview{position:static}.player-editor-grid{grid-template-columns:1fr}.player-collection{grid-template-columns:1fr}.player-info{flex-wrap:wrap}.player-info .player-links{flex:1 1 auto}.player-cover-art{width:80%;opacity:.77}.player-hero-copy{width:90%}}
+@media(max-width:790px){.player-preview{position:static}.player-editor-grid{grid-template-columns:1fr}.player-collection{grid-template-columns:1fr}.player-info{flex-wrap:wrap}.player-info .player-links{flex:1 1 auto}.player-hero-copy{width:90%}}
 @media(max-width:430px){.player-avatar-results{grid-template-columns:repeat(2,minmax(0,1fr))}.player-search-row{flex-wrap:wrap}.player-compact .player-identity{gap:7px}.player-slot span{line-height:1.1}}
 
 /* Motion belongs to the banner and frames, never over controls or body text. */
@@ -114,15 +113,7 @@
 @keyframes player-lines{0%,100%{opacity:.07;transform:translateX(1%)}50%{opacity:.29;transform:translateX(-5%)}}
 @keyframes player-arrive{from{opacity:.3;transform:translateY(6px)}to{opacity:1;transform:none}}
 :is([data-arcade-paused=true],[data-arcade-inactive=true]) .player-fx::before,:is([data-arcade-paused=true],[data-arcade-inactive=true]) .player-fx::after,:is([data-arcade-paused=true],[data-arcade-inactive=true]) .player-fx i{animation-play-state:paused}
-@media(max-width:790px){.player-cover-art{width:71%;right:0;--player-art-h:112%;opacity:.74}.player-compact .player-cover-art{width:67%;opacity:.65}}
 @media(prefers-reduced-motion:reduce){.player-fx,.player-showcase .player-hero-copy,.player-showcase .player-slot,.player-showcase .player-slot img{animation:none!important;transition:none!important}.player-fx{display:none}.player-showcase .player-slot img{transform:none!important}}
-
-/* Fade only the edge nearest the identity; the image keeps its native cutout. */
-.player-art-veiled{position:absolute;inset:0 0 0 auto;width:64%;z-index:1;pointer-events:none;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 14%)}
-.player-art-veiled>.player-cover-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right 30%;opacity:1;mask-image:none;filter:drop-shadow(0 2px 8px #080b16ad)}
-.player-compact .player-art-veiled{width:69%}.player-compact .player-art-veiled>.player-cover-art{object-position:right 29%}
-@media(max-width:790px){.player-art-veiled{width:75%}}
-
 
 /* Profile workbench: three large switches instead of the small utility chips. */
 .player-workbench{border-top:2px solid var(--accent)}

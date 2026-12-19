@@ -65,10 +65,6 @@
 .profile-look-options:is(.look-options-cover,.look-options-frame){max-height:clamp(300px,57vh,552px);overflow:auto;overscroll-behavior:contain;padding:1px 3px 1px 1px}
 
 .profile-look-options.look-options-background{grid-template-columns:repeat(2,minmax(0,1fr))}
-.player-cover-character-picker:not([hidden]){margin-top:14px}
-.player-cover-character-picker[hidden]{display:none}
-.player-cover-character-picker .player-avatar-results{max-height:325px}
-@media(max-width:480px){.player-cover-character-picker .player-avatar-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* A paired living-card backdrop stays under the original transparent character layer. */
 .profile-film[data-film=gunko-scene]{background:#131c39 url(assets/profile/gunko-scene.webp) center 31%/cover no-repeat}
@@ -134,10 +130,7 @@
 .player-showcase .player-hero[data-profile-film=demonic-eyes] :is(.player-kicker,.player-tagline){color:#dafff6}
 @media(max-width:620px){.player-showcase .player-hero[data-profile-film=demonic-eyes]::after{background:linear-gradient(90deg,#041012da 0%,#06131680 30%,transparent 66%),linear-gradient(0deg,#040d10a0,transparent 48%)}}
 
-/* The film and its readability gradient sit behind the separately chosen art. */
-.player-hero[data-profile-film] .player-art-veiled{z-index:2}
-
-/* Static Halloween photographs never replace the separately chosen character. */
+/* Static purchased cover backgrounds. */
 .player-showcase:is([data-cover^="halloween-"],[data-cover="gem-dressrosa-tyrant"],[data-cover="gem-soul-king"],[data-cover="new-year-festive-castle"],[data-cover="new-year-snowbound-castle"],[data-cover^="pirates-"],[data-cover="strawhat-going-merry"],[data-cover="blackbeard-hachinosu"],[data-cover="egghead-future-island"]){--player-base:#211828;--player-a:#dbad77;--player-b:#ffe2b5}
 .player-showcase:is([data-cover^="halloween-"],[data-cover="gem-dressrosa-tyrant"],[data-cover="gem-soul-king"],[data-cover="new-year-festive-castle"],[data-cover="new-year-snowbound-castle"],[data-cover^="pirates-"],[data-cover="strawhat-going-merry"],[data-cover="blackbeard-hachinosu"],[data-cover="egghead-future-island"]) .player-hero:not([data-profile-film]){
  background:var(--player-base);
@@ -174,7 +167,7 @@
 /* Purchased FX belong to the profile hero, not the avatar or its controls. */
 .player-hero[data-purchased-cover-fx]>.player-token-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .player-hero[data-purchased-cover-fx]>.player-token-fx-back{z-index:1}
-.player-hero[data-purchased-cover-fx]>:is(.player-art-veiled,.motion-cover-paint){z-index:3}
+.player-hero[data-purchased-cover-fx]>.motion-cover-paint{z-index:3}
 .player-hero[data-purchased-cover-fx]>.player-token-fx-front{z-index:4}
 .player-showcase .player-hero[data-animated-cover][data-purchased-cover-fx]>.player-hero-copy{z-index:5}
 .player-hero[data-purchased-cover-fx]:not(.cover-visible) .player-token-fx *{animation-play-state:paused!important}

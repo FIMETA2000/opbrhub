@@ -125,7 +125,6 @@
  }
  function playerCard(p,medals,preview=false,guest=false){
   const avatar=people.find(x=>x.id===(p.avatarId||p.characters.find(Boolean))&&x.img);
-  const background=p.background==='off'?null:p.background==='custom'?people.find(x=>x.id===p.coverCharacterId&&x.img):p.background==='lead'?people.find(x=>x.id===p.characters.find(Boolean)&&x.img):avatar;
   const liveCover=motion()?.layers(p.motionCard)||'', filmKey=liveCover?'gunko-scene':p.motionBackground==='off'&&reservedCovers.has(p.cover)?p.cover:p.motionBackground;
   const animatedBackground=film()?.layer(filmKey)||materialBackdrop(filmKey);
   const tokenFx=tokenEffectIds.has(p.effect)?globalThis.OPBRCoverFX?.layers(p.effect):null;
@@ -137,7 +136,7 @@
   const portrait=avatar?avatarArt(avatar,avatar.name,'player-avatar'):'<span class="player-avatar player-initial" aria-hidden="true">'+esc((p.name||'П').slice(0,1).toUpperCase())+'</span>';
   const contact=p.telegram?'<a class="chip" href="https://t.me/'+p.telegram+'" target="_blank" rel="noopener noreferrer">Telegram · @'+esc(p.telegram)+'</a>':'';
   const menu=preview||guest?'':'<nav class="player-community-nav" aria-label="Сообщество игрока"><a class="chip" href="#player/friends">Друзья</a></nav>';
-  return '<article class="player-showcase'+(preview?' player-compact':guest?' player-public-showcase':' player-own-showcase')+'" data-cover="'+p.cover+'" data-frame="'+p.frame+'" data-player-effect="'+coverEffect+'"><div class="player-hero"'+(liveCover?' data-motion-enabled':'')+(animatedBackground?' data-profile-film="'+filmKey+'"':'')+(tokenFx?' data-purchased-cover-fx="'+coverEffect+'"':'')+(tokenFx||liveCover||animatedBackground||(!animatedBackground&&['snow','rain','cracks'].includes(coverEffect))?' data-animated-cover':'')+'>'+(animatedBackground||tokenCoverArt(p.cover)||coverMotif(p.cover))+effectsBehind+(liveCover||(background?'<div class="player-art-veiled" aria-hidden="true">'+image(background.img,'','player-cover-art')+'</div>':''))+decorations+'<div class="player-hero-copy"><p class="player-kicker">OPBRBase / Карточка игрока</p><div class="player-identity"><div class="player-ring">'+portrait+'</div><div class="player-name">'+(preview?'<h3>'+name+'</h3>':'<h1>'+name+'</h1>')+(p.tagline?'<p class="player-tagline">'+esc(p.tagline)+'</p>':'')+'</div></div>'+(p.game?'<div class="player-game">ID игрока: <strong>'+esc(p.game)+'</strong></div>':'')+'</div></div>'+(!guest?'<div class="player-info"><div><p class="player-bio">'+esc(p.bio||'Расскажи немного о себе.')+'</p>'+(!preview?contact:'')+'</div>'+(!preview?'<div class="player-links"><button class="btn" type="button" data-edit>Редактировать профиль</button></div>':'')+'</div>':'')+menu+'<section class="player-collection">'+favoriteSection('characters',p,people,!guest)+favoriteSection('medals',p,medals,!guest)+'</section></article>';
+  return '<article class="player-showcase'+(preview?' player-compact':guest?' player-public-showcase':' player-own-showcase')+'" data-cover="'+p.cover+'" data-frame="'+p.frame+'" data-player-effect="'+coverEffect+'"><div class="player-hero"'+(liveCover?' data-motion-enabled':'')+(animatedBackground?' data-profile-film="'+filmKey+'"':'')+(tokenFx?' data-purchased-cover-fx="'+coverEffect+'"':'')+(tokenFx||liveCover||animatedBackground||(!animatedBackground&&['snow','rain','cracks'].includes(coverEffect))?' data-animated-cover':'')+'>'+(animatedBackground||tokenCoverArt(p.cover)||coverMotif(p.cover))+effectsBehind+liveCover+decorations+'<div class="player-hero-copy"><p class="player-kicker">OPBRBase / Карточка игрока</p><div class="player-identity"><div class="player-ring">'+portrait+'</div><div class="player-name">'+(preview?'<h3>'+name+'</h3>':'<h1>'+name+'</h1>')+(p.tagline?'<p class="player-tagline">'+esc(p.tagline)+'</p>':'')+'</div></div>'+(p.game?'<div class="player-game">ID игрока: <strong>'+esc(p.game)+'</strong></div>':'')+'</div></div>'+(!guest?'<div class="player-info"><div><p class="player-bio">'+esc(p.bio||'Расскажи немного о себе.')+'</p>'+(!preview?contact:'')+'</div>'+(!preview?'<div class="player-links"><button class="btn" type="button" data-edit>Редактировать профиль</button></div>':'')+'</div>':'')+menu+'<section class="player-collection">'+favoriteSection('characters',p,people,!guest)+favoriteSection('medals',p,medals,!guest)+'</section></article>';
  }
  const logoutButton='<button type="button" class="chip" data-logout>Выйти из аккаунта</button>';
  function bindLogout(root){
@@ -293,19 +292,13 @@
   if(reservedCovers.has(draft.cover)){if(draft.motionBackground==='off')draft.motionBackground=draft.cover;draft.cover='flag';}
   const tr=(ru,en)=>english?en:ru;
   const rarity=globalThis.OPBRProfileRarity;
-  const panel=(key,title,content,opened=false)=>'<section id="player-tab-'+key+'" data-editor-panel="'+key+'"'+(opened?'':' hidden')+'><h2>'+title+'</h2>'+(key==='coverart'?'<p class="meta" data-bundled-art-note hidden>'+tr('У живой карточки Гунко собственный арт. Выбранный здесь персонаж вернётся, когда 2.5D выключена.','Gunko’s living card has its own artwork. The selected character returns when 2.5D is off.')+'</p>':['cover','effect'].includes(key)?'<p class="meta" data-static-cover-note hidden>'+(key==='effect'?tr('Обычные эффекты скрываются при анимированном фоне. Купленные эффекты видны и с ним.','Standard effects are hidden with an animated background. Purchased effects still appear.') :tr('Анимированный фон временно скрывает это оформление.','The animated background temporarily hides this cover setting.'))+'</p>':'')+(rarity?.toolbar(key)||'')+content+'</section>';
-  const bgEn={portrait:'Avatar artwork',lead:'First favorite',custom:'Choose a character',off:'No character'};
-  const coverPicker='<section class="player-portrait-picker player-cover-character-picker" data-cover-character-picker hidden><h3>'+tr('Персонаж на обложке','Cover character')+'</h3><p class="player-selected-portrait" data-avatar-value aria-live="polite"></p><div class="player-search-row"><input type="search" data-avatar-search autocomplete="off" aria-label="'+tr('Поиск персонажа для обложки','Search for a cover character')+'" placeholder="'+tr('Имя или версия персонажа','Character name or version')+'"></div><div class="player-avatar-results"></div><button type="button" class="chip" data-avatar-more>'+tr('Показать ещё','Show more')+'</button></section>';
-  const currentArt=(key,value)=>{
-   const lead=draft.characters.find(Boolean),id=key==='frame'||value==='portrait'?(draft.avatarId||lead):value==='lead'?lead:value==='custom'?draft.coverCharacterId:null;
-   const character=people.find(x=>id&&x.id===id&&x.img);
-   if(key==='frame')return character?avatarArt(character,'','player-avatar'):'<span class="player-avatar player-initial">'+icon('profile')+'</span>';
-   if(value==='off')return '<span class="look-no-art">'+icon('catalog')+'</span>';
-   return character?image(character.img,'','look-cover-photo'):'<span class="look-no-art">'+icon('profile')+'</span>';
+  const panel=(key,title,content,opened=false)=>'<section id="player-tab-'+key+'" data-editor-panel="'+key+'"'+(opened?'':' hidden')+'><h2>'+title+'</h2>'+(['cover','effect'].includes(key)?'<p class="meta" data-static-cover-note hidden>'+(key==='effect'?tr('Обычные эффекты скрываются при анимированном фоне. Купленные эффекты видны и с ним.','Standard effects are hidden with an animated background. Purchased effects still appear.') :tr('Анимированный фон временно скрывает это оформление.','The animated background temporarily hides this cover setting.'))+'</p>':'')+(rarity?.toolbar(key)||'')+content+'</section>';
+  const currentArt=()=>{
+   const id=draft.avatarId||draft.characters.find(Boolean),character=people.find(x=>id&&x.id===id&&x.img);
+   return character?avatarArt(character,'','player-avatar'):'<span class="player-avatar player-initial">'+icon('profile')+'</span>';
   };
   const swatch=(key,value)=>{
-   if(key==='frame')return '<span class="player-showcase look-card-demo look-ring-demo" data-frame="'+value+'" aria-hidden="true"><span class="player-ring" data-look-art="frame">'+currentArt('frame',value)+'</span></span>';
-   if(key==='background')return '<span class="look-card-demo look-art-demo" data-look-art="'+value+'" aria-hidden="true">'+currentArt(key,value)+'</span>';
+   if(key==='frame')return '<span class="player-showcase look-card-demo look-ring-demo" data-frame="'+value+'" aria-hidden="true"><span class="player-ring" data-look-art="frame">'+currentArt()+'</span></span>';
    const effect=key==='effect'?value:'off',fx=key==='effect'&&!tokenEffectIds.has(value)?(motion()?.fx(effect)||playerFx(effect)):'';
    return '<span class="player-showcase look-card-demo look-banner-demo" data-cover="'+(key==='cover'?value:'navy')+'" data-player-effect="'+effect+'" aria-hidden="true"><span class="player-hero"'+(fx?' data-animated-cover':'')+'>'+(key==='cover'?(tokenCoverArt(value)||coverMotif(value)):'')+fx+'<span class="look-banner-glyph"><i></i><i></i><i></i></span></span></span>';
   };
@@ -351,13 +344,12 @@
    ['avatar',tr('Аватарка','Avatar'),tr('Персонаж из игры','Character portrait'),'profile'],
    ['frame',tr('Рамка аватарки','Avatar frame'),tr('Цвет и свечение','Color and glow'),'traits'],
    ['cover',tr('Обложка','Cover'),tr('Цвет и оформление','Base style'),'all'],
-   ['coverart',tr('Арт обложки','Cover art'),tr('Арт персонажа','Character artwork'),'catalog'],
    ['effect',tr('Эффект обложки','Cover effect'),tr('Снег, дождь и блики','Snow, rain and shine'),'skills'],
    ['motion','2.5D',tr('Живая карточка','Animated card'),'support'],
    ['backdrop',tr('Анимированный фон','Animated background'),tr('Фон обложки','Cover backdrop'),'unit-media'],
    ['about','О себе','Ник, титул и ссылки','profile']
   ];
-  root.innerHTML='<section class="player-editor"><div class="player-editor-heading"><p class="eyebrow">Настрой свою карточку</p><h1>Облик игрока</h1></div><div class="player-session-bar">'+logoutButton+'</div><div class="player-editor-grid"><form class="player-workbench"><div class="player-editor-tabs" role="group" aria-label="Разделы редактора">'+groups.map(([key,label,desc,glyph],i)=>'<button type="button" class="chip" data-editor-tab="'+key+'" aria-pressed="'+(i===0)+'" aria-controls="player-tab-'+key+'"><span class="player-tab-ico">'+icon(glyph)+'</span><span><strong>'+label+'</strong><small>'+desc+'</small></span></button>').join('')+'</div>'+panel('avatar',tr('Аватарка','Avatar'),"<section class=\"player-portrait-picker\"><h3>Аватар из игры</h3><p class=\"player-selected-portrait\" data-avatar-value></p><div class=\"player-search-row\"><input type=\"search\" data-avatar-search aria-label=\"Найти персонажа для аватара\" placeholder=\"Искать по имени или версии\"></div><div class=\"player-avatar-results\"></div><button type=\"button\" class=\"chip\" data-avatar-more>Показать ещё</button></section>",true)+panel('frame',tr('Рамка аватарки','Avatar frame'),tiles('frame',tr('Рамка аватара','Avatar frame'),english?framesEn:frames))+panel('cover',tr('Обложка','Cover'),'<div class="player-cover-chooser" role="region" aria-label="'+tr('Список фонов обложки','List of cover backgrounds')+'">'+tiles('cover',tr('Обложка','Cover'),english?coversEn:covers)+tokenCoverGroup()+'</div>')+panel('coverart',tr('Арт обложки','Cover art'),tiles('background',tr('Арт на обложке','Artwork on cover'),english?bgEn:backgrounds)+coverPicker)+panel('effect',tr('Эффект обложки','Cover effect'),'<div class="player-cover-chooser player-effect-chooser" role="region" aria-label="'+tr('Список эффектов','List of effects')+'">'+tiles('effect',tr('Эффект обложки','Cover effect'),english?effectsEn:effects)+tokenEffectGroup()+'</div>')+(motion()?.panel(draft.motionCard,allowed)||'')+(film()?.panel(draft.motionBackground,allowed,ownedTokenCovers.has(tokenFilm),materialBackdrop)||'')+'<section id="player-tab-about" data-editor-panel="about" hidden><h2>О себе</h2><div class="player-fields"><label>Имя<input name="name" maxlength="30" aria-describedby="player-nick-hint" required value="'+esc(draft.name)+'" placeholder="Твой ник"><small id="player-nick-hint" class="player-nick-hint">Уникальный ник: латиница, кириллица, цифры, пробел, точка, дефис и подчёркивание. Сменить ник можно раз в 7 дней.</small></label><label>Титул<input name="tagline" maxlength="36" value="'+esc(draft.tagline)+'" placeholder="Например, Фанат Насдзюро"></label><label>ID в игре<input name="game" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" value="'+esc(draft.game)+'"></label><label>Telegram<input name="telegram" maxlength="65" value="'+esc(draft.telegram)+'" placeholder="@username или t.me/username"></label><label class="player-description">Описание<textarea name="bio" maxlength="240" rows="3">'+esc(draft.bio)+'</textarea></label></div></section><div class="player-links"><button class="btn" type="submit">Сохранить</button><button type="button" class="chip" data-back>Отмена</button></div><p class="player-status" role="status"></p></form><aside class="player-preview"><h2>Предпросмотр</h2><p class="player-preview-hint">Чтобы изменить подборку, нажми на слот персонажа или медали.</p><p class="player-preview-hint">Другим игрокам видны ник, оформление и подборки. Описание, Telegram и игровой ID остаются в твоём профиле.</p><div class="player-locked-preview" data-locked-preview-notice hidden><p role="status">'+tr('Только предпросмотр. В профиле не сохранится.','Preview only. This won’t be saved to your profile.')+'</p><button type="button" class="chip" data-clear-style-preview>'+tr('Сбросить предпросмотр','Clear preview')+'</button></div><button type="button" class="chip player-photo-return" data-photo-return hidden>'+tr('← К выбору фона','← Back to backgrounds')+'</button><div data-player-preview></div></aside></div></section>';
+  root.innerHTML='<section class="player-editor"><div class="player-editor-heading"><p class="eyebrow">Настрой свою карточку</p><h1>Облик игрока</h1></div><div class="player-session-bar">'+logoutButton+'</div><div class="player-editor-grid"><form class="player-workbench"><div class="player-editor-tabs" role="group" aria-label="Разделы редактора">'+groups.map(([key,label,desc,glyph],i)=>'<button type="button" class="chip" data-editor-tab="'+key+'" aria-pressed="'+(i===0)+'" aria-controls="player-tab-'+key+'"><span class="player-tab-ico">'+icon(glyph)+'</span><span><strong>'+label+'</strong><small>'+desc+'</small></span></button>').join('')+'</div>'+panel('avatar',tr('Аватарка','Avatar'),"<section class=\"player-portrait-picker\"><h3>Аватар из игры</h3><p class=\"player-selected-portrait\" data-avatar-value></p><div class=\"player-search-row\"><input type=\"search\" data-avatar-search aria-label=\"Найти персонажа для аватара\" placeholder=\"Искать по имени или версии\"></div><div class=\"player-avatar-results\"></div><button type=\"button\" class=\"chip\" data-avatar-more>Показать ещё</button></section>",true)+panel('frame',tr('Рамка аватарки','Avatar frame'),tiles('frame',tr('Рамка аватара','Avatar frame'),english?framesEn:frames))+panel('cover',tr('Обложка','Cover'),'<div class="player-cover-chooser" role="region" aria-label="'+tr('Список фонов обложки','List of cover backgrounds')+'">'+tiles('cover',tr('Обложка','Cover'),english?coversEn:covers)+tokenCoverGroup()+'</div>')+panel('effect',tr('Эффект обложки','Cover effect'),'<div class="player-cover-chooser player-effect-chooser" role="region" aria-label="'+tr('Список эффектов','List of effects')+'">'+tiles('effect',tr('Эффект обложки','Cover effect'),english?effectsEn:effects)+tokenEffectGroup()+'</div>')+(motion()?.panel(draft.motionCard,allowed)||'')+(film()?.panel(draft.motionBackground,allowed,ownedTokenCovers.has(tokenFilm),materialBackdrop)||'')+'<section id="player-tab-about" data-editor-panel="about" hidden><h2>О себе</h2><div class="player-fields"><label>Имя<input name="name" maxlength="30" aria-describedby="player-nick-hint" required value="'+esc(draft.name)+'" placeholder="Твой ник"><small id="player-nick-hint" class="player-nick-hint">Уникальный ник: латиница, кириллица, цифры, пробел, точка, дефис и подчёркивание. Сменить ник можно раз в 7 дней.</small></label><label>Титул<input name="tagline" maxlength="36" value="'+esc(draft.tagline)+'" placeholder="Например, Фанат Насдзюро"></label><label>ID в игре<input name="game" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" value="'+esc(draft.game)+'"></label><label>Telegram<input name="telegram" maxlength="65" value="'+esc(draft.telegram)+'" placeholder="@username или t.me/username"></label><label class="player-description">Описание<textarea name="bio" maxlength="240" rows="3">'+esc(draft.bio)+'</textarea></label></div></section><div class="player-links"><button class="btn" type="submit">Сохранить</button><button type="button" class="chip" data-back>Отмена</button></div><p class="player-status" role="status"></p></form><aside class="player-preview"><h2>Предпросмотр</h2><p class="player-preview-hint">Чтобы изменить подборку, нажми на слот персонажа или медали.</p><p class="player-preview-hint">Другим игрокам видны ник, оформление и подборки. Описание, Telegram и игровой ID остаются в твоём профиле.</p><div class="player-locked-preview" data-locked-preview-notice hidden><p role="status">'+tr('Только предпросмотр. В профиле не сохранится.','Preview only. This won’t be saved to your profile.')+'</p><button type="button" class="chip" data-clear-style-preview>'+tr('Сбросить предпросмотр','Clear preview')+'</button></div><button type="button" class="chip player-photo-return" data-photo-return hidden>'+tr('← К выбору фона','← Back to backgrounds')+'</button><div data-player-preview></div></aside></div></section>';
   bindLogout(root);
   const form=$('form',root),status=$('.player-status',root),button=$('button[type=submit]',form);
   if(demo){
@@ -366,8 +358,6 @@
    button.hidden=true;
    $('[data-back]',form).textContent=tr('Сбросить тест','Reset demo');
   }
-  const coverScope=$('[data-cover-character-picker]',form);
-  $('input[name=background][value=custom]',form).addEventListener('click',e=>{if(e.detail>0)requestAnimationFrame(()=>{if(!coverScope.hidden)$('[data-avatar-search]',coverScope).scrollIntoView({block:'nearest'});});});
   let activeTab='avatar',trial=null,trialButton=null,photoReturn=null;
   const photoReturnButton=$('[data-photo-return]',root);
   const photoScroll=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
@@ -377,9 +367,7 @@
    photoReturn.focus({preventScroll:true});photoReturnButton.hidden=true;
   };
   const showTab=key=>{
-   const layers=['backdrop','coverart'];
-   const keepBackdrop=trial?.key==='motionBackground'&&layers.includes(activeTab)&&layers.includes(key);
-   if(activeTab!==key&&!keepBackdrop){trial=null;trialButton=null;}
+   if(activeTab!==key){trial=null;trialButton=null;}
    if(activeTab!==key){photoReturn=null;photoReturnButton.hidden=true;}
    activeTab=key;
    form.querySelectorAll('[data-editor-panel]').forEach(e=>e.hidden=e.dataset.editorPanel!==key);
@@ -388,19 +376,17 @@
   };
   const model=()=>{
    const f=new FormData(form);
-   return clean({...draft,name:f.get('name'),game:f.get('game'),bio:f.get('bio'),telegram:handle(f.get('telegram')),tagline:f.get('tagline'),cover:coverFor(f.get('cover')||draft.cover,allowed),frame:frameFor(f.get('frame'),allowed),background:f.get('background'),effect:f.get('effect')||draft.effect,motionCard:allowed?f.get('motionCard'):'off',motionBackground:f.get('motionBackground')||draft.motionBackground});
+   return clean({...draft,name:f.get('name'),game:f.get('game'),bio:f.get('bio'),telegram:handle(f.get('telegram')),tagline:f.get('tagline'),cover:coverFor(f.get('cover')||draft.cover,allowed),frame:frameFor(f.get('frame'),allowed),effect:f.get('effect')||draft.effect,motionCard:allowed?f.get('motionCard'):'off',motionBackground:f.get('motionBackground')||draft.motionBackground});
   };
   let sampleKey='';
   const paint=()=>{
-   const host=$('[data-player-preview]',root),p=model(),nextSample=draft.avatarId+':'+draft.characters.find(Boolean)+':'+draft.coverCharacterId;
-   coverScope.hidden=p.background!=='custom';
-   if(sampleKey!==nextSample){sampleKey=nextSample;for(const swatch of form.querySelectorAll('[data-look-art]')){const art=swatch.dataset.lookArt;swatch.innerHTML=currentArt(art==='frame'?'frame':'background',art);}}
+   const host=$('[data-player-preview]',root),p=model(),nextSample=draft.avatarId+':'+draft.characters.find(Boolean);
+   if(sampleKey!==nextSample){sampleKey=nextSample;for(const swatch of form.querySelectorAll('[data-look-art]')){swatch.innerHTML=currentArt();}}
    const liveNote=$('[data-live-cover-note]',form);if(liveNote)liveNote.hidden=p.motionCard!=='gunko';
    if(allowed&&activeTab==='motion')p.motionCard='gunko';
    if(activeTab==='backdrop'&&p.motionBackground!=='off')p.motionCard='off';
    if(trial){p[trial.key]=trial.value;if(trial.key==='motionBackground')p.motionCard='off';}
    form.querySelectorAll('[data-static-cover-note]').forEach(note=>note.hidden=p.motionBackground==='off'&&p.motionCard==='off');
-   $('[data-bundled-art-note]',form).hidden=p.motionCard!=='gunko';
    $('[data-locked-preview-notice]',root).hidden=!trial;
    form.querySelectorAll('button[data-try-style]').forEach(b=>b.setAttribute('aria-pressed',String(b===trialButton)));
    motion()?.dispose(host);host.innerHTML=playerCard(p,medals,true);
@@ -411,7 +397,7 @@
   form.addEventListener('invalid',e=>{const panel=e.target.closest('[data-editor-panel]');if(panel)showTab(panel.dataset.editorPanel)},true);
   form.addEventListener('input',e=>{if(e.target.name&&e.target.type!=='radio'&&e.target.type!=='checkbox')paint()});
   form.addEventListener('change',e=>{if(e.target.name){
-   if(!(trial?.key==='motionBackground'&&activeTab==='coverart')){trial=null;trialButton=null;}
+   trial=null;trialButton=null;
    if(e.target.name==='motionBackground'){filmTouched=true;if(demo)rememberDemoFilm(e.target.value);}
    if(demo&&e.target.name==='effect'&&(!tokenEffectIds.has(e.target.value)||ownedTokenCovers.has(e.target.value)))rememberDemoEffect(e.target.value);
    if(demo&&e.target.name==='cover'){
@@ -450,7 +436,6 @@
   $('[data-back]',form).onclick=()=>demo?mount(root,'preview'):view(root,p,medals,allowed);
   const repaintAvatar=customizationPicker($('#player-tab-avatar .player-portrait-picker',form),draft,paint);
   rarity?.bind(form,()=>repaintAvatar(true),()=>{if(trialButton?.hidden){trial=null;trialButton=null;paint()}});
-  customizationPicker(coverScope,draft,()=>{status.textContent='';paint();},{field:'coverCharacterId',automatic:false});
   motion()?.bind(form);
   const preview=$('[data-player-preview]',root);
   const editFavorite=e=>{
@@ -508,7 +493,6 @@
   form.onsubmit=async e=>{
    e.preventDefault();if(demo)return;const telegram=handle(new FormData(form).get('telegram'));const next=model();
    if(telegram&&!next.telegram){showTab('about');status.textContent='Укажи имя пользователя Telegram или ссылку t.me/username.';$('[name=telegram]',form).focus();return}
-   if(next.background==='custom'&&!next.coverCharacterId){showTab('coverart');status.textContent=tr('Выбери персонажа для обложки.','Pick a character for your cover.');$('[data-avatar-search]',coverScope).focus();return}
    if(!next.name){showTab('about');status.textContent='Укажи имя.';$('[name=name]',form).focus();return}
    button.disabled=true;status.textContent='Сохраняю…';
    try{const v=clean(await api.profile(next,'editor'));if(form.isConnected){view(root,v,medals,allowed);$('[data-edit]',root)?.focus()}}
