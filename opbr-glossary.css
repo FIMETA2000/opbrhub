@@ -9,9 +9,9 @@
 .og-search input{min-width:0;flex:1;width:100%;font:inherit;font-size:max(16px,1rem);color:var(--ink);background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:10px}
 .og-search input:focus{outline:2px solid var(--accent);outline-offset:2px}
 .og-search [hidden]{display:none!important}
-.og-shortcuts,.og-filter{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.og-shortcuts button,.og-filter button{font:inherit;font-weight:650;font-size:.8rem;min-height:34px;cursor:pointer;background:var(--bg);color:var(--ink);border:1px solid var(--border);border-radius:5px;padding:5px 9px}
-.og-shortcuts button:hover,.og-filter button:hover{border-color:var(--accent);color:var(--accent)}
+.og-filter{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.og-filter button{font:inherit;font-weight:650;font-size:.8rem;min-height:34px;cursor:pointer;background:var(--bg);color:var(--ink);border:1px solid var(--border);border-radius:5px;padding:5px 9px}
+.og-filter button:hover{border-color:var(--accent);color:var(--accent)}
 .og-filter button{min-height:40px;padding-inline:12px;background:var(--panel)}
 .og-filter button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
 .og-count{margin:12px 0 9px}
@@ -24,5 +24,9 @@
 .og-entry .og-explanation{font-size:.92rem;line-height:1.45;margin-top:6px}
 .og-empty{grid-column:1/-1;padding:1rem;background:var(--panel);border:1px dashed var(--border);margin:0;border-radius:7px}
 .og-source{margin-top:14px}.og-source a{text-decoration:underline;color:var(--accent)}
-@media(max-width:630px){.og-grid{grid-template-columns:1fr}.og-shortcuts button{min-height:38px}}
+@media(max-width:630px){.og-grid{grid-template-columns:1fr}}
 @media(max-width:700px){[data-style=arcade] .shell>header nav:has([href="#glossary"]) [href="#updates"]{grid-column:auto;white-space:normal;line-height:1.12}[data-style=arcade] .shell>header nav:has([href="#glossary"]) [href="#updates"] .site-icon{display:none}}
+
+.og-grid:not(:has(.og-examples[open])){grid-auto-rows:1fr}.og-entry{display:flex;flex-direction:column}.og-examples{padding-top:8px;margin-top:auto}.og-examples summary{color:var(--accent);font-weight:650;cursor:pointer;width:fit-content}.og-examples summary span{color:var(--muted);font-weight:500}.og-examples ul{padding-left:1.1em;margin:5px 0 0}.og-examples a{text-decoration:underline;text-underline-offset:2px}
+
+.og-examples:not([open]) ul{display:none}

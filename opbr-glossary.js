@@ -198,14 +198,6 @@
  ],
  [
   "combat",
-  "Area of Effect (AoE)",
-  "Действие по области",
-  "Удар или эффект может задеть сразу несколько целей в зоне, а не только выбранного врага.",
-  "The effect can hit multiple targets in its area rather than only one selected opponent.",
-  "Area Attack, АоЕ, АОЕ"
- ],
- [
-  "combat",
   "Close / Mid / Long Range",
   "Ближняя / средняя / дальняя дистанция",
   "Описывает, насколько далеко достаёт атака. Дальность не равна площади поражения.",
@@ -323,14 +315,6 @@
   "Ресурс конкретного персонажа. Как набирать и тратить деления, написано в его трейтах. Не путай со шкалой флага.",
   "A character-specific resource. Its traits say how to fill and spend it. It is not the Treasure Gauge.",
   "Gauge, шкала силы"
- ],
- [
-  "combat",
-  "Hold Treasure Under Attack",
-  "Продолжать захват под ударом",
-  "Отдельные трейты не дают некоторым попаданиям прервать захват. Они не гарантируют защиту от любого контроля.",
-  "Some traits keep certain hits from interrupting capture. This does not guarantee protection from every control effect.",
-  "Resist being downed while capturing"
  ],
  [
   "status",
@@ -510,11 +494,19 @@
  ],
  [
   "status",
-  "Bind / Spiderweb",
-  "Связывание / паутина",
-  "Ограничивают действия цели. Bind и Spiderweb названы отдельно, поэтому защита может срабатывать только на один из них.",
-  "These restrict the target's actions. Bind and Spiderweb are listed separately, so protection may cover only one.",
-  "Bind, Spiderweb, Web"
+  "Bind",
+  "Связывание",
+  "На время обездвиживает цель и не даёт ей действовать. Защита от паутины не означает защиту от Bind.",
+  "Immobilizes the target and prevents actions for a short time. Resistance to Spiderweb does not imply resistance to Bind.",
+  "Связать, Связан"
+ ],
+ [
+  "status",
+  "Spiderweb",
+  "Паутина",
+  "На время обездвиживает цель. Чёрная Мария может опутать врага навыком или когда тот ударит её щит.",
+  "Temporarily immobilizes the target. Black Maria can web an enemy with her skill or when they strike her shield.",
+  "Spider Web, Web, Паутина"
  ],
  [
   "status",
@@ -542,11 +534,19 @@
  ],
  [
   "status",
-  "Marked / Clawed",
-  "Метка / отметина когтей",
-  "Отдельные статусы для взаимодействий с трейтами. Например, удар по помеченному врагу может ускорить откат или восстановить HP.",
-  "Separate marks that interact with traits. For example, hitting a marked enemy can shorten cooldown or restore HP.",
-  "Mark, Claw, метка"
+  "Marked",
+  "Метка",
+  "Метка выделяет цель для навыков и трейтов. Например, Ван Огер может атаковать самого дальнего отмеченного врага своим вторым навыком.",
+  "Marks a target for skills and traits. For example, Van Ogre can use his second skill to attack the farthest marked enemy.",
+  "Mark, Помечен"
+ ],
+ [
+  "status",
+  "Clawed",
+  "Отметина когтей",
+  "Статус от атак Луччи. В зависимости от его версии некоторые навыки и трейты получают дополнительные эффекты против целей с этой отметиной.",
+  "A status inflicted by Lucci. Depending on his version, some skills and traits gain additional effects against clawed targets.",
+  "Claw, Когти"
  ],
  [
   "status",
@@ -558,11 +558,27 @@
  ],
  [
   "status",
-  "Calm / Intimidate / Stolen Heart",
-  "Безмолвие / устрашение / похищенное сердце",
-  "Три отдельных именных статуса. Могут активировать бонусы атакующего; точные ограничения указаны у персонажа, который их накладывает.",
-  "Three separate named statuses. They can trigger the attacker's traits; check the character for precise restrictions.",
-  "Calm, Intimidate, Stolen Heart"
+  "Calm",
+  "Успокоение",
+  "Цель может двигаться, но не может атаковать или применять навыки, пока действует статус.",
+  "The target can move, but cannot attack or use skills while the effect lasts.",
+  "Безмолвие, Спокойствие"
+ ],
+ [
+  "status",
+  "Intimidate",
+  "Устрашение",
+  "Цель может двигаться, но временно не может атаковать или применять навыки. Устрашение считается отдельным статусом, даже если похоже на Calm.",
+  "The target can move but temporarily cannot attack or use skills. It is a separate status even though it resembles Calm.",
+  "Intimidation, Запугивание"
+ ],
+ [
+  "status",
+  "Stolen Heart",
+  "Похищенное сердце",
+  "Цель временно теряет возможность атаковать и использовать навыки. У Ло есть отдельные бонусы против врагов с этим статусом.",
+  "The target temporarily cannot attack or use skills. Law has additional effects against enemies with this status.",
+  "Heart Steal, Украденное сердце"
  ],
  [
   "status",
@@ -678,14 +694,6 @@
  ],
  [
   "match",
-  "Strong / Weak Element",
-  "Преимущество / слабость по цвету",
-  "Удачный матчап цветов усиливает урон, неудачный ослабляет. Некоторые трейты отдельно срабатывают против сильного или слабого цвета.",
-  "A favorable element matchup increases damage, and an unfavorable one reduces it. Traits may check it separately.",
-  "Element Advantage, Color Advantage"
- ],
- [
-  "match",
   "Team Boost",
   "Командное усиление",
   "Временный бонус команды, связанный с общей шкалой матча. Описание персонажа показывает тип его Team Boost.",
@@ -725,14 +733,6 @@
   "Private Room, комната, приватка"
  ],
  [
-  "match",
-  "Alliance",
-  "Альянс",
-  "Сообщество игроков внутри игры. Не то же самое, что временная команда в конкретном матче.",
-  "An in-game player group. It is not the temporary team in a single match.",
-  "Guild, гильдия"
- ],
- [
   "build",
   "Support Characters",
   "Персонажи поддержки",
@@ -747,22 +747,6 @@
   "Бонус к характеристикам боевых персонажей от саппорта. На него влияют подбор по цвету и развитие персонажей поддержки.",
   "A stat bonus for battle characters from the support team. Elements and unit progression affect it.",
   "Support %, Support Bonus, процент саппорта"
- ],
- [
-  "build",
-  "Character Type Effect",
-  "Тег саппорта",
-  "Эффект группы персонажей. Подбирая саппорт с общими тегами, можно открыть соответствующие бонусы.",
-  "A group effect from character tags. Matching tags on support units can unlock the associated bonuses.",
-  "Support Tag, Character Type, Character Tag, тэг"
- ],
- [
-  "build",
-  "Battle Characters",
-  "Боевые персонажи",
-  "Персонажи, которыми ты играешь в матче. Не путай с персонажами в слотах саппорта.",
-  "The characters you actually play in a match, as distinct from support units.",
-  "Main Unit, мейн"
  ],
  [
   "build",
@@ -819,14 +803,6 @@
   "Материал для повышения звёздности персонажа. В игре также встречаются универсальные фрагменты по редкости.",
   "Material used to raise a character's star grade. Universal fragments also exist by rarity.",
   "Fragments, Frags, фраги, фрагменты"
- ],
- [
-  "build",
-  "Character Boost / Boost 2",
-  "Усиление персонажа / второй буст",
-  "Постоянная прокачка вне боя. Boost 2 может менять характеристики или финальную версию Boost Trait; к Team Boost это не относится.",
-  "Permanent progression outside a battle. Boost 2 can change stats or the final Boost Trait; it is unrelated to Team Boost.",
-  "Boost 1, Boost Trait, Boost 2, буст"
  ],
  [
   "build",
@@ -915,28 +891,67 @@
   "Официальное изменение навыков, трейтов или чисел. Бафф усиливает, нерф ослабляет; это не временный боевой баф.",
   "An official change to skill, trait, or stat balance. A buff strengthens and a nerf weakens; this is not an in-match buff.",
   "Buff, Nerf, Rebalance, баффы, нерф"
- ],
- [
-  "combat",
-  "Dash / Charge Attack",
-  "Рывок с атакой",
-  "Персонаж движется вперёд или к цели во время атаки. Такая формулировка сама по себе не означает, что кнопку нужно удерживать.",
-  "The character rushes forward or toward a target while attacking. The wording alone does not mean you need to hold the button.",
-  "Dash, Rush Attack, рывок"
- ],
- [
-  "status",
-  "Damage over Time (DoT)",
-  "Периодический урон",
-  "Урон отдельными порциями, пока действует эффект, например поджог или отравление.",
-  "Damage dealt in ticks while an effect such as burning or poison is active.",
-  "DoT, Tick Damage, дот"
  ]
 ];
  const normalize=s=>String(s).toLowerCase().replace(/ё/g,'е').normalize('NFKC').replace(/[^\p{L}\p{N}%]+/gu,' ').trim();
  const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
- const quick=['Knockback','Stagger','ATK','DEF','HP','CD','Perfect Dodge','Capture Block'];
- const rows=entries.map(([category,term,ru,detail,english,alias])=>({category,term,ru,detail,english,alias,fields:[term,ru,...alias.split(',')].map(normalize),index:normalize([term,ru,detail,english,alias].join(' '))}));
+ const examples={
+ "Bind": [
+  [
+   114,
+   "Хина (Штаб Морского Дозора / контр-адмирал)",
+   "Hina (Navy HQ / Rear Admiral)"
+  ]
+ ],
+ "Spiderweb": [
+  [
+   269,
+   "Чёрная Мария (Тоби Роппо)",
+   "Black Maria (Tobi Roppo)"
+  ]
+ ],
+ "Calm": [
+  [
+   173,
+   "Мисс Голденвик (Барок Воркс)",
+   "Ms. Goldenweek (Baroque Works)"
+  ]
+ ],
+ "Intimidate": [
+  [
+   219,
+   "Бенн Бекман (FILM RED)",
+   "Ben Beckman (FILM RED)"
+  ]
+ ],
+ "Stolen Heart": [
+  [
+   131,
+   "Трафальгар Ло (Хирург смерти)",
+   "Trafalgar Law (Surgeon of Death)"
+  ]
+ ],
+ "Marked": [
+  [
+   345,
+   "Ван Огер (Плод Варп-Варп)",
+   "Van Ogre (Warp-Warp Fruit)"
+  ]
+ ],
+ "Clawed": [
+  [
+   293,
+   "Роб Луччи (Пробуждённая форма)",
+   "Rob Lucci (Awakened Form)"
+  ],
+  [
+   356,
+   "Роб Луччи (Неожиданный союз)",
+   "Rob Lucci (Unexpected Collaboration)"
+  ]
+ ]
+};
+ const rows=entries.map(([category,term,ru,detail,english,alias])=>({category,term,ru,detail,english,alias,examples:examples[term]||[],fields:[term,ru,...alias.split(',')].map(normalize),index:normalize([term,ru,detail,english,alias].join(' '))}));
  const collator=new Intl.Collator('en',{sensitivity:'base'});
  const keys=['all',...Object.keys(labels)];
  const cat=k=>k==='all'?t('Все','All'):t(...labels[k]);
@@ -945,11 +960,13 @@
   const rank=row=>row.fields.includes(q)?0:row.fields.some(v=>v.startsWith(q))?1:row.fields.some(v=>v.includes(q))?2:3;
   return rows.filter(row=>(category==='all'||row.category===category)&&words.every(w=>row.index.includes(w))).sort((a,b)=>(q?(rank(a)-rank(b)):0)||collator.compare(a.term,b.term));
  }
- const termCard=r=>'<article class="og-entry"><p class="og-category">'+esc(cat(r.category))+'</p><h2 lang="en">'+esc(r.term)+'</h2><p class="og-translation" lang="ru">'+esc(r.ru)+'</p><p class="og-explanation">'+esc(t(r.detail,r.english))+'</p></article>';
+ const renderExamples=r=>r.examples.length?'<details class="og-examples"><summary>'+t('Кто накладывает','Who inflicts it')+' <span>('+r.examples.length+')</span></summary><ul>'+r.examples.map(([id,ru,en])=>'<li><a href="#profile/'+id+'">'+esc(t(ru,en))+'</a></li>').join('')+'</ul></details>':'';
+ const termCard=r=>'<article class="og-entry"><p class="og-category">'+esc(cat(r.category))+'</p><h2 lang="en">'+esc(r.term)+'</h2><p class="og-translation" lang="ru">'+esc(r.ru)+'</p><p class="og-explanation">'+esc(t(r.detail,r.english))+'</p>'+renderExamples(r)+'</article>';
  function template(){
   return '<section class="opbr-glossary" data-no-l10n aria-labelledby="og-title"><header class="og-head"><p class="eyebrow">ONE PIECE BOUNTY RUSH</p><h1 id="og-title">'+t('Словарь','Glossary')+'</h1><p class="sub">'+t('Термины из навыков, трейтов, медалей и матчей. Найди слово из игры и сразу пойми, что оно значит.', 'Look up terms from skills, traits, medals, and matches. Find the original label, its Russian translation, and a plain explanation.')+'</p></header>'+
    '<div class="og-controls"><label for="og-query">'+t('Поиск по словарю','Search the glossary')+'</label><div class="og-search">'+(globalThis.OPBRIcons?.icon('search')||'')+'<input id="og-query" type="search" placeholder="'+t('Knockback, отбрасывание, КД…','Knockback, dodge, CD…')+'" autocomplete="off" spellcheck="false"><button class="chip" type="button" data-og-clear hidden>'+t('Очистить','Clear')+'</button></div>'+
-   '<div class="og-shortcuts" role="group" aria-label="'+t('Популярные термины','Popular terms')+'">'+quick.map(term=>'<button type="button" data-og-term="'+esc(term)+'">'+esc(term)+'</button>').join('')+'</div></div>'+
+   '</div>'+
+
    '<div class="og-filter" role="group" aria-label="'+t('Категории словаря','Glossary categories')+'">'+keys.map(k=>'<button type="button" data-og-category="'+k+'" aria-pressed="'+(k==='all')+'">'+esc(cat(k))+'</button>').join('')+'</div>'+
    '<p class="meta og-count" role="status" aria-live="polite"></p><div class="og-grid"></div>'+
    '<p class="meta og-source">'+t('Словарь объясняет общие правила. Если эффект зависит от персонажа, точные условия смотри в его навыках и трейтах.','This glossary explains general rules. If the effect is character-specific, check the skill and trait wording for its exact conditions.')+' <a href="https://opbr-en.bn-ent.net/howto/" target="_blank" rel="noopener noreferrer">'+t('Официальные правила игры','Official game rules')+' ↗</a></p></section>';
@@ -970,7 +987,6 @@
   host.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!b)return;
    if(b.dataset.ogCategory){select(b.dataset.ogCategory);paint();}
-   if(b.dataset.ogTerm){query.value=b.dataset.ogTerm;select('all');paint();}
   });
   paint();
  }

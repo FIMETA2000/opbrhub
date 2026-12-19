@@ -18,6 +18,10 @@ for(const type of ['stats','combat','status','match','build']){
 }
 assert.equal(g.search('Knockback','build').length,0);
 assert.match(g.template(),/Словарь/);
+assert.doesNotMatch(g.template(),/og-shortcuts|data-og-term/);
+for(const removed of ["Area of Effect (AoE)","Alliance","Battle Characters","Character Boost / Boost 2","Character Type Effect","Damage over Time (DoT)","Dash / Charge Attack","Hold Treasure Under Attack","Strong / Weak Element"])assert(!all.some(x=>x.term===removed),removed);
+for(const [term,ids] of [["Bind",[114]],["Spiderweb",[269]],["Calm",[173]],["Intimidate",[219]],["Stolen Heart",[131]],["Marked",[345]],["Clawed",[293,356]]])assert.equal(JSON.stringify(all.find(x=>x.term===term)?.examples.map(x=>x[0])),JSON.stringify(ids),term);
+assert.equal(g.search('Spider Web')[0].term,'Spiderweb');
 ctx.OPBRLang={english:true};
 assert.match(g.template(),/Glossary/);
 assert.match(read('app.js'),/view==='glossary'/);
