@@ -102,6 +102,8 @@ function moderation(root){
  root.innerHTML='<section class="cs-moderation"><div class="cs-head"><div><h1>'+tr('Заявки на саппорт','Support submissions')+'</h1><p class="meta">'+tr('Подборка появится на странице персонажа только после твоего одобрения.','A lineup appears on the character page only after you approve it.')+'</p></div><div class="cs-actions"><a class="btn alt" href="#player">'+tr('В профиль','Back to profile')+'</a>'+btn('refresh',tr('Обновить','Refresh'))+'</div></div><p class="meta" data-cs-moderation-status role="status"></p><div data-cs-queue class="cs-list"></div></section>';
  const page=root.querySelector('section'), status=page.querySelector('[role=status]'), list=page.querySelector('[data-cs-queue]'), refresh=page.querySelector('[data-support-action=refresh]');
  const live=()=>page.isConnected&&g.OPBRAccountAPI?.session?.()?.id===uid;
+ const controller=new AbortController();page.opbrSupportDispose=()=>controller.abort();
+ g.addEventListener('opbr:community-auth',()=>{if(!live()&&page.isConnected){list.replaceChildren();refresh.disabled=true;status.textContent=tr('Сессия изменилась. Открой раздел заново.','Session changed. Reopen this page.');}},{signal:controller.signal});
  let pending=false;
  function lock(v){pending=v;refresh.disabled=v;list.querySelectorAll('button').forEach(b=>b.disabled=v);}
  async function refreshList(result=''){
