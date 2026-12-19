@@ -164,3 +164,9 @@
 .profile-procedural-backdrop.player-showcase .player-hero{display:block;width:100%;height:100%;min-height:0;padding:0;border-top:0}
 .profile-film-swatch>.profile-procedural-backdrop{z-index:-1}
 .profile-film-swatch>.profile-procedural-backdrop .player-hero::after{background:linear-gradient(0deg,#09091480,transparent 55%)}
+
+/* Keep a readable name without burying art centered on the left. */
+.player-hero:not([data-profile-film]):has(>.profile-token-backdrop)::after{
+ background:linear-gradient(92deg,color-mix(in srgb,var(--player-base) 86%,transparent) 0%,color-mix(in srgb,var(--player-base) 61%,transparent) 26%,color-mix(in srgb,var(--player-base) 30%,transparent) 46%,transparent 72%),linear-gradient(0deg,#05061050,transparent 56%);
+}
+.player-hero:has(>.profile-token-backdrop) :is(.player-name h1,.player-name h3,.player-kicker){text-shadow:0 1px 3px #060614e6,0 2px 8px #060614ad}
