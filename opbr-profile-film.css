@@ -176,3 +176,20 @@
  .player-cover-chooser .look-options-cover{max-height:none;overflow:visible;overscroll-behavior:auto}
  .player-photo-return:not([hidden]){display:inline-flex;margin:0 0 9px;scroll-margin-top:62px}
 }
+
+/* Purchased FX belong to the profile hero, not the avatar or its controls. */
+.player-hero[data-purchased-cover-fx]>.player-token-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.player-hero[data-purchased-cover-fx]>.player-token-fx-back{z-index:1}
+.player-hero[data-purchased-cover-fx]>:is(.player-art-veiled,.motion-cover-paint){z-index:3}
+.player-hero[data-purchased-cover-fx]>.player-token-fx-front{z-index:4}
+.player-showcase .player-hero[data-animated-cover][data-purchased-cover-fx]>.player-hero-copy{z-index:5}
+.player-hero[data-purchased-cover-fx]:not(.cover-visible) .player-token-fx *{animation-play-state:paused!important}
+.player-token-effect-group .look-banner-demo{--shop-fx-a:#e5b45d;--shop-fx-b:#4e2534}
+.player-token-effect-group :is([data-player-effect="fx-halloween-bats"],[data-player-effect="fx-new-year-garlands"]){--shop-fx-a:#9975df;--shop-fx-b:#231a4f}
+.player-token-effect-group [data-player-effect="fx-new-year-garlands"]{--shop-fx-a:#83d7bb;--shop-fx-b:#194e55}
+.player-token-effect-group [data-player-effect="fx-new-year-ornaments"]{--shop-fx-a:#ffc7a0;--shop-fx-b:#731f43}
+.player-token-effect-group [data-player-effect="fx-gem-red-haki"]{--shop-fx-a:#ff6481;--shop-fx-b:#641432}
+.player-token-effect-group [data-player-effect="fx-gem-blue-waves"]{--shop-fx-a:#6adcf3;--shop-fx-b:#153b7d}
+.player-token-effect-group .look-banner-demo .player-hero{background:radial-gradient(ellipse at 80% 23%,var(--shop-fx-a),transparent 31%),linear-gradient(145deg,#101421 40%,var(--shop-fx-b) 70%,#0b101f)}
+.player-token-effect-group .look-banner-demo .player-hero::after{background:linear-gradient(0deg,#0a0e18c7,transparent 42%)}
+.player-token-effect-group .look-options-effect{max-height:none;overflow:visible}
