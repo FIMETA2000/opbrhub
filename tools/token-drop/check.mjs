@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {createTokenService, compileRoster, createHttpHandler, RequestError, PLACEMENTS, POLICY, TOKEN_SHOP_ITEMS} from './core.mjs';
+import {createTokenService, compileRoster, createHttpHandler, RequestError, PLACEMENTS, POLICY, TOKEN_SHOP_ITEMS, stateDefault, wallet as projectWallet} from './core.mjs';
+import {buyWithGems,createFirestoreGemSum} from './gem-purchase.mjs';
 import {firebasePlayerAuth, firestoreTokenStore} from './firebase.mjs';
 
 class MemoryCAS {
@@ -200,4 +201,28 @@ const denied=await fetch(endpoint+':commit',{method:'POST',headers:{Authorizatio
  }}
 }]})});
 assert.equal(denied.status,403,'ordinary Firebase users cannot forge profile ownership');
+const fakeAwards=await fetch(endpoint+':commit',{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:JSON.stringify({writes:[{
+ update:{name:dbase+'/gem_accounts/'+player.localId+'/rewards/emulator-test-only',fields:{amount:{integerValue:'100'}}}
+}]})});
+assert(fakeAwards.ok,'emulator-only earned gems fixture');
+const gemService=createTokenService({store:realStore,roster,buyGem:(uid,itemId,{playerToken})=>buyWithGems({
+ uid,itemId,store:realStore,initialState:stateDefault,wallet:projectWallet,
+ sumGemAwards:createFirestoreGemSum({project:demo,firestoreBase:'http://'+firestoreHost,token:async()=>playerToken})
+})});
+const demoHandler=createHttpHandler({service:gemService,origins:[ORIGIN],authenticate:async token=>{
+ if(token!==player.idToken)throw new RequestError(401,'AUTH_REQUIRED');
+ return player.localId;
+}});
+const buyGem=async itemId=>{
+ const r=await demoHandler(new Request(url+'/buy',{method:'POST',headers:{Origin:ORIGIN,Authorization:'Bearer '+player.idToken,'Content-Type':'application/json'},body:JSON.stringify({itemId})}));
+ assert.equal(r.status,200);return r.json();
+};
+const gemRace=await Promise.all(['gem-prism-drift','gem-dressrosa-tyrant'].map(buyGem));
+assert.deepEqual(gemRace.map(x=>x.status).sort(),['insufficient','purchased']);
+const winner=gemRace.find(x=>x.status==='purchased'), projected=await gemService.balance(player.localId);
+assert.equal(winner.gemSpent,winner.itemId==='gem-prism-drift'?90:50);
+assert.equal(projected.gemSpent,winner.gemSpent);
+assert.deepEqual(projected.shopOwned,winner.shopOwned);
+assert.equal((await buyGem(winner.itemId)).status,'owned');
+assert.deepEqual(await gemService.balance(player.localId),projected);
 console.log('PASS scoped Writer Firebase Rules and Firestore REST CAS with real Auth/Firestore emulator transactions');

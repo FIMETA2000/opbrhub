@@ -1,5 +1,6 @@
 import roster from '../../opbr-token-roster.json';
-import {compileRoster, createTokenService, createHttpHandler} from './core.mjs';
+import {compileRoster, createTokenService, createHttpHandler, stateDefault, wallet} from './core.mjs';
+import {buyWithGems, createFirestoreGemSum} from './gem-purchase.mjs';
 import {firebasePlayerAuth, firebaseWriterAuth, firestoreTokenStore} from './firebase.mjs';
 
 const options=compileRoster(roster);
@@ -11,7 +12,10 @@ function configured(env){
  const token=firebaseWriterAuth({...shared,uid:env.OPBR_TOKEN_WRITER_UID,refreshToken:env.OPBR_TOKEN_WRITER_REFRESH_TOKEN});
  const store=firestoreTokenStore({...shared,token});
  return createHttpHandler({
-  service:createTokenService({store,roster:options}),
+  service:createTokenService({store,roster:options,buyGem:(uid,itemId,{playerToken}={})=>buyWithGems({
+   uid,itemId,store,initialState:stateDefault,wallet,
+   sumGemAwards:createFirestoreGemSum({project:shared.project,token:async()=>playerToken})
+  })}),
   authenticate:firebasePlayerAuth(shared),origins,
   gate:async request=>Boolean((await env.TOKEN_EDGE_LIMIT.limit({key:request.headers.get('cf-connecting-ip')||'unknown'})).success),
   allowOverride:async uid=>Boolean((await env.TOKEN_ACCOUNT_LIMIT.limit({key:uid})).success)

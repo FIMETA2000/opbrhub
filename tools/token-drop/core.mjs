@@ -1,10 +1,11 @@
 /* Worker-side only. Never ship this module in the Firebase Hosting public root. */
+import {GEM_SHOP_ITEMS as GEM_CATALOGUE} from './gem-purchase.mjs';
 export const POLICY=Object.freeze({attemptMs:90000,characterMs:259200000,challengeMs:259200000,attemptsPerDay:30,claimedHistory:24});
 export const TOKEN_SHOP_ITEMS=Object.freeze([
  'halloween-pumpkin-plaza','halloween-shadow-castle','halloween-moonlit-village',
  'halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower'
 ]);
-export const GEM_SHOP_ITEMS=Object.freeze(['gem-prism-drift']);
+export const GEM_SHOP_ITEMS=Object.freeze(GEM_CATALOGUE.map(item=>item.id));
 const SHOP_ITEMS=Object.freeze([...TOKEN_SHOP_ITEMS,...GEM_SHOP_ITEMS]);
 export const PLACEMENTS=Object.freeze(['skills','traits','support','medals','reviews','overview']);
 const UID=/^[A-Za-z0-9_-]{1,128}$/, ID=/^[1-9]\d{0,8}$/, SLUG=/^[a-z0-9](?:[a-z0-9-]{0,31})$/, NONCE=/^[a-f0-9]{64}$/;
