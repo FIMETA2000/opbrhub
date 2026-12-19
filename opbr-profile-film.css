@@ -170,3 +170,9 @@
  background:linear-gradient(92deg,color-mix(in srgb,var(--player-base) 86%,transparent) 0%,color-mix(in srgb,var(--player-base) 61%,transparent) 26%,color-mix(in srgb,var(--player-base) 30%,transparent) 46%,transparent 72%),linear-gradient(0deg,#05061050,transparent 56%);
 }
 .player-hero:has(>.profile-token-backdrop) :is(.player-name h1,.player-name h3,.player-kicker){text-shadow:0 1px 3px #060614e6,0 2px 8px #060614ad}
+.player-photo-return{display:none}
+@media(max-width:790px){
+ .player-cover-chooser{max-height:clamp(250px,47svh,410px);overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable;padding:0 4px 4px 1px}
+ .player-cover-chooser .look-options-cover{max-height:none;overflow:visible;overscroll-behavior:auto}
+ .player-photo-return:not([hidden]){display:inline-flex;margin:0 0 9px;scroll-margin-top:62px}
+}
