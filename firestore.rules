@@ -655,7 +655,7 @@ service cloud.firestore {
   function cardSettingPath(uid) { return /databases/$(db)/documents/community_card_settings/$(uid); }
   function visualId(i) { return i is int && i >= 0 && i < 1000000000; }
   function visualIds(a) { return a is list && a.size() == 3 && visualId(a[0]) && visualId(a[1]) && visualId(a[2]); }
-  function purchasedProfileCover(cover) { return cover in ['halloween-pumpkin-plaza','halloween-shadow-castle','halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower','gem-dressrosa-tyrant','gem-soul-king','new-year-festive-castle','new-year-snowbound-castle']; }
+  function purchasedProfileCover(cover) { return cover in ['halloween-pumpkin-plaza','halloween-shadow-castle','halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower','gem-dressrosa-tyrant','gem-soul-king','new-year-festive-castle','new-year-snowbound-castle','pirates-sunflower-field','pirates-drum-island','pirates-coral-reef','pirates-bubble-grove','pirates-colosseum','strawhat-going-merry']; }
   function ownsPurchasedProfileCover(cover) {
    let account = /databases/$(db)/documents/token_drop_accounts/$(request.auth.uid);
    return exists(account) && get(account).data.get('shopOwned',[]) is list
