@@ -73,6 +73,7 @@
       const input = element('textarea', 'opbr-community-input');
       input.id = textLabel.htmlFor;
       input.name = 'text'; input.required = true;
+      if(isChat)input.setAttribute('enterkeyhint','send');
       input.rows = isChat ? 2 : 4;
       input.maxLength = isChat ? 500 : 2000;
       input.placeholder = isChat ? 'Напишите сообщение…' : 'Напишите ваш отзыв или пожелание…';
@@ -559,7 +560,22 @@
       startChat();
       void refreshAuth();
     }
+    let queuedOwnerChat=null;
     chat.input.addEventListener('input',()=>{restoredId='';});
+    chat.input.addEventListener('keydown',event=>{
+      if(event.key!=='Enter'||event.shiftKey||event.altKey||event.ctrlKey||event.metaKey||event.isComposing||event.keyCode===229)return;
+      event.preventDefault();
+      const text=chat.input.value.trim();
+      if(event.repeat||!text||chat.form.hidden)return;
+      if(chat.pending){
+        if(owner&&memberId()){
+          queuedOwnerChat={uid:memberId(),text};
+          setStatus(chat.status,globalThis.OPBRLang?.english?'Next message queued.':'Следующее сообщение в очереди.');
+        }
+        return;
+      }
+      if(!chat.action.disabled)chat.form.requestSubmit(chat.action);
+    });
     for (const state of [chat, feedback]) {
       state.form.addEventListener('submit', async event => {
         event.preventDefault();
@@ -570,7 +586,7 @@
         }
         const worker = api;
         const isChat=state===chat, author=isChat?memberId():'';
-        let preview;
+        let preview, delivered=false;
         const replyTarget=isChat?selectedReply:null;
         const replyTo=replyTarget?.id||'', color=isChat&&owner?colorValue(appColor.value):'', key=retryKey(value,replyTo,color);
         if(isChat&&author){
@@ -592,6 +608,7 @@
             await worker.sendFeedback({ kind: state.kind.value === 'wish' ? 'wish' : 'review', text: value });
           if (result === false || result?.ok === false || result?.error) throw new Error('send');
           if(preview&&author!==memberId())return;
+          delivered=true;
           if(preview){
             retryIds.delete(key);
             if(localMessages.has(preview.id)){
@@ -604,6 +621,7 @@
         } catch (error) {
           if(preview&&author!==memberId())return;
           if(preview&&!localMessages.has(preview.id)){
+            delivered=true;
             setStatus(state.status,'Сообщение отправлено.','success');
           }else{
             if(preview){
@@ -617,6 +635,12 @@
           }
         } finally {
           state.pending = false; state.action.disabled = false;
+          if(isChat&&queuedOwnerChat){
+            const next=queuedOwnerChat;queuedOwnerChat=null;
+            if(delivered&&owner&&next.uid===memberId()&&dialog.open&&current==='chat'&&!chat.form.hidden&&state.input.value.trim()===next.text){
+              queueMicrotask(()=>{if(!state.pending&&owner&&next.uid===memberId()&&dialog.open&&current==='chat'&&state.input.value.trim()===next.text)state.form.requestSubmit(state.action);});
+            }
+          }
           void refreshAuth();
         }
       });

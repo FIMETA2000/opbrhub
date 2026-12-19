@@ -118,3 +118,5 @@ article.sb-ref-tag,.sb-ref-tag summary{display:grid;grid-template-columns:minmax
 @media(max-width:700px){[data-style=arcade] .shell>header nav:has([href="#support"]){grid-template-columns:repeat(3,minmax(0,1fr))}.sb-reference-results{grid-template-columns:1fr}}
 
 .sb-tag-language{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:7px;color:var(--muted);font-size:.78rem}.sb-tag-language span{margin-right:3px}.sb-tag-language button{font:inherit;font-weight:800;background:var(--bg);color:var(--ink);border:1px solid var(--border);border-radius:4px;padding:3px 6px;min-height:29px;cursor:pointer}.sb-tag-language button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--on)}
+
+.sb-effect-overview{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px;padding:7px 8px;min-height:38px}.sb-no-effect .sb-taglv::after{content:none}.sb-effect-title,.sb-ref-name strong{color:var(--accent)}.sb-current,.sb-ref-effect,.sb-ref-tag li,.sb-ref-tag [data-sb-max-step],.sb-effect li span{color:var(--ink)}.sb-taglv,.sb-on .sb-taglv,.sb-ref-max{color:var(--muted)}

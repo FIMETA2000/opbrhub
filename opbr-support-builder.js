@@ -49,7 +49,7 @@ function mountReference(page){
   count.textContent=tr('Тегов: ','Tags: ')+found.length;
   results.innerHTML=found.map(([key,t])=>{
    const full=t.steps.at(-1);
-   const head='<span class="sb-ref-name"><strong lang="en">'+esc(t.en)+'</strong><small lang="ru">'+esc(t.ru)+'</small></span><span class="sb-ref-max">'+(full?'Lv. '+full.lv:esc(defs.get(t.kind)||''))+'</span><span class="sb-ref-effect">'+(full?esc(full.text[lang]):tr('Тег есть в каталоге; бонус не подтверждён.','Catalogue tag; no verified gameplay bonus.'))+'</span>';
+   const head='<span class="sb-ref-name"><strong lang="en">'+esc(t.en)+'</strong><small lang="ru">'+esc(t.ru)+'</small></span><span class="sb-ref-max">'+(full?'Lv. '+full.lv:esc(defs.get(t.kind)||''))+'</span><span class="sb-ref-effect">'+(full?esc(full.text[lang]):tr('Без эффекта','No effect'))+'</span>';
    if(!full)return '<article class="sb-ref-tag">'+head+'</article>';
    return '<details class="sb-ref-tag"><summary>'+head+'</summary><ol>'+t.steps.map(v=>'<li'+(v===full?' data-sb-max-step':'')+'><b>Lv. '+v.lv+'</b><span>'+esc(v.text[lang])+'</span></li>').join('')+'</ol></details>';
   }).join('')||'<p class="meta">'+tr('Теги не найдены.','No tags found.')+'</p>';
@@ -110,9 +110,11 @@ function mount(root,raw){
   effects.innerHTML=display.map(t=>{
    const reached=t.reached, sum=t.sum, label=esc(tagName(t.key))+'<small>'+t.count+' ×</small>';
    const meta=t.steps.length?'<span class="sb-taglv">Lv. '+sum+(sum>600?' → 600':' / 600')+'</span>':'<span class="sb-taglv">'+tr('Тег','Tag')+'</span>';
-   const line=reached?esc(reached.text[language]):!t.steps.length?tr('Игровой бонус для этого тега не подтверждён.','No verified gameplay bonus for this tag.') :tr('Пока не активирован.','Not active yet.');
+   const line=reached?esc(reached.text[language]):!t.steps.length?tr('Без эффекта','No effect') :tr('Пока не активирован.','Not active yet.');
    const next=t.next?'<span class="sb-next">'+tr('Следующий порог: ','Next threshold: ')+'Lv. '+t.next.lv+'</span>':'';
-   return '<details class="sb-effect'+(reached?' sb-on':'')+'" data-sb-effect="'+esc(t.key)+'"'+(open.has(t.key)?' open':'')+'><summary><span class="sb-effect-title">'+label+'</span>'+meta+'<span class="sb-current">'+line+next+'</span></summary>'+(t.steps.length?'<ol>'+t.steps.map(l=>'<li'+(l.lv===reached?.lv?' aria-current="step"':'')+'><b>Lv. '+l.lv+'</b><span>'+esc(l.text[language])+'</span></li>').join('')+'</ol>':'<p class="meta">'+tr('Тег можно использовать для фильтрации, но он не учитывается как активный эффект.','Use this tag to filter the roster; it does not count as an active effect.')+'</p>')+'</details>';
+   const header='<span class="sb-effect-title">'+label+'</span>'+meta+'<span class="sb-current">'+line+next+'</span>';
+   if(!t.steps.length)return '<article class="sb-effect sb-no-effect"><div class="sb-effect-overview">'+header+'</div></article>';
+   return '<details class="sb-effect'+(reached?' sb-on':'')+'" data-sb-effect="'+esc(t.key)+'"'+(open.has(t.key)?' open':'')+'><summary>'+header+'</summary><ol>'+t.steps.map(l=>'<li'+(l.lv===reached?.lv?' aria-current="step"':'')+'><b>Lv. '+l.lv+'</b><span>'+esc(l.text[language])+'</span></li>').join('')+'</ol></details>';
   }).join('');
  }
  function renderCatalog(){

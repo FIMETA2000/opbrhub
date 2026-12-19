@@ -140,7 +140,7 @@ service cloud.firestore {
   }
   match /community_chat_rate/{uid} {
    allow create: if validRate('community_chat',uid);
-   allow update: if cooled(15) && validRate('community_chat',uid);
+   allow update: if validRate('community_chat',uid) && (cooled(15) || siteOwner());
   }
   match /community_feedback/{postId} {
    allow get: if siteOwner() || (member() && resource.data.uid == request.auth.uid);
