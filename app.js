@@ -26,7 +26,7 @@ function render(){
  if(route==='shop'&&['rewards','bug-demo'].includes(id)){location.replace('#player/mail?tab='+(id==='rewards'?'rewards':'bugs'));return;}
  const view=route==='logos'?'home':route;
  const active=['akainu','profile','catalog'].includes(view)?'catalog':view;
- $('.shell>header nav').innerHTML=tabs.map(([route,label])=>'<a '+(route===active?'aria-current="page" ':'')+'href="#'+route+'">'+(route==='shop'?'<span class="opbr-shop-nav-cart" aria-hidden="true">🛒</span>':route==='minigames'?'<span class="opbr-shop-nav-game" aria-hidden="true">🎮</span>':glyph(route==='buffs'?'up':route))+label+'</a>').join('');
+ $('.shell>header nav').innerHTML=tabs.map(([route,label])=>'<a '+(route===active?'aria-current="page" ':'')+'href="#'+route+'">'+glyph(route==='buffs'?'up':route)+label+'</a>').join('');
  let markup='';
  if(view==='shop'){
  markup=globalThis.OPBRGemShop.template();
