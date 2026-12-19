@@ -229,30 +229,35 @@
  function customizationPicker(scope,draft,change,{field='avatarId',automatic=true}={}){
   const list=$('.player-avatar-results',scope),search=$('[data-avatar-search]',scope),more=$('[data-avatar-more]',scope),status=$('[data-avatar-value]',scope);
   const pool=people.filter(x=>x.img);
+  const rarity=automatic?globalThis.OPBRProfileRarity:null;
+  const selectedRarity=()=>scope.closest('[data-editor-panel]')?.querySelector('[data-rarity-filter=avatar]')?.dataset.rarityCurrent||'all';
   let limit=18;
   const auto=()=>{const lead=pool.find(x=>x.id===draft.characters.find(Boolean));return '<button class="player-portrait-choice player-portrait-auto" type="button" data-portrait="0" aria-pressed="'+(!draft.avatarId)+'">'+(lead?avatarArt(lead):'<span class="player-portrait-silhouette" aria-hidden="true">'+icon('profile')+'</span>')+'<span class="player-portrait-caption">'+(english?'Auto avatar':'Авто-аватар')+'<small>'+(english?'First favorite':'Первый любимый персонаж')+'</small></span></button>'};
   const paint=()=>{
    const q=search.value.trim().toLocaleLowerCase('ru');
-   const matches=q?pool.filter(v=>(v.name+' '+v.sub+' '+v.search).toLocaleLowerCase('ru').includes(q)):pool;
+   const level=selectedRarity();
+   const matches=pool.filter(v=>(!q||(v.name+' '+v.sub+' '+v.search).toLocaleLowerCase('ru').includes(q))&&(level==='all'||rarity?.rarity('avatar',v.id)===level));
+   const showAuto=!q&&automatic&&level==='all';
    const cur=pool.find(x=>x.id===draft[field]);
    status.textContent=cur?cur.name+' · '+cur.sub:automatic?(english?'Auto: first favorite':'Авто: первый любимый персонаж'):(english?'No character selected':'Персонаж не выбран');
-   list.innerHTML=(q||!automatic?'':auto())+(matches.slice(0,limit).map(v=>'<button class="player-portrait-choice" type="button" data-portrait="'+v.id+'" aria-pressed="'+(draft[field]===v.id)+'">'+avatarArt(v)+'<span class="player-portrait-caption">'+esc(v.name)+'<small>'+esc(v.sub)+'</small></span></button>').join('')||'<p>Не нашёл персонажа по этому запросу.</p>');
+   list.innerHTML=(showAuto?auto():'')+(matches.slice(0,limit).map(v=>'<button class="player-portrait-choice" type="button" data-portrait="'+v.id+'"'+(rarity?.attr('avatar',v.id)||'')+' aria-pressed="'+(draft[field]===v.id)+'">'+avatarArt(v)+(rarity?.badge('avatar',v.id)||'')+'<span class="player-portrait-caption">'+esc(v.name)+'<small>'+esc(v.sub)+'</small></span></button>').join('')||'<p role="status">'+(english?'No matching characters.':'Нет персонажей с такими фильтрами.')+'</p>');
    more.hidden=matches.length<=limit;
   };
   search.addEventListener('input',()=>{limit=18;paint()});
   search.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(search.value.trim())list.querySelector('button[data-portrait]')?.click();}});
-  more.onclick=()=>{const n=limit;limit+=18;paint();list.children[n+(automatic&&!search.value.trim()?1:0)]?.focus()};
+  more.onclick=()=>{const n=limit;limit+=18;paint();list.children[n+(automatic&&!search.value.trim()&&selectedRarity()==='all'?1:0)]?.focus()};
   scope.addEventListener('click',e=>{
    const b=e.target.closest('button[data-portrait]');if(!b)return;
    draft[field]=Number(b.dataset.portrait);paint();change();
    (list.querySelector('[data-portrait="'+draft[field]+'"]')||b).focus({preventScroll:true});
   });
-  paint();return paint;
+  paint();return (reset=false)=>{if(reset)limit=18;paint()};
  }
  function edit(root,p,medals,startTab,allowed=false){
   const draft=stylesFor(clean(p),allowed);
   const tr=(ru,en)=>english?en:ru;
-  const panel=(key,title,content,opened=false)=>'<section id="player-tab-'+key+'" data-editor-panel="'+key+'"'+(opened?'':' hidden')+'><h2>'+title+'</h2>'+(['cover','coverart','effect'].includes(key)?'<p class="meta" data-static-cover-note hidden>'+tr('Анимированный фон временно скрывает это оформление.','The animated background temporarily hides this cover setting.')+'</p>':'')+content+'</section>';
+  const rarity=globalThis.OPBRProfileRarity;
+  const panel=(key,title,content,opened=false)=>'<section id="player-tab-'+key+'" data-editor-panel="'+key+'"'+(opened?'':' hidden')+'><h2>'+title+'</h2>'+(['cover','coverart','effect'].includes(key)?'<p class="meta" data-static-cover-note hidden>'+tr('Анимированный фон временно скрывает это оформление.','The animated background temporarily hides this cover setting.')+'</p>':'')+(rarity?.toolbar(key)||'')+content+'</section>';
   const bgEn={portrait:'Avatar artwork',lead:'First favorite',custom:'Choose a character',off:'No character'};
   const coverPicker='<section class="player-portrait-picker player-cover-character-picker" data-cover-character-picker hidden><h3>'+tr('Персонаж на обложке','Cover character')+'</h3><p class="player-selected-portrait" data-avatar-value aria-live="polite"></p><div class="player-search-row"><input type="search" data-avatar-search autocomplete="off" aria-label="'+tr('Поиск персонажа для обложки','Search for a cover character')+'" placeholder="'+tr('Имя или версия персонажа','Character name or version')+'"></div><div class="player-avatar-results"></div><button type="button" class="chip" data-avatar-more>'+tr('Показать ещё','Show more')+'</button></section>';
   const currentArt=(key,value)=>{
@@ -275,9 +280,10 @@
    if(key==='effect')ordered.sort(([a],[b])=>Number(b==='off')-Number(a==='off'));
    return '<div class="profile-film-options profile-look-options look-options-'+key+'" role="group" aria-label="'+title+'">'+ordered.map(([value,label])=>{
     const locked=!allowed&&(key==='frame'&&reservedFrames.has(value)||key==='cover'&&reservedCovers.has(value));
-    const art='<span class="profile-film-swatch profile-look-swatch">'+swatch(key,value)+'<span class="profile-look-title">'+esc(label)+'</span>'+(locked?'<small class="profile-film-lock">'+lockedIcon+tr('Только просмотр','Preview only')+'</small>':'')+'</span>';
-    if(locked)return '<button type="button" class="profile-film-option profile-look-option is-locked" data-try-style="'+key+'" data-try-value="'+value+'" aria-pressed="false" aria-label="'+tr('Посмотреть: ','Preview: ')+esc(label)+'">'+art+'</button>';
-    return '<label class="profile-film-option profile-look-option"><input type="radio" name="'+key+'" value="'+value+'" '+(draft[key]===value?'checked ':'')+'aria-label="'+esc(label)+'">'+art+'</label>';
+    const art='<span class="profile-film-swatch profile-look-swatch">'+swatch(key,value)+(rarity?.badge(key,value)||'')+'<span class="profile-look-title">'+esc(label)+'</span>'+(locked?'<small class="profile-film-lock">'+lockedIcon+tr('Только просмотр','Preview only')+'</small>':'')+'</span>';
+    const tag=rarity?.attr(key,value)||'';
+    if(locked)return '<button type="button" class="profile-film-option profile-look-option is-locked"'+tag+' data-try-style="'+key+'" data-try-value="'+value+'" aria-pressed="false" aria-label="'+tr('Посмотреть: ','Preview: ')+esc(label)+'">'+art+'</button>';
+    return '<label class="profile-film-option profile-look-option"'+tag+'><input type="radio" name="'+key+'" value="'+value+'" '+(draft[key]===value?'checked ':'')+'aria-label="'+esc(label)+'">'+art+'</label>';
    }).join('')+'</div>';
   };
 
@@ -344,6 +350,7 @@
   };
   $('[data-back]',form).onclick=()=>view(root,p,medals,allowed);
   const repaintAvatar=customizationPicker($('#player-tab-avatar .player-portrait-picker',form),draft,paint);
+  rarity?.bind(form,()=>repaintAvatar(true),()=>{if(trialButton?.hidden){trial=null;trialButton=null;paint()}});
   customizationPicker(coverScope,draft,()=>{status.textContent='';paint();},{field:'coverCharacterId',automatic:false});
   motion()?.bind(form);
   const preview=$('[data-player-preview]',root);

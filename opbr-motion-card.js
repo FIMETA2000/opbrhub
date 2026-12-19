@@ -26,12 +26,13 @@
   return '<span class="cover-decoration cover-decoration-'+value+'" data-cover-effect="'+value+'" aria-hidden="true">'+content+'</span>';
  }
  function panel(value,allowed=false){
+  const rarity=globalThis.OPBRProfileRarity;
   const checked=allowed&&choice(value)==='gunko';
   const lockIcon="<svg width=\"13\" height=\"13\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" aria-hidden=\"true\"><rect x=\"3\" y=\"7\" width=\"10\" height=\"7\" rx=\"1.7\"/><path d=\"M5 7V5a3 3 0 0 1 6 0v2\"/></svg>";
   const shell=allowed?'label':'button';
-  return '<section id="player-tab-motion" data-editor-panel="motion" hidden class="motion-panel" data-no-l10n><h2>2.5D</h2><'+shell+' class="motion-card-choice'+(allowed?'':' motion-card-locked')+'"'+(allowed?'':' type="button" data-try-style="motionCard" data-try-value="gunko" aria-pressed="false" aria-label="'+tr('Посмотреть Гунко','Preview Gunko')+'"')+'>'+
+  return '<section id="player-tab-motion" data-editor-panel="motion" hidden class="motion-panel" data-no-l10n><h2>2.5D</h2>'+(rarity?.toolbar('motion')||'')+'<'+shell+(rarity?.attr('motion','gunko')||'')+' class="motion-card-choice'+(allowed?'':' motion-card-locked')+'"'+(allowed?'':' type="button" data-try-style="motionCard" data-try-value="gunko" aria-pressed="false" aria-label="'+tr('Посмотреть Гунко','Preview Gunko')+'"')+'>'+
    (allowed?'<input type="checkbox" name="motionCard" value="gunko" '+(checked?'checked ':'')+'aria-label="'+tr('Гунко: анимированная обложка','Gunko: animated cover')+'">':'')+
-   '<span class="motion-card-face"><img src="assets/profile/gunko-close.png" width="512" height="512" alt="" loading="lazy" decoding="async"><span class="motion-card-mark">'+tr('Анимация и фон','Animation & background')+'</span><strong>'+tr('Гунко','Gunko')+'</strong>'+(allowed?'<span class="motion-card-check" aria-hidden="true">✓</span>':'<span class="motion-card-lock">'+lockIcon+tr('Заблокировано','Locked')+'</span>')+'</span></'+shell+'></section>';
+   '<span class="motion-card-face"><img src="assets/profile/gunko-close.png" width="512" height="512" alt="" loading="lazy" decoding="async"><span class="motion-card-mark">'+tr('Анимация и фон','Animation & background')+'</span>'+(rarity?.badge('motion','gunko')||'')+'<strong>'+tr('Гунко','Gunko')+'</strong>'+(allowed?'<span class="motion-card-check" aria-hidden="true">✓</span>':'<span class="motion-card-lock">'+lockIcon+tr('Заблокировано','Locked')+'</span>')+'</span></'+shell+'></section>';
  }
  function paint(s){const play=s.visible&&!document.hidden&&!reduced();s.hero.classList.toggle('cover-visible',play);globalThis.OPBRProfileFilm?.setPlayback(s.video,play);}
  function clear(s){globalThis.OPBRProfileFilm?.setPlayback(s.video,false);s.io?.disconnect();s.hero.classList.remove('cover-visible');active.delete(s.hero);scenes.delete(s);}
