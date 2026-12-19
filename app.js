@@ -26,11 +26,13 @@ function render(){
  const active=['akainu','profile','catalog'].includes(view)?'catalog':view;
  $('.shell>header nav').innerHTML=tabs.map(([route,label])=>'<a '+(route===active?'aria-current="page" ':'')+'href="#'+route+'">'+glyph(route==='buffs'?'up':route)+label+'</a>').join('');
  let markup='';
- if(view==='home'){
+ if(view==='support'){
+ markup=globalThis.OPBRSupportBuilder.template();
+ }else if(view==='home'){
  markup='<section class="hero home-hero"><div>'+intro('Фан-база One Piece Bounty Rush','Всё для твоей команды','Найди нужную версию персонажа, собери набор медалей или составь свой тир-лист.')+'<div class="row">'+button('catalog','Найти персонажа')+'<a class="btn alt support-cta" href="support.html">'+glyph('heart')+'Поддержать проект</a>'+'</div></div>'+img(351,'art')+'</section>'+
 
  '<div class="home-overview"><section class="home-dock" aria-labelledby="home-dock-title"><div class="home-dock-head"><h2 id="home-dock-title">Инструменты и новости</h2></div>'+
- '<div class="home-dock-grid">'+[['medals','Конструктор медалей','Собери набор из трёх медалей и посмотри его бонусы.'],['tier','Тир-лист','Расставь персонажей по рангам и сохрани результат в PNG.'],['news','Новости игры','Анонсы разработчиков на русском.']].map(([id,title,desc])=>'<a class="home-tool" data-home-tool="'+id+'" href="#'+id+'"><span class="home-tool-mark">'+glyph(id)+'</span><div><h3>'+title+'</h3><p>'+desc+'</p></div><span class="home-tool-arrow">'+glyph('chevron')+'</span></a>').join('')+'</div></section><aside class="home-release" data-home-release aria-label="Последнее обновление сайта">'+
+ '<div class="home-dock-grid">'+[['medals','Конструктор медалей','Собери набор из трёх медалей и посмотри его бонусы.'],['support','Собрать саппорт','Выбери до 10 персонажей и проверь эффекты саппорта.'],['tier','Тир-лист','Расставь персонажей по рангам и сохрани результат в PNG.'],['news','Новости игры','Анонсы разработчиков на русском.']].map(([id,title,desc])=>'<a class="home-tool" data-home-tool="'+id+'" href="#'+id+'"><span class="home-tool-mark">'+glyph(id==='support'?'catalog':id)+'</span><div><h3>'+title+'</h3><p>'+desc+'</p></div><span class="home-tool-arrow">'+glyph('chevron')+'</span></a>').join('')+'</div></section><aside class="home-release" data-home-release aria-label="Последнее обновление сайта">'+
  '<div class="home-release-meta"><span class="eyebrow">Последнее обновление</span><time hidden></time></div><h2 data-home-release-title>Обновления OPBRBase</h2><p data-home-release-text></p><a class="home-release-link" href="#updates">Что изменилось '+glyph('chevron')+'</a></aside></div>';
  }else if(view==='catalog'){
  markup=OPBRPreview.catalog(id);
@@ -53,9 +55,10 @@ function render(){
  if(view==='catalog')OPBRPreview.bootCatalog(id);
  if(view==='akainu'||(view==='profile'&&id==='178')){OPBRPreview.bootProfile();OPBRPreview.mountLegacyGuide();}
  if(view==='profile'&&id!=='178')OPBRPreview.mountProfile(id);
+ if(view==='support')globalThis.OPBRSupportBuilder.mount($('#page'),id);
  if(view==='home')void showLatestUpdate($('[data-home-release]'));
  if(['medals','tier','news','updates'].includes(view))LiveTabs.boot(view,id);
- document.title=(view==='akainu'?'Акаину · Fleet Admiral':tabs.find(x=>x[0]===active)?.[1]||(view==='player'?'Мой профиль':'Превью'))+' · OPBRBase';
+ document.title=(view==='support'?(globalThis.OPBRLang?.language==='en'?'Support Builder':'Собрать саппорт'):view==='akainu'?'Акаину · Fleet Admiral':tabs.find(x=>x[0]===active)?.[1]||(view==='player'?'Мой профиль':'Превью'))+' · OPBRBase';
 }
 function theme(t){if(!Object.hasOwn(titles,t))t='ocean';document.documentElement.dataset.theme=t;document.querySelectorAll('[data-theme-option]').forEach(b=>{const on=b.dataset.themeOption===t;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on);});try{localStorage.setItem('opbr.theme.palette',t)}catch{}}
 let saved;try{saved=localStorage.getItem('opbr.theme.palette')}catch{} theme(saved);
