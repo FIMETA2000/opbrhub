@@ -4,11 +4,13 @@ import {buyWithGems, createFirestoreGemSum} from './gem-purchase.mjs';
 import {firebasePlayerAuth, firebaseWriterAuth, firestoreTokenStore} from './firebase.mjs';
 
 const options=compileRoster(roster);
-const origins=Object.freeze(['https://opbrbase.web.app','https://opbrbase.firebaseapp.com']);
+const projects=new Set(['opbrbase','opbrbase-stage-261220']);
 let handler=null;
 function configured(env){
  if(!env?.TOKEN_EDGE_LIMIT||!env?.TOKEN_ACCOUNT_LIMIT)throw Error('Worker rate limit bindings missing');
  const shared={project:env.FIREBASE_PROJECT,apiKey:env.FIREBASE_PUBLIC_API_KEY};
+ if(!projects.has(shared.project))throw Error('Firebase project is not an authorized OPBRBase environment');
+ const origins=Object.freeze(['https://'+shared.project+'.web.app','https://'+shared.project+'.firebaseapp.com']);
  const token=firebaseWriterAuth({...shared,uid:env.OPBR_TOKEN_WRITER_UID,refreshToken:env.OPBR_TOKEN_WRITER_REFRESH_TOKEN});
  const store=firestoreTokenStore({...shared,token});
  return createHttpHandler({
