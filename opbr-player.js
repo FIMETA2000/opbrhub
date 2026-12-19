@@ -105,7 +105,7 @@
   const portrait=avatar?avatarArt(avatar,avatar.name,'player-avatar'):'<span class="player-avatar player-initial" aria-hidden="true">'+esc((p.name||'П').slice(0,1).toUpperCase())+'</span>';
   const contact=p.telegram?'<a class="chip" href="https://t.me/'+p.telegram+'" target="_blank" rel="noopener noreferrer">Telegram · @'+esc(p.telegram)+'</a>':'';
   const menu=preview||guest?'':'<nav class="player-community-nav" aria-label="Сообщество игрока"><a class="chip" href="#player/friends">Друзья</a></nav>';
-  return '<article class="player-showcase'+(preview?' player-compact':guest?' player-public-showcase':' player-own-showcase')+'" data-cover="'+p.cover+'" data-frame="'+p.frame+'" data-player-effect="'+coverEffect+'"><div class="player-hero"'+(liveCover?' data-motion-enabled':'')+(animatedBackground?' data-profile-film="'+filmKey+'"':'')+(liveCover||animatedBackground||(!animatedBackground&&['snow','rain','cracks'].includes(coverEffect))?' data-animated-cover':'')+'>'+(animatedBackground||coverMotif(p.cover))+(liveCover||(!animatedBackground&&background?'<div class="player-art-veiled" aria-hidden="true">'+image(background.img,'','player-cover-art')+'</div>':''))+decorations+'<div class="player-hero-copy"><p class="player-kicker">OPBRBase / Карточка игрока</p><div class="player-identity"><div class="player-ring">'+portrait+'</div><div class="player-name">'+(preview?'<h3>'+name+'</h3>':'<h1>'+name+'</h1>')+(p.tagline?'<p class="player-tagline">'+esc(p.tagline)+'</p>':'')+'</div></div>'+(p.game?'<div class="player-game">ID игрока: <strong>'+esc(p.game)+'</strong></div>':'')+'</div></div>'+(!guest?'<div class="player-info"><div><p class="player-bio">'+esc(p.bio||'Расскажи немного о себе.')+'</p>'+(!preview?contact:'')+'</div>'+(!preview?'<div class="player-links"><button class="btn" type="button" data-edit>Редактировать профиль</button></div>':'')+'</div>':'')+menu+'<section class="player-collection">'+favoriteSection('characters',p,people,!guest)+favoriteSection('medals',p,medals,!guest)+'</section></article>';
+  return '<article class="player-showcase'+(preview?' player-compact':guest?' player-public-showcase':' player-own-showcase')+'" data-cover="'+p.cover+'" data-frame="'+p.frame+'" data-player-effect="'+coverEffect+'"><div class="player-hero"'+(liveCover?' data-motion-enabled':'')+(animatedBackground?' data-profile-film="'+filmKey+'"':'')+(liveCover||animatedBackground||(!animatedBackground&&['snow','rain','cracks'].includes(coverEffect))?' data-animated-cover':'')+'>'+(animatedBackground||coverMotif(p.cover))+(liveCover||(background?'<div class="player-art-veiled" aria-hidden="true">'+image(background.img,'','player-cover-art')+'</div>':''))+decorations+'<div class="player-hero-copy"><p class="player-kicker">OPBRBase / Карточка игрока</p><div class="player-identity"><div class="player-ring">'+portrait+'</div><div class="player-name">'+(preview?'<h3>'+name+'</h3>':'<h1>'+name+'</h1>')+(p.tagline?'<p class="player-tagline">'+esc(p.tagline)+'</p>':'')+'</div></div>'+(p.game?'<div class="player-game">ID игрока: <strong>'+esc(p.game)+'</strong></div>':'')+'</div></div>'+(!guest?'<div class="player-info"><div><p class="player-bio">'+esc(p.bio||'Расскажи немного о себе.')+'</p>'+(!preview?contact:'')+'</div>'+(!preview?'<div class="player-links"><button class="btn" type="button" data-edit>Редактировать профиль</button></div>':'')+'</div>':'')+menu+'<section class="player-collection">'+favoriteSection('characters',p,people,!guest)+favoriteSection('medals',p,medals,!guest)+'</section></article>';
  }
  const logoutButton='<button type="button" class="chip" data-logout>Выйти из аккаунта</button>';
  function bindLogout(root){
@@ -258,7 +258,7 @@
   const draft=stylesFor(clean(p),allowed);
   const tr=(ru,en)=>english?en:ru;
   const rarity=globalThis.OPBRProfileRarity;
-  const panel=(key,title,content,opened=false)=>'<section id="player-tab-'+key+'" data-editor-panel="'+key+'"'+(opened?'':' hidden')+'><h2>'+title+'</h2>'+(['cover','coverart','effect'].includes(key)?'<p class="meta" data-static-cover-note hidden>'+tr('Анимированный фон временно скрывает это оформление.','The animated background temporarily hides this cover setting.')+'</p>':'')+(rarity?.toolbar(key)||'')+content+'</section>';
+  const panel=(key,title,content,opened=false)=>'<section id="player-tab-'+key+'" data-editor-panel="'+key+'"'+(opened?'':' hidden')+'><h2>'+title+'</h2>'+(key==='coverart'?'<p class="meta" data-bundled-art-note hidden>'+tr('У живой карточки Гунко собственный арт. Выбранный здесь персонаж вернётся, когда 2.5D выключена.','Gunko’s living card has its own artwork. The selected character returns when 2.5D is off.')+'</p>':['cover','effect'].includes(key)?'<p class="meta" data-static-cover-note hidden>'+tr('Анимированный фон временно скрывает это оформление.','The animated background temporarily hides this cover setting.')+'</p>':'')+(rarity?.toolbar(key)||'')+content+'</section>';
   const bgEn={portrait:'Avatar artwork',lead:'First favorite',custom:'Choose a character',off:'No character'};
   const coverPicker='<section class="player-portrait-picker player-cover-character-picker" data-cover-character-picker hidden><h3>'+tr('Персонаж на обложке','Cover character')+'</h3><p class="player-selected-portrait" data-avatar-value aria-live="polite"></p><div class="player-search-row"><input type="search" data-avatar-search autocomplete="off" aria-label="'+tr('Поиск персонажа для обложки','Search for a cover character')+'" placeholder="'+tr('Имя или версия персонажа','Character name or version')+'"></div><div class="player-avatar-results"></div><button type="button" class="chip" data-avatar-more>'+tr('Показать ещё','Show more')+'</button></section>';
   const currentArt=(key,value)=>{
@@ -311,7 +311,9 @@
   $('input[name=background][value=custom]',form).addEventListener('click',e=>{if(e.detail>0)requestAnimationFrame(()=>{if(!coverScope.hidden)$('[data-avatar-search]',coverScope).scrollIntoView({block:'nearest'});});});
   let activeTab='avatar',trial=null,trialButton=null;
   const showTab=key=>{
-   if(activeTab!==key){trial=null;trialButton=null;}
+   const layers=['backdrop','coverart'];
+   const keepBackdrop=trial?.key==='motionBackground'&&layers.includes(activeTab)&&layers.includes(key);
+   if(activeTab!==key&&!keepBackdrop){trial=null;trialButton=null;}
    activeTab=key;
    form.querySelectorAll('[data-editor-panel]').forEach(e=>e.hidden=e.dataset.editorPanel!==key);
    form.querySelectorAll('[data-editor-tab]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.editorTab===key)));
@@ -326,11 +328,12 @@
    const host=$('[data-player-preview]',root),p=model(),nextSample=draft.avatarId+':'+draft.characters.find(Boolean)+':'+draft.coverCharacterId;
    coverScope.hidden=p.background!=='custom';
    if(sampleKey!==nextSample){sampleKey=nextSample;for(const swatch of form.querySelectorAll('[data-look-art]')){const art=swatch.dataset.lookArt;swatch.innerHTML=currentArt(art==='frame'?'frame':'background',art);}}
-   form.querySelectorAll('[data-static-cover-note]').forEach(note=>note.hidden=p.motionBackground==='off'&&p.motionCard==='off');
    const liveNote=$('[data-live-cover-note]',form);if(liveNote)liveNote.hidden=p.motionCard!=='gunko';
    if(allowed&&activeTab==='motion')p.motionCard='gunko';
    if(allowed&&activeTab==='backdrop'&&p.motionBackground!=='off')p.motionCard='off';
    if(trial)p[trial.key]=trial.value;
+   form.querySelectorAll('[data-static-cover-note]').forEach(note=>note.hidden=p.motionBackground==='off'&&p.motionCard==='off');
+   $('[data-bundled-art-note]',form).hidden=p.motionCard!=='gunko';
    $('[data-locked-preview-notice]',root).hidden=!trial;
    form.querySelectorAll('button[data-try-style]').forEach(b=>b.setAttribute('aria-pressed',String(b===trialButton)));
    motion()?.dispose(host);host.innerHTML=playerCard(p,medals,true);
@@ -340,7 +343,10 @@
   form.querySelectorAll('[data-editor-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.editorTab));
   form.addEventListener('invalid',e=>{const panel=e.target.closest('[data-editor-panel]');if(panel)showTab(panel.dataset.editorPanel)},true);
   form.addEventListener('input',e=>{if(e.target.name&&e.target.type!=='radio'&&e.target.type!=='checkbox')paint()});
-  form.addEventListener('change',e=>{if(e.target.name){trial=null;trialButton=null;paint()}});
+  form.addEventListener('change',e=>{if(e.target.name){
+   if(!(trial?.key==='motionBackground'&&activeTab==='coverart')){trial=null;trialButton=null;}
+   paint();
+  }});
   form.addEventListener('click',e=>{
    const source=e.target.closest('button[data-try-style]');
    if(!source||!form.contains(source)||allowed)return;

@@ -133,3 +133,12 @@
 .player-showcase .player-hero[data-profile-film=demonic-eyes]::after{background:linear-gradient(90deg,#041012eb 0%,#06131691 24%,#06131618 48%,transparent 76%),linear-gradient(0deg,#040d107d,transparent 42%)}
 .player-showcase .player-hero[data-profile-film=demonic-eyes] :is(.player-kicker,.player-tagline){color:#dafff6}
 @media(max-width:620px){.player-showcase .player-hero[data-profile-film=demonic-eyes]::after{background:linear-gradient(90deg,#041012da 0%,#06131680 30%,transparent 66%),linear-gradient(0deg,#040d10a0,transparent 48%)}}
+
+/* The chosen static character is a foreground layer, independent of the film. */
+.player-hero[data-profile-film] .player-art-veiled{z-index:1}
+.player-hero[data-profile-film] .player-art-veiled>.player-cover-art{opacity:.92}
+.player-compact .player-hero[data-profile-film] .player-art-veiled>.player-cover-art{opacity:.88}
+@media(max-width:790px){
+ .player-hero[data-profile-film] .player-art-veiled>.player-cover-art,
+ .player-compact .player-hero[data-profile-film] .player-art-veiled>.player-cover-art{opacity:.82}
+}
