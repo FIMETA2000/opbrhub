@@ -55,24 +55,41 @@
   for(const title of document.querySelectorAll('[data-gem-count]'))title.textContent=Number.isSafeInteger(count)?number(count):'—';
  }
  function template(){
-  return '<section class="opbr-shop" data-no-l10n aria-labelledby="opbr-shop-title"><header class="opbr-shop-hero"><div><p class="eyebrow">OPBRBASE</p><h1 id="opbr-shop-title">'+tr('Магазин','Shop')+'</h1><p>'+tr('Гемы за активность на сайте. Товары появятся позже.','Earn gems by being active on the site. Items are coming later.')+'</p></div><div class="opbr-shop-balance">'+badge()+'<span>'+tr('Гемы','Gems')+'</span><strong data-gem-count>—</strong></div></header>'+
+  return '<section class="opbr-shop" data-no-l10n aria-labelledby="opbr-shop-title"><header class="opbr-shop-hero"><div><p class="eyebrow">OPBRBASE</p><h1 id="opbr-shop-title">'+tr('Магазин','Shop')+'</h1><p>'+tr('Гемы за активность. Токены за находки.','Gems for activity. Tokens for discoveries.')+'</p></div><div class="opbr-shop-wallet-tools"><div class="opbr-shop-balance">'+badge()+'<span>'+tr('Гемы','Gems')+'</span><strong data-gem-count>—</strong></div><button type="button" class="opbr-gem-help chip" data-gem-help aria-haspopup="dialog"><span aria-hidden="true">?</span>'+tr('Как получить гемы','How to earn gems')+'</button></div></header>'+
    (demo?'<p class="opbr-shop-demo">'+tr('Зеркало: тестовый магазин. Баланс и письма здесь показаны для примера.','Mirror: demo shop. Balance and mail shown here are examples.')+'</p>':'')+
    '<nav class="opbr-shop-tabs" aria-label="'+tr('Разделы магазина','Shop sections')+'"></nav><section class="opbr-shop-panel" data-shop-panel></section></section>';
  }
  function showInfo(node,header,body){
   const h=document.createElement('h2'),p=document.createElement('p');h.textContent=header;p.textContent=body;node.replaceChildren(h,p);
  }
- function earnPanel(node){
-  showInfo(node,tr('Как получить гемы','How to earn gems'),tr('Гемы начисляются на аккаунт. Покупок пока нет.','Gems are credited to your account. Purchases are not enabled yet.'));
+ function earnList(){
   const list=document.createElement('ul');list.className='opbr-shop-earn';
   for(const [amount,reason] of [
-   ['+1',tr('За сообщение в чате. За повтор подряд гем не начисляется.','For a chat message. An identical message in a row earns no gem.')],
-   ['+1',tr('За новый комментарий. В одном обсуждении можно писать раз в 10 минут.','For a new comment. You can post once every 10 minutes in the same discussion.')],
+   ['+1',tr('За сообщение в чате. Гем начисляется не чаще раза в 5 минут. Повтор текста подряд не засчитывается.','For a chat message. Earn at most one gem every 5 minutes. Identical messages in a row do not count.')],
+   ['+1',tr('За новый комментарий. Комментировать в одном разделе можно раз в 10 минут.','For a new comment. Comment in the same section once every 10 minutes.')],
    ['+10',tr('За первый вход за день. Награда приходит в почту.','For your first visit of the day. The reward appears in Mail.')],
-   ['+',tr('За подтверждённую ошибку. Размер награды выбирает администратор.','For a confirmed bug. The owner sets the reward.')]
+   ['+20',tr('За подтверждённую ошибку. 20 гемов по умолчанию, администратор может изменить сумму.','For a confirmed bug. 20 gems by default; the administrator can change the amount.')]
   ]){
    const item=document.createElement('li'),label=document.createElement('strong'),text=document.createElement('span');label.textContent=amount;text.textContent=reason;item.append(label,text);list.append(item);
   }
+  return list;
+ }
+ function mountHelp(root){
+  const trigger=root.querySelector('[data-gem-help]');if(!trigger)return;
+  const dialog=document.createElement('dialog');dialog.className='opbr-gem-dialog';dialog.dataset.noL10n='';
+  dialog.setAttribute('aria-labelledby','opbr-gem-help-title');
+  const header=document.createElement('header'),title=document.createElement('h2'),close=document.createElement('button');
+  title.id='opbr-gem-help-title';title.textContent=tr('Как получить гемы','How to earn gems');
+  close.type='button';close.className='chip';close.textContent='×';close.setAttribute('aria-label',tr('Закрыть','Close'));
+  close.onclick=()=>dialog.close();header.append(title,close);
+  dialog.append(header,earnList());trigger.closest('.opbr-shop').append(dialog);
+  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+  trigger.onclick=()=>{if(!dialog.open)dialog.showModal();};
+ }
+ function earnPanel(node){
+  showInfo(node,tr('За гемы','For gems'),tr('Товаров пока нет. Гемы уже можно копить, когда магазин запущен.','No items yet. Gems can be earned once the shop goes live.'));
+  node.classList.add('opbr-shop-gem-panel');
+  const art=document.createElement('img');art.className='opbr-shop-gem-display';art.src='assets/shop/gem.png';art.alt='';art.width=112;art.height=112;node.prepend(art);
   const buttons=document.createElement('div');buttons.className='opbr-shop-actions';
   const links=[
    ['#shop/bugs',tr('Сообщить об ошибке','Report a bug')],
@@ -80,20 +97,21 @@
   ];
   if(!demo&&!uid())links.push(['#player/login',tr('Войти в аккаунт','Sign in')]);
   for(const [href,label] of links){const a=document.createElement('a');a.className='chip';a.href=href;a.textContent=label;buttons.append(a);}
-  node.append(list,buttons);
+  node.append(buttons);
  }
- function mount(root,selected){
+ function mount(root,selected,category){
   const bar=root.querySelector('.opbr-shop-tabs'),panel=root.querySelector('[data-shop-panel]');if(!bar||!panel)return;
+  mountHelp(root);
   const sections=routes(), key=sections.some(([k])=>k===selected)?selected:'gems';
   for(const [id,text] of sections){
-   const a=document.createElement('a');a.className='chip';a.href='#shop/'+id;a.textContent=text;
+   const a=document.createElement('a');a.className='chip';a.href='#shop/'+id;if(id==='tokens'&&globalThis.OPBRTokens)a.append(globalThis.OPBRTokens.icon());a.append(text);
    if(id===key)a.setAttribute('aria-current','page');
    bar.append(a);
   }
   if(demo){const count=root.querySelector('[data-gem-count]');if(count)count.textContent=number(12);}
   else if(uid())void wallet().then(value=>{if(root.isConnected)paintBalance(value)}).catch(()=>{});
   if(key==='gems')earnPanel(panel);
-  else if(key==='tokens')showInfo(panel,tr('За токены','For tokens'),tr('Товары за токены появятся позже.','Token items are coming later.'));
+  else if(key==='tokens')globalThis.OPBRTokens?.panel(panel,category);
   else if(key==='minigames')showInfo(panel,tr('Мини-игры','Mini-games'),tr('Здесь появятся мини-игры с наградами в гемах. Пока игр нет.','Gem-reward mini-games will appear here. None are available yet.'));
   else if(key==='rewards')void mail(panel,{demo:true});
   else void bugs(panel,key==='bug-demo');

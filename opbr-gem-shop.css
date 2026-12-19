@@ -24,3 +24,22 @@
 @media(max-width:620px){.opbr-shop-balance{padding:8px 10px}.opbr-shop-tabs .chip,.opbr-shop-actions .chip{min-height:44px}}
 
 .opbr-shop-nav-gem{display:inline-block;object-fit:contain;flex:none}
+
+.opbr-shop-hero{border-radius:15px;background:radial-gradient(ellipse at 82% -15%,color-mix(in srgb,var(--accent) 32%,transparent),transparent 61%),linear-gradient(120deg,var(--panel),var(--bg));box-shadow:inset 3px 0 0 var(--accent)}
+.opbr-shop-wallet-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;max-width:100%}
+.opbr-gem-help{display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .7rem;min-height:44px;white-space:normal;text-align:left}
+.opbr-gem-help span{display:inline-grid;place-items:center;border-radius:50%;border:1px solid currentColor;width:1.2rem;height:1.2rem;font-size:.86rem;font-weight:850;flex:none}
+.opbr-shop-tabs{background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:6px}
+.opbr-shop-tabs .chip{justify-content:center;text-align:center;border-radius:6px;gap:5px;padding-inline:.85rem}
+.opbr-shop-tabs .opbr-shop-token-icon{margin:0}
+.opbr-shop-panel{border-radius:13px}
+.opbr-shop-gem-panel{background:radial-gradient(ellipse at 7% 35%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 62%),var(--panel);display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 1.2rem;align-items:center}
+.opbr-shop-gem-panel h2{align-self:end}.opbr-shop-gem-panel p{margin:.5rem 0 0;align-self:start}
+.opbr-shop-gem-display{grid-row:span 3;object-fit:contain;width:clamp(55px,10vw,104px);height:auto;filter:drop-shadow(0 5px 16px #6398e077)}
+.opbr-shop-gem-panel .opbr-shop-actions{grid-column:2;margin-top:12px}
+.opbr-gem-dialog{padding:17px;border:1px solid var(--border);width:min(94vw,530px);max-height:85vh;overflow:auto;border-radius:13px;color:var(--text,#f4f7fc);background:var(--panel,#121e2f);box-shadow:0 16px 90px #000c}
+.opbr-gem-dialog::backdrop{background:#060a16b5}
+.opbr-gem-dialog header{display:flex;justify-content:space-between;align-items:center;gap:10px}.opbr-gem-dialog h2{margin:0}.opbr-gem-dialog header button{font-size:1.3rem;min-width:44px;min-height:44px}
+.opbr-gem-dialog .opbr-shop-earn{margin:12px 0 0}
+.opbr-gem-dialog .opbr-shop-earn>li>strong{min-width:2.3em}
+@media(max-width:540px){.opbr-shop-tabs .chip{flex:1 1 calc(50% - 7px)}.opbr-shop-hero{gap:11px}.opbr-shop-wallet-tools{gap:6px}.opbr-shop-gem-panel{gap:0 10px}.opbr-shop-gem-panel .opbr-shop-actions{grid-column:1 / -1}}

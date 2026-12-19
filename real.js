@@ -202,6 +202,7 @@ const OPBRPreview=(()=>{
    root.innerHTML=fullProfile(c,payload,guide);
    document.title=root.querySelector('h1').textContent+' · '+locale.version(c.version||payload.version)+' · OPBRBase';
    bootProfile();
+   globalThis.OPBRTokens?.mountProfile(root,c.id);
   }catch(e){
    const status=root.querySelector('[role=status]');
    if(root.isConnected&&status){

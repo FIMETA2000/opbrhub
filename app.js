@@ -55,10 +55,10 @@ function render(){
  if(view==='buffs')OPBRBuffs.mount($('#page'));
  if(view==='player')globalThis.OPBRPlayer?.mount($('#page'),[id||'',...pathParts].join('/'));
  if(view==='catalog')OPBRPreview.bootCatalog(id);
- if(view==='akainu'||(view==='profile'&&id==='178')){OPBRPreview.bootProfile();OPBRPreview.mountLegacyGuide();}
+ if(view==='akainu'||(view==='profile'&&id==='178')){OPBRPreview.bootProfile();OPBRPreview.mountLegacyGuide();globalThis.OPBRTokens?.mountProfile($('#page'),178);}
  if(view==='profile'&&id!=='178')OPBRPreview.mountProfile(id);
  if(view==='support')globalThis.OPBRSupportBuilder.mount($('#page'),id);
- if(view==='shop')globalThis.OPBRGemShop.mount($('#page'),id);
+ if(view==='shop')globalThis.OPBRGemShop.mount($('#page'),id,pathParts[0]);
  if(view==='home')void showLatestUpdate($('[data-home-release]'));
  if(['medals','tier','news','updates'].includes(view))LiveTabs.boot(view,id);
  document.title=(view==='support'?(globalThis.OPBRLang?.language==='en'?'Support Builder':'Собрать саппорт'):view==='akainu'?'Акаину · Fleet Admiral':tabs.find(x=>x[0]===active)?.[1]||(view==='player'?'Мой профиль':'Превью'))+' · OPBRBase';
