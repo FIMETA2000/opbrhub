@@ -181,6 +181,13 @@
   };
   document.body.append(dlg);filter();dlg.showModal();window.addEventListener('hashchange',abort,{once:true});$('[data-modal-slot="'+active+'"]',bar)?.focus({preventScroll:true});
  }
+ async function pickFavorites(type,ids,opener,onApply){
+  if(!['characters','medals'].includes(type)||typeof onApply!=='function')return;
+  const library=type==='characters'?people:await getMedals();
+  if(!opener?.isConnected||document.querySelector('dialog.player-favorite-dialog[open]'))return;
+  const selected=items(ids), first=selected.findIndex(v=>!v);
+  favoriteDialog(type,selected,library,first<0?0:first,async next=>{if(opener.isConnected)onApply(next,library);},opener);
+ }
  function customizationPicker(scope,draft,change){
   const list=$('.player-avatar-results',scope),search=$('[data-avatar-search]',scope),more=$('[data-avatar-more]',scope),status=$('[data-avatar-value]',scope);
   const pool=people.filter(x=>x.img);
@@ -350,5 +357,5 @@
   $('dialog.player-favorite-dialog[open]')?.close();
   const root=$('#page');if(root)mount(root,mode);
  });
- globalThis.OPBRPlayer={mount,publicCard,init:updateTop};
+ globalThis.OPBRPlayer={mount,publicCard,pickFavorites,init:updateTop};
 })();

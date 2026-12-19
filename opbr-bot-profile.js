@@ -14,7 +14,10 @@ function clean(v={}){
  photo:photos.includes(v.photo)?v.photo:liveDefaults.photo};
 }
 const val=(doc,k)=>doc?.fields?.[k]?.stringValue||'';
-const decode=doc=>clean(Object.fromEntries(Object.keys(liveDefaults).map(k=>[k,val(doc,k)])));
+const types=['characters','medals'];
+const favoriteIds=raw=>{const seen=new Set();return Array.from({length:3},(_,i)=>{const n=Number(raw?.[i]);if(!Number.isSafeInteger(n)||n<=0||n>=1000000000||seen.has(n))return 0;seen.add(n);return n;});};
+const listFrom=(doc,k)=>doc?.fields?.[k]?.arrayValue?.values?.map(x=>Number(x.integerValue));
+const decode=doc=>({...clean(Object.fromEntries(Object.keys(liveDefaults).map(k=>[k,val(doc,k)]))),...Object.fromEntries(types.flatMap(k=>{const x=listFrom(doc,k);return x?[ [k,favoriteIds(x)] ]:[];}))});
 async function req(p,{token,body,optional=false}={}){
  if(!/^[a-z][a-z0-9-]{5,29}$/.test(project))throw Error('Invalid project');
  const r=await fetch('https://firestore.googleapis.com/v1/'+db+p,{method:body?'POST':'GET',headers:{...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(11000)});
@@ -36,6 +39,7 @@ async function save(input,uid){
  const s=await a()?.identity?.();
  if(!s?.token||s.id!==uid||a()?.session?.()?.id!==uid)throw Error(t('Войди в профиль владельца.','Sign in as the site owner.'));
  const v=clean(input), fields=Object.fromEntries(Object.entries(v).map(([k,stringValue])=>[k,{stringValue}]));
+ for(const k of types)if(Array.isArray(input[k])){v[k]=favoriteIds(input[k]);fields[k]={arrayValue:{values:v[k].map(n=>({integerValue:String(n)}))}};}
  await req(':commit',{token:s.token,body:{writes:[{update:{name:db+path,fields}}]}});
  current=v;expiry=Date.now()+120000;
  g.dispatchEvent(new Event('opbr:bot-profile-changed'));return v;
@@ -58,11 +62,19 @@ function editor(host,initial,onSaved){
   };
   const c=pick(t('Обложка','Cover'),cover,coverName,initial.cover),f=pick(t('Рамка','Frame'),frame,frameName,initial.frame);
   const avatar=pick(t('Аватар','Avatar'),photos,{portrait:['Фото TanaP','TanaP photo'],akainu:['Акаину','Akainu']},initial.photo);
+  const draft=Object.fromEntries(types.map(k=>[k,favoriteIds(initial[k])]));
+  const groups=document.createElement('div');groups.className='opbr-bot-favorites';form.append(groups);
+  const labels={characters:t('Любимые персонажи','Favorite characters'),medals:t('Любимые медали','Favorite medals')};
+  for(const kind of types){
+   const b=document.createElement('button');b.type='button';b.className='btn alt';b.dataset.botFavorites=kind;groups.append(b);
+   const count=()=>{b.textContent=labels[kind]+' · '+draft[kind].filter(Boolean).length+'/3';};count();
+   b.onclick=async()=>{b.disabled=true;try{await g.OPBRPlayer.pickFavorites(kind,draft[kind],b,next=>{draft[kind]=favoriteIds(next);count();});}catch(e){status.textContent=e.message;}finally{b.disabled=false;}};
+  }
   const submit=document.createElement('button');submit.type='submit';submit.className='btn';submit.textContent=t('Сохранить профиль бота','Save bot profile');form.append(submit);
   const status=document.createElement('p');status.setAttribute('role','status');form.append(status);
   form.addEventListener('submit',async e=>{
    e.preventDefault();if(submit.disabled)return;submit.disabled=true;status.textContent=t('Сохраняем…','Saving…');
-   try{const result=await save({bio:bio.value,cover:c.value,frame:f.value,photo:avatar.value},uid);if(!host.isConnected)return;await onSaved(result);status.textContent=t('Сохранено.','Saved.');}
+   try{const result=await save({bio:bio.value,cover:c.value,frame:f.value,photo:avatar.value,...draft},uid);if(!host.isConnected)return;await onSaved(result);status.textContent=t('Сохранено.','Saved.');}
    catch(e){status.textContent=e.message;}
    finally{submit.disabled=false;}
   });

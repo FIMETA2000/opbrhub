@@ -13,3 +13,6 @@
 .opbr-bot-editor :is(textarea,select){max-width:100%;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--border);border-radius:5px;padding:6px}
 .opbr-bot-editor form p[role=status]{grid-column:1/-1}
 @media(max-width:460px){.opbr-bot-editor form{grid-template-columns:1fr}}
+
+.opbr-bot-favorites{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.opbr-bot-favorites button{white-space:normal}
+.opbr-community-message-meta .opbr-chat-sender .opbr-chat-owner-nick{color:#ff6269;text-shadow:0 1px 2px #49151555}

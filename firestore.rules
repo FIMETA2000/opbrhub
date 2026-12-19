@@ -514,11 +514,13 @@ service cloud.firestore {
   match /site_bot_profiles/{slug} {
    allow get: if slug == 'tanap';
    allow create, update: if slug == 'tanap' && siteOwner()
-    && request.resource.data.keys().hasOnly(['bio','cover','frame','photo'])
+    && request.resource.data.keys().hasOnly(['bio','cover','frame','photo','characters','medals'])
     && request.resource.data.bio is string && request.resource.data.bio.size() <= 300
     && request.resource.data.cover in ['navy','storm','sand','ink','glacier','dusk']
     && request.resource.data.frame in ['gold','steel','mint','rose','ruby','sapphire','obsidian']
-    && request.resource.data.photo in ['portrait','akainu'];
+    && request.resource.data.photo in ['portrait','akainu']
+    && (!('characters' in request.resource.data) || visualIds(request.resource.data.characters))
+    && (!('medals' in request.resource.data) || visualIds(request.resource.data.medals));
   }
 
   function ownerBadgeActive(cardId) {

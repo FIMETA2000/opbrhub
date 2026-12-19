@@ -258,5 +258,5 @@
   const [incoming,outgoing]=await Promise.all([load('toUid'),load('fromUid')]);
   return [...incoming,...outgoing].sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt));
  }
- globalThis.OPBRSocialAPI=Object.freeze({card,relation,requestFriend,answerFriend,block,blockedCards,report,reports,moderation,mute,removeChat,removeOwnChat,friends});
+ globalThis.OPBRSocialAPI=Object.freeze({ownerCardId:publicBadge,card,relation,requestFriend,answerFriend,block,blockedCards,report,reports,moderation,mute,removeChat,removeOwnChat,friends});
 })();

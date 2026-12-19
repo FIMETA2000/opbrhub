@@ -193,7 +193,7 @@
    const isBot=globalThis.OPBRBotIdentity?.matches(card)===true, bot=globalThis.OPBRBotProfile;
    async function renderSkin(prefs){
     if(!state.alive())return;
-    const shown=prefs?{...card,style:{...card.style,cover:prefs.cover,frame:prefs.frame}}:card;
+    const shown=prefs?{...card,style:{...card.style,cover:prefs.cover,frame:prefs.frame,...(prefs.characters?{characters:prefs.characters}:{}),...(prefs.medals?{medals:prefs.medals}:{})}}:card;
     if(globalThis.OPBRPlayer?.publicCard)await globalThis.OPBRPlayer.publicCard(skin,shown);
     else {const photo=make('div','opbr-social-avatar');avatar(nick,card.avatarId,photo);skin.replaceChildren(photo,make('h2','opbr-social-nick',nick));}
     if(isBot&&bot&&state.alive()){
@@ -209,10 +209,9 @@
     const about=make('div','opbr-social-bot-about');
     about.append(make('span','opbr-bot-badge','BOT'));
     const bio=make('p','opbr-bot-bio',prefs?.bio||'');bio.hidden=!prefs?.bio;about.append(bio);
-    about.append(make('p','',en?'Unofficial fan assistant. Not Tana P or Bandai Namco. Ask a question in the public chat, for example “What is Stagger?”. You can also mention @TanaP or reply directly.':'Неофициальный фан-бот, не Tana P и не Bandai Namco. В общем чате можно написать «помогите» или «подскажите, что такое Stagger?». Можно также упомянуть @TanaP или ответить на его сообщение.'));
-    about.append(make('p','',en?'The bot processes friend requests periodically. It does not read or reply to private mail.':'Бот периодически принимает заявки в друзья. Личную почту не читает и не отвечает на неё.'));
+    about.append(make('p','',en?'Ask a question in the public chat, for example “What is Stagger?”. You can also mention @TanaP or reply directly.':'В общем чате можно написать «помогите» или «подскажите, что такое Stagger?». Можно также упомянуть @TanaP или ответить на его сообщение.'));
     row.append(about);
-    if(prefs)bot.editor(about,prefs,async next=>{bio.textContent=next.bio;bio.hidden=!next.bio;await renderSkin(next);});
+    if(prefs)bot.editor(about,{...prefs,characters:prefs.characters??card.style?.characters,medals:prefs.medals??card.style?.medals},async next=>{bio.textContent=next.bio;bio.hidden=!next.bio;await renderSkin(next);});
    }
    if(card.own===true)return;
    let relation={friendStatus:'none',blocked:false},signed=authenticated===true,busy=false;

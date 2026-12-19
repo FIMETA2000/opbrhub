@@ -340,7 +340,7 @@
      const last=lastRows.at(-1);if(last?.time)window.OPBRChatUnread?.mark(last.time);
     }
     messages.addEventListener('scroll',consumeVisibleChat,{passive:true});
-    let botPhoto=globalThis.OPBRBotProfile?.portrait();
+    let botPhoto=globalThis.OPBRBotProfile?.portrait(), ownerCardId='', ownerCardReadAt=0;
     const syncBotPhoto=style=>{const next=globalThis.OPBRBotProfile?.portrait(style);if(next&&next!==botPhoto){botPhoto=next;if(lastRows.length)readMessages(lastRows);}};
     window.addEventListener('opbr:bot-profile-changed',()=>syncBotPhoto());
     function readMessages(list, jumpToEnd = false) {
@@ -381,7 +381,8 @@
          const portrait=element('img');portrait.alt='';portrait.loading='lazy';portrait.src=unit.img;avatar.append(portrait);
         }else avatar.textContent=Array.from(row.nick).slice(0,2).join('').toUpperCase();
         avatar.setAttribute('aria-hidden','true');
-        const nick = element('strong', '', row.nick.slice(0, 60));
+        const isOwner=!row.localState&&Boolean(ownerCardId)&&row.authorId===ownerCardId;
+        const nick = element('strong', isOwner?'opbr-chat-owner-nick':'', row.nick.slice(0, 60));
         if(isBot){const label=element('span','opbr-bot-name-stack'),badge=element('span','opbr-bot-badge','BOT');badge.title=globalThis.OPBRLang?.english?'Unofficial OPBRBase bot':'Неофициальный бот OPBRBase';label.append(badge,nick);sender.append(avatar,label);}
         else sender.append(avatar,nick);
         meta.append(sender);
@@ -457,7 +458,15 @@
       setStatus(chatState, chatPopulated ? '' : 'Подключение к чату…');
       try {
         unsubscribeChat = api.onChat(list => {
-          if (listenToken === callbackToken) readMessages(list);
+          if (listenToken !== callbackToken)return;
+          readMessages(list);
+          if(Date.now()-ownerCardReadAt>=30000){
+           ownerCardReadAt=Date.now();
+           globalThis.OPBRSocialAPI?.ownerCardId?.().then(id=>{
+            const next=/^[0-9a-f-]{36}$/.test(id||'')?id:'';
+            if(ownerCardId!==next){ownerCardId=next;if(dialog.open&&current==='chat')readMessages(lastRows);}
+           }).catch(()=>{});
+          }
         }, () => {
           if (listenToken === callbackToken) setStatus(chatState, 'Не удалось загрузить чат. Попробуйте открыть панель заново.', 'error');
         });
