@@ -1,0 +1,26 @@
+
+.opbr-shop{display:grid;gap:14px;min-width:0}
+.opbr-shop-hero{display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap;padding:clamp(18px,4vw,40px);border:1px solid var(--border);background:radial-gradient(ellipse at 85% 30%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 52%),linear-gradient(125deg,var(--panel),var(--bg));box-shadow:inset 4px 0 0 var(--accent)}
+.opbr-shop-hero h1{margin:.15em 0;line-height:1.02}.opbr-shop-hero p{margin:.35em 0;color:var(--muted)}
+.opbr-shop .opbr-shop-gem,.opbr-gem-mail .opbr-shop-gem,.opbr-wallet-chip .opbr-shop-gem{display:block;width:25px;height:21px;object-fit:contain;filter:drop-shadow(0 0 5px #62c7ff44)}
+.opbr-shop-balance{display:flex;gap:9px;align-items:center;padding:11px 15px;border:1px solid var(--border);border-radius:7px;background:var(--bg)}
+.opbr-shop-balance>strong{font-size:1.35rem;color:var(--accent);font-variant-numeric:tabular-nums}
+.opbr-shop-demo{margin:0;color:var(--muted);font-size:.85rem}
+.opbr-shop-tabs,.opbr-shop-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.opbr-shop-tabs .chip,.opbr-shop-actions .chip{display:inline-flex;align-items:center;min-height:40px}
+.opbr-shop-tabs .chip[aria-current=page]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.opbr-shop-panel,.opbr-gem-mail{min-width:0;padding:clamp(12px,2vw,25px);border:1px solid var(--border);background:var(--panel)}
+.opbr-shop-panel h2,.opbr-gem-mail h2{margin:0}.opbr-shop-panel p,.opbr-gem-mail p{color:var(--muted)}
+.opbr-shop-earn,.opbr-gem-receipts{display:grid;gap:6px;list-style:none;padding:0;margin:14px 0}
+.opbr-shop-earn>li,.opbr-gem-receipts>li{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:5px 12px;padding:9px 11px;background:var(--bg);border:1px solid var(--border);border-radius:5px}
+.opbr-shop-earn>li>strong,.opbr-gem-receipts>li>b{color:var(--accent);font-variant-numeric:tabular-nums}
+.opbr-gem-receipts>li{grid-template-columns:auto 1fr auto}
+.opbr-gem-receipts .opbr-shop-gem{grid-row:1 / span 2}
+.opbr-gem-receipts time{grid-column:2;grid-row:2;color:var(--muted);font-size:.8rem}
+.opbr-gem-receipts b{grid-column:3;grid-row:1 / span 2}
+.opbr-wallet-chip:not([hidden]){display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+.opbr-wallet-chip[hidden],.opbr-shop [hidden],.opbr-gem-mail [hidden]{display:none!important}
+.opbr-wallet-chip .opbr-shop-gem{width:20px;height:17px}
+@media(max-width:620px){.opbr-shop-balance{padding:8px 10px}.opbr-shop-tabs .chip,.opbr-shop-actions .chip{min-height:44px}}
+
+.opbr-shop-nav-gem{display:inline-block;object-fit:contain;flex:none}

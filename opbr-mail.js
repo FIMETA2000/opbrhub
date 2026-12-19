@@ -1,6 +1,6 @@
 (() => {
  'use strict';
- const titles={inbox:'Входящие',sent:'Отправленные',myWishes:'Мои пожелания',compose:'Написать',review:'Отзывы',wish:'Пожелания',publish:'Рассылка'};
+ const titles={inbox:'Входящие',sent:'Отправленные',myWishes:'Мои пожелания',compose:'Написать',rewards:globalThis.OPBRLang?.english?'Rewards':'Награды',review:'Отзывы',wish:'Пожелания',publish:'Рассылка'};
  const empty={inbox:'Входящих сообщений пока нет.',sent:'Ты ещё никому не писал.',myWishes:'У тебя пока нет отправленных пожеланий.',review:'Отзывов пока нет.',wish:'Пожеланий пока нет.'};
  const failures={
   unauthorized:'Войди в профиль, чтобы открыть почту.',
@@ -70,7 +70,7 @@
   if(typeof root.opbrMailDispose==='function')root.opbrMailDispose();
   owner=owner===true;
   const id='opbr-mail-'+(++serial);
-  const keys=['inbox','sent','myWishes','compose',...(owner?['review','wish','publish']:[])];
+  const keys=['inbox','sent','myWishes','compose',...(globalThis.OPBRGemShop?.live?['rewards']:[]),...(owner?['review','wish','publish']:[])];
   const shell=node('section','opbr-mail');shell.setAttribute('aria-labelledby',id+'-heading');
   const back=node('a','opbr-mail-back','← Назад в профиль');back.href='#player';
   const title=node('h1','opbr-mail-heading','Почта');title.id=id+'-heading';
@@ -105,7 +105,7 @@
    active=key;const ticket=++generation;
    for(const [k,tab] of buttons){tab.setAttribute('aria-selected',String(k===key));tab.tabIndex=k===key?0:-1;}
    panel.setAttribute('aria-labelledby',buttons.get(key).id);panel.removeAttribute('aria-busy');
-   if(key==='compose'||key==='publish')renderForm(key,ticket);else void renderList(key,ticket);
+   if(key==='rewards')void globalThis.OPBRGemShop.mail(panel);else if(key==='compose'||key==='publish')renderForm(key,ticket);else void renderList(key,ticket);
   }
   function status(text,role='status'){
    const p=node('p','opbr-mail-status',text);p.setAttribute('role',role);return p;
@@ -262,7 +262,7 @@
    });
   }
   const dispose=()=>{disposed=true;generation++;if(root.opbrMailDispose===dispose)delete root.opbrMailDispose;};
-  root.opbrMailDispose=dispose;select(composeState.to?'compose':tab==='wishes'?'myWishes':'inbox');
+  root.opbrMailDispose=dispose;select(composeState.to?'compose':tab==='wishes'?'myWishes':tab==='rewards'&&buttons.has('rewards')?'rewards':'inbox');
   return dispose;
  }
  window.OPBRMailView=Object.freeze({mount});

@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s), glyph=k=>globalThis.OPBRIcons?.icon(k)||'';
-const tabs=[['home','Главная'],['catalog','Персонажи'],['medals','Медали'],['tier','Тир-лист'],['buffs','Баффы'],['news','Новости'],['glossary',globalThis.OPBRLang?.english?'Glossary':'Словарь'],['updates','Обновления сайта'],['support',globalThis.OPBRLang?.english?'Support':'Саппорт']];
+const tabs=[['home','Главная'],['catalog','Персонажи'],['medals','Медали'],['tier','Тир-лист'],['buffs','Баффы'],['news','Новости'],['glossary',globalThis.OPBRLang?.english?'Glossary':'Словарь'],['updates','Обновления сайта'],['support',globalThis.OPBRLang?.english?'Support':'Саппорт'],['shop',globalThis.OPBRLang?.english?'Shop':'Магазин']];
 const freeThemes=new Set(['ocean','violet','red','orange','green']);
 const img=(n,cls='')=>'<img class="'+cls+'" src="assets/'+n+'.webp" alt="">';
 const button=(to,label,alt=false)=>'<a class="btn'+(alt?' alt':'')+'" href="#'+to+'">'+glyph(to==='catalog'?'search':to)+label+'</a>';
@@ -24,9 +24,11 @@ function render(){
  const [route,id,...pathParts]=(location.hash.slice(1)||'home').split('/');
  const view=route==='logos'?'home':route;
  const active=['akainu','profile','catalog'].includes(view)?'catalog':view;
- $('.shell>header nav').innerHTML=tabs.map(([route,label])=>'<a '+(route===active?'aria-current="page" ':'')+'href="#'+route+'">'+glyph(route==='buffs'?'up':route)+label+'</a>').join('');
+ $('.shell>header nav').innerHTML=tabs.map(([route,label])=>'<a '+(route===active?'aria-current="page" ':'')+'href="#'+route+'">'+(route==='shop'?'<img class="opbr-shop-nav-gem" src="assets/shop/gem.png" alt="" width="17" height="14">':glyph(route==='buffs'?'up':route))+label+'</a>').join('');
  let markup='';
- if(view==='support'){
+ if(view==='shop'){
+ markup=globalThis.OPBRGemShop.template();
+ }else if(view==='support'){
  markup=globalThis.OPBRSupportBuilder.template();
  }else if(view==='home'){
  markup='<section class="hero home-hero"><div>'+intro('Фан-база One Piece Bounty Rush','Всё для твоей команды','Найди нужную версию персонажа, собери набор медалей или составь свой тир-лист.')+'<div class="row">'+button('catalog','Найти персонажа')+'<a class="btn alt support-cta" href="support.html">'+glyph('heart')+'Поддержать проект</a>'+'</div></div>'+img(351,'art')+'</section>'+
@@ -56,6 +58,7 @@ function render(){
  if(view==='akainu'||(view==='profile'&&id==='178')){OPBRPreview.bootProfile();OPBRPreview.mountLegacyGuide();}
  if(view==='profile'&&id!=='178')OPBRPreview.mountProfile(id);
  if(view==='support')globalThis.OPBRSupportBuilder.mount($('#page'),id);
+ if(view==='shop')globalThis.OPBRGemShop.mount($('#page'),id);
  if(view==='home')void showLatestUpdate($('[data-home-release]'));
  if(['medals','tier','news','updates'].includes(view))LiveTabs.boot(view,id);
  document.title=(view==='support'?(globalThis.OPBRLang?.language==='en'?'Support Builder':'Собрать саппорт'):view==='akainu'?'Акаину · Fleet Admiral':tabs.find(x=>x[0]===active)?.[1]||(view==='player'?'Мой профиль':'Превью'))+' · OPBRBase';
