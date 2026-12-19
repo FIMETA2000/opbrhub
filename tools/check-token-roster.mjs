@@ -6,7 +6,7 @@ const read=name=>fs.readFileSync(new URL('../'+name,import.meta.url),'utf8');
 const roster=vm.runInNewContext(read('real-data.js')+'\nREAL_OPBR.characters');
 const subjects=new Map(roster.map(row=>[row.id,row]));
 assert.equal(subjects.size,roster.length,'Duplicate character ids');
-const order=['halloween','pirates','roger','whitebeard','egghead','strawhat','film-red','redhair','marine','blackbeard','cooks'];
+const order=['halloween','pirates','roger','whitebeard','egghead','strawhat','film-red','redhair','marine','blackbeard','cooks','new-year'];
 // Custom Halloween selection from Sergei, not every unit with a Halloween costume.
 const halloweenIds=[9,54,88,89,90,95,140,142,299,400000851,405000851,406000851,407000851,408000851];
 // Arc versions with a non-"Egghead" in-game title. Official references: Bandai's Profile Card,
@@ -37,7 +37,8 @@ for(const c of [...roster].sort((a,b)=>a.id-b.id)){
   redhair:tag('Red-Haired Pirates'),
   marine:tag('Navy')&&!navyTagNotMembers.includes(c.id),
   blackbeard:tag('Blackbeard Pirates'),
-  cooks:c.name==='Sanji'||cooksExtraIds.includes(c.id)
+  cooks:c.name==='Sanji'||cooksExtraIds.includes(c.id),
+  'new-year':/^(?:Happy Holidays?|Happy New Year|Christmas)$/i.test(c.version)
  };
  tests.pirates=!Object.values(tests).some(Boolean)&&minorIds.includes(c.id);
  const matches=order.filter(x=>tests[x]);
@@ -45,6 +46,7 @@ for(const c of [...roster].sort((a,b)=>a.id-b.id)){
 }
 const keysFor=type=>Object.keys(result).filter(id=>result[id].includes(type)).map(Number);
 assert.deepEqual(keysFor('halloween'),halloweenIds);
+assert.deepEqual(keysFor('new-year'),[96,97,98]);
 assert.deepEqual(keysFor('film-red'),[216,217,218,219,220,221,222,223]);
 assert(!result[259]?.includes('film-red'),'Singer of the New Genesis has a different game designation');
 assert.deepEqual(result[93],['pirates'],'Capone Bege has his own Fire Tank Pirates crew');

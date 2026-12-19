@@ -14,12 +14,15 @@ const examples=[
  ['redhair','Пираты Рыжеволосого','Red Hair Pirates','Шанкс, Бекман, Ясопп и другие участники команды.','Shanks, Beckman, Yasopp and other members of the crew.'],
  ['marine','Дозорные','Marines','На страницах морских дозорных.','On Marine character pages.'],
  ['blackbeard','Пираты Чёрной Бороды','Blackbeard Pirates','Тич и участники его команды.','Teach and members of his crew.'],
- ['cooks','Повара','Cooks','Санджи, Зефф и другие повара.','Sanji, Zeff and other cooks.']
+ ['cooks','Повара','Cooks','Санджи, Зефф и другие повара.','Sanji, Zeff and other cooks.'],
+ ['new-year','Новый год','New Year','Праздничные версии Чоппера, Фрэнки и Робин (Happy Holiday).','Happy Holiday versions of Chopper, Franky and Robin.']
 ];
 const tokens=new Map(examples.map(row=>[row[0],row]));
 const spotIDs={skills:['#skills'],traits:['#traits'],support:['#support'],medals:['#build','#player-medal-sets'],reviews:['#character-reviews'],overview:['.fighter-copy']};
 const spots=Object.keys(spotIDs);
 const label=id=>tr(tokens.get(id)?.[1],tokens.get(id)?.[2]);
+const itemLabel=id=>id==='new-year'?tr('Новогодний токен','New Year Token'):label(id);
+const demoTokens=Object.freeze({'96':'new-year','216':'film-red','296':'redhair'});
 const account=()=>globalThis.OPBRAccountAPI;
 const uid=()=>account()?.session()?.id||'';
 function endpoint(){
@@ -65,7 +68,7 @@ function showFound(token,{demoOnly=false}={}){
  toast.setAttribute('aria-label',tr('Находка токена','Token find'));
  const copy=el('div','opbr-found-copy');
  copy.setAttribute('role','status');copy.setAttribute('aria-live','polite');
- copy.append(el('p','',tr('Токен найден','Token found')),el('strong','',label(token)));
+ copy.append(el('p','',tr('Токен найден','Token found')),el('strong','',itemLabel(token)));
  if(demoOnly)copy.append(el('small','',tr('Предпросмотр · баланс не изменился','Preview · balance unchanged')));
  else if(mirror)copy.append(el('small','',tr('Тестовый токен','Demo token')));
  const amount=el('b','opbr-found-value','+1');
@@ -104,13 +107,14 @@ function panel(root,key){
  const small=el('p','opbr-token-lead',selected?huntText(selected):tr('Токены спрятаны на страницах персонажей. У каждой категории свои находки.','Tokens are hidden on character pages. Each category has its own finds.'));
  root.replaceChildren(heading,small);
  if(mirror){
-  const film=selected==='film-red';
-  const link=el('a','chip opbr-token-demo-link',film?tr('Попробовать поиск у Уты','Try the hunt on Uta'):tr('Попробовать поиск у Шанкса','Try the hunt on Shanks'));
-  link.href='?tokenDemo=1#profile/'+(film?'216':'296');
+  const film=selected==='film-red',year=selected==='new-year';
+  const demoCharacter=year?'96':film?'216':'296';
+  const link=el('a','chip opbr-token-demo-link',year?tr('Попробовать поиск у Чоппера','Try the hunt on Chopper'):film?tr('Попробовать поиск у Уты','Try the hunt on Uta'):tr('Попробовать поиск у Шанкса','Try the hunt on Shanks'));
+  link.href='?tokenDemo=1#profile/'+demoCharacter;
   const preview=el('a','chip opbr-token-demo-link',tr('Как выглядит находка','Preview a token find'));
-  preview.href='?tokenFoundDemo=1#profile/216';
+  preview.href='?tokenFoundDemo=1#profile/'+(year?'96':'216');
   const hidden=el('a','chip opbr-token-demo-link',tr('Посмотреть спрятанный токен','Preview a hidden token'));
-  hidden.href='?tokenHiddenDemo=1#profile/216';
+  hidden.href='?tokenHiddenDemo=1#profile/'+(year?'96':'216');
   const links=el('div','opbr-token-demo-links');links.append(link,hidden,preview);
   root.append(el('p','opbr-token-note',tr('Зеркало: находки и счётчики тестовые.','Mirror: finds and counters are for testing.')),links);
  }else if(!uid()){
@@ -151,18 +155,18 @@ function panel(root,key){
  }
 }
 function getRoster(){
- return rosterJob??=fetch('opbr-token-roster.json?v=2',{credentials:'omit',signal:AbortSignal.timeout(8000)})
+ return rosterJob??=fetch('opbr-token-roster.json?v=3',{credentials:'omit',signal:AbortSignal.timeout(8000)})
   .then(r=>{if(!r.ok)throw Error('TOKEN_ROSTER');return r.json();})
   .catch(()=>{rosterJob=null;return null;});
 }
 function pick(options){
  return options[Math.floor(Math.random()*options.length)];
 }
-function isDemoExample(id){return mirror&&['216','296'].includes(id)&&new URLSearchParams(location.search).get('tokenDemo')==='1';}
+function isDemoExample(id){return mirror&&Object.hasOwn(demoTokens,id)&&new URLSearchParams(location.search).get('tokenDemo')==='1';}
 function demoStart(id,eligible){
  if(demoTrials.has(id))return demoTrials.get(id);
  const test=isDemoExample(id);
- const found=(test||Math.random()<0.05)?{status:'found',characterId:id,token:test?(id==='216'?'film-red':'redhair'):pick(eligible),placement:test?'skills':pick(spots),expiresAt:clock()+15*60000}:null;
+ const found=(test||Math.random()<0.05)?{status:'found',characterId:id,token:test?demoTokens[id]:pick(eligible),placement:test?'skills':pick(spots),expiresAt:clock()+15*60000}:null;
  const trial=found||{status:'miss'};demoTrials.set(id,trial);return trial;
 }
 function findPlace(root,placement){
@@ -223,8 +227,8 @@ function mountProfile(root,id){
  if(!root?.isConnected||root.dataset.opbrTokenMounted==='true'||(!mirror&&(!uid()||!endpoint())))return;
  id=String(id);if(!/^\d{1,10}$/.test(id))return;
  root.dataset.opbrTokenMounted='true';
- if(mirror&&id==='216'&&new URLSearchParams(location.search).get('tokenFoundDemo')==='1'){
-  showFound('film-red',{demoOnly:true});return;
+ if(mirror&&Object.hasOwn(demoTokens,id)&&new URLSearchParams(location.search).get('tokenFoundDemo')==='1'){
+  showFound(demoTokens[id],{demoOnly:true});return;
  }
  if(isDemoExample(id)&&!root.querySelector('[data-token-demo-instructions]')){
   const guide=el('p','opbr-token-demo-hunt',tr('Тестовый поиск: открой разные разделы профиля, затем проверь навыки.','Demo hunt: open different profile sections, then check the skills.'));
@@ -238,7 +242,7 @@ function mountProfile(root,id){
   if(!root.isConnected||(!mirror&&uid()!==identity)||sceneButton?.isConnected)return;
   const where=findPlace(root,r.placement);
   const button=el('button','opbr-hidden-token');button.type='button';button.dataset.hiddenToken=r.token;
-  button.setAttribute('aria-label',tr('Подобрать токен: ','Collect token: ')+label(r.token));
+  button.setAttribute('aria-label',tr('Подобрать: ','Collect: ')+itemLabel(r.token));
   button.dataset.noL10n='';button.append(image(r.token));attachHidden(where,button);sceneButton=button;
   button.onclick=async e=>{
    if(!e.isTrusted||button.disabled)return;
@@ -260,8 +264,8 @@ function mountProfile(root,id){
    }catch{if(button.isConnected){button.disabled=false;button.setAttribute('aria-label',tr('Не удалось подобрать. Попробуй снова.','Could not collect. Try again.'));}}
   };
  }
- if(mirror&&id==='216'&&new URLSearchParams(location.search).get('tokenHiddenDemo')==='1'){
-  const trial={status:'found',characterId:id,token:'film-red',placement:'skills',expiresAt:clock()+15*60000};
+ if(mirror&&Object.hasOwn(demoTokens,id)&&new URLSearchParams(location.search).get('tokenHiddenDemo')==='1'){
+  const trial={status:'found',characterId:id,token:demoTokens[id],placement:'skills',expiresAt:clock()+15*60000};
   demoTrials.set(id,trial);show(trial);
   if(sceneButton){
    for(let e=sceneButton.parentElement;e&&e!==root;e=e.parentElement)if(e.tagName==='DETAILS')e.open=true;
