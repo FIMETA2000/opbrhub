@@ -65,3 +65,15 @@ await denied(commit(one.idToken,{delete:db+account(one.localId)}));
 const races=await Promise.all(Array.from({length:3},()=>commit(three.idToken,accountWrite(three.localId,east),dailyWrite(three.localId,east))));
 assert.equal(races.filter(r=>r.ok).length,1);
 console.log('PASS daily gem rules: server-shifted midnight, immutable offset, authenticated own/anonymous/cross-account checks, atomic first claim, amount/time/id validation, duplicate and concurrent claims.');
+
+async function walletQuery(token, uid, action, body) {
+ return fetch(base+account(uid)+':'+action,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body)});
+}
+const aggregation={structuredAggregationQuery:{structuredQuery:{from:[{collectionId:'rewards'}]},aggregations:[{sum:{field:{fieldPath:'amount'}},alias:'total'}]}};
+const rows=await (await check(walletQuery(one.idToken,one.localId,'runAggregationQuery',aggregation),200)).json();
+assert.equal(rows.find(x=>x.result)?.result.aggregateFields.total.integerValue,'10');
+await denied(walletQuery(two.idToken,one.localId,'runAggregationQuery',aggregation));
+const list=await (await check(walletQuery(one.idToken,one.localId,'runQuery',{structuredQuery:{from:[{collectionId:'rewards'}],orderBy:[{field:{fieldPath:'createdAt'},direction:'DESCENDING'},{field:{fieldPath:'__name__'},direction:'DESCENDING'}],limit:31}}),200)).json();
+assert.equal(list.filter(x=>x.document).length,1);
+assert.equal(list.find(x=>x.document).document.fields.reason.stringValue,'daily');
+console.log('PASS mail history and wallet aggregation on the exact REST paths; other users cannot read either.');

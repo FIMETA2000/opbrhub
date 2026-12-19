@@ -156,7 +156,7 @@
   syncHeader();
   if(!live||!uid()||document.hidden||Date.now()-lastClaim<60000)return;
   lastClaim=Date.now();
-  try{if(await globalThis.OPBRGemDaily?.claim())window.dispatchEvent(new Event('opbr:gems-changed'));}catch{}
+  try{if((await globalThis.OPBRGemDaily?.claim())?.status==='claimed')window.dispatchEvent(new Event('opbr:gems-changed'));}catch{}
  }
  globalThis.OPBRGemShop=Object.freeze({live,demo,template,mount,mail,wallet});
  window.addEventListener('opbr:gems-changed',()=>{if(live&&uid()){cache=null;const maybe=pending?.promise;void Promise.resolve(maybe).catch(()=>{}).then(()=>wallet(true)).catch(()=>{});}});
