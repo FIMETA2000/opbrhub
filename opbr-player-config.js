@@ -1,1 +1,1 @@
-globalThis.OPBRPlayerConfig = Object.freeze({accountSite: 'https://opbrbase.web.app', projectId: 'opbrbase', apiKey: 'AIzaSyBKjMX5ObHbsrUqvddkC0nC0vnKvGThVL8'});
+globalThis.OPBRPlayerConfig = Object.freeze({accountSite: 'https://opbrbase.web.app', projectId: 'opbrbase', tokenApiUrl: 'https://opbrbase-token-drop.32026684e21afda6.workers.dev', apiKey: 'AIzaSyBKjMX5ObHbsrUqvddkC0nC0vnKvGThVL8'});

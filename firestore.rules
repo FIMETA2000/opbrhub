@@ -1174,5 +1174,26 @@ service cloud.firestore {
   }
 
 
+
+  // TOKEN-DROP WORKER ONLY. Install only when a scoped worker account is provisioned.
+  function tokenDropWriter() {
+   return member() && request.auth.uid == get(/databases/$(db)/documents/token_runtime/writer).data.uid;
+  }
+  match /token_drop_accounts/{accountUid} {
+   allow get: if tokenDropWriter();
+   allow create, update: if tokenDropWriter() && accountUid.matches('[A-Za-z0-9_-]{1,128}')
+    && request.resource.data.keys().hasOnly(['state','shopOwned'])
+    && request.resource.data.state is string && request.resource.data.state.size() <= 32768
+    && request.resource.data.shopOwned is list
+    && request.resource.data.shopOwned.size() <= 30
+    && request.resource.data.shopOwned.toSet().size() == request.resource.data.shopOwned.size()
+    && request.resource.data.shopOwned.hasOnly(['halloween-pumpkin-plaza','halloween-shadow-castle',
+       'halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower','gem-dressrosa-tyrant','gem-soul-king','new-year-festive-castle','new-year-snowbound-castle',
+       'pirates-sunflower-field','pirates-drum-island','pirates-coral-reef','pirates-bubble-grove','pirates-colosseum','strawhat-going-merry','blackbeard-hachinosu','egghead-future-island',
+       'fx-halloween-pumpkins','fx-halloween-bats','fx-new-year-garlands','fx-new-year-ornaments',
+       'site-copper-forge','site-silver-mist','site-gold-vault','site-amethyst-prism',
+       'avatar-copper-glow','avatar-silver-glow','avatar-gold-glow','avatar-obsidian-glow']);
+  }
+
  }
 }
