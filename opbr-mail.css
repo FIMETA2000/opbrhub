@@ -39,3 +39,8 @@
 .opbr-wish-form[hidden]{display:none}
 .opbr-wish-input{width:100%;box-sizing:border-box;resize:vertical;min-height:4rem;padding:.55rem;font:inherit;color:var(--text,#fff);background:var(--bg,#101825);border:1px solid var(--border,#8296b0);border-radius:6px}
 .opbr-wish-result:empty{display:none}
+
+.opbr-mail-demo-reward-list{display:grid;gap:6px}
+.opbr-mail-demo-reward-list:empty{display:none}
+.opbr-mail-demo-reward{display:flex;gap:9px;align-items:center;margin:0 0 8px;padding:9px 10px;border:1px solid var(--line,var(--border));background:var(--hi)}
+.opbr-mail-demo-reward b{color:var(--accent)}

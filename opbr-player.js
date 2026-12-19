@@ -58,7 +58,7 @@
  function updateTop(){
   const t=$('#player-entry'),mail=$('#player-mail-entry');
   if(t){t.hidden=!(api.local||api.portal);t.href=(api.local||mirrorPreview)?'#player':(api.portal?api.portal+'/#player':'#player');}
-  if(mail){mail.hidden=!(api.local||api.portal);mail.href=api.local?'#player/mail':(api.portal?api.portal+'/#player/mail':'#player/mail');}
+  if(mail){mail.hidden=!(api.local||api.portal||mirrorPreview);mail.href=api.local||mirrorPreview?'#player/mail':(api.portal?api.portal+'/#player/mail':'#player/mail');}
  }
  function auth(root,mode){
   const sign=mode==='register', title=sign?'Создать профиль':'Войти в профиль';
@@ -391,6 +391,10 @@
   if(mode==='rules'){globalThis.OPBRSocialView?.rules(root);return;}
   if(/^card\/[0-9a-f-]{36}$/.test(mode||'')){globalThis.OPBRSocialView?.mount(root,{id:mode.slice(5),authenticated:api.local&&!!api.session()});return;}
   if(!api.local){
+   if(mirrorPreview&&/^mail(?:\?|$)/.test(mode||'')){
+    globalThis.OPBRMailView?.mount(root,{demo:true,tab:new URLSearchParams(String(mode).split('?')[1]||'').get('tab')||''});
+    return;
+   }
    if(mirrorPreview&&(!mode||mode==='preview')){
     root.innerHTML='<p class="player-auth" role="status">'+(english?'Loading demo…':'Загружаю тестовый профиль…')+'</p>';
     const library=await getMedals().catch(()=>[]);

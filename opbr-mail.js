@@ -1,6 +1,9 @@
 (() => {
  'use strict';
- const titles={inbox:'Входящие',sent:'Отправленные',myWishes:'Мои пожелания',compose:'Написать',rewards:globalThis.OPBRLang?.english?'Rewards':'Награды',review:'Отзывы',wish:'Пожелания',publish:'Рассылка'};
+ const mailEnglish=globalThis.OPBRLang?.english===true;
+ const tr=(ru,en)=>mailEnglish?en:ru;
+ const demoRewards=[];
+ const titles={bugs:tr('Баг-репорты','Bug reports'),inbox:'Входящие',sent:'Отправленные',myWishes:'Мои пожелания',compose:'Написать',rewards:globalThis.OPBRLang?.english?'Rewards':'Награды',review:'Отзывы',wish:'Пожелания',publish:'Рассылка'};
  const empty={inbox:'Входящих сообщений пока нет.',sent:'Ты ещё никому не писал.',myWishes:'У тебя пока нет отправленных пожеланий.',review:'Отзывов пока нет.',wish:'Пожеланий пока нет.'};
  const failures={
   unauthorized:'Войди в профиль, чтобы открыть почту.',
@@ -53,7 +56,7 @@
   return Number.isFinite(d.getTime())?d:null;
  };
  const dateFormatter=new Intl.DateTimeFormat(globalThis.OPBRLang?.language||'ru',{dateStyle:'medium',timeStyle:'short'});
- const unreadTabs=['inbox','review','wish'];
+ const unreadTabs=['inbox','review','wish','bugs'];
  function paintUnread(tabs,counts={}){
   for(const dot of tabs.querySelectorAll('[data-mail-unread]')){
    const key=dot.dataset.mailUnread,n=counts[key]||0;
@@ -65,16 +68,18 @@
   for(const tabs of document.querySelectorAll('.opbr-mail-tabs'))paintUnread(tabs,e.detail);
  });
  let serial=0;
- function mount(root,{owner=false,to="",tab=""}={}){
+ function mount(root,{owner=false,to="",tab="",demo=false}={}){
   if(!root||typeof root.replaceChildren!=='function')throw new TypeError('Mailbox root is required');
   if(typeof root.opbrMailDispose==='function')root.opbrMailDispose();
   owner=owner===true;
   const id='opbr-mail-'+(++serial);
-  const keys=['inbox','sent','myWishes','compose',...(globalThis.OPBRGemShop?.live?['rewards']:[]),...(owner?['review','wish','publish']:[])];
+  const gems=globalThis.OPBRGemShop?.live===true;
+  const keys=demo?['rewards','bugs']:['inbox','sent','myWishes','compose',...(gems?['rewards','bugs']:[]),...(owner?['review','wish','publish']:[])];
   const shell=node('section','opbr-mail');shell.setAttribute('aria-labelledby',id+'-heading');
   const back=node('a','opbr-mail-back','← Назад в профиль');back.href='#player';
   const title=node('h1','opbr-mail-heading','Почта');title.id=id+'-heading';
   const intro=node('p','opbr-mail-intro','Личные сообщения и рассылки OPBRBase.');
+  if(demo){back.href='#shop';back.textContent=tr('← К магазину','← Back to shop');title.textContent=tr('Почта','Mail');intro.textContent=tr('Демо: награды и проверка баг-репортов. Ничего не отправляется на сайт.','Demo: rewards and bug review. Nothing is sent to the live site.');}
   const head=node('header','opbr-mail-head');head.append(back,title,intro);
   const tabs=node('div','opbr-mail-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Разделы почты');
   const panel=node('div','opbr-mail-panel');panel.id=id+'-panel';panel.setAttribute('role','tabpanel');panel.tabIndex=0;
@@ -98,14 +103,33 @@
    e.preventDefault();select(keys[index]);buttons.get(keys[index]).focus();
   });
   shell.append(head,tabs,panel);root.replaceChildren(shell);
-  paintUnread(tabs,globalThis.OPBRMailBadge?.counts());
+  if(!demo)paintUnread(tabs,globalThis.OPBRMailBadge?.counts());
   function alive(ticket){return !disposed&&ticket===generation&&root.contains(shell);}
   function select(key){
    if(disposed||!buttons.has(key))return;
    active=key;const ticket=++generation;
    for(const [k,tab] of buttons){tab.setAttribute('aria-selected',String(k===key));tab.tabIndex=k===key?0:-1;}
    panel.setAttribute('aria-labelledby',buttons.get(key).id);panel.removeAttribute('aria-busy');
-   if(key==='rewards')void globalThis.OPBRGemShop.mail(panel);else if(key==='compose'||key==='publish')renderForm(key,ticket);else void renderList(key,ticket);
+   panel.opbrGemBugsDispose?.();
+   if(key==='rewards'){
+    if(demo){
+     const history=node('div','opbr-mail-demo-reward-list');
+     for(const reward of demoRewards){
+      const item=node('p','opbr-mail-demo-reward');
+      item.append(node('b','', '+'+reward.amount),node('span','',reward.title));history.append(item);
+     }
+     const sample=node('div');panel.replaceChildren(history,sample);void globalThis.OPBRGemShop?.mail(sample,{demo:true});
+    }else void globalThis.OPBRGemShop?.mail(panel);
+   }else if(key==='bugs'){
+    const bugs=globalThis.OPBRGemBugs;
+    if(!bugs){showFailure(tr('Баг-репорты пока недоступны.','Bug reports are unavailable.'),key);return;}
+    bugs.mount(panel,{owner:owner||demo,demo,onDemoAward:reward=>{demoRewards.unshift(reward);},onSeen:async()=>{
+     try{
+      const stamp=await globalThis.OPBRMailAPI?.latestBugStamp();
+      if(stamp&&alive(ticket))globalThis.OPBRMailBadge?.seen('bugs',[{stamp}]);
+     }catch{}
+    }});
+   }else if(key==='compose'||key==='publish')renderForm(key,ticket);else void renderList(key,ticket);
   }
   function status(text,role='status'){
    const p=node('p','opbr-mail-status',text);p.setAttribute('role',role);return p;
@@ -261,8 +285,8 @@
     }finally{busy=false;if(alive(ticket))submit.disabled=false;}
    });
   }
-  const dispose=()=>{disposed=true;generation++;if(root.opbrMailDispose===dispose)delete root.opbrMailDispose;};
-  root.opbrMailDispose=dispose;select(composeState.to?'compose':tab==='wishes'?'myWishes':tab==='rewards'&&buttons.has('rewards')?'rewards':'inbox');
+  const dispose=()=>{panel.opbrGemBugsDispose?.();disposed=true;generation++;if(root.opbrMailDispose===dispose)delete root.opbrMailDispose;};
+  root.opbrMailDispose=dispose;select(composeState.to?'compose':tab==='wishes'?'myWishes':buttons.has(tab)?tab:demo?'rewards':'inbox');
   return dispose;
  }
  window.OPBRMailView=Object.freeze({mount});

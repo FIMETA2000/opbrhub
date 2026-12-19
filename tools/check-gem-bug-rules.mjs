@@ -53,6 +53,23 @@ assert.equal(own.filter(x=>x.document).length,1);
 assert.equal(own[0].document.fields.reporter.stringValue,r.uid);
 await list(r.t,null,null,403);
 await list(r.t,'reporter',c.uid,403);
+const newestQuery={from:[{collectionId:'gem_bug_reports'}],select:{fields:[{fieldPath:'createdAt'}]},
+ orderBy:[{field:{fieldPath:'createdAt'},direction:'DESCENDING'}],limit:1};
+const latest=(await req(':runQuery',{structuredQuery:newestQuery},a.t)).find(x=>x.document).document.fields.createdAt.timestampValue;
+await req(':runQuery',{structuredQuery:newestQuery},r.t,403);
+const count=(t,stamp,expected=200)=>req(':runAggregationQuery',{structuredAggregationQuery:{
+ structuredQuery:{from:[{collectionId:'gem_bug_reports'}],where:{fieldFilter:{field:{fieldPath:'createdAt'},op:'GREATER_THAN',value:T(stamp)}},limit:20},
+ aggregations:[{alias:'unread',count:{}}]}},t,expected);
+function numberOf(response){return Number(response.find(x=>x.result).result.aggregateFields.unread.integerValue);}
+assert.equal(numberOf(await count(a.t,'1970-01-01T00:00:00Z')),2);
+await count(r.t,'1970-01-01T00:00:00Z',403);await count(null,'1970-01-01T00:00:00Z',403);
+const cursor='/community_mail_reads/'+a.uid;
+await commit(a.t,200,body(cursor,{bugs:T(latest)},[],['bugs']));
+await req(cursor,null,r.t,403);
+await commit(a.t,403,body(cursor,{bugs:T('1970-01-01T00:00:00Z')},[],['bugs']));
+await commit(a.t,403,body(cursor,{bugs:T('2099-01-01T00:00:00Z')},[],['bugs']));
+assert.equal(numberOf(await count(a.t,latest)),0);
+console.log('PASS bug unread aggregation and private monotonic seen cursor');
 await commit(r.t,403,...resolve(key,r,20));
 await commit(a.t,403,resolve(key,r,20)[0]);
 await commit(a.t,403,resolve(key,r,20)[1]);

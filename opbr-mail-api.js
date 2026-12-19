@@ -154,13 +154,20 @@
  }
  const after=stamp=>({fieldFilter:{field:{fieldPath:'createdAt'},op:'GREATER_THAN',value:{timestampValue:stamp}}});
  const fresh=(collectionId,stamp)=>({from:[{collectionId}],where:after(stamp),limit:100});
- async function count(s,parent,collection,stamp){
-  const result=await http(parent+':runAggregationQuery',s,{structuredAggregationQuery:{structuredQuery:fresh(collection,stamp),aggregations:[{alias:'unread',count:{}}]}});
+ async function count(s,parent,collection,stamp,{limit=100,ownerOnly=false}={}){
+  const result=await http(parent+':runAggregationQuery',s,{structuredAggregationQuery:{structuredQuery:{...fresh(collection,stamp),limit},aggregations:[{alias:'unread',count:{}}]}},{ownerOnly});
   const found=result.find(x=>x.result)?.result?.aggregateFields?.unread?.integerValue;
   if(found===undefined)throw reading();
   return Number(found)||0;
  }
- const cursors=['direct','bulletin','review','wish'];
+ const cursors=['direct','bulletin','review','wish','bugs'];
+ async function latestBugStamp(){
+  if(globalThis.OPBRGemShop?.live!==true)return '';
+  const s=await identify(),structuredQuery={from:[{collectionId:'gem_bug_reports'}],
+   select:{fields:[{fieldPath:'createdAt'}]},orderBy:[{field:{fieldPath:'createdAt'},direction:'DESCENDING'}],limit:1};
+  const result=await http(':runQuery',s,{structuredQuery},{ownerOnly:true});
+  return result.find(x=>x.document)?.document?.fields?.createdAt?.timestampValue||'';
+ }
  async function unreadCursors(){
   const s=await identify();
   const doc=await http('/community_mail_reads/'+s.id,s,undefined,{optional:true});
@@ -190,8 +197,8 @@
     q.startAt={values:[last.fields.createdAt,{referenceValue:last.name}],before:false};
    }
   };
-  const [direct,bulletin,feedback,ownerActivity]=await Promise.all([count(s,'/community_mailboxes/'+s.id,'inbox',f.direct),count(s,'','community_bulletins',f.bulletin),feedbackCount(),admin?count(s,'','community_review_events',f.direct).catch(()=>0):0]);
-  return {inbox:direct+bulletin+ownerActivity,...feedback};
+  const [direct,bulletin,feedback,ownerActivity,bugs]=await Promise.all([count(s,'/community_mailboxes/'+s.id,'inbox',f.direct),count(s,'','community_bulletins',f.bulletin),feedbackCount(),admin?count(s,'','community_review_events',f.direct).catch(()=>0):0,admin&&globalThis.OPBRGemShop?.live===true?count(s,'','gem_bug_reports',f.bugs,{limit:20,ownerOnly:true}).catch(()=>0):0]);
+  return {inbox:direct+bulletin+ownerActivity,...feedback,bugs};
  }
  const stampKey=v=>String(v||'').replace(/(?:\.(\d+))?Z$/,(_,digits)=>'.'+(digits||'').padEnd(9,'0')+'Z');
  const uuid=()=>globalThis.crypto.randomUUID();
@@ -233,5 +240,5 @@
    return {id,createdAt:r?.writeResults?.[0]?.transformResults?.[0]?.timestampValue||r?.commitTime||''};
   }finally{publishing=false}
  }
- globalThis.OPBRMailAPI=Object.freeze({owner,ownerActual,inbox,sent,unread,unreadCursors,markUnreadCursors,stampKey,feedback,myWishes,handleWish,bulletins,send,publish});
+ globalThis.OPBRMailAPI=Object.freeze({owner,ownerActual,inbox,sent,unread,latestBugStamp,unreadCursors,markUnreadCursors,stampKey,feedback,myWishes,handleWish,bulletins,send,publish});
 })();

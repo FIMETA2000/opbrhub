@@ -104,7 +104,8 @@ function example(owner){
   {id:'example-2',reporter:'demo',status:'approved',nick:owner?'DemoGuest':'DemoPlayer',title:tr('Фильтр каталога','Catalogue filter'),text:tr('После сброса фильтр элемента оставался активным.','The element filter stayed active after resetting all filters.'),page:'#catalog',created:'2026-12-18T16:00:00.000Z',amount:40}
  ];
 }
-function mount(root,{owner=false,demo=false}={}){
+let demoReviewFixture;
+function mount(root,{owner=false,demo=false,onSeen,onDemoAward}={}){
  root.opbrGemBugsDispose?.();
  const heading=owner?tr('Проверка баг-репортов','Review bug reports'):tr('Сообщить об ошибке','Report a bug');
  const section=e('section','','gem-bugs');section.dataset.noL10n='';root.replaceChildren(section);
@@ -124,7 +125,7 @@ function mount(root,{owner=false,demo=false}={}){
    if(!same({id:account}))mount(root,{owner:false,demo:false});
   },{signal:c.signal});
  }
- const fixture=demo?example(owner):null;
+ const fixture=demo?(owner?(demoReviewFixture??=example(true)):example(false)):null;
  const notice=e('p','','gem-bugs-status');notice.setAttribute('role','status');
  const toolbar=e('div','','gem-bugs-toolbar'), caption=e('h3',owner?tr('Заявки','Reports'):tr('Мои заявки','My reports'));
  const refresh=b(tr('Обновить','Refresh')), filters=e('div','','gem-bugs-filters'),
@@ -185,7 +186,7 @@ function mount(root,{owner=false,demo=false}={}){
     changePending=true;
     approve.disabled=reject.disabled=true;notice.textContent=tr('Сохраняем решение…','Saving the decision…');
     try{
-     if(demo){r.status=award?'approved':'declined';r.amount=n;r.decided=new Date().toISOString();}
+     if(demo){r.status=award?'approved':'declined';r.amount=n;r.decided=new Date().toISOString();if(award)onDemoAward?.({id:r.id,title:r.title,amount:n});}
      else {await decide(r,award,n);if(award)G.dispatchEvent(new Event('opbr:gems-changed'));}
      if(!still())return;
      notice.textContent=award?(demo?tr('Демонстрационная награда: ','Demo reward: '):tr('Награда начислена: ','Reward granted: '))+fmt(n)+tr(' самоцветов.',' gems.'):tr('Заявка отклонена.','Report declined.');
@@ -207,6 +208,7 @@ function mount(root,{owner=false,demo=false}={}){
    if(readRev!==rev||!still())return;
    for(const r of result.rows){if(seen.has(r.id))continue;seen.add(r.id);output.append(card(r));}
    cursor=result.next;more.hidden=!cursor;
+   if(owner&&!demo&&!append)onSeen?.();
    more.textContent=tr('Показать ещё','Show more');more.onclick=()=>{if(!pending&&cursor)void load(true);};
    status.textContent=seen.size?'':owner&&!archive?tr('Нет заявок на рассмотрении.','No reports pending.'):tr('Заявок пока нет.','No reports yet.');
   }catch(ex){

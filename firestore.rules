@@ -604,10 +604,10 @@ service cloud.firestore {
    function access() { return member() && request.auth.uid == uid; }
    function timing(d,k) { return !d.keys().hasAny([k]) || (d[k] is timestamp && d[k] <= request.time); }
    function forward(d,k) { return !resource.data.keys().hasAny([k]) || (d.keys().hasAny([k]) && d[k] >= resource.data[k]); }
-   function valid(d) { return d.keys().hasOnly(['direct','bulletin','review','wish']) && timing(d,'direct') && timing(d,'bulletin') && timing(d,'review') && timing(d,'wish'); }
+   function valid(d) { return d.keys().hasOnly(['direct','bulletin','review','wish','bugs']) && timing(d,'direct') && timing(d,'bulletin') && timing(d,'review') && timing(d,'wish') && timing(d,'bugs'); }
    allow get: if access();
    allow create: if access() && valid(request.resource.data);
-   allow update: if access() && valid(request.resource.data) && forward(request.resource.data,'direct') && forward(request.resource.data,'bulletin') && forward(request.resource.data,'review') && forward(request.resource.data,'wish');
+   allow update: if access() && valid(request.resource.data) && forward(request.resource.data,'direct') && forward(request.resource.data,'bulletin') && forward(request.resource.data,'review') && forward(request.resource.data,'wish') && forward(request.resource.data,'bugs');
   }
   function validMailRate(uid) {
    let d = request.resource.data;
