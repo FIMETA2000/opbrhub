@@ -231,9 +231,22 @@ function effectPreview(item,thumb=false){
  context.append(el('i'),name);canvas.append(context);
  return canvas;
 }
+const catalogGroups=[['background','Обложки','Covers'],['effect','Эффекты','Effects'],['avatar-frame','Рамки аватара','Avatar frames'],['site-design','Оформление сайта','Site designs']];
+const catalogGroup=item=>['effect','avatar-frame','site-design'].includes(item.kind)?item.kind:'background';
+const rarityText={common:'Common',rare:'Rare',epic:'Epic',legendary:'Legendary',arcane:'Arcane'};
+const visualStyle=item=>item.kind==='avatar-frame'||item.kind==='site-design';
+function stylePreview(item,thumb=false){
+ const view=el('div','opbr-market-look'+(thumb?' is-thumb':''));view.dataset.look=item.style;view.dataset.lookKind=item.kind;view.setAttribute('aria-hidden','true');
+ if(item.kind==='avatar-frame'){
+  const portrait=el('span','opbr-market-look-ring');portrait.append(el('span','', 'OP'));view.append(portrait);
+ }else{
+  const panel=el('span','opbr-market-look-page');const bar=el('strong','', 'OPBRBase');const tiles=el('span','opbr-market-look-tiles');tiles.append(el('i'),el('i'),el('i'));panel.append(bar,tiles);view.append(panel);
+ }
+ return view;
+}
 function productPreview(item,dialog){
  let motion=null;
- const media=item.kind==='effect'?effectPreview(item):item.kind==='animated'?el('video','opbr-market-full-media'):el('img','opbr-market-full-media');
+ const media=visualStyle(item)?stylePreview(item):item.kind==='effect'?effectPreview(item):item.kind==='animated'?el('video','opbr-market-full-media'):el('img','opbr-market-full-media');
  if(item.kind==='animated'){
   media.poster=item.asset;media.playsInline=true;media.defaultMuted=media.muted=true;media.loop=true;media.controls=true;media.preload='metadata';
   motion=el('button','chip opbr-market-play',tr('Смотреть анимацию','Play animation'));motion.type='button';
@@ -243,7 +256,7 @@ function productPreview(item,dialog){
   for(const [ext,type] of [['webm','video/webm'],['mp4','video/mp4']]){
    const src=document.createElement('source');src.src=item.videoBase+'.'+ext;src.type=type;media.append(src);
   }
- }else if(item.kind!=='effect'){media.src=item.asset;media.alt=productName(item);media.decoding='async';}
+ }else if(item.kind!=='effect'&&!visualStyle(item)){media.src=item.asset;media.alt=productName(item);media.decoding='async';}
  if(item.position)media.style.objectPosition=item.position;
  const close=el('button','chip',tr('Закрыть','Close'));close.type='button';close.onclick=()=>dialog.close();
  const title=el('h3','',productName(item));title.id='opbr-market-preview-title';
@@ -255,7 +268,17 @@ function products(root,currency,requestedItem){
  const order=globalThis.OPBRTokenCosmetics?.rank;
  const cards=saleItems(currency).sort((a,b)=>order?order(a.rarity)-order(b.rarity):0);if(!cards.length)return false;
  const region=el('section','opbr-market');region.dataset.noL10n='';
- const grid=el('div','opbr-market-grid'),status=el('p','opbr-market-status');
+ const groupNav=el('nav','opbr-market-group-nav'),grids=new Map(),sections=[];
+ groupNav.setAttribute('aria-label',tr('Разделы каталога','Catalog sections'));
+ for(const [key,ru,en] of catalogGroups){
+  if(!cards.some(row=>catalogGroup(row)===key))continue;
+  const section=el('section','opbr-market-section');section.dataset.marketGroup=key;
+  const heading=el('h3','opbr-market-group-title',tr(ru,en));heading.tabIndex=-1;
+  const grid=el('div','opbr-market-grid');section.append(heading,grid);grids.set(key,grid);sections.push(section);
+  const jump=el('button','chip',tr(ru,en));jump.type='button';jump.dataset.marketJump=key;
+  jump.onclick=()=>{heading.focus({preventScroll:true});heading.scrollIntoView({block:'start',behavior:'instant'});};groupNav.append(jump);
+ }
+ const status=el('p','opbr-market-status');
  status.setAttribute('role','status');status.hidden=true;
  const modal=el('dialog','opbr-market-dialog');
  modal.addEventListener('close',()=>{if(!modal.open)modal.replaceChildren();});
@@ -270,7 +293,8 @@ function products(root,currency,requestedItem){
   }
  }
  if(!mirror&&!endpoint())region.append(el('p','opbr-market-note',tr('Покупки пока не запущены. Фоны можно посмотреть.','Purchases aren’t live yet. You can preview the backgrounds.')));
- region.append(grid,status,modal);root.append(region);
+ if(sections.length>1)region.append(groupNav);
+ region.append(...sections,status,modal);root.append(region);
  const actions=new Map();let refreshID=0,waiting=false;
  function setStatus(text){status.hidden=!text;status.textContent=text;}
  for(const item of cards){
@@ -278,9 +302,9 @@ function products(root,currency,requestedItem){
   const thumb=el('button','opbr-market-preview');thumb.type='button';
   thumb.setAttribute('aria-label',(item.kind==='animated'?tr('Смотреть анимацию: ','Play animation: '):tr('Посмотреть: ','Preview: '))+productName(item));
   article.dataset.cosmeticKind=item.kind;
-  const pic=item.kind==='effect'?effectPreview(item,true):el('img','');
-  if(item.kind!=='effect'){pic.loading='lazy';pic.decoding='async';pic.width=420;pic.height=220;pic.alt='';pic.src=item.asset;pic.style.objectPosition=item.position;}
-  const badge=el('span','opbr-market-rarity',item.rarity==='arcane'?'Arcane':item.rarity==='epic'?'Epic':item.rarity==='rare'?'Rare':'Common');
+  const pic=visualStyle(item)?stylePreview(item,true):item.kind==='effect'?effectPreview(item,true):el('img','');
+  if(item.kind!=='effect'&&!visualStyle(item)){pic.loading='lazy';pic.decoding='async';pic.width=420;pic.height=220;pic.alt='';pic.src=item.asset;pic.style.objectPosition=item.position;}
+  const badge=el('span','opbr-market-rarity',rarityText[item.rarity]||'Common');
   thumb.append(pic,badge);
   if(['animated','effect'].includes(item.kind)){
    const action=el('span','opbr-market-motion',item.kind==='animated'?tr('▶ Анимация','▶ Animation'):'▶');action.setAttribute('aria-hidden','true');thumb.append(action);
@@ -293,18 +317,19 @@ function products(root,currency,requestedItem){
   price.append(currencyIcon,el('b','',String(item.price)),el('span','',priceUnit(currency,item.price)));
   const footer=el('div','opbr-market-card-actions');
   const button=el('button','chip opbr-market-buy',tr('Купить','Buy'));button.type='button';button.dataset.buyCosmetic=item.id;
-  const equip=el('a','chip opbr-market-equip',tr('В профиль','Open profile'));equip.href=item.kind==='effect'?'#player/effects':'#player/edit';equip.hidden=true;
+  let equip=el('a','chip opbr-market-equip',tr('В профиль','Open profile'));equip.href=item.kind==='effect'?'#player/effects':'#player/edit';equip.hidden=true;
+  if(item.kind==='site-design'){const apply=el('button','chip opbr-market-equip',tr('Применить','Apply'));apply.type='button';apply.dataset.shopSiteTheme=item.id;apply.hidden=true;equip=apply;}
   button.onclick=async()=>{
    if(waiting)return;
    waiting=true;actions.forEach(row=>{row.button.disabled=true;});
    try{
     const result=await buy(item.id);
     if(!region.isConnected)return;
-    setStatus(result==='insufficient'?(currency==='gems'?tr('Не хватает гемов.','Not enough gems.'):tr('Не хватает токенов этого раздела.','Not enough tokens for this category.')):(item.kind==='effect'?tr('Эффект доступен в профиле: ','Effect unlocked in your profile: '):tr('Фон доступен в профиле: ','Background unlocked in your profile: '))+productName(item));
+    setStatus(result==='insufficient'?(currency==='gems'?tr('Не хватает гемов.','Not enough gems.'):tr('Не хватает токенов этого раздела.','Not enough tokens for this category.')):(item.kind==='effect'?tr('Эффект доступен в профиле: ','Effect unlocked in your profile: '):item.kind==='site-design'?tr('Оформление куплено: ','Site design unlocked: '):item.kind==='avatar-frame'?tr('Рамка доступна в профиле: ','Avatar frame unlocked: '):tr('Фон доступен в профиле: ','Background unlocked in your profile: '))+productName(item));
    }catch{if(region.isConnected)setStatus(tr('Не удалось купить фон. Попробуй ещё раз.','Purchase failed. Please try again.'));}
    finally{waiting=false;if(region.isConnected)void refresh();}
   };
-  footer.append(price,button,equip);body.append(footer);article.append(thumb,body);grid.append(article);
+  footer.append(price,button,equip);body.append(footer);article.append(thumb,body);grids.get(catalogGroup(item)).append(article);
   actions.set(item.id,{button,equip,article});
  }
  async function refresh(){

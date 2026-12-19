@@ -93,3 +93,24 @@
 .opbr-market-play{display:block;margin:.65rem auto 0;min-height:36px}
 
 .opbr-market-card[data-shop-target]{outline:2px solid var(--accent,#ffb66c);outline-offset:-2px;scroll-margin-block:16px}
+
+.opbr-market-group-nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.opbr-market-group-nav .chip{min-height:36px}
+.opbr-market-section+.opbr-market-section{margin-top:22px}
+.opbr-market-group-title{margin:0 0 10px;scroll-margin-top:5.1rem;font-size:1rem}
+.opbr-market .opbr-market-section{min-width:0}
+.opbr-market-card[data-rarity=legendary]{border-color:#cda656}
+.opbr-market-card[data-rarity=legendary] .opbr-market-rarity{border-color:#dbb155;color:#ffe9a0;background:#423016f0}
+.opbr-market-look{--look-color:#dda074;--look-edge:#8c5235;--look-fog:#33221f;position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;min-height:165px;aspect-ratio:2.05;background:radial-gradient(ellipse at 67% 48%,var(--look-fog),#0d121e 78%);color:var(--look-color);font-size:clamp(12px,2.4vw,22px)}
+.opbr-market-look.is-thumb{min-height:0;width:100%;height:100%;font-size:.92rem}
+.opbr-market-look[data-look^=silver]{--look-color:#d6ebf7;--look-edge:#799ab0;--look-fog:#303f50}
+.opbr-market-look[data-look^=gold]{--look-color:#ffe183;--look-edge:#aa7a24;--look-fog:#59401d}
+.opbr-market-look[data-look=amethyst-prism]{--look-color:#d5a9ff;--look-edge:#9561cb;--look-fog:#422a66}
+.opbr-market-look[data-look=obsidian-glow]{--look-color:#ff8b95;--look-edge:#8f3d60;--look-fog:#402435}
+.opbr-market-look::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(135deg,transparent 0 18px,var(--look-edge) 19px,transparent 20px 45px);opacity:.23}
+.opbr-market-look-page{width:62%;display:grid;gap:.35em;padding:.55em;background:#121928;border:1px solid var(--look-edge);text-align:left;box-shadow:0 8px 27px #070814bd;transform:rotate(-4deg)}
+.opbr-market-look-page strong{border-bottom:1px solid var(--look-edge);padding-bottom:.22em;letter-spacing:.09em;font-weight:900}
+.opbr-market-look-tiles{display:flex;gap:.28em}.opbr-market-look-tiles i{height:1.25em;flex:1;background:linear-gradient(140deg,var(--look-fog),#151927);border:1px solid var(--look-edge)}
+.opbr-market-look-ring{width:27%;max-width:140px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:4px double var(--look-color);background:#15192a;box-shadow:inset 0 0 0 4px #15192a,inset 0 0 0 5px var(--look-edge),0 0 .7em var(--look-edge);font-weight:900;letter-spacing:.1em}
+.opbr-market-effect-demo .opbr-market-look{min-height:165px}
+@media(max-width:610px){.opbr-market-group-nav .chip{min-height:42px}}

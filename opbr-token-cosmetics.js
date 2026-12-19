@@ -38,6 +38,17 @@
   ['fx-new-year-ornaments','Новогодние игрушки','Holiday Ornaments','new-year',3,'rare']
  ];
  for(const [id,ru,en,currency,price,rarity] of effects)items.push(Object.freeze({id,ru,en,currency,price,rarity,kind:'effect'}));
+ const gemLooks=[
+  ['site-design','site-copper-forge','copper-forge','Медная кузня','Copper Forge',100,'rare'],
+  ['site-design','site-silver-mist','silver-mist','Серебряный туман','Silver Mist',300,'epic'],
+  ['site-design','site-gold-vault','gold-vault','Золотая сокровищница','Gold Vault',700,'legendary'],
+  ['site-design','site-amethyst-prism','amethyst-prism','Аметистовая призма','Amethyst Prism',1000,'arcane'],
+  ['avatar-frame','avatar-copper-glow','copper-glow','Медное сияние','Copper Glow',150,'rare'],
+  ['avatar-frame','avatar-silver-glow','silver-glow','Серебряное сияние','Silver Glow',300,'epic'],
+  ['avatar-frame','avatar-gold-glow','gold-glow','Золотое сияние','Gold Glow',700,'legendary'],
+  ['avatar-frame','avatar-obsidian-glow','obsidian-glow','Обсидиановое сияние','Obsidian Glow',1000,'arcane']
+ ];
+ for(const [kind,id,style,ru,en,price,rarity] of gemLooks)items.push(Object.freeze({kind,id,style,ru,en,price,rarity,currency:'gems'}));
  const sources=Object.freeze({
   pirates:Object.freeze({asset:'assets/shop/tokens/pirates.png',ru:'За пиратские токены',en:'For Pirate tokens'}),
   strawhat:Object.freeze({asset:'assets/shop/tokens/strawhat.png',ru:'За токены Мугивар',en:'For Straw Hat tokens'}),

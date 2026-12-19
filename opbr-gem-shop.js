@@ -114,7 +114,7 @@
   else bugs(panel);
  }
  function minigames(){
-  return '<section class="opbr-shop" data-no-l10n><header class="opbr-shop-hero"><div><p class="eyebrow">OPBRBASE</p><h1>'+tr('Мини-игры','Mini-games')+'</h1><p>'+tr('Здесь появятся мини-игры с наградами в гемах. Пока игр нет.','Gem-reward mini-games will appear here. None are available yet.')+'</p></div><span class="opbr-minigames-mark" aria-hidden="true">🎮</span></header></section>';
+  return '<section class="opbr-shop" data-no-l10n><header class="opbr-shop-hero"><div><p class="eyebrow">OPBRBASE</p><h1>'+tr('Мини-игры','Mini-games')+'</h1><p>'+tr('Мини-игры скоро появятся','Mini-games are coming soon')+'</p></div><span class="opbr-minigames-mark" aria-hidden="true">🎮</span></header></section>';
  }
  function bugs(node){
   if(!demo&&!uid()){
