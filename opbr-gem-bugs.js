@@ -9,7 +9,7 @@ const uidPattern=/^[\w-]{1,128}$/;
 const project=()=>G.OPBRPlayerConfig?.projectId||'';
 const db=()=> 'projects/'+project()+'/databases/(default)/documents';
 const reports='/gem_bug_reports/';
-const perPage=20,maxAmount=1000000;
+const perPage=20,maxAmount=1000000,defaultAward=20;
 const states=new Set(['pending','approved','declined']);
 const read=(d,k)=>d?.fields?.[k]?.stringValue||'';
 const time=(d,k)=>d?.fields?.[k]?.timestampValue||'';
@@ -71,7 +71,7 @@ async function report(data){
  ]});
 }
 const validAmount=n=>Number.isSafeInteger(n)&&n>=1&&n<=maxAmount;
-async function decide(row,award,amount=0){
+async function decide(row,award,amount=award?defaultAward:0){
  if(!row||!uuid.test(row.id)||!uidPattern.test(row.reporter)||row.status!=='pending'||!row.updated)throw Error('report');
  if(award&&!validAmount(amount))throw Error('amount');
  const s=await identity(), status=award?'approved':'declined', n=award?amount:0;
@@ -173,7 +173,7 @@ function mount(root,{owner=false,demo=false}={}){
   if(r.decided&&r.status!=='pending')box.append(e('p',tr('Рассмотрено: ','Reviewed: ')+day(r.decided),'gem-bugs-meta'));
   if(owner&&r.status==='pending'){
    const form=e('form','','gem-bugs-moderate'), label=e('label',tr('Самоцветы','Gems')), amount=e('input');
-   amount.type='number';amount.min=1;amount.max=maxAmount;amount.step=1;amount.required=true;amount.inputMode='numeric';label.append(amount);
+   amount.type='number';amount.min=1;amount.max=maxAmount;amount.step=1;amount.value=String(defaultAward);amount.required=true;amount.inputMode='numeric';label.append(amount);
    const approve=e('button',tr('Одобрить и начислить','Approve and award'),'btn');approve.type='submit';
    const reject=b(tr('Отклонить','Decline'));
    form.append(label,approve,reject);box.append(form);

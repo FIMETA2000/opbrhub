@@ -1020,6 +1020,27 @@ service cloud.firestore {
    return !exists(p) || (prior.messageId is string
     && key(get(postPath('community_chat',prior.messageId)).data.text.trim()) != key(source.text.trim()));
   }
+  // The five-minute limit is independent of ordinary posting and advances only
+  // in the same commit as a genuine new, rewarded chat post.
+  function gemChatRatePath(uid) { return /databases/$(db)/documents/gem_chat_reward_rate/$(uid); }
+  function gemChatRewardMarked(uid,item) {
+   let rate = getAfter(gemChatRatePath(uid)).data;
+   return rate.item == item && rate.lastAt == request.time;
+  }
+  match /gem_chat_reward_rate/{uid} {
+   function validGemChatRate() {
+    let d = request.resource.data;
+    let reward = gemDailyReceiptPath(uid,'activity-chat---'+d.item);
+    let issued = getAfter(reward).data;
+    return member() && request.auth.uid == uid && d.keys().hasOnly(['item','lastAt'])
+     && d.lastAt == request.time && uuid(d.item)
+     && !exists(reward) && issued.source == 'chat' && issued.item == d.item
+     && issued.amount == 1 && issued.createdAt == request.time;
+   }
+   allow create: if validGemChatRate();
+   allow update: if resource.data.lastAt is timestamp
+    && request.time >= resource.data.lastAt + duration.value(300,'s') && validGemChatRate();
+  }
   function gemActivitySource(d,uid) {
    let p = gemActivityPath(d);
    let source = getAfter(p).data;
@@ -1027,7 +1048,7 @@ service cloud.firestore {
    return !exists(p) && source.createdAt == request.time
     && uuid(card) && card != '6e3234a3-d89e-4e63-96e6-06414ccdad28'
     && get(cardOwnerPath(card)).data.uid == uid
-    && (d.source != 'chat' || gemChatNotRepeat(uid,source));
+    && (d.source != 'chat' || (gemChatNotRepeat(uid,source) && gemChatRewardMarked(uid,d.item)));
   }
   match /gem_accounts/{uid}/rewards/{rewardId} {
    function validActivityReward() {
