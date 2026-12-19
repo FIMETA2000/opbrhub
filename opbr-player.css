@@ -291,3 +291,30 @@
  filter:drop-shadow(0 0 3px #ffe686);animation:profile-metal-sweep 5.8s linear infinite
 }
 @media(prefers-reduced-motion:reduce){.player-showcase[data-frame=silver-glow] .player-ring::after,.player-showcase[data-frame=gold-glow] .player-ring::after{animation:none}}
+
+/* Profile cover materials. The cover renderer and thumbnail renderer can both
+   use a .player-showcase[data-cover] wrapper containing .player-hero. */
+.player-showcase[data-cover=copper-forge]{--player-a:#f6a36c;--player-b:#ffd6ad;--player-base:#271715;--metal-edge:#77382a;--metal-hot:#d36b3d;--metal-trace:#ffd7b9;--metal-ornament:url("assets/material-copper.svg");--metal-glint:linear-gradient(119deg,transparent 38%,#f4a47513 45%,#ffcf9c6b 50%,#f7a66b13 53%,transparent 60%);--metal-motion:11s}
+.player-showcase[data-cover=silver-mist]{--player-a:#a8cfea;--player-b:#ecf7ff;--player-base:#101d2c;--metal-edge:#344e68;--metal-hot:#7c9ab8;--metal-trace:#e1f3ff;--metal-ornament:url("assets/material-silver.svg");--metal-glint:linear-gradient(105deg,transparent 37%,#becbe357 49%,#edf8ffad 50%,#becbe334 51%,transparent 62%);--metal-motion:9s}
+.player-showcase[data-cover=gold-vault]{--player-a:#edbc5d;--player-b:#ffe2a0;--player-base:#282015;--metal-edge:#785322;--metal-hot:#c69841;--metal-trace:#ffe8ac;--metal-ornament:url("assets/material-gold.svg");--metal-glint:linear-gradient(111deg,transparent 43%,#ffc26336 47%,#fff2baa1 50%,#eab34f42 52%,transparent 56%);--metal-motion:10s}
+.player-showcase[data-cover=amethyst-prism]{--player-a:#bc9bf7;--player-b:#ead2ff;--player-base:#1d1534;--metal-edge:#352350;--metal-hot:#8e5bc8;--metal-trace:#e4ceff;--metal-ornament:repeating-conic-gradient(from 12deg at 79% 46%,#bb93eb24 0 14deg,#37244d54 15deg 26deg,#aa75f345 27deg 39deg,#17132b8a 40deg 54deg);--metal-glint:linear-gradient(116deg,transparent 40%,#d7a9ff52 45%,transparent 46%,#d8b6ff70 50%,#9860e02c 54%,transparent 62%);--metal-motion:13s}
+.player-showcase:is([data-cover=copper-forge],[data-cover=silver-mist],[data-cover=gold-vault],[data-cover=amethyst-prism]) .player-hero:not([data-profile-film]){
+ background:var(--metal-ornament) center/cover no-repeat,linear-gradient(95deg,var(--player-base) 2%,transparent 70%),radial-gradient(ellipse at 80% 35%,var(--metal-hot),var(--metal-edge) 53%,var(--player-base) 100%);
+ box-shadow:inset 0 1px color-mix(in srgb,var(--metal-trace) 55%,transparent)
+}
+.player-showcase:is([data-cover=copper-forge],[data-cover=silver-mist],[data-cover=gold-vault],[data-cover=amethyst-prism]) .player-hero:not([data-profile-film])::before{
+ content:"";z-index:-3;position:absolute;pointer-events:none;inset:0;
+ background:radial-gradient(circle at 69% 31%,var(--metal-trace) 0 1px,transparent 2.4px),
+ radial-gradient(circle at 77% 64%,var(--metal-trace) 0 .75px,transparent 2px),
+ radial-gradient(circle at 89% 23%,var(--metal-trace) 0 1px,transparent 2.6px),
+ radial-gradient(circle at 96% 74%,var(--metal-trace) 0 .65px,transparent 1.8px),var(--metal-glint);
+ transform:translateX(-17%);opacity:.49;animation:profile-material-reflect var(--metal-motion) ease-in-out infinite
+}
+@keyframes profile-material-reflect{
+ 0%,100%{transform:translateX(-25%);opacity:.13}
+ 54%{transform:translateX(13%);opacity:.67}
+ 77%{transform:translateX(27%);opacity:.07}
+}
+@media(prefers-reduced-motion:reduce){
+ .player-showcase:is([data-cover=copper-forge],[data-cover=silver-mist],[data-cover=gold-vault],[data-cover=amethyst-prism]) .player-hero:not([data-profile-film])::before{animation:none}
+}

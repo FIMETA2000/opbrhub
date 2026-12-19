@@ -35,3 +35,31 @@
 .player-workbench .profile-film-option.is-locked,.player-workbench .profile-film-option.is-locked input{cursor:not-allowed}
 .profile-film-swatch.is-deck:has(.profile-film-lock){filter:saturate(.65)}
 .profile-film-lock{position:absolute;right:6px;top:6px;display:inline-flex;align-items:center;gap:4px;padding:3px 5px;border:1px solid #9db7cf69;border-radius:4px;background:#081521e8;color:#e8f0f7;font-size:.7rem}
+
+/* Visual options reuse the same frame, material and effect rendering as the saved profile. */
+.profile-look-options{max-width:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.profile-look-options.look-options-background{grid-template-columns:repeat(3,minmax(0,1fr))}
+.profile-look-options .profile-look-swatch{isolation:isolate;aspect-ratio:1.75;min-height:92px;padding:0;background:#0e1929}
+.profile-look-swatch .look-card-demo{display:block;position:absolute;inset:0;z-index:-1;margin:0;border:0;border-radius:0;overflow:hidden;pointer-events:none}
+.profile-look-title{position:absolute;inset:auto 0 0;min-height:27px;display:flex;align-items:flex-end;text-shadow:0 1px 3px #000;padding:9px 7px 5px;line-height:1.14;background:linear-gradient(0deg,#070c16f0 0%,#080e1ad9 47%,transparent 100%);overflow-wrap:anywhere}
+.profile-look-options .profile-film-lock{z-index:4;font-weight:750}
+.profile-look-options .is-locked .player-ring::before,.profile-look-options .is-locked .player-ring::after{animation:none!important}
+.profile-look-options .is-locked .look-card-demo{opacity:.67}
+.profile-look-swatch .look-ring-demo{display:grid;place-items:center;padding-bottom:12px;background:radial-gradient(ellipse at 53% 36%,#293d56,#101927 72%)}
+.profile-look-swatch .look-ring-demo .player-ring{width:clamp(47px,4.5vw,68px);padding:3px}
+.profile-look-swatch .look-ring-demo .player-initial{font-size:0}
+.profile-look-swatch .look-ring-demo .player-initial svg{width:49%;height:49%;margin:0}
+.profile-look-swatch .look-banner-demo .player-hero{display:block;position:absolute;inset:0;min-height:0;padding:0;border-width:2px;overflow:hidden}
+.profile-look-swatch .look-banner-glyph{z-index:1;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:5px;position:absolute;left:9px;top:25%;color:var(--player-b);opacity:.76}
+.profile-look-swatch .look-banner-glyph i{display:block;border-radius:4px;height:3px;width:30px;background:currentColor}
+.profile-look-swatch .look-banner-glyph i:nth-child(2){width:22px;opacity:.66}.profile-look-swatch .look-banner-glyph i:nth-child(3){width:14px;opacity:.4}
+.look-art-demo{background:radial-gradient(ellipse at 62% 34%,#3b536a,#111d2b 80%)}
+.look-cover-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 18%}
+.look-no-art,.player-portrait-choice>.player-portrait-silhouette{display:grid;place-items:center;position:absolute;inset:0;color:var(--muted);padding-bottom:12px;background:linear-gradient(135deg,#26394d,#101b2b)}
+.look-no-art svg,.player-portrait-silhouette svg{width:24px;height:24px;margin:0}
+.player-portrait-auto .player-portrait-silhouette{z-index:-2}
+.player-search-row input[data-avatar-search]{width:100%}
+@media(max-width:660px){.profile-look-options,.profile-look-options.look-options-background{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-look-options .profile-look-swatch{min-height:89px}}
+
+.player-portrait-choice>.player-portrait-silhouette[aria-hidden]{inset:0}
+.profile-look-options:is(.look-options-cover,.look-options-frame){max-height:clamp(300px,57vh,552px);overflow:auto;overscroll-behavior:contain;padding:1px 3px 1px 1px}
