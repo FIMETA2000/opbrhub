@@ -113,8 +113,11 @@
   else if(key==='tokens')globalThis.OPBRTokens?.panel(panel,category,item);
   else bugs(panel);
  }
- function minigames(){
-  return '<section class="opbr-shop" data-no-l10n><header class="opbr-shop-hero"><div><p class="eyebrow">OPBRBASE</p><h1>'+tr('Мини-игры','Mini-games')+'</h1><p>'+tr('Мини-игры скоро появятся','Mini-games are coming soon')+'</p></div><span class="opbr-minigames-mark" aria-hidden="true">🎮</span></header></section>';
+ function minigames(view){
+  const gacha=view==='gacha',title=gacha?tr('Гача','Gacha'):tr('Мини-игры','Mini-games');
+  const copy=gacha?tr('Здесь позже появится витрина для открытия предметов.','An item showcase will open here later.'):tr('Мини-игры скоро появятся','Mini-games are coming soon');
+  const icon=globalThis.OPBRIcons?.icon(gacha?'gift':'minigames')||'';
+  return '<section class="opbr-shop" data-no-l10n><header class="opbr-shop-hero"><div><p class="eyebrow">OPBRBASE</p><h1>'+title+'</h1><span class="chip">'+tr('В разработке','In development')+'</span><p>'+copy+'</p></div><span class="opbr-minigames-mark" aria-hidden="true">'+icon+'</span></header></section>';
  }
  function bugs(node){
   if(!demo&&!uid()){

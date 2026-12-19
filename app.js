@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s), glyph=k=>globalThis.OPBRIcons?.icon(k)||'';
-const tabs=[['home','Главная'],['catalog','Персонажи'],['medals','Медали'],['tier','Тир-лист'],['buffs','Баффы'],['news','Новости'],['glossary',globalThis.OPBRLang?.english?'Glossary':'Словарь'],['updates','Обновления сайта'],['support',globalThis.OPBRLang?.english?'Support':'Саппорт'],['shop',globalThis.OPBRLang?.english?'Shop':'Магазин'],['minigames',globalThis.OPBRLang?.english?'Mini-games':'Мини-игры']];
+const tabs=[['home','Главная'],['catalog','Персонажи'],['medals','Медали'],['tier','Тир-лист'],['buffs','Баффы'],['news','Новости'],['glossary',globalThis.OPBRLang?.english?'Glossary':'Словарь'],['updates','Обновления сайта'],['support',globalThis.OPBRLang?.english?'Support':'Саппорт'],['shop',globalThis.OPBRLang?.english?'Shop':'Магазин'],['minigames',globalThis.OPBRLang?.english?'Mini-games':'Мини-игры'],['gacha',globalThis.OPBRLang?.english?'Gacha':'Гача']];
 const freeThemes=new Set(['ocean','violet','red','orange','green']);
 const img=(n,cls='')=>'<img class="'+cls+'" src="assets/'+n+'.webp" alt="">';
 const button=(to,label,alt=false)=>'<a class="btn'+(alt?' alt':'')+'" href="#'+to+'">'+glyph(to==='catalog'?'search':to)+label+'</a>';
@@ -27,16 +27,16 @@ function render(){
  const [route,id,...pathParts]=routePath.split('/');
  const itemParams=shopQuery<0?[]:new URLSearchParams(fragment.slice(shopQuery+1)).getAll('item');
  const shopItem=itemParams.length===1&&/^[a-z0-9][a-z0-9-]{0,95}$/.test(itemParams[0])?itemParams[0]:'';
- if(route==='shop'&&id==='minigames'){location.replace('#minigames');return;}
+ if(route==='shop'&&(id==='minigames'||id==='gacha')){location.replace('#'+id);return;}
  if(route==='shop'&&['rewards','bug-demo'].includes(id)){location.replace('#player/mail?tab='+(id==='rewards'?'rewards':'bugs'));return;}
  const view=route==='logos'?'home':route;
  const active=['akainu','profile','catalog'].includes(view)?'catalog':view;
- $('.shell>header nav').innerHTML=tabs.map(([route,label])=>'<a '+(route===active?'aria-current="page" ':'')+'href="#'+route+'">'+glyph(route==='buffs'?'up':route)+label+'</a>').join('');
+ $('.shell>header nav').innerHTML=tabs.map(([route,label])=>'<a '+(route===active?'aria-current="page" ':'')+'href="#'+route+'">'+glyph(route==='buffs'?'up':route==='gacha'?'gift':route)+label+'</a>').join('');
  let markup='';
  if(view==='shop'){
  markup=globalThis.OPBRGemShop.template();
- }else if(view==='minigames'){
- markup=globalThis.OPBRGemShop.minigames();
+ }else if(view==='minigames'||view==='gacha'){
+ markup=globalThis.OPBRGemShop.minigames(view);
  }else if(view==='support'){
  markup=globalThis.OPBRSupportBuilder.template();
  }else if(view==='home'){

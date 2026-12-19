@@ -14,9 +14,9 @@ body{min-height:100dvh}
 <body><div class="arcade-backdrop" aria-hidden="true"><div class="material-field"></div><div class="arcade-speedfield"></div></div>
 <div class="shell"><header><a class="brand" aria-label="OPBRBase"><img src="assets/opbr-flag.svg" alt="" width="40" height="40"><span>OPBRBase<small>One Piece Bounty Rush</small></span></a><nav aria-label="OPBRBase"></nav></header>
 <p class="shop-visitor-preview-caption" data-shop-preview-caption></p><main id="page"></main><footer>OPBRBase · One Piece Bounty Rush</footer></div>
-<script src="site-icons.js?v=6"></script><script src="opbr-home-view.js?v=1"></script><script src="opbr-materials.js?v=2"></script><script>
-(()=>{const en=document.documentElement.lang==='en',g=k=>globalThis.OPBRIcons?.icon(k)||'',tabs=[['home','Главная','Home'],['catalog','Персонажи','Characters'],['medals','Медали','Medals'],['tier','Тир-лист','Tier list'],['buffs','Баффы','Buffs'],['news','Новости','News'],['glossary','Словарь','Glossary'],['updates','Обновления сайта','Site updates'],['support','Саппорт','Support'],['shop','Магазин','Shop'],['minigames','Мини-игры','Mini-games']];
- document.querySelector('nav').innerHTML=tabs.map(([id,ru,english])=>'<a '+(id==='home'?'aria-current="page" ':'')+'>'+g(id==='buffs'?'up':id)+(en?english:ru)+'</a>').join('');
+<script src="site-icons.js?v=7"></script><script src="opbr-home-view.js?v=1"></script><script src="opbr-materials.js?v=2"></script><script>
+(()=>{const en=document.documentElement.lang==='en',g=k=>globalThis.OPBRIcons?.icon(k)||'',tabs=[['home','Главная','Home'],['catalog','Персонажи','Characters'],['medals','Медали','Medals'],['tier','Тир-лист','Tier list'],['buffs','Баффы','Buffs'],['news','Новости','News'],['glossary','Словарь','Glossary'],['updates','Обновления сайта','Site updates'],['support','Саппорт','Support'],['shop','Магазин','Shop'],['minigames','Мини-игры','Mini-games'],['gacha','Гача','Gacha']];
+ document.querySelector('nav').innerHTML=tabs.map(([id,ru,english])=>'<a '+(id==='home'?'aria-current="page" ':'')+'>'+g(id==='buffs'?'up':id==='gacha'?'gift':id)+(en?english:ru)+'</a>').join('');
  const main=document.querySelector('#page');main.innerHTML=globalThis.OPBRHomeView.markup(g,en);
  for(const link of main.querySelectorAll('a'))link.removeAttribute('href');
  addEventListener('keydown',e=>{if(e.key==='Escape'&&parent!==window)parent.postMessage({type:'opbr:theme-preview-close'},'*');});
