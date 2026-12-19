@@ -230,3 +230,44 @@
 .player-framed-art .player-framed-square{position:absolute;display:block;left:0;top:50%;width:100%;aspect-ratio:1;transform:translateY(-50%)}
 .player-framed-art .player-framed-square>img{position:absolute;display:block;left:var(--avatar-art-x);top:var(--avatar-art-y);width:var(--avatar-art-width);max-width:none;height:auto;object-fit:initial;z-index:auto;inset-inline-end:auto;inset-block-end:auto}
 .player-portrait-choice>.player-framed-art .player-framed-square{top:48%}
+
+/* Luminous metal styles are scoped to the avatar ring, not the cover or chat. */
+.player-showcase[data-frame$="-glow"] .player-ring{
+ position:relative;isolation:isolate;
+ background:linear-gradient(137deg,var(--ring-bright),var(--ring-tone) 24%,var(--ring-dark) 53%,var(--ring-tone) 80%,var(--ring-light));
+ box-shadow:0 4px 12px #000b,0 0 1px 1px var(--ring-bright),0 0 12px var(--ring-glow)
+}
+.player-showcase[data-frame$="-glow"] .player-ring::before{
+ content:"";position:absolute;z-index:2;inset:0;border-radius:50%;padding:2px;pointer-events:none;
+ background:conic-gradient(from 18deg,transparent 20%,var(--ring-light) 33%,var(--ring-bright) 38%,transparent 53%,transparent 72%,var(--ring-tone) 82%,transparent 94%);
+ mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+ animation:profile-metal-sweep var(--ring-speed,7s) linear infinite
+}
+.player-showcase[data-frame=copper-glow]{--ring-bright:#ffd9ab;--ring-light:#ffab76;--ring-tone:#cf794f;--ring-dark:#65301b;--ring-glow:#ff783789;--ring-speed:9s}
+.player-showcase[data-frame=silver-glow]{--ring-bright:#ffffff;--ring-light:#d5ecff;--ring-tone:#91b3d1;--ring-dark:#3b516a;--ring-glow:#ade0ff80;--ring-speed:6.5s}
+.player-showcase[data-frame=gold-glow]{--ring-bright:#fff9ce;--ring-light:#ffdb81;--ring-tone:#dca645;--ring-dark:#715019;--ring-glow:#ffc34591;--ring-speed:8s}
+.player-showcase[data-frame=obsidian-glow]{--ring-bright:#d7b7ff;--ring-light:#ac7ef2;--ring-tone:#7a4cb0;--ring-dark:#171024;--ring-glow:#9456ec7a;--ring-speed:11s}
+.player-showcase[data-frame=obsidian-glow] .player-ring::after{
+ content:"";position:absolute;z-index:3;inset:-9%;pointer-events:none;border-radius:50%;
+ background:radial-gradient(circle at 20% 17%,#eaddff 0 1px,#b988fb96 1.5px,transparent 3.4px),
+ radial-gradient(circle at 94% 32%,#f0deffdb 0 .8px,#aa73ea7d 1.4px,transparent 3px),
+ radial-gradient(circle at 18% 85%,#d7b6f9 0 .75px,#aa73ea7d 1.4px,transparent 2.8px),
+ radial-gradient(circle at 74% 94%,#e6d0ffb0 0 .75px,#aa73ea66 1.3px,transparent 2.9px);
+ animation:profile-obsidian-sparks 5.6s ease-in-out infinite;opacity:.7
+}
+@keyframes profile-metal-sweep{to{transform:rotate(360deg)}}
+@keyframes profile-obsidian-sparks{0%,100%{opacity:.32;transform:rotate(-4deg)}50%{opacity:.84;transform:rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.player-showcase[data-frame$="-glow"] .player-ring::before,.player-showcase[data-frame=obsidian-glow] .player-ring::after{animation:none}}
+
+/* Direct entry cards for each profile customization category. */
+.player-editor .player-workbench:has([data-editor-tab=avatar]) .player-editor-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.player-editor-tabs .chip{overflow-wrap:anywhere}
+.player-editor-tabs .chip:focus-visible{outline-offset:1px}
+@media(min-width:791px) and (max-width:1090px){
+ .player-editor .player-workbench:has([data-editor-tab=avatar]) .player-editor-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:660px){
+ .player-editor .player-workbench:has([data-editor-tab=avatar]) .player-editor-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(min-width:1091px){.player-editor-tabs [data-editor-tab=backdrop]{gap:5px}.player-editor-tabs [data-editor-tab=backdrop] .player-tab-ico{width:23px;height:23px}.player-editor-tabs [data-editor-tab=backdrop] strong{font-size:.8rem}}

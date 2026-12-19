@@ -174,14 +174,16 @@
    finally{busy=false;if(!closed)submit.disabled=building;}
   });
  }
- function mount(root,{id,authenticated}={}){
-  const view=base('Карточка игрока');const live=status('Загружаю карточку…');
+ function mount(root,{id,authenticated,previewCard,onBack}={}){
+  const preview=!!previewCard,en=globalThis.OPBRLang?.english===true;
+  const view=base(preview?(en?'Visitor view':'Вид посетителя'):'Карточка игрока',preview?(en?'This is how your profile looks to a signed-in visitor. Actions are inactive in preview.':'Так профиль видит вошедший игрок. Кнопки здесь для предпросмотра и ничего не отправляют.'):undefined);const live=status(preview?'':'Загружаю карточку…');
+  if(preview){view.section.dataset.visitorView='';const back=button(en?'Back to my profile':'Вернуться в мой профиль',()=>onBack?.(),'chip');back.dataset.exitVisitor='';view.head.querySelector('.opbr-social-back')?.replaceWith(back);}
   view.section.append(live);const state=connect(root,view.section);
   const showMessage=text=>{if(state.alive())live.textContent=text;};
-  if(!validId(id)){showMessage('Карточка игрока не найдена.');return state.dispose;}
+  if(!preview&&!validId(id)){showMessage('Карточка игрока не найдена.');return state.dispose;}
   void (async()=>{
    let card;
-   try{card=await invoke('card',id);}
+   try{card=preview?previewCard:await invoke('card',id);}
    catch(e){if(state.alive())showMessage(friendly(e,'Не удалось открыть карточку игрока.'));return;}
    if(!state.alive())return;
    const nick=typeof card?.nick==='string'?card.nick.trim():'';
@@ -198,13 +200,13 @@
     else {const photo=make('div','opbr-social-avatar');avatar(nick,card.avatarId,photo);skin.replaceChildren(photo,make('h2','opbr-social-nick',nick));}
     if(isBot&&bot&&state.alive()){
      let photo=skin.querySelector('img.player-avatar,.opbr-social-avatar-img');
+     const framed=skin.querySelector('.player-framed-art.player-avatar');if(framed){photo=make('img','player-avatar');framed.replaceWith(photo);}
      if(!photo){const blank=skin.querySelector('.player-initial,.opbr-social-avatar-fallback');if(blank){photo=make('img',blank.classList.contains('player-initial')?'player-avatar':'opbr-social-avatar-img');blank.replaceWith(photo);}}
      if(photo){photo.src=bot.portrait(prefs);photo.alt='';photo.classList.add('opbr-bot-profile-photo');}
     }
    }
    const prefs=isBot&&bot?await bot.get():null;
    if(!state.alive())return;await renderSkin(prefs);if(!state.alive())return;
-   const en=globalThis.OPBRLang?.english===true;
    if(isBot){
     const about=make('div','opbr-social-bot-about');
     about.append(make('span','opbr-bot-badge','BOT'));
@@ -213,7 +215,7 @@
     row.append(about);
     if(prefs)bot.editor(about,{...prefs,characters:prefs.characters??card.style?.characters,medals:prefs.medals??card.style?.medals},async next=>{bio.textContent=next.bio;bio.hidden=!next.bio;await renderSkin(next);});
    }
-   if(card.own===true)return;
+   if(!preview&&card.own===true)return;
    let relation={friendStatus:'none',blocked:false},signed=authenticated===true,busy=false;
    const actions=make('div','opbr-social-actions opbr-social-card-actions');row.append(actions);
    function draw(){
@@ -227,14 +229,15 @@
      const decline=button('Отклонить',()=>change('answerFriend',[id,false],'Заявка отклонена.'));decline.disabled=busy;actions.append(decline);
     }
     if(blocked)actions.append(make('span','opbr-social-muted','Личные сообщения заблокированы.'));
-    else if(!isBot)actions.append(link('Написать','#player/mail?to='+encodeURIComponent(nick)));
+    else if(!isBot)actions.append(preview?make('button','btn alt','Написать'):link('Написать','#player/mail?to='+encodeURIComponent(nick)));
     const black=button(blocked?'Убрать из чёрного списка':'В чёрный список',()=>change('block',[id,!blocked],blocked?'Игрок убран из чёрного списка.':'Игрок добавлен в чёрный список.'));
     black.disabled=busy;actions.append(black);
-    const flag=button('Пожаловаться',()=>{if(!view.section.querySelector('dialog'))reportForm(view.section,id,nick,flag,state.alive,showMessage);},'btn alt opbr-social-flag');
+    const flag=button('Пожаловаться',()=>{if(!preview&&!view.section.querySelector('dialog'))reportForm(view.section,id,nick,flag,state.alive,showMessage);},'btn alt opbr-social-flag');
     flag.disabled=busy;actions.append(flag);
+    if(preview)for(const b of actions.querySelectorAll('button')){b.type='button';b.setAttribute('aria-disabled','true');}
    }
    async function change(name,args,success){
-    if(!signed||busy)return;busy=true;draw();showMessage('Сохраняю…');
+    if(preview||!signed||busy)return;busy=true;draw();showMessage('Сохраняю…');
     try{
      const changed=await invoke(name,...args);if(!state.alive())return;
      if(changed&&typeof changed==='object'&&('friendStatus' in changed||'blocked' in changed))relation={...relation,...changed};
@@ -244,6 +247,7 @@
     }catch(e){if(authError(e))signed=false;showMessage(friendly(e));}
     finally{busy=false;draw();}
    }
+   if(preview){draw();view.head.querySelector('[data-exit-visitor]')?.focus();return;}
    if(authenticated===false){draw();return;}
    showMessage('Проверяю доступные действия…');
    try{const data=await invoke('relation',id);if(!state.alive())return;if(data&&typeof data==='object'){relation={...relation,...data};signed=data.authenticated!==false;}else signed=false;showMessage('');}
