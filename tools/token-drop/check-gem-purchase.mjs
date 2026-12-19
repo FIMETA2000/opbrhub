@@ -95,7 +95,20 @@ written=await spend({store:empty,sumGemAwards:async()=>90});assert.equal(written
 await assert.rejects(spend({store:empty,sumGemAwards:async()=>{throw Error('unavailable');}}),/unavailable/);
 assert.equal(empty.get().gemSpent,90);
 const dress='gem-dressrosa-tyrant', soul='gem-soul-king';
-assert.deepEqual(GEM_SHOP_ITEMS.map(x=>[x.id,x.price]),[[id,90],[dress,50],[soul,50]]);
+const red='fx-gem-red-haki', blue='fx-gem-blue-waves';
+assert.deepEqual(GEM_SHOP_ITEMS.map(x=>[x.id,x.price]),[[id,90],[dress,50],[soul,50],[red,1000],[blue,300]]);
+for(const [itemId,amount] of [[red,1000],[blue,300]]){
+ const example=testStore(initialState()), order=gross=>spend({itemId,store:example,sumGemAwards:async()=>gross});
+ assert.equal((await order(amount-1)).status,'insufficient');
+ const results=await Promise.all([order(amount),order(amount)]);
+ assert.deepEqual(results.map(v=>v.status).sort(),['owned','purchased']);
+ assert.equal(example.get().gemSpent,amount);
+ assert.deepEqual(example.get().owned,[itemId]);
+}
+const fxStore=testStore(initialState());
+const effects=await Promise.all([red,blue].map(itemId=>spend({itemId,store:fxStore,sumGemAwards:async()=>1200})));
+assert.deepEqual(effects.map(x=>x.status).sort(),['insufficient','purchased']);
+assert.equal(fxStore.get().gemSpent,effects.find(x=>x.status==='purchased').itemId===red?1000:300);
 for(const itemId of [dress,soul]){
  const example=testStore(initialState());
  assert.equal((await spend({itemId,store:example,sumGemAwards:async()=>49})).status,'insufficient');
@@ -114,4 +127,4 @@ const enough=testStore(initialState());
 const both=await Promise.all([dress,soul].map(itemId=>spend({itemId,store:enough,sumGemAwards:async()=>100})));
 assert(both.every(x=>x.status==='purchased'));
 assert.equal(enough.get().gemSpent,100);assert.equal(enough.get().owned.length,2);
-console.log('PASS all three exact prices, untrusted amount ignored, verified read shape, exact integer limits, atomic gem/token and distinct gem races, no overspend or duplicate debit.');
+console.log('PASS all five exact prices, untrusted amount ignored, verified read shape, exact integer limits, atomic gem/token and distinct gem races, no overspend or duplicate debit.');

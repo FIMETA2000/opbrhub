@@ -184,6 +184,22 @@ const egghead=await service.buy('eggheadShop',{itemId:'egghead-future-island'});
 assert.equal(egghead.status,'purchased');
 assert.deepEqual(egghead.shopOwned,['egghead-future-island']);
 assert.deepEqual(egghead.balances,{blackbeard:2});
+for(const [currency, ids] of [
+ ['halloween',['fx-halloween-pumpkins','fx-halloween-bats']],
+ ['new-year',['fx-new-year-garlands','fx-new-year-ornaments']]
+]){
+ const uid='fx-'+currency;
+ await store.update(uid,()=>({write:{balances:{[currency]:2,pirates:12}}}));
+ assert.equal((await service.buy(uid,{itemId:ids[0],price:1,currency:'pirates'})).status,'insufficient');
+ await store.update(uid,s=>({write:{...s,balances:{...s.balances,[currency]:3}}}));
+ const race=await Promise.all(ids.map(itemId=>service.buy(uid,{itemId})));
+ assert.deepEqual(race.map(v=>v.status).sort(),['insufficient','purchased']);
+ const first=race.find(v=>v.status==='purchased');
+ assert.equal((await service.buy(uid,{itemId:first.itemId})).status,'owned');
+ assert.deepEqual((await service.balance(uid)).balances,{pirates:12});
+ await store.update(uid,s=>({write:{...s,balances:{...s.balances,[currency]:5}}}));
+ assert.deepEqual((await service.buy(uid,{itemId:ids.find(v=>v!==first.itemId)})).balances,{[currency]:2,pirates:12});
+}
 let lookedUp=0;
 const project='opbrbase';
 const toJwt=(sub,aud=project,provider='password')=>['a',Buffer.from(JSON.stringify({aud,iss:'https://securetoken.google.com/'+aud,sub,firebase:{sign_in_provider:provider}})).toString('base64url'),'c'].join('.');

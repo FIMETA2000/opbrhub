@@ -10,7 +10,11 @@ const TOKEN_SHOP_PRICES=Object.freeze(Object.fromEntries([
  ['new-year-snowbound-castle',Object.freeze({currency:'new-year',price:1})],
  ['strawhat-going-merry',Object.freeze({currency:'strawhat',price:1})],
  ['blackbeard-hachinosu',Object.freeze({currency:'blackbeard',price:2})],
- ['egghead-future-island',Object.freeze({currency:'egghead',price:1})]
+ ['egghead-future-island',Object.freeze({currency:'egghead',price:1})],
+ ['fx-halloween-pumpkins',Object.freeze({currency:'halloween',price:3})],
+ ['fx-halloween-bats',Object.freeze({currency:'halloween',price:3})],
+ ['fx-new-year-garlands',Object.freeze({currency:'new-year',price:3})],
+ ['fx-new-year-ornaments',Object.freeze({currency:'new-year',price:3})]
 ]));
 export const TOKEN_SHOP_ITEMS=Object.freeze(Object.keys(TOKEN_SHOP_PRICES));
 export const GEM_SHOP_ITEMS=Object.freeze(GEM_CATALOGUE.map(item=>item.id));
