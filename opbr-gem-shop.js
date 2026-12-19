@@ -54,7 +54,7 @@
   for(const title of document.querySelectorAll('[data-gem-count]'))title.textContent=Number.isSafeInteger(count)?number(count):'—';
  }
  function template(){
-  return '<section class="opbr-shop" data-no-l10n aria-labelledby="opbr-shop-title"><header class="opbr-shop-hero"><div><p class="eyebrow">OPBRBASE</p><h1 id="opbr-shop-title">'+tr('Магазин','Shop')+'</h1><p>'+tr('Гемы за активность. Токены за находки.','Gems for activity. Tokens for discoveries.')+'</p></div><div class="opbr-shop-wallet-tools"><div class="opbr-shop-balance">'+badge()+'<span>'+tr('Гемы','Gems')+'</span><strong data-gem-count>—</strong></div><button type="button" class="opbr-gem-help chip" data-gem-help aria-haspopup="dialog"><span aria-hidden="true">?</span>'+tr('Как получить гемы','How to earn gems')+'</button></div></header>'+
+  return '<section class="opbr-shop" data-no-l10n aria-labelledby="opbr-shop-title"><header class="opbr-shop-hero"><div><p class="eyebrow">OPBRBASE</p><h1 id="opbr-shop-title">'+tr('Магазин','Shop')+'</h1><p>'+tr('Гемы за активность. Токены за находки.','Gems for activity. Tokens for discoveries.')+'</p></div><div class="opbr-shop-wallet-tools"><div class="opbr-shop-balance">'+badge()+'<span>'+tr('Гемы','Gems')+'</span><strong data-gem-count>—</strong></div><div class="opbr-shop-help-tools"><button type="button" class="opbr-gem-help chip" data-gem-help aria-haspopup="dialog"><span aria-hidden="true">?</span>'+tr('Как получить гемы','How to earn gems')+'</button><button type="button" class="opbr-gem-help opbr-token-help chip" data-token-help aria-haspopup="dialog"><img src="assets/shop/tokens/shop.png" width="20" height="20" alt="">'+tr('Как получить токены','How to find tokens')+'</button></div></div></header>'+
    (demo?'<p class="opbr-shop-demo">'+tr('Зеркало: тестовый магазин. Баланс и письма здесь показаны для примера.','Mirror: demo shop. Balance and mail shown here are examples.')+'</p>':'')+
    '<nav class="opbr-shop-tabs" aria-label="'+tr('Разделы магазина','Shop sections')+'"></nav><section class="opbr-shop-panel" data-shop-panel></section></section>';
  }
@@ -74,15 +74,35 @@
   }
   return list;
  }
- function mountHelp(root){
-  const trigger=root.querySelector('[data-gem-help]');if(!trigger)return;
+
+ function tokenGuide(){
+  const fragment=document.createDocumentFragment(),list=document.createElement('ol');
+  list.className='opbr-shop-earn opbr-token-guide';
+  const steps=[
+   [tr('Войди в аккаунт','Sign in'),tr('Токены сохраняются в твоём профиле.','Tokens are saved to your profile.')],
+   [tr('Найди значок черепка','Look for a skull icon'),tr('На странице персонажа с таким значком есть шанс найти токен. Тип токена зависит от персонажа.','Characters with a skull icon can drop a token. The token type depends on the character.')],
+   [tr('Загляни в разделы страницы','Explore the character page'),tr('Открывай навыки, трейты и другие разделы. Если токен выпадет, его картинка появится среди текста или таблиц.','Open skills, traits and other sections. If a token drops, its icon appears among the text or tables.')],
+   [tr('Нажми на картинку токена','Click or tap the token'),tr('Токен добавится в твой баланс. Его можно потратить в соответствующем разделе магазина.','The token is added to your balance. Spend it in the matching shop section.')]
+  ];
+  steps.forEach(([title,copy],idx)=>{
+   const row=document.createElement('li'),number=document.createElement('span'),text=document.createElement('div'),head=document.createElement('strong'),body=document.createElement('p');
+   number.textContent=String(idx+1);number.className='opbr-token-guide-step';head.textContent=title;body.textContent=copy;text.append(head,body);row.append(number,text);list.append(row);
+  });
+  const note=document.createElement('p'),link=document.createElement('a');
+  note.className='opbr-token-guide-note';
+  note.textContent=tr('У каждого персонажа новая попытка доступна раз в три дня. Обновление страницы не даёт новой попытки, но возвращает выпавший токен, если ты ещё его не забрал.','Each character offers a new attempt every three days. Reloading does not give a new attempt, but restores a token you found and have not yet picked up.');
+  link.className='btn';link.href='#catalog';link.textContent=tr('К персонажам','Browse characters');
+  fragment.append(list,note,link);return fragment;
+ }
+ function mountHelp(root,kind,label,content){
+  const trigger=root.querySelector('[data-'+kind+'-help]');if(!trigger)return;
   const dialog=document.createElement('dialog');dialog.className='opbr-gem-dialog';dialog.dataset.noL10n='';
-  dialog.setAttribute('aria-labelledby','opbr-gem-help-title');
+  dialog.setAttribute('aria-labelledby','opbr-'+kind+'-help-title');
   const header=document.createElement('header'),title=document.createElement('h2'),close=document.createElement('button');
-  title.id='opbr-gem-help-title';title.textContent=tr('Как получить гемы','How to earn gems');
+  title.id='opbr-'+kind+'-help-title';title.textContent=label;dialog.dataset.shopGuide=kind;
   close.type='button';close.className='chip';close.textContent='×';close.setAttribute('aria-label',tr('Закрыть','Close'));
   close.onclick=()=>dialog.close();header.append(title,close);
-  dialog.append(header,earnList());trigger.closest('.opbr-shop').append(dialog);
+  dialog.append(header,content());trigger.closest('.opbr-shop').append(dialog);
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
   trigger.onclick=()=>{if(!dialog.open)dialog.showModal();};
  }
@@ -99,7 +119,8 @@
  }
  function mount(root,selected,category,item){
   const bar=root.querySelector('.opbr-shop-tabs'),panel=root.querySelector('[data-shop-panel]');if(!bar||!panel)return;
-  mountHelp(root);
+  mountHelp(root,'gem',tr('Как получить гемы','How to earn gems'),earnList);
+  mountHelp(root,'token',tr('Как получить токены','How to find tokens'),tokenGuide);
   if(selected==='gems'&&category==='help')root.querySelector('[data-gem-help]')?.click();
   const sections=routes(), key=sections.some(([k])=>k===selected)?selected:'gems';
   for(const [id,text] of sections){

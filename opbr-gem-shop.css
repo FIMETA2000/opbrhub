@@ -43,3 +43,11 @@
 .opbr-gem-dialog .opbr-shop-earn{margin:12px 0 0}
 .opbr-gem-dialog .opbr-shop-earn>li>strong{min-width:2.3em}
 @media(max-width:540px){.opbr-shop-tabs .chip{flex:1 1 calc(50% - 7px)}.opbr-shop-hero{gap:11px}.opbr-shop-wallet-tools{gap:6px}.opbr-shop-gem-panel{gap:0 10px}.opbr-shop-gem-panel .opbr-shop-actions{grid-column:1 / -1}}
+
+.opbr-shop-help-tools{display:grid;gap:6px;min-width:0;max-width:100%}
+.opbr-shop-wallet-tools{align-items:flex-start}
+.opbr-token-help img{width:1.2rem;height:1.2rem;object-fit:contain;flex:none}
+.opbr-gem-dialog .opbr-token-guide>li{align-items:start}
+.opbr-token-guide li p{margin:.22rem 0 0;color:var(--muted);line-height:1.42}
+.opbr-token-guide-step{min-width:1.8rem;text-align:center;color:var(--accent);font-weight:850}
+.opbr-token-guide-note{margin:12px 0;color:var(--muted);font-size:.92rem;line-height:1.45}
