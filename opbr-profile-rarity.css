@@ -23,3 +23,9 @@
 
 /* A compact status glyph leaves the entire rarity badge readable on narrow tiles. */
 .player-workbench :is(.profile-film-lock,.motion-card-lock){position:absolute;z-index:4;inset:6px 6px auto auto;box-sizing:border-box;display:grid;place-items:center;width:21px;height:21px;padding:0;border:1px solid #b7ddff60;border-radius:4px;background:#080f1a;color:#eaf5ff}
+
+.player-workbench .profile-rarity-badge .profile-rarity-source{
+ display:block;width:13px;height:13px;object-fit:contain;border-radius:50%;
+ border:1px solid color-mix(in srgb,currentColor 34%,transparent);
+ background:color-mix(in srgb,currentColor 10%,#101726);pointer-events:auto
+}

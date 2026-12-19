@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+const id=process.argv[2]||'demo-opbr-cosmetics';
+const auth=process.env.FIREBASE_AUTH_EMULATOR_HOST,fs=process.env.FIRESTORE_EMULATOR_HOST;
+assert(/^demo-[a-z-]+$/.test(id)&&/^127\.0\.0\.1:\d+$/.test(auth||'')&&/^127\.0\.0\.1:\d+$/.test(fs||''));
+const db='projects/'+id+'/databases/(default)/documents',base='http://'+fs+'/v1/'+db;
+const S=stringValue=>({stringValue}),I=n=>({integerValue:String(n)}),A=values=>({arrayValue:{values}});
+const post=(url,body,token)=>fetch(url,{method:body?'POST':'GET',headers:{...(body?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},body:body&&JSON.stringify(body)});
+const update=(path,fields)=>({update:{name:db+path,fields}});
+async function status(call,expected){const r=await call;assert.equal(r.status,expected,await r.clone().text());return r}
+async function signup(nick){
+ const r=await status(post('http://'+auth+'/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo',{email:nick+'@localhost.test',password:'TestingOnly-124352',returnSecureToken:true}),200);
+ const a=await r.json();return {uid:a.localId,token:a.idToken,nick,card:crypto.randomUUID()};
+}
+const [buyer,visitor,owner]=await Promise.all([signup('Buyer'),signup('Visitor'),signup('Owner')]);
+const write=(token,...writes)=>post(base+':commit',{writes},token);
+const profile=u=>'/community_cards/'+u.card;
+const cover='halloween-clocktower',film='gem-prism-drift';
+const list=['halloween-pumpkin-plaza','halloween-shadow-castle','halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard',cover,'gem-dressrosa-tyrant','gem-soul-king'];
+await status(write('owner',...([buyer,visitor,owner].flatMap(u=>[
+ update('/player_profiles/'+u.uid,{nickname:S(u.nick),avatarId:I(45)}),
+ update('/community_card_settings/'+u.uid,{cardId:S(u.card)}),
+ update('/community_card_owners/'+u.card,{uid:S(u.uid)})
+ ])),update('/site_roles/'+owner.uid,{owner:{booleanValue:true}}),
+ update('/token_drop_accounts/'+buyer.uid,{shopOwned:A([...list,film].map(S))})),200);
+const legacy={frame:S('steel'),cover:S('flag'),background:S('custom'),coverCharacterId:I(45),effect:S('off'),characters:A([I(0),I(0),I(0)]),medals:A([I(0),I(0),I(0)])};
+function cosmetics(u,patch={}){return write(u.token,update(profile(u),{nick:S(u.nick),avatarId:I(45),style:{mapValue:{fields:{...legacy,...patch}}}}))}
+for(const item of list){
+ await status(cosmetics(buyer,{cover:S(item)}),200);
+ await status(cosmetics(visitor,{cover:S(item)}),403);
+}
+await status(cosmetics(owner,{cover:S(cover)}),403);
+await status(cosmetics(buyer,{cover:S(cover),motionBackground:S(film)}),200);
+await status(cosmetics(visitor,{motionBackground:S(film)}),403);
+await status(cosmetics(buyer,{cover:S('unguarded-halloween')}),403);
+await status(cosmetics(buyer,{motionBackground:S('unguarded-halloween')}),403);
+await status(cosmetics(visitor),200);
+for(const item of ['copper-forge','silver-mist','gold-vault','amethyst-prism']){
+ await status(cosmetics(owner,{cover:S(item)}),200);
+ await status(cosmetics(owner,{motionBackground:S(item)}),200);
+ await status(cosmetics(visitor,{motionBackground:S(item)}),403);
+}
+const saved=(await (await status(post(base+profile(buyer)),200)).json()).fields.style.mapValue.fields;
+assert.equal(saved.cover.stringValue,cover);
+assert.equal(saved.motionBackground.stringValue,film);
+assert.equal(saved.coverCharacterId.integerValue,'45');
+console.log('PASS purchased static/animated public cosmetics gating, move/legacy material authorization, custom art unchanged, and signed-out rendering payload.');

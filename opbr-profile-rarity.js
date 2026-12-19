@@ -3,18 +3,26 @@
  const names=Object.freeze({common:'Common',rare:'Rare',epic:'Epic',legendary:'Legendary',arcane:'Arcane'});
  const overrides={
   frame:Object.freeze({'copper-glow':'rare','silver-glow':'epic','gold-glow':'legendary','obsidian-glow':'arcane'}),
-  cover:Object.freeze({'copper-forge':'rare','silver-mist':'epic','gold-vault':'legendary','amethyst-prism':'arcane'}),
+
+  cover:Object.freeze({'gem-dressrosa-tyrant':'rare','gem-soul-king':'rare'}),
   motion:Object.freeze({gunko:'arcane'}),
-  backdrop:Object.freeze({'night-deck':'common','demonic-eyes':'arcane'})
+  backdrop:Object.freeze({'night-deck':'common','demonic-eyes':'arcane','gem-prism-drift':'epic','copper-forge':'rare','silver-mist':'epic','gold-vault':'legendary','amethyst-prism':'arcane'})
  };
  const english=()=>globalThis.OPBRLang?.english===true;
  const msg=(ru,en)=>english()?en:ru;
  const knownKinds=new Set(['avatar','frame','cover','effect','motion','backdrop']);
  const rarity=(kind,id)=>!knownKinds.has(kind)||kind==='backdrop'&&id==='off'||kind==='avatar'&&Number(id)===0?'':(Object.hasOwn(overrides,kind)&&Object.hasOwn(overrides[kind],id)?overrides[kind][id]:'common');
  function attr(kind,id){return knownKinds.has(kind)?' data-rarity-item="'+(rarity(kind,id)||'neutral')+'"':''}
+ const sourceAssets={halloween:'assets/shop/tokens/halloween.png',gems:'assets/shop/gem.png',achievement:'assets/shop/achievement-cup.webp'};
+ const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
  function badge(kind,id){
-  const key=rarity(kind,id);
-  return key?'<span class="profile-rarity-badge" data-rarity-color="'+key+'">'+names[key]+'</span>':'';
+  const key=rarity(kind,id);if(!key)return '';
+  const catalog=globalThis.OPBRTokenCosmetics;
+  const item=catalog?.items?.find(x=>x.id===id);
+  const source=item?.source||item?.currency,meta=catalog?.sources?.[source];
+  const buyIcon=Object.hasOwn(sourceAssets,source)&&meta?.asset===sourceAssets[source]?
+   '<img class="profile-rarity-source" src="'+meta.asset+'" alt="'+esc(msg(meta.ru,meta.en))+'" title="'+esc(msg(meta.ru,meta.en))+'" width="13" height="13">':'';
+  return '<span class="profile-rarity-badge" data-rarity-color="'+key+'">'+names[key]+buyIcon+'</span>';
  }
  function toolbar(kind){
   if(!knownKinds.has(kind))return '';
