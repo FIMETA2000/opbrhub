@@ -63,3 +63,9 @@
 
 .player-portrait-choice>.player-portrait-silhouette[aria-hidden]{inset:0}
 .profile-look-options:is(.look-options-cover,.look-options-frame){max-height:clamp(300px,57vh,552px);overflow:auto;overscroll-behavior:contain;padding:1px 3px 1px 1px}
+
+.profile-look-options.look-options-background{grid-template-columns:repeat(2,minmax(0,1fr))}
+.player-cover-character-picker:not([hidden]){margin-top:14px}
+.player-cover-character-picker[hidden]{display:none}
+.player-cover-character-picker .player-avatar-results{max-height:325px}
+@media(max-width:480px){.player-cover-character-picker .player-avatar-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
