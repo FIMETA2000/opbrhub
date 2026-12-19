@@ -94,14 +94,15 @@
  function playerCard(p,medals,preview=false,guest=false){
   const avatar=people.find(x=>x.id===(p.avatarId||p.characters.find(Boolean))&&x.img);
   const background=p.background==='off'?null:p.background==='custom'?people.find(x=>x.id===p.coverCharacterId&&x.img):p.background==='lead'?people.find(x=>x.id===p.characters.find(Boolean)&&x.img):avatar;
-  const liveCover=motion()?.layers(p.motionCard)||'', animatedBackground=film()?.layer(p.motionBackground)||'';
+  const liveCover=motion()?.layers(p.motionCard)||'', filmKey=liveCover?'gunko-scene':p.motionBackground;
+  const animatedBackground=film()?.layer(filmKey)||'';
   const coverEffect=animatedBackground?'off':p.effect;
   const decorations=animatedBackground?'':(motion()?.fx(coverEffect)||playerFx(coverEffect));
   const name=esc(p.name||'Мой профиль');
   const portrait=avatar?avatarArt(avatar,avatar.name,'player-avatar'):'<span class="player-avatar player-initial" aria-hidden="true">'+esc((p.name||'П').slice(0,1).toUpperCase())+'</span>';
   const contact=p.telegram?'<a class="chip" href="https://t.me/'+p.telegram+'" target="_blank" rel="noopener noreferrer">Telegram · @'+esc(p.telegram)+'</a>':'';
   const menu=preview||guest?'':'<nav class="player-community-nav" aria-label="Сообщество игрока"><a class="chip" href="#player/friends">Друзья</a></nav>';
-  return '<article class="player-showcase'+(preview?' player-compact':guest?' player-public-showcase':' player-own-showcase')+'" data-cover="'+p.cover+'" data-frame="'+p.frame+'" data-player-effect="'+coverEffect+'"><div class="player-hero"'+(liveCover?' data-motion-enabled':'')+(animatedBackground?' data-profile-film':'')+(liveCover||animatedBackground||(!animatedBackground&&['snow','rain','cracks'].includes(coverEffect))?' data-animated-cover':'')+'>'+(animatedBackground||coverMotif(p.cover))+(liveCover||(!animatedBackground&&background?'<div class="player-art-veiled" aria-hidden="true">'+image(background.img,'','player-cover-art')+'</div>':''))+decorations+'<div class="player-hero-copy"><p class="player-kicker">OPBRBase / Карточка игрока</p><div class="player-identity"><div class="player-ring">'+portrait+'</div><div class="player-name">'+(preview?'<h3>'+name+'</h3>':'<h1>'+name+'</h1>')+(p.tagline?'<p class="player-tagline">'+esc(p.tagline)+'</p>':'')+'</div></div>'+(p.game?'<div class="player-game">ID игрока: <strong>'+esc(p.game)+'</strong></div>':'')+'</div></div>'+(!guest?'<div class="player-info"><div><p class="player-bio">'+esc(p.bio||'Расскажи немного о себе.')+'</p>'+(!preview?contact:'')+'</div>'+(!preview?'<div class="player-links"><button class="btn" type="button" data-edit>Редактировать профиль</button></div>':'')+'</div>':'')+menu+'<section class="player-collection">'+favoriteSection('characters',p,people,!guest)+favoriteSection('medals',p,medals,!guest)+'</section></article>';
+  return '<article class="player-showcase'+(preview?' player-compact':guest?' player-public-showcase':' player-own-showcase')+'" data-cover="'+p.cover+'" data-frame="'+p.frame+'" data-player-effect="'+coverEffect+'"><div class="player-hero"'+(liveCover?' data-motion-enabled':'')+(animatedBackground?' data-profile-film="'+filmKey+'"':'')+(liveCover||animatedBackground||(!animatedBackground&&['snow','rain','cracks'].includes(coverEffect))?' data-animated-cover':'')+'>'+(animatedBackground||coverMotif(p.cover))+(liveCover||(!animatedBackground&&background?'<div class="player-art-veiled" aria-hidden="true">'+image(background.img,'','player-cover-art')+'</div>':''))+decorations+'<div class="player-hero-copy"><p class="player-kicker">OPBRBase / Карточка игрока</p><div class="player-identity"><div class="player-ring">'+portrait+'</div><div class="player-name">'+(preview?'<h3>'+name+'</h3>':'<h1>'+name+'</h1>')+(p.tagline?'<p class="player-tagline">'+esc(p.tagline)+'</p>':'')+'</div></div>'+(p.game?'<div class="player-game">ID игрока: <strong>'+esc(p.game)+'</strong></div>':'')+'</div></div>'+(!guest?'<div class="player-info"><div><p class="player-bio">'+esc(p.bio||'Расскажи немного о себе.')+'</p>'+(!preview?contact:'')+'</div>'+(!preview?'<div class="player-links"><button class="btn" type="button" data-edit>Редактировать профиль</button></div>':'')+'</div>':'')+menu+'<section class="player-collection">'+favoriteSection('characters',p,people,!guest)+favoriteSection('medals',p,medals,!guest)+'</section></article>';
  }
  const logoutButton='<button type="button" class="chip" data-logout>Выйти из аккаунта</button>';
  function bindLogout(root){
@@ -307,7 +308,8 @@
    const host=$('[data-player-preview]',root),p=model(),nextSample=draft.avatarId+':'+draft.characters.find(Boolean)+':'+draft.coverCharacterId;
    coverScope.hidden=p.background!=='custom';
    if(sampleKey!==nextSample){sampleKey=nextSample;for(const swatch of form.querySelectorAll('[data-look-art]')){const art=swatch.dataset.lookArt;swatch.innerHTML=currentArt(art==='frame'?'frame':'background',art);}}
-   form.querySelectorAll('[data-static-cover-note]').forEach(note=>note.hidden=p.motionBackground==='off');
+   form.querySelectorAll('[data-static-cover-note]').forEach(note=>note.hidden=p.motionBackground==='off'&&p.motionCard==='off');
+   const liveNote=$('[data-live-cover-note]',form);if(liveNote)liveNote.hidden=p.motionCard!=='gunko';
    if(allowed&&activeTab==='motion')p.motionCard='gunko';
    motion()?.dispose(host);host.innerHTML=playerCard(p,medals,true);
    host.querySelectorAll('a').forEach(a=>a.removeAttribute('href'));

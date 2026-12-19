@@ -21,7 +21,7 @@
 @media(prefers-reduced-motion:reduce){.profile-film video{display:none}}
 
 /* Leave the moon on the opposite side of the portrait when both are selected. */
-.player-hero[data-profile-film][data-motion-enabled] .profile-film{transform:scaleX(-1)}
+.player-hero[data-profile-film=night-deck][data-motion-enabled] .profile-film{transform:scaleX(-1)}
 @media(max-width:620px){
  .player-hero[data-profile-film][data-motion-enabled] .motion-cover-art{width:110%;right:-26%;mask-image:linear-gradient(90deg,transparent 0%,#000 25%,#000 98%,transparent 100%)}
  .player-showcase .player-hero[data-profile-film][data-motion-enabled]::after{background:linear-gradient(90deg,#050d18b5 0%,#07102080 40%,transparent 76%),linear-gradient(0deg,#03081074,transparent 43%)}
@@ -69,3 +69,29 @@
 .player-cover-character-picker[hidden]{display:none}
 .player-cover-character-picker .player-avatar-results{max-height:325px}
 @media(max-width:480px){.player-cover-character-picker .player-avatar-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* A paired living-card backdrop stays under the original transparent character layer. */
+.profile-film[data-film=gunko-scene]{background:#131c39 url(assets/profile/gunko-scene.webp) center 31%/cover no-repeat}
+.profile-film[data-film=gunko-scene] video{object-position:center 31%}
+.profile-film[data-film=gunko-scene]{filter:brightness(.76) saturate(.87)}
+.player-showcase .player-hero[data-profile-film=gunko-scene]{background:#111931}
+.player-showcase .player-hero[data-profile-film=gunko-scene]::after{
+ background:linear-gradient(90deg,#070d20ef 0%,#0a1025be 29%,#11244745 58%,#24174122 100%),linear-gradient(0deg,#06091bc7 0%,transparent 49%)
+}
+.player-showcase .player-hero[data-profile-film=gunko-scene] :is(.player-kicker,.player-tagline){color:#e0e6ff}
+#player-tab-motion .motion-card-face{background:linear-gradient(0deg,#0a0e24aa,transparent 56%),url(assets/profile/gunko-scene.webp) center 35%/cover no-repeat,#172246}
+@media(max-width:620px){
+ .player-showcase .player-hero[data-profile-film=gunko-scene][data-motion-enabled]::after{background:linear-gradient(90deg,#080e24e8 0%,#0c142e94 43%,transparent 85%),linear-gradient(0deg,#08091aa6,transparent 48%)}
+ .profile-film[data-film=gunko-scene],.profile-film[data-film=gunko-scene] video{background-position:center 39%;object-position:center 39%}
+}
+
+/* Leave room for the island to read next to the character. */
+.profile-film[data-film=gunko-scene]{background-position:32% 31%}
+.profile-film[data-film=gunko-scene] video{transform:translateX(-13%);mask-image:linear-gradient(90deg,#000 0 86%,transparent 100%)}
+.player-hero[data-profile-film=gunko-scene] .motion-cover-art{right:-4%;width:min(68%,790px)}
+.player-showcase .player-hero[data-profile-film=gunko-scene]::after{background:linear-gradient(90deg,#070d20e8 0%,#0a102594 25%,#1124472a 51%,#2417412b 100%),linear-gradient(0deg,#06091bad 0%,transparent 45%)}
+@media(max-width:620px){
+ .profile-film[data-film=gunko-scene] video{transform:translateX(-12%)}
+ .player-hero[data-profile-film=gunko-scene][data-motion-enabled] .motion-cover-art{width:92%;right:-20%}
+ .player-showcase .player-hero[data-profile-film=gunko-scene][data-motion-enabled]::after{background:linear-gradient(90deg,#080e24d9 0%,#0c142e72 40%,transparent 79%),linear-gradient(0deg,#08091a88,transparent 47%)}
+}

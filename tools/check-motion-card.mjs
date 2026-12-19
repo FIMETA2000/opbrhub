@@ -13,7 +13,7 @@ assert.doesNotMatch(api.layers('gunko'),/button|motion-back|motion-front|motion-
 assert.match(api.panel('gunko',true),/name="motionCard" value="gunko" checked/);
 assert.doesNotMatch(api.panel('off'),/name="motionCard" value="gunko" checked/);
 assert.match(api.panel('gunko'),/value="gunko" disabled/);
-assert.match(api.panel('gunko',true),/Анимированная/);
+assert.match(api.panel('gunko',true),/Анимация и фон/);
 assert.equal(api.fx('bogus'),'');
 for(const name of ['snow','rain','cracks']){
  assert.match(api.fx(name),new RegExp('data-cover-effect="'+name+'"'));
