@@ -95,7 +95,15 @@ written=await spend({store:empty,sumGemAwards:async()=>50});assert.equal(written
 await assert.rejects(spend({store:empty,sumGemAwards:async()=>{throw Error('unavailable');}}),/unavailable/);
 assert.equal(empty.get().gemSpent,50);
 const dress='gem-dressrosa-tyrant', soul='gem-soul-king';
-assert.deepEqual(GEM_SHOP_ITEMS.map(x=>[x.id,x.price]),[[dress,50],[soul,50]]);
+const newPrices=[['site-copper-forge', 100], ['site-silver-mist', 300], ['site-gold-vault', 700], ['site-amethyst-prism', 1000], ['avatar-copper-glow', 150], ['avatar-silver-glow', 300], ['avatar-gold-glow', 700], ['avatar-obsidian-glow', 1000]];
+assert.deepEqual(GEM_SHOP_ITEMS.map(x=>[x.id,x.price]),[[dress,50],[soul,50],...newPrices]);
+for(const [itemId,price] of newPrices){
+ const example=testStore(initialState());
+ assert.equal((await spend({itemId,store:example,sumGemAwards:async()=>price-1})).status,'insufficient');
+ const orders=await Promise.all([spend({itemId,store:example,sumGemAwards:async()=>price}),spend({itemId,store:example,sumGemAwards:async()=>price})]);
+ assert.deepEqual(orders.map(x=>x.status).sort(),['owned','purchased']);
+ assert.equal(example.get().gemSpent,price);assert.deepEqual(example.get().owned,[itemId]);
+}
 for(const itemId of ['fx-gem-red-haki','fx-gem-blue-waves','gem-prism-drift']){
  const retired=testStore(initialState()), before=structuredClone(retired.get());
  await assert.rejects(spend({itemId,store:retired,sumGemAwards:async()=>2000}),/invalid gem purchase/);
@@ -119,4 +127,4 @@ const enough=testStore(initialState());
 const both=await Promise.all([dress,soul].map(itemId=>spend({itemId,store:enough,sumGemAwards:async()=>100})));
 assert(both.every(x=>x.status==='purchased'));
 assert.equal(enough.get().gemSpent,100);assert.equal(enough.get().owned.length,2);
-console.log('PASS both exact prices; retired cosmetics cannot be bought, untrusted amount ignored, verified read shape, exact integer limits, atomic gem/token and distinct gem races, no overspend or duplicate debit.');
+console.log('PASS all ten exact prices; retired cosmetics cannot be bought, untrusted amount ignored, verified read shape, exact integer limits, atomic gem/token and distinct gem races, no overspend or duplicate debit.');

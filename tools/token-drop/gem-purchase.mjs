@@ -1,7 +1,15 @@
 /* Private Worker modules only; Hosting excludes tools/**. */
 export const GEM_SHOP_ITEMS=Object.freeze([
  Object.freeze({id:'gem-dressrosa-tyrant',price:50,currency:'gems'}),
- Object.freeze({id:'gem-soul-king',price:50,currency:'gems'})
+ Object.freeze({id:'gem-soul-king',price:50,currency:'gems'}),
+ Object.freeze({id:'site-copper-forge',price:100,currency:'gems'}),
+ Object.freeze({id:'site-silver-mist',price:300,currency:'gems'}),
+ Object.freeze({id:'site-gold-vault',price:700,currency:'gems'}),
+ Object.freeze({id:'site-amethyst-prism',price:1000,currency:'gems'}),
+ Object.freeze({id:'avatar-copper-glow',price:150,currency:'gems'}),
+ Object.freeze({id:'avatar-silver-glow',price:300,currency:'gems'}),
+ Object.freeze({id:'avatar-gold-glow',price:700,currency:'gems'}),
+ Object.freeze({id:'avatar-obsidian-glow',price:1000,currency:'gems'})
 ]);
 export const DEFAULT_GEM_ITEM=GEM_SHOP_ITEMS[0];
 const products=new Map(GEM_SHOP_ITEMS.map(item=>[item.id,item]));

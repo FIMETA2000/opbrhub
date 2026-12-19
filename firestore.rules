@@ -670,7 +670,8 @@ service cloud.firestore {
         || (purchasedProfileCover(s.cover) && ownsPurchasedProfileCover(s.cover)))
     && (!(s.cover in ['copper-forge','silver-mist','gold-vault','amethyst-prism']) || siteOwner())
     && s.frame in ['gold','steel','violet','mint','ruby','sapphire','copper','pearl','obsidian','rose','copper-glow','silver-glow','gold-glow','obsidian-glow']
-    && (!(s.frame in ['copper-glow','silver-glow','gold-glow','obsidian-glow']) || siteOwner())
+    && (!(s.frame in ['copper-glow','silver-glow','gold-glow','obsidian-glow'])
+        || siteOwner() || ownsPurchasedProfileCover('avatar-' + s.frame))
     && s.background in ['portrait','lead','off','custom']
     && (s.background == 'custom' ? (visualId(s.get('coverCharacterId',0)) && s.get('coverCharacterId',0) > 0) : !('coverCharacterId' in s))
     && (s.effect in ['shine','embers','charge','off','snow','rain','cracks']

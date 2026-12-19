@@ -16,6 +16,7 @@ const [buyer,visitor,owner]=await Promise.all([signup('Buyer'),signup('Visitor')
 const write=(token,...writes)=>post(base+':commit',{writes},token);
 const profile=u=>'/community_cards/'+u.card;
 const cover='halloween-clocktower',film='gem-prism-drift';
+const frames=['copper-glow','silver-glow','gold-glow','obsidian-glow'];
 const fx=['fx-halloween-pumpkins','fx-halloween-bats','fx-new-year-garlands','fx-new-year-ornaments'];
 const list=['halloween-pumpkin-plaza','halloween-shadow-castle','halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard',cover,'gem-dressrosa-tyrant','gem-soul-king','new-year-festive-castle','new-year-snowbound-castle','pirates-sunflower-field','pirates-drum-island','pirates-coral-reef','pirates-bubble-grove','pirates-colosseum','strawhat-going-merry','blackbeard-hachinosu','egghead-future-island'];
 await status(write('owner',...([buyer,visitor,owner].flatMap(u=>[
@@ -23,7 +24,7 @@ await status(write('owner',...([buyer,visitor,owner].flatMap(u=>[
  update('/community_card_settings/'+u.uid,{cardId:S(u.card)}),
  update('/community_card_owners/'+u.card,{uid:S(u.uid)})
  ])),update('/site_roles/'+owner.uid,{owner:{booleanValue:true}}),
- update('/token_drop_accounts/'+buyer.uid,{shopOwned:A([...list,...fx].map(S))})),200);
+ update('/token_drop_accounts/'+buyer.uid,{shopOwned:A([...list,...fx,...frames.map(x=>'avatar-'+x)].map(S))})),200);
 const legacy={frame:S('steel'),cover:S('flag'),background:S('custom'),coverCharacterId:I(45),effect:S('off'),characters:A([I(0),I(0),I(0)]),medals:A([I(0),I(0),I(0)])};
 function cosmetics(u,patch={}){return write(u.token,update(profile(u),{nick:S(u.nick),avatarId:I(45),style:{mapValue:{fields:{...legacy,...patch}}}}))}
 for(const item of list){
@@ -46,6 +47,11 @@ for(const effect of fx){
  await status(cosmetics(visitor,{effect:S(effect)}),403);
  await status(cosmetics(owner,{effect:S(effect)}),403);
 }
+for(const frame of frames){
+ await status(cosmetics(buyer,{cover:S(cover),effect:S(fx.at(-1)),frame:S(frame)}),200);
+ await status(cosmetics(visitor,{frame:S(frame)}),403);
+ await status(cosmetics(owner,{frame:S(frame)}),200);
+}
 for(const removed of ['fx-gem-red-haki','fx-gem-blue-waves']) await status(cosmetics(buyer,{effect:S(removed)}),403);
 await status(cosmetics(visitor,{effect:S('rain')}),200);
 await status(cosmetics(visitor,{effect:S('fx-gem-impostor')}),403);
@@ -54,4 +60,5 @@ assert.equal(saved.cover.stringValue,cover);
 assert.equal(saved.motionBackground,undefined);
 assert.equal(saved.coverCharacterId.integerValue,'45');
 assert.equal(saved.effect.stringValue,fx.at(-1));
+assert.equal(saved.frame.stringValue,frames.at(-1));
 console.log('PASS purchased static/animated public cosmetics gating, move/legacy material authorization, custom art unchanged, and signed-out rendering payload.');
