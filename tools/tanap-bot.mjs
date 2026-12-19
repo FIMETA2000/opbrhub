@@ -35,12 +35,12 @@ const tips=[
 export function tipFor(day){const n=Math.floor(Date.parse(day+'T00:00:00Z')/86400000);return tips[((n%tips.length)+tips.length)%tips.length];}
 const botMention=/(?:^|[\s(])@(?:tanap(?:[\s_-]*bot)?|танапи)(?=$|[\s,:!?;.)])/iu;
 const hints={
- help:'Могу объяснить термин, найти версию персонажа или подсказать, где на сайте нужный раздел. Примеры: @TanaP что такое Knockback? · @TanaP персонаж Гунко · @TanaP как собрать саппорт?',
+ help:'Могу объяснить термин, найти версию персонажа или подсказать, где на сайте нужный раздел. Примеры: «Подскажите, что такое Knockback?» или «Как собрать саппорт?». Можно также ответить на моё сообщение.',
  support:'Открой «Собрать саппорт». Выбери до 10 персонажей и их уровни: увидишь подтверждённые пороги и эффекты общих тегов. Общий процент саппорта калькулятор не считает.',
  proposal:'Открой карточку нужного персонажа → «Предложить саппорт». Собери 10 персонажей и отправь. Другие игроки увидят состав только после одобрения.',
  medals:'В «Медалях» можно собрать три медали и сверить бонусы. Описания и теги переключаются между RU и EN независимо от общего языка сайта.',
  tier:'В «Тир-листе» расставь персонажей по рангам. Перед скачиванием PNG можно открыть предпросмотр. Опубликованные сборки игроков находятся в «Тир-листах сообщества».',
- glossary:'Открой «Словарь» в верхнем меню. Он ищет по оригинальному названию, русскому переводу и сокращениям. Можешь написать в чат: @TanaP что такое Stagger?',
+ glossary:'Открой «Словарь» в верхнем меню. Он ищет по оригинальному названию, русскому переводу и сокращениям. Можешь написать в чат: «Подскажите, что такое Stagger?»',
  news:'Проверенные анонсы ищи в разделе «Новости». У меня нет доступа к свежим утечкам, и даты будущих обновлений я не угадываю.'
 };
 const catalog=roster.map(x=>({x,fields:[x.name,x.ru,x.version].map(norm)}));
@@ -53,10 +53,25 @@ function findCharacter(q){
  const words=q.split(' '), exact=catalog.filter(r=>r.fields.includes(q));
  return exact.length?exact:catalog.filter(r=>words.every(w=>r.fields.some(x=>x.includes(w))));
 }
-export function addressed(text,replyToBot=false){return typeof text==='string'&&(replyToBot||botMention.test(text));}
+const nonmatch='Не нашёл точного ответа в базе. Уточни термин или версию персонажа. Можешь написать «помогите» или «подскажите».';
+const helpWords=/(?:^| )(?:помогите|помоги|подскажите|подскажи|объясните|объясни|кто знает|нужна помощь|help me|please help)(?: |$)/;
+const starter=/^(?:пожалуйста |пж )?(?:помогите|помоги|подскажите|подскажи|объясните|объясни|кто знает|нужна помощь|help me|please help)(?: |$)/;
+const directQuestion=/^(?:что (?:такое|значит)|как (?:собрать|предложить|добавить|найти|скачать)|где (?:найти|посмотреть|открыть)|what is|how to (?:build|find))(?: |$)/;
+const bareHelp=/^(?:(?:мне|нам|плиз|пж|пожалуйста|please|срочно)(?: |$))*$/;
+const remaining=q=>q.replace(starter,'').replace(/^(?:(?:мне|нам|плиз|пж|пожалуйста|please) )+/,'').trim();
+export function addressed(text,replyToBot=false){
+ if(typeof text!=='string')return false;
+ if(replyToBot||botMention.test(text))return true;
+ const q=norm(text), help=helpWords.test(q), plain=directQuestion.test(q);
+ if(/^(?:бот|помощь|команды|help)$/.test(q))return true;
+ if(/^(?:tanap(?: bot)?|танапи)(?: |$)/.test(q))return true;
+ if(!help&&!plain)return false;
+ if(help&&starter.test(q)&&bareHelp.test(remaining(q)))return true;
+ return answer(text)!==nonmatch;
+}
 export function answer(text){
- const q=norm(String(text||'').replace(botMention,' '));
- if(!q||/^(помощь|help|что умеешь|команды|привет)$/.test(q))return hints.help;
+ const q=remaining(norm(String(text||'').replace(botMention,' ')).replace(/^(?:tanap(?: bot)?|танапи)(?: |$)/,''));
+ if(!q||bareHelp.test(q)||/^(помощь|help|что умеешь|команды|привет|бот)$/.test(q))return hints.help;
  if(/(?:утеч|следующ.{0,12}(?:обновлен|персонаж)|официальн|анонс|новост)/.test(q))return hints.news;
  if(/(?:саппорт|сапорт|support)/.test(q)){
   if(/(?:предлож|заявк|сво[йю]|одобрен)/.test(q))return hints.proposal;
@@ -78,7 +93,7 @@ export function answer(text){
  if(matches.length>1&&matches.length<=35&&(who!==q||q.length>3)){
   return clips('Нашёл несколько версий: '+matches.slice(0,3).map(r=>names(r.x)+' · '+r.x.version).join('; ')+'. Уточни версию, цвет или имя целиком.');
  }
- return 'Не нашёл точного ответа в базе. Уточни термин или версию персонажа. Можешь написать @TanaP помощь.';
+ return nonmatch;
 }
 const headers=(token)=>({'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})});
 async function body(url,{method='POST',token,data}={}){
@@ -202,6 +217,6 @@ async function main(){
  const key=process.env.OPBR_BOT_REFRESH_TOKEN||(process.env.OPBR_BOT_TOKEN_FILE?await fs.readFile(process.env.OPBR_BOT_TOKEN_FILE,'utf8'):'');
  const s=await refresh(key.trim()), db=client(s);
  if(args.has('--verify')){await verify(db);console.log('TanaP BOT account verified; no writes.');return;}
- console.log(JSON.stringify(await tick(db)));
+ console.log(JSON.stringify(await tick(db,{tips:!args.has('--no-tip')})));
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main().catch(e=>{console.error(e.message);process.exitCode=1;});

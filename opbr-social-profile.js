@@ -209,7 +209,7 @@
     const about=make('div','opbr-social-bot-about');
     about.append(make('span','opbr-bot-badge','BOT'));
     const bio=make('p','opbr-bot-bio',prefs?.bio||'');bio.hidden=!prefs?.bio;about.append(bio);
-    about.append(make('p','',en?'Unofficial fan assistant. Not Tana P or Bandai Namco. Mention @TanaP in the public chat to ask about a character, a term or a site feature.':'Неофициальный фан-бот, не Tana P и не Bandai Namco. Напиши @TanaP в общем чате, чтобы спросить о персонаже, термине или разделе сайта.'));
+    about.append(make('p','',en?'Unofficial fan assistant. Not Tana P or Bandai Namco. Ask a question in the public chat, for example “What is Stagger?”. You can also mention @TanaP or reply directly.':'Неофициальный фан-бот, не Tana P и не Bandai Namco. В общем чате можно написать «помогите» или «подскажите, что такое Stagger?». Можно также упомянуть @TanaP или ответить на его сообщение.'));
     about.append(make('p','',en?'The bot processes friend requests periodically. It does not read or reply to private mail.':'Бот периодически принимает заявки в друзья. Личную почту не читает и не отвечает на неё.'));
     row.append(about);
     if(prefs)bot.editor(about,prefs,async next=>{bio.textContent=next.bio;bio.hidden=!next.bio;await renderSkin(next);});
