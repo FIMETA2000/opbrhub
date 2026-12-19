@@ -192,6 +192,15 @@
    row.append(skin);view.section.insertBefore(row,live);
    if(globalThis.OPBRPlayer?.publicCard)globalThis.OPBRPlayer.publicCard(skin,card);
    else {const photo=make('div','opbr-social-avatar');avatar(nick,card.avatarId,photo);skin.append(photo,make('h2','opbr-social-nick',nick));}
+   const isBot=globalThis.OPBRBotIdentity?.matches(card)===true;
+   const en=globalThis.OPBRLang?.english===true;
+   if(isBot){
+    const about=make('div','opbr-social-bot-about');
+    about.append(make('span','opbr-bot-badge',en?'OPBRBase Bot':'Бот OPBRBase'));
+    about.append(make('p','',en?'Unofficial fan assistant. Not Tana P or Bandai Namco. Mention @TanaP in the public chat to ask about a character, a term or a site feature.':'Неофициальный фан-бот, не Tana P и не Bandai Namco. Напиши @TanaP в общем чате, чтобы спросить о персонаже, термине или разделе сайта.'));
+    about.append(make('p','',en?'The bot processes friend requests periodically. It does not read or reply to private mail.':'Бот периодически принимает заявки в друзья. Личную почту не читает и не отвечает на неё.'));
+    row.append(about);
+   }
    if(card.own===true)return;
    let relation={friendStatus:'none',blocked:false},signed=authenticated===true,busy=false;
    const actions=make('div','opbr-social-actions opbr-social-card-actions');row.append(actions);
@@ -206,7 +215,7 @@
      const decline=button('Отклонить',()=>change('answerFriend',[id,false],'Заявка отклонена.'));decline.disabled=busy;actions.append(decline);
     }
     if(blocked)actions.append(make('span','opbr-social-muted','Личные сообщения заблокированы.'));
-    else actions.append(link('Написать','#player/mail?to='+encodeURIComponent(nick)));
+    else if(!isBot)actions.append(link('Написать','#player/mail?to='+encodeURIComponent(nick)));
     const black=button(blocked?'Убрать из чёрного списка':'В чёрный список',()=>change('block',[id,!blocked],blocked?'Игрок убран из чёрного списка.':'Игрок добавлен в чёрный список.'));
     black.disabled=busy;actions.append(black);
     const flag=button('Пожаловаться',()=>{if(!view.section.querySelector('dialog'))reportForm(view.section,id,nick,flag,state.alive,showMessage);},'btn alt opbr-social-flag');

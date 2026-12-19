@@ -375,7 +375,9 @@
         }else avatar.textContent=Array.from(row.nick).slice(0,2).join('').toUpperCase();
         avatar.setAttribute('aria-hidden','true');
         const nick = element('strong', '', row.nick.slice(0, 60));
-        sender.append(avatar,nick);meta.append(sender);
+        sender.append(avatar,nick);
+        if(globalThis.OPBRBotIdentity?.matches(row))sender.append(element('span','opbr-bot-badge',globalThis.OPBRLang?.english?'OPBRBase Bot':'Бот OPBRBase'));
+        meta.append(sender);
         if (typeof row.time === 'string' || typeof row.time === 'number' || row.time instanceof Date) {
           const t = new Date(row.time);
           if (Number.isFinite(t.getTime())) {
