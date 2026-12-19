@@ -1,5 +1,11 @@
 /* Private Worker modules only; Hosting excludes tools/**. */
-export const GEM_PRISM_ITEM=Object.freeze({id:'gem-prism-drift',price:90,currency:'gems'});
+export const GEM_SHOP_ITEMS=Object.freeze([
+ Object.freeze({id:'gem-prism-drift',price:90,currency:'gems'}),
+ Object.freeze({id:'gem-dressrosa-tyrant',price:50,currency:'gems'}),
+ Object.freeze({id:'gem-soul-king',price:50,currency:'gems'})
+]);
+export const GEM_PRISM_ITEM=GEM_SHOP_ITEMS[0];
+const products=new Map(GEM_SHOP_ITEMS.map(item=>[item.id,item]));
 const UID=/^[A-Za-z0-9_-]{1,128}$/, PROJECT=/^[a-z][a-z0-9-]{5,29}$/;
 const ITEM=/^[a-z0-9][a-z0-9-]{0,63}$/;
 const safe=n=>Number.isSafeInteger(n)&&n>=0;
@@ -51,24 +57,25 @@ export function createFirestoreGemSum({project,token,fetcher=fetch,firestoreBase
   return totalFrom(await r.json());
  };
 }
-const purchaseReply=(status,s,owned,spent,available,walletOf)=>({
- ...(walletOf?walletOf(s):{}),status,itemId:GEM_PRISM_ITEM.id,balances:{...(s.balances||{})},owned,gemSpent:spent,
+const purchaseReply=(item,status,s,owned,spent,available,walletOf)=>({
+ ...(walletOf?walletOf(s):{}),status,itemId:item.id,balances:{...(s.balances||{})},owned,gemSpent:spent,
  ...(available===undefined?{}:{gemAvailable:available})
 });
-export function planGemPurchase(s,gross,walletOf){
+export function planGemPurchase(s,gross,walletOf,itemId=GEM_PRISM_ITEM.id){
+ const item=products.get(itemId);if(!item)throw Error('invalid gem purchase');
  const owned=ownedOf(s), prior=gemSpentOf(s), available=gemAvailable(gross,prior);
- if(owned.includes(GEM_PRISM_ITEM.id))return {response:purchaseReply('owned',s,owned,prior,available,walletOf)};
- if(available<GEM_PRISM_ITEM.price)return {response:purchaseReply('insufficient',s,owned,prior,available,walletOf)};
- const nextSpent=prior+GEM_PRISM_ITEM.price;
- const nextOwned=[...owned,GEM_PRISM_ITEM.id], next={...s,owned:nextOwned,gemSpent:nextSpent};
- return {write:next,response:purchaseReply('purchased',next,nextOwned,nextSpent,available-GEM_PRISM_ITEM.price,walletOf)};
+ if(owned.includes(item.id))return {response:purchaseReply(item,'owned',s,owned,prior,available,walletOf)};
+ if(available<item.price)return {response:purchaseReply(item,'insufficient',s,owned,prior,available,walletOf)};
+ const nextSpent=prior+item.price;
+ const nextOwned=[...owned,item.id], next={...s,owned:nextOwned,gemSpent:nextSpent};
+ return {write:next,response:purchaseReply(item,'purchased',next,nextOwned,nextSpent,available-item.price,walletOf)};
 }
 export async function buyWithGems({uid,itemId,store,initialState,sumGemAwards,wallet}){
- if(itemId!==GEM_PRISM_ITEM.id||typeof uid!=='string'||!UID.test(uid))throw Error('invalid gem purchase');
+ if(!products.has(itemId)||typeof uid!=='string'||!UID.test(uid))throw Error('invalid gem purchase');
  if(!store?.update||typeof initialState!=='function'||typeof sumGemAwards!=='function')throw Error('trusted gem dependencies required');
  // Receipts are append-only with nonnegative amounts. A strong sum read outside the
  // state CAS can be conservatively stale if an award is added, but never overcredits.
  // Re-evaluate spend/ownership on each CAS retry against the current private state.
  const gross=await sumGemAwards(uid);
- return store.update(uid,old=>planGemPurchase(old||initialState(),gross,wallet));
+ return store.update(uid,old=>planGemPurchase(old||initialState(),gross,wallet,itemId));
 }

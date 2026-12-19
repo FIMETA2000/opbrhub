@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {GEM_PRISM_ITEM, gemSpentOf, gemAvailable, planGemPurchase, createFirestoreGemSum, buyWithGems} from './gem-purchase.mjs';
+import {GEM_PRISM_ITEM, GEM_SHOP_ITEMS, gemSpentOf, gemAvailable, planGemPurchase, createFirestoreGemSum, buyWithGems} from './gem-purchase.mjs';
 
 const id=GEM_PRISM_ITEM.id;
 assert.deepEqual(GEM_PRISM_ITEM,{id:'gem-prism-drift',price:90,currency:'gems'});
@@ -94,4 +94,24 @@ let written=await spend({store:empty,sumGemAwards:async()=>89});assert.equal(wri
 written=await spend({store:empty,sumGemAwards:async()=>90});assert.equal(written.status,'purchased');assert.equal(empty.get().gemSpent,90);
 await assert.rejects(spend({store:empty,sumGemAwards:async()=>{throw Error('unavailable');}}),/unavailable/);
 assert.equal(empty.get().gemSpent,90);
-console.log('PASS exact price, untrusted amount ignored, verified read shape, exact integer limits, atomic gem/token races, no overspend or duplicate debit.');
+const dress='gem-dressrosa-tyrant', soul='gem-soul-king';
+assert.deepEqual(GEM_SHOP_ITEMS.map(x=>[x.id,x.price]),[[id,90],[dress,50],[soul,50]]);
+for(const itemId of [dress,soul]){
+ const example=testStore(initialState());
+ assert.equal((await spend({itemId,store:example,sumGemAwards:async()=>49})).status,'insufficient');
+ const paid=await spend({itemId,store:example,sumGemAwards:async()=>50,price:1});
+ assert.equal(paid.status,'purchased');assert.equal(paid.itemId,itemId);assert.equal(paid.gemSpent,50);
+ assert.equal(paid.gemAvailable,0);assert.deepEqual(paid.owned,[itemId]);
+ assert.equal((await spend({itemId,store:example,sumGemAwards:async()=>200})).status,'owned');
+ assert.equal(example.get().gemSpent,50);
+}
+const distinct=testStore(initialState());
+const pair=await Promise.all([dress,soul].map(itemId=>spend({itemId,store:distinct,sumGemAwards:async()=>75})));
+assert.deepEqual(pair.map(x=>x.status).sort(),['insufficient','purchased']);
+assert.equal(distinct.get().gemSpent,50);assert.equal(distinct.get().owned.length,1);
+assert(pair.every(x=>x.gemAvailable===25));
+const enough=testStore(initialState());
+const both=await Promise.all([dress,soul].map(itemId=>spend({itemId,store:enough,sumGemAwards:async()=>100})));
+assert(both.every(x=>x.status==='purchased'));
+assert.equal(enough.get().gemSpent,100);assert.equal(enough.get().owned.length,2);
+console.log('PASS all three exact prices, untrusted amount ignored, verified read shape, exact integer limits, atomic gem/token and distinct gem races, no overspend or duplicate debit.');
