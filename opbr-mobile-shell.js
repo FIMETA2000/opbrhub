@@ -77,15 +77,18 @@
   nav.replaceChildren(built);
  }
  const observeNav=new MutationObserver(groupLinks);
+ let swipe=null, settleTimer=0;
  function shut(focus=false){
+  resetGesture();
   if(drawer.open)drawer.close();
+  delete drawer.dataset.gestureOpened;
   delete doc.dataset.opbrDrawerOpen;trigger.setAttribute('aria-expanded','false');
   if(focus&&mounted)trigger.focus({preventScroll:true});
  }
- function open(){
+ function open(dragging=false){
   if(!mounted||drawer.open)return;
   groupLinks();drawer.showModal();doc.dataset.opbrDrawerOpen='true';
-  trigger.setAttribute('aria-expanded','true');close.focus({preventScroll:true});
+  trigger.setAttribute('aria-expanded','true');if(!dragging)close.focus({preventScroll:true});
  }
  function activate(){
   if(media.matches&&!mounted){
@@ -109,39 +112,87 @@
   }
   labels();
  }
- // Start just inside the left edge to leave the OS back gesture alone.
- let swipe=null;
  const passiveCapture={passive:true,capture:true};
- document.addEventListener('touchstart',e=>{
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ function resetGesture(){
+  clearTimeout(settleTimer);settleTimer=0;swipe=null;
+  delete doc.dataset.opbrDrawerGesture;
+  doc.style.removeProperty('--opbr-drawer-x');
+  doc.style.removeProperty('--opbr-drawer-shade');
+ }
+ function setReveal(value){
+  const progress=Math.max(0,Math.min(1,value));
+  doc.style.setProperty('--opbr-drawer-x',((progress-1)*100)+'%');
+  doc.style.setProperty('--opbr-drawer-shade',(progress*.65).toFixed(3));
+ }
+ function finishGesture(keepOpen){
+  if(!swipe?.dragging)return;
   swipe=null;
-  if(!mounted||e.touches.length!==1||!(e.target instanceof Element))return;
-  const target=e.target, touch=e.touches[0], closing=drawer.open;
-  if(target.closest('input,textarea,select,[contenteditable=true],[role=slider]'))return;
-  if(closing){if(!inner.contains(target))return;}
-  else{
-   if(!trigger.contains(target)&&(touch.clientX<16||touch.clientX>56||!target.closest('.shell')))return;
-   if(target.closest('dialog,.opbr-community-dock,[draggable=true]')||document.querySelector('dialog[open],[aria-modal=true]:not([hidden])'))return;
+  const finish=()=>{
+   if(!keepOpen){shut(true);return;}
+   resetGesture();close.focus({preventScroll:true});
+  };
+  if(reducedMotion.matches){finish();return;}
+  doc.dataset.opbrDrawerGesture='settling';
+  setReveal(keepOpen?1:0);
+  settleTimer=setTimeout(finish,205);
+ }
+ function hasHorizontalControl(target){
+  if(target.closest('input,textarea,select,[contenteditable=true],[role=slider],[draggable=true],.opbr-community-dock'))return true;
+  for(let el=target;el&&el!==document.body&&el!==drawer;el=el.parentElement){
+   if(el.scrollWidth>el.clientWidth+4&&/^(auto|scroll)$/.test(getComputedStyle(el).overflowX))return true;
   }
-  swipe={id:touch.identifier,x:touch.clientX,y:touch.clientY,closing};
+  return false;
+ }
+ document.addEventListener('touchstart',e=>{
+  if(swipe?.dragging){finishGesture(swipe.closing);return;}
+  swipe=null;
+  if(!mounted||settleTimer||e.touches.length!==1||!(e.target instanceof Element))return;
+  const target=e.target,touch=e.touches[0],closing=drawer.open;
+  if(hasHorizontalControl(target))return;
+  if(closing){if(!inner.contains(target))return;}
+  else if(target.closest('dialog,[aria-modal=true]')||document.querySelector('dialog[open]'))return;
+  swipe={id:touch.identifier,x:touch.clientX,y:touch.clientY,closing,dragging:false,progress:closing?1:0};
  },passiveCapture);
- function movedVertically(dx,dy){return Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx);}
+ function updateDrag(state,x){
+  const delta=x-state.x;
+  const dx=Math.sign(delta)*Math.max(0,Math.abs(delta)-8);
+  state.progress=Math.max(0,Math.min(1,(state.closing?1:0)+dx/state.travel));
+  setReveal(state.progress);
+ }
  document.addEventListener('touchmove',e=>{
   if(!swipe)return;
-  const t=e.touches[0];
-  if(e.touches.length!==1||t.identifier!==swipe.id||movedVertically(t.clientX-swipe.x,t.clientY-swipe.y))swipe=null;
- },passiveCapture);
- document.addEventListener('touchcancel',()=>{swipe=null;},passiveCapture);
+  const state=swipe,t=e.touches[0];
+  if(e.touches.length!==1||t.identifier!==state.id){if(state.dragging)finishGesture(state.closing);else swipe=null;return;}
+  const dx=t.clientX-state.x,dy=t.clientY-state.y;
+  if(!state.dragging){
+   if(Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)){swipe=null;return;}
+   if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy)*1.2)return;
+   if((state.closing?dx>0:dx<0)||!e.cancelable){swipe=null;return;}
+   e.preventDefault();
+   drawer.dataset.gestureOpened='';
+   doc.dataset.opbrDrawerGesture='dragging';
+   setReveal(state.progress);
+   if(!state.closing)open(true);
+   state.width=drawer.offsetWidth;
+   const available=state.closing?state.x:innerWidth-state.x;
+   state.travel=Math.min(state.width,Math.max(12,available*.92-8));
+   state.dragging=true;
+  }else if(e.cancelable)e.preventDefault();
+  updateDrag(state,t.clientX);
+ },{capture:true,passive:false});
  document.addEventListener('touchend',e=>{
-  const start=swipe;swipe=null;
-  if(!start||!mounted||e.touches.length||drawer.open!==start.closing)return;
-  const t=[...e.changedTouches].find(touch=>touch.identifier===start.id);
+  const state=swipe;
+  if(!state?.dragging){swipe=null;return;}
+  const t=[...e.changedTouches].find(touch=>touch.identifier===state.id);
   if(!t)return;
-  const dx=t.clientX-start.x,dy=t.clientY-start.y;
-  if(Math.abs(dx)<Math.max(56,Math.abs(dy)*1.65))return;
-  if(start.closing&&dx<0)shut(true);
-  else if(!start.closing&&dx>0)open();
- },passiveCapture);
- trigger.addEventListener('click',open);
+  if(e.cancelable)e.preventDefault();
+  updateDrag(state,t.clientX);
+  const midpoint=Math.min(innerWidth/2,state.width*.72);
+  finishGesture(state.progress*state.width>=midpoint);
+ },{capture:true,passive:false});
+ document.addEventListener('touchcancel',()=>{if(swipe?.dragging)finishGesture(swipe.closing);else swipe=null;},passiveCapture);
+ trigger.addEventListener('click',()=>open());
  close.addEventListener('click',()=>shut(true));
  drawer.addEventListener('cancel',e=>{e.preventDefault();shut(true);});
  drawer.addEventListener('close',()=>{if(!drawer.open)shut();});

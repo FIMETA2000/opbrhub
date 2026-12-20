@@ -16,6 +16,11 @@
  [data-opbr-mobile-shell] .opbr-mobile-drawer{position:fixed;isolation:isolate;inset:0 auto 0 0;width:min(84vw,350px);height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-right:1px solid var(--border);border-radius:0;color:var(--ink);background:var(--bg);box-shadow:12px 0 30px #0006;overflow:auto;overscroll-behavior:contain}
  [data-opbr-mobile-shell] .opbr-mobile-drawer[open]{display:block;animation:opbr-drawer-enter .19s cubic-bezier(.22,.7,.3,1) both}
  [data-opbr-mobile-shell] .opbr-mobile-drawer::backdrop{background:#050a14a6}
+ [data-opbr-mobile-shell] .opbr-mobile-drawer[open][data-gesture-opened]{animation:none}
+ [data-opbr-drawer-gesture] .opbr-mobile-drawer[open]{animation:none;transform:translateX(var(--opbr-drawer-x,-100%))}
+ [data-opbr-drawer-gesture] .opbr-mobile-drawer::backdrop{background:rgba(5,10,20,var(--opbr-drawer-shade,0))}
+ [data-opbr-drawer-gesture=settling] .opbr-mobile-drawer[open]{transition:transform .19s cubic-bezier(.22,.7,.3,1)}
+ [data-opbr-drawer-gesture=settling] .opbr-mobile-drawer::backdrop{transition:background-color .19s ease-out}
  html[data-opbr-drawer-open]{overflow:hidden;overscroll-behavior:none}
  [data-opbr-mobile-shell] .opbr-drawer-inner{min-height:100%;padding:0 0 max(12px,env(safe-area-inset-bottom))}
  [data-opbr-mobile-shell] .opbr-drawer-top{display:flex;position:sticky;top:0;z-index:2;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px 6px 13px;min-height:55px;background:var(--bg);border-bottom:1px solid var(--border)}
