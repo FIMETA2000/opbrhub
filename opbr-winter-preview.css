@@ -43,3 +43,20 @@ html[data-arcade-paused=true] .winter-hero-fx .winter-flake,.winter-hero-fx.paus
 .winter-hero-light-map .winter-glow{width:calc(var(--s) * .75);height:calc(var(--s) * .75)}
 .winter-hero-fx.paused .winter-glow{animation-play-state:paused}
 @media(max-width:530px){html[data-winter-preview]{--hero-x:65%}}
+/* Hard-edged hand-built sprites: preserve the original artwork pixels at all sizes. */
+html[data-winter-preview] .winter-full,
+html[data-winter-preview][data-winter-preview] .hero.home-hero{image-rendering:pixelated}
+.winter-scene>.winter-lights{width:max(100vw,150vh);height:max(100vh,66.6667vw)}
+.winter-hero-light-map{width:max(100cqw,150cqh);height:max(100cqh,66.6667cqw)}
+.winter-flake,.winter-flake.is-crystal{background:#eaffff;box-shadow:none;border-radius:0;line-height:0;color:transparent;animation-timing-function:steps(125,end)}
+.winter-flake.is-crystal{--size:7px!important;clip-path:polygon(37% 0,63% 0,63% 37%,100% 37%,100% 63%,63% 63%,63% 100%,37% 100%,37% 63%,0 63%,0 37%,37% 37%)}
+.winter-glow{width:var(--s);height:var(--s);background:#fff1c7a8;box-shadow:0 0 0 3px #ffc57b28,0 0 0 6px #ffae4b16;border-radius:0;clip-path:none;mix-blend-mode:screen;animation:winter-pixel-light var(--time) var(--delay) steps(2,end) infinite}
+html[data-winter-preview=aurora] .winter-glow{background:#cdffffc0;box-shadow:0 0 0 3px #84f1f128,0 0 0 6px #82feff14}
+.winter-smoke{position:absolute;left:var(--x);top:var(--y);width:6px;height:6px;background:#b7c7dd;border-radius:0;box-shadow:3px 0 #cfdbed,0 3px #a5b7cb,5px 3px #dde7f099,-2px 1px #c7d6e599;opacity:0;animation:winter-smoke var(--time) var(--delay) steps(30,end) infinite}
+@keyframes winter-smoke{0%{transform:translate3d(-2px,-1px,0);opacity:0}13%{opacity:.66}42%{transform:translate3d(8px,-16px,0);opacity:.51}78%{transform:translate3d(26px,-30px,0) scale(1.4);opacity:.27}100%{transform:translate3d(41px,-42px,0) scale(1.62);opacity:0}}
+@keyframes winter-pixel-light{0%,100%{opacity:.34}29%{opacity:.88}57%{opacity:.58}84%{opacity:.7}}
+.winter-scene.paused .winter-smoke,.winter-hero-fx.paused .winter-smoke,html[data-arcade-paused=true] .winter-hero-fx .winter-smoke{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.winter-smoke{display:none;animation:none!important}}
+@media(max-width:640px){.winter-chooser{grid-template-columns:minmax(0,1fr) auto;gap:3px 7px;padding:5px 7px;margin-top:6px}.winter-chooser strong{display:none}.winter-tabs{grid-row:1;grid-column:1;grid-template-columns:1fr;padding-right:0}.winter-tabs>button{display:none}.winter-tabs .winter-mobile-select{display:block}.winter-chooser .winter-exit{font-size:0;min-width:36px}.winter-chooser .winter-exit::after{content:'×';font-size:23px;line-height:1}}
+.winter-mobile-select{display:none}
+@media(max-width:640px){.winter-mobile-select{width:100%;min-width:0;min-height:38px;padding:4px 8px;color:var(--ink);background:var(--winter-panel);border:1px solid var(--winter-edge);border-radius:7px;font-size:.82rem;font-weight:650}}

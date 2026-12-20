@@ -3,12 +3,7 @@
  'use strict';
  const root=document.documentElement, q='winter-preview', ids=['alpine','aurora','harbor','garden'];
  const title={alpine:['Альпийское Рождество','Alpine Christmas'],aurora:['Северное сияние','Northern Lights'],harbor:['Рождественская гавань','Christmas Harbor'],garden:['Лавандовый сад','Lavender Garden']};
- const lamps={
-  alpine:[[21.5,26.6,13],[7,35,14],[38.4,41.2,8],[94.5,55,12],[96,80,15]],
-  aurora:[[8,66,17],[9.3,25.2,8],[85.6,27.5,11],[92.2,40,12],[89,73,11]],
-  harbor:[[13.4,57,17],[9,18,8],[35,21,11],[69.5,47,10],[96.5,61.5,14]],
-  garden:[[25.1,26.4,14],[10,38,11],[69,55,9],[83,43,12],[94,65,13]]
- };
+ const pixelSources={"alpine":{"chimney":[[16.88,37.5],[80.42,30.63],[92.29,37.19]],"light":[[25.62,58.13],[76.04,62.81],[91.04,70.62],[20.83,75.94],[6.46,68.12],[93.12,69.69],[8.96,62.19],[97.08,64.69]]},"aurora":{"chimney":[[22.92,39.38],[88.54,36.56]],"light":[[18.12,64.38],[22.5,73.44],[80.21,60.94],[88.54,72.5],[6.46,68.12],[93.12,69.69],[8.96,62.19],[97.08,64.69]]},"harbor":{"chimney":[[17.5,35],[31.25,41.56]],"light":[[67.92,73.44],[82.29,69.69],[93.96,71.88],[19.38,74.69],[6.46,68.12],[93.12,69.69],[8.96,62.19],[97.08,64.69]]},"garden":{"chimney":[[19.38,37.19],[38.75,41.25]],"light":[[24.38,62.5],[71.88,63.12],[83.33,69.06],[93.75,72.81],[6.46,68.12],[93.12,69.69],[8.96,62.19],[97.08,64.69]]}};
  const header=document.querySelector('.review');
  if(!header||!location.pathname.endsWith('/')&&!location.pathname.endsWith('/index.html'))return;
  const make=(tag,klass)=>Object.assign(document.createElement(tag),{className:klass});
@@ -24,17 +19,20 @@
  const put=(el,obj)=>Object.entries(obj).forEach(([k,v])=>el.style.setProperty('--'+k,v));
  let current='';
  const tr=(ru,en)=>root.lang==='en'?en:ru;
- const byId={};
+ const byId={}; const mobile=make('select','winter-mobile-select');
  for(const id of ids){
+  const opt=document.createElement('option');opt.value=id;mobile.append(opt);
   const b=button('');byId[id]=b;tabs.append(b);
   b.addEventListener('click',()=>choose(id,true));
  }
+ tabs.prepend(mobile);mobile.addEventListener('change',()=>choose(mobile.value,true));
  function labels(){
   label.textContent=tr('Новогодние оформления · тест','Christmas theme previews');
   launch.textContent=tr('4 новогодних оформления · посмотреть','Preview 4 Christmas themes');
-  exit.textContent=tr('Закрыть предпросмотр','Close preview');
+  exit.textContent=tr('Закрыть предпросмотр','Close preview');exit.title=exit.textContent;
   tabs.setAttribute('aria-label',tr('Выбор новогодней темы','Choose a Christmas theme'));
-  for(const id of ids)byId[id].textContent=tr(...title[id]);
+  mobile.setAttribute('aria-label',tr('Новогоднее оформление','Christmas theme'));
+  for(const id of ids){byId[id].textContent=tr(...title[id]);mobile.querySelector('[value='+id+']').textContent=tr(...title[id]);}
  }
  function fillSnow(target,count){
   for(let i=0;i<count;i++){
@@ -45,9 +43,16 @@
   }
  }
 function glimmers(id){
- return lamps[id].map(([x,y,s],i)=>{
-   const d=make('i','winter-glow');put(d,{x:x+'%',y:y+'%',s:s+'vmin',time:(6+i%3*2)+'s',delay:-(i*1.7)+'s'});return d;
+ const src=pixelSources[id];
+ const sparks=src.light.map(([x,y],i)=>{
+  const d=make('i','winter-glow');
+  put(d,{x:x+'%',y:y+'%',s:(i<4?4:2)+'px',time:(4+i%3*2)+'s',delay:-(i*1.37)+'s'});return d;
  });
+ const smoke=src.chimney.flatMap(([x,y],i)=>Array.from({length:4},(_,j)=>{
+  const d=make('i','winter-smoke');
+  put(d,{x:x+'%',y:y+'%',time:(6+i*.9)+'s',delay:-(j*1.67+i*.63)+'s'});return d;
+ }));
+ return [...sparks,...smoke];
 }
  function mountHero(){
   const hero=document.querySelector('.hero.home-hero');
@@ -76,7 +81,8 @@ function glimmers(id){
   }
   current=id;mountHero();scene.hidden=chooser.hidden=!id;launch.hidden=!!id;
   for(const k of ids)byId[k].setAttribute('aria-pressed',String(k===id));
-  if(focus)(id?byId[id]:launch).focus();
+  if(id)mobile.value=id;
+  if(focus)(id?(matchMedia('(max-width:640px)').matches?mobile:byId[id]):launch).focus();
  }
  const pause=()=>{scene.classList.toggle('paused',document.hidden||root.dataset.arcadePaused==='true');document.querySelector('.winter-hero-fx')?.classList.toggle('paused',document.hidden||root.dataset.arcadePaused==='true');};
  const page=document.querySelector('#page');if(page)new MutationObserver(mountHero).observe(page,{childList:true});

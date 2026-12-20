@@ -1,0 +1,137 @@
+@media (max-width: 760px) {
+  html[data-opbr-mobile-shell] .shell > header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 6px;
+    padding-block: 6px 8px;
+  }
+  [data-opbr-mobile-shell] .opbr-mobile-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    min-height: 44px;
+  }
+  [data-opbr-mobile-shell] .opbr-mobile-row > .brand {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    gap: 5px;
+    white-space: nowrap;
+    font-size: clamp(.94rem, 5.3vw, 1.25rem);
+    line-height: 1;
+  }
+  [data-opbr-mobile-shell] .opbr-mobile-row > .brand b,
+  [data-opbr-mobile-shell] .opbr-mobile-row > .brand small { display: none; }
+  [data-opbr-mobile-shell] .opbr-mobile-row .top-account-actions {
+    display: inline-flex;
+    gap: 4px;
+    margin: 0;
+  }
+  [data-opbr-mobile-shell] .opbr-mobile-row :is(.player-entry,.player-mail-entry):not([hidden]),
+  [data-opbr-mobile-shell] .opbr-mobile-toggle {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 44px;
+    gap: 4px;
+    flex: none;
+    box-sizing: border-box;
+    padding-inline: 7px;
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--panel);
+    color: var(--ink);
+    font: inherit;
+    font-size: .76rem;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+  [data-opbr-mobile-shell] .opbr-mobile-row :is(.player-entry,.player-mail-entry):not([hidden]) {
+    position: relative;
+    width: 44px;
+    color: var(--accent);
+  }
+  [data-opbr-mobile-shell] .opbr-mobile-row .player-entry > span { display: none; }
+  [data-opbr-mobile-shell] .opbr-mobile-row .player-entry svg { width: 18px; height: 18px; }
+  [data-opbr-mobile-shell] .opbr-mobile-toggle { cursor: pointer; }
+  [data-opbr-mobile-shell] .opbr-mobile-toggle[aria-expanded=true] { border-color: var(--accent); color: var(--accent); }
+  html[data-opbr-mobile-shell] .shell > header nav {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 4px;
+  }
+  html[data-opbr-mobile-shell] .shell > header nav a {
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    min-width: 0;
+    min-height: 40px;
+    padding: 4px 2px;
+    gap: 3px;
+    line-height: 1.1;
+    font-size: clamp(.68rem, 2.7vw, .84rem);
+    overflow-wrap: anywhere;
+  }
+  [data-opbr-mobile-shell] .shell > header nav a svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+  }
+  [data-opbr-mobile-shell] .shell > header:not(.is-mobile-menu-open) nav a:not([href="#catalog"],[href="#medals"],[href="#shop"]) {
+    display: none;
+  }
+  [data-opbr-mobile-shell] .opbr-mobile-settings {
+    min-width: 0;
+    margin-top: 2px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel);
+  }
+  [data-opbr-mobile-shell] .opbr-mobile-settings[hidden] { display: none; }
+  html[data-opbr-mobile-shell] .opbr-mobile-settings > .review {
+    display: grid;
+    padding: 6px;
+    gap: 4px;
+    border: 0;
+    background: transparent;
+  }
+  html[data-opbr-mobile-shell] .opbr-mobile-settings .preview-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: start;
+    align-items: center;
+    width: auto;
+    min-width: 0;
+    gap: 4px;
+  }
+  [data-opbr-mobile-shell] .opbr-mobile-settings .review-lead > strong { display: none; }
+  [data-opbr-mobile-shell] .opbr-mobile-settings .theme-menu { flex-basis: 100%; }
+  [data-opbr-mobile-shell] .opbr-mobile-settings .theme-menu .themes {
+    position: static;
+    min-width: 0;
+    max-width: 100%;
+    margin-top: 4px;
+    box-shadow: none;
+  }
+  [data-opbr-mobile-shell] .opbr-mobile-settings .winter-launch { margin: 0 6px 6px; }
+  [data-opbr-mobile-shell] .opbr-mobile-settings .winter-chooser { width: calc(100% - 12px); }
+  [data-opbr-mobile-shell] .opbr-mobile-row :focus-visible,
+  [data-opbr-mobile-shell] .opbr-mobile-settings :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  [data-opbr-mobile-shell] .opbr-community-dock:not([data-dock-custom]):not([data-dock-dragging]) {
+    top: auto;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    right: max(8px, env(safe-area-inset-right));
+  }
+}@media(max-width:760px){[data-opbr-mobile-shell] .shell>header>.winter-chooser{width:100%;margin:0}}
