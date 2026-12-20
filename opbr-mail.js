@@ -3,7 +3,7 @@
  const mailEnglish=globalThis.OPBRLang?.english===true;
  const tr=(ru,en)=>mailEnglish?en:ru;
  const demoRewards=[];
- const titles={rating:tr('Оценки сайта','Site ratings'),bugs:tr('Баг-репорты','Bug reports'),inbox:'Входящие',sent:'Отправленные',myWishes:'Мои пожелания',compose:'Написать',rewards:globalThis.OPBRLang?.english?'Rewards':'Награды',review:'Отзывы',wish:'Пожелания',publish:'Рассылка'};
+ const titles={friends:tr('Заявки в друзья','Friend requests'),rating:tr('Оценки сайта','Site ratings'),bugs:tr('Баг-репорты','Bug reports'),inbox:'Входящие',sent:'Отправленные',myWishes:'Мои пожелания',compose:'Написать',rewards:globalThis.OPBRLang?.english?'Rewards':'Награды',review:'Отзывы',wish:'Пожелания',publish:'Рассылка'};
  const empty={rating:tr('Оценок сайта пока нет.','No site ratings yet.'),inbox:'Входящих сообщений пока нет.',sent:'Ты ещё никому не писал.',myWishes:'У тебя пока нет отправленных пожеланий.',review:'Отзывов пока нет.',wish:'Пожеланий пока нет.'};
  const failures={
   unauthorized:'Войди в профиль, чтобы открыть почту.',
@@ -56,7 +56,7 @@
   return Number.isFinite(d.getTime())?d:null;
  };
  const dateFormatter=new Intl.DateTimeFormat(globalThis.OPBRLang?.language||'ru',{dateStyle:'medium',timeStyle:'short'});
- const unreadTabs=['inbox','review','wish','bugs','rating'];
+ const unreadTabs=['inbox','friends','review','wish','bugs','rating'];
  function paintUnread(tabs,counts={}){
   for(const dot of tabs.querySelectorAll('[data-mail-unread]')){
    const key=dot.dataset.mailUnread,n=counts[key]||0;
@@ -74,7 +74,7 @@
   owner=owner===true;
   const id='opbr-mail-'+(++serial);
   const gems=globalThis.OPBRGemShop?.live===true;
-  const keys=demo?['rewards','bugs','rating']:['inbox','sent','myWishes','compose',...(gems?['rewards','bugs']:[]),...(owner?['review','wish','rating','publish']:[])];
+  const keys=demo?['rewards','bugs','rating']:['inbox','friends','sent','myWishes','compose',...(gems?['rewards','bugs']:[]),...(owner?['review','wish','rating','publish']:[])];
   const shell=node('section','opbr-mail');shell.setAttribute('aria-labelledby',id+'-heading');
   const back=node('a','opbr-mail-back','← Назад в профиль');back.href='#player';
   const title=node('h1','opbr-mail-heading','Почта');title.id=id+'-heading';
@@ -129,7 +129,7 @@
     bugs.mount(panel,{owner:owner||demo,demo,onDemoAward:reward=>{demoRewards.unshift(reward);},onSeen:stamp=>{
      if(stamp&&alive(ticket))globalThis.OPBRMailBadge?.seen('bugs',[{stamp}]);
     }});
-   }else if(key==='compose'||key==='publish')renderForm(key,ticket);else void renderList(key,ticket);
+   }else if(key==='compose'||key==='publish')renderForm(key,ticket);else if(key==='friends')void renderFriends(ticket);else void renderList(key,ticket);
   }
   function ratingDetails(scores){
    const values=node('dl','opbr-mail-rating-values');
@@ -146,6 +146,38 @@
    const message=status(text,'alert');const retry=node('button','btn alt','Попробовать снова');retry.type='button';
    retry.addEventListener('click',()=>select(key));horizontal.append(message,retry);
    panel.replaceChildren(horizontal);
+  }
+  async function renderFriends(ticket){
+   panel.setAttribute('aria-busy','true');panel.replaceChildren(status(tr('Загружаем заявки…','Loading requests…')));
+   try{
+    const social=globalThis.OPBRSocialAPI;
+    if(typeof social?.incomingFriends!=='function')throw new Error('unavailable');
+    const rows=await social.incomingFriends();
+    if(!alive(ticket))return;
+    panel.removeAttribute('aria-busy');
+    if(!rows.length){panel.replaceChildren(status(tr('Нет входящих заявок в друзья.','No incoming friend requests.')));return;}
+    const list=node('ul','opbr-mail-list');
+    const open=node('a','btn alt',tr('Открыть раздел «Друзья»','Open Friends'));
+    open.href='#player/friends';
+    for(const x of rows){
+     const li=node('li','opbr-mail-item');
+     const card=node('article','opbr-mail-message');
+     card.dataset.systemNotice='true';
+     const head=node('header','opbr-mail-message-head');
+     const profile=node('a','opbr-mail-message-title',x.nick||tr('Игрок OPBRBase','OPBRBase player'));
+     profile.href='#player/card/'+encodeURIComponent(x.id);
+     head.append(profile);
+     const date=asDate(x.createdAt);
+     if(date){const time=node('time','opbr-mail-time',dateFormatter.format(date));time.dateTime=date.toISOString();head.append(time);}
+     card.append(head,node('p','opbr-mail-text',tr('Хочет добавить тебя в друзья.','Wants to add you as a friend.')));
+     li.append(card);list.append(li);
+    }
+    panel.replaceChildren(open,list);
+   }catch{
+    if(!alive(ticket))return;
+    panel.removeAttribute('aria-busy');
+    showFailure(tr('Не удалось загрузить заявки.','Could not load friend requests.'),'friends');
+   }
   }
   async function renderList(key,ticket){
    panel.setAttribute('aria-busy','true');panel.replaceChildren(status('Загружаю…'));

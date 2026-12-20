@@ -583,18 +583,7 @@
    return;
   }
   if(pageMode==='friends'){
-   root.innerHTML='<section class="player-auth"><h1>Друзья</h1><a class="btn alt" href="#player">Вернуться в профиль</a><p class="meta" role="status">Загружаем заявки…</p><div data-friend-list></div></section>';
-   const status=$('[role=status]',root),list=$('[data-friend-list]',root);
-   try{
-    const found=await globalThis.OPBRSocialAPI?.friends()||[];
-    if(turn!==epoch||!list.isConnected)return;
-    status.textContent=found.length?'Открой карточку игрока, чтобы принять входящую заявку.':'Друзей и новых заявок пока нет.';
-    for(const user of found){
-     const line=document.createElement('p'),link=document.createElement('a');
-     link.className='chip';link.href='#player/card/'+user.id;link.textContent=user.nick;
-     line.append(link,document.createTextNode(' · '+({accepted:'друг',incoming:'входящая заявка',outgoing:'отправлена заявка'}[user.state]||'')));list.append(line);
-    }
-   }catch(e){if(turn===epoch&&list.isConnected)status.textContent=e.message;}
+   globalThis.OPBRFriendsView?.mount(root);
    return;
   }
   if(pageMode==='mail'){

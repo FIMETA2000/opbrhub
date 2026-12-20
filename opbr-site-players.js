@@ -9,18 +9,19 @@
  const dial=el('dialog','opbr-site-players');dial.id='opbr-site-players';dial.setAttribute('aria-labelledby','opbr-site-players-title');
  const head=el('header','opbr-site-players-head'),title=el('h2');title.id='opbr-site-players-title';
  const button=(s)=>Object.assign(el('button','chip',s),{type:'button'});
- const close=button(''),refresh=button(''),more=button('');
+ const close=button(''),refresh=button('');
  const intro=el('p','opbr-owner-players-hint'),status=el('p','meta');
  status.setAttribute('role','status');
  const list=el('ul','opbr-site-players-list');list.setAttribute('aria-label',tr('Публичные профили','Public profiles'));
- const actions=el('div','opbr-owner-players-actions');actions.append(refresh,more);
- head.append(title,close);dial.append(head,intro,status,list,actions);d.body.append(dial);
- let gen=0,cursor=null,known=new Set(),timer=0;
+ const actions=el('div','opbr-owner-players-actions');actions.append(refresh);
+ const tail=el('p','meta opbr-site-players-tail');tail.setAttribute('role','status');
+ head.append(title,close);dial.append(head,intro,status,actions,list,tail);d.body.append(dial);
+ let gen=0,cursor=null,known=new Set(),timer=0,loading=false,failed=false;
  function labels(){
   title.textContent=tr('На сайте','On site');
   trigger.querySelector('span').textContent=title.textContent;
   trigger.setAttribute('aria-label',title.textContent);trigger.title=title.textContent;
-  close.textContent=tr('Закрыть','Close');refresh.textContent=tr('Обновить','Refresh');more.textContent=tr('Показать ещё','Show more');
+  close.textContent=tr('Закрыть','Close');refresh.textContent=tr('Обновить','Refresh');
   intro.textContent=tr('Публичные профили игроков. Статус обновляется автоматически.','Public profiles. Status updates automatically.');
  }
  function avatar(entry){
@@ -42,18 +43,36 @@
   const state=el('span','opbr-owner-player-state',text);
   state.classList.toggle('is-online',x.online===true);li.append(name,state);return li;
  }
+ function nearEnd(){
+  if(!dial.open||loading||failed||!cursor)return;
+  if(dial.scrollHeight-dial.clientHeight-dial.scrollTop<=150)void openPage();
+ }
+ const watch=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))nearEnd();},{root:dial,rootMargin:'0px 0px 160px 0px'}):null;
+ dial.addEventListener('scroll',nearEnd,{passive:true});
  async function openPage(reset=false){
-  const run=++gen;refresh.disabled=more.disabled=true;
-  if(reset){cursor=null;known=new Set();list.replaceChildren();}
-  status.textContent=tr('Загружаю список…','Loading players…');
+  if(!dial.open||loading&&!reset)return;
+  const run=++gen,previous=reset?null:cursor;
+  loading=true;failed=false;refresh.disabled=true;
+  if(reset){cursor=null;known=new Set();list.replaceChildren();dial.scrollTop=0;}
+  const msg=reset?status:tail;
+  msg.textContent=reset?tr('Загружаю список…','Loading players…'):tr('Загружаю следующие профили…','Loading more profiles…');
+  if(reset)tail.textContent='';
   try{
-   const result=await api().list('players',{cursor});
+   const result=await api().list('players',{cursor:previous});
    if(run!==gen||!dial.open)return;
-   for(const x of result.players||[]){const item=row(x);if(item&&!known.has(x.id)){known.add(x.id);list.append(item);}}
-   cursor=result.cursor||null;
-   status.textContent=list.childElementCount?'':tr('Публичные профили пока не найдены.','No public profiles found yet.');
-  }catch{if(run===gen&&dial.open)status.textContent=tr('Не удалось загрузить список. Попробуй обновить.','Could not load the list. Try refreshing.');}
-  finally{if(run===gen&&dial.open){refresh.disabled=more.disabled=false;more.hidden=!cursor;}}
+   const frag=d.createDocumentFragment();
+   for(const x of result.players||[]){
+    const item=row(x);if(item&&!known.has(x.id)){known.add(x.id);frag.append(item);}
+   }
+   list.append(frag);
+   cursor=result.cursor&&result.cursor!==previous?result.cursor:null;
+   status.textContent=list.childElementCount||cursor?'':tr('Публичные профили пока не найдены.','No public profiles found yet.');
+   tail.textContent='';
+  }catch{
+   if(run===gen&&dial.open){failed=true;msg.textContent=tr('Не удалось загрузить список. Попробуй «Обновить».','Could not load the list. Try Refresh.');}
+  }finally{
+   if(run===gen&&dial.open){loading=false;refresh.disabled=false;if(!failed)requestAnimationFrame(nearEnd);}
+  }
  }
  async function refreshStates(){
   if(!dial.open||d.hidden||typeof api()?.states!=='function')return;
@@ -71,13 +90,13 @@
   }catch{}
  }
  trigger.onclick=()=>{
-  if(dial.open)return;more.hidden=true;
+  if(dial.open)return;watch?.observe(tail);
   dial.showModal();trigger.setAttribute('aria-expanded','true');close.focus({preventScroll:true});void openPage(true);timer=setInterval(refreshStates,60000);
  };
- refresh.onclick=()=>void openPage(true);more.onclick=()=>void openPage();
+ refresh.onclick=()=>void openPage(true);
  close.onclick=()=>dial.close();
  dial.addEventListener('click',e=>{if(e.target===dial)dial.close();});
- dial.addEventListener('close',()=>{++gen;clearInterval(timer);timer=0;cursor=null;list.replaceChildren();trigger.setAttribute('aria-expanded','false');if(!trigger.hidden)trigger.focus({preventScroll:true});});
+ dial.addEventListener('close',()=>{++gen;watch?.disconnect();clearInterval(timer);timer=0;cursor=null;loading=false;failed=false;list.replaceChildren();tail.textContent='';trigger.setAttribute('aria-expanded','false');if(!trigger.hidden)trigger.focus({preventScroll:true});});
  window.addEventListener('opbr:community-auth',()=>{if(dial.open)dial.close();});
  new MutationObserver(labels).observe(d.documentElement,{attributes:true,attributeFilter:['lang']});
  labels();

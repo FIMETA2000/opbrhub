@@ -135,6 +135,7 @@
   const status=accept?'accepted':'declined';
   const pre=typeof incoming.updateTime==='string'?'&currentDocument.updateTime='+encodeURIComponent(incoming.updateTime):'&currentDocument.exists=true';
   await http(path+'?updateMask.fieldPaths=status'+pre,{s,method:'PATCH',body:{fields:{status:sv(status)}}});
+  window.dispatchEvent(new Event('opbr:friends-changed'));
   return response(status);
  }
  async function block(id,on){
@@ -241,23 +242,42 @@
   await commit(s,[writer(path,{count:iv(count),ownerUid:sv(s.id)},'startedAt',cond)]);
   return count;
  }
+ async function loadFriends(s,field,pendingOnly=false){
+   const participant={fieldFilter:{field:{fieldPath:field},op:'EQUAL',value:sv(s.id)}};
+   const pending={fieldFilter:{field:{fieldPath:'status'},op:'EQUAL',value:sv('pending')}};
+
+   const results=[];
+   let after='';
+   for(let page=0;page<10;page++){
+    const data=await http(':runQuery',{s,method:'POST',body:{structuredQuery:{
+     from:[{collectionId:'community_friend_requests'}],where:pendingOnly?{compositeFilter:{op:'AND',filters:[participant,pending]}}:participant,
+     select:{fields:['fromUid','toUid','fromNick','toNick','fromCard','toCard','status','createdAt'].map(fieldPath=>({fieldPath}))},
+     orderBy:[{field:{fieldPath:'__name__'},direction:'ASCENDING'}],
+     ...(after?{startAt:{values:[{referenceValue:after}],before:false}}:{}),limit:100
+    }}});
+    sameSession(s);
+    const docs=(Array.isArray(data)?data:[]).map(row=>row?.document).filter(d=>typeof d?.name==='string');
+    for(const d of docs){
+     if(fv(d,field)!==s.id)continue;
+     const incoming=field==='toUid',id=fv(d,incoming?'fromCard':'toCard'),state=fv(d,'status');
+     if(!GUID.test(id)||(pendingOnly?state!=='pending':!['pending','accepted'].includes(state)))continue;
+     results.push({id,nick:fv(d,incoming?'fromNick':'toNick'),state:state==='accepted'?'accepted':incoming?'incoming':'outgoing',createdAt:when(d)});
+    }
+    const last=docs.at(-1)?.name;
+    if(docs.length<100||!last||last===after)break;
+    after=last;
+   }
+   return results;
+ }
+ const sortFriends=(a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt);
+ async function incomingFriends(){
+  const s=await identity(false);
+  return s?(await loadFriends(s,'toUid',true)).sort(sortFriends):[];
+ }
  async function friends(){
   const s=await identity();
-  const load=async(field)=>{
-   const data=await http(':runQuery',{s,method:'POST',body:{structuredQuery:{
-    from:[{collectionId:'community_friend_requests'}],where:{fieldFilter:{field:{fieldPath:field},op:'EQUAL',value:sv(s.id)}},
-    select:{fields:['fromUid','toUid','fromNick','toNick','fromCard','toCard','status','createdAt'].map(fieldPath=>({fieldPath}))},limit:100
-   }}});
-   return (Array.isArray(data)?data:[]).flatMap(row=>{
-    const d=row?.document;
-    if(!d?.fields)return [];
-    const incoming=field==='toUid',id=fv(d,incoming?'fromCard':'toCard');const state=fv(d,'status');
-    if(!GUID.test(id)||!['pending','accepted'].includes(state))return [];
-    return [{id,nick:fv(d,incoming?'fromNick':'toNick'),state:state==='accepted'?'accepted':incoming?'incoming':'outgoing',createdAt:d.fields?.createdAt?.timestampValue||''}];
-   });
-  };
-  const [incoming,outgoing]=await Promise.all([load('toUid'),load('fromUid')]);
-  return [...incoming,...outgoing].sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt));
+  const [incoming,outgoing]=await Promise.all([loadFriends(s,'toUid'),loadFriends(s,'fromUid')]);
+  return [...incoming,...outgoing].sort(sortFriends);
  }
- globalThis.OPBRSocialAPI=Object.freeze({ownerCardId:publicBadge,card,relation,requestFriend,answerFriend,block,blockedCards,report,reports,moderation,mute,removeChat,removeOwnChat,friends});
+ globalThis.OPBRSocialAPI=Object.freeze({ownerCardId:publicBadge,card,relation,requestFriend,answerFriend,block,blockedCards,report,reports,moderation,mute,removeChat,removeOwnChat,friends,incomingFriends});
 })();

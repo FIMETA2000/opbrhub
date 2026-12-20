@@ -18,7 +18,7 @@
  let sections=Object.freeze({});
  function paint(counts){
   sections=Object.freeze(counts);
-  const n=(counts.inbox||0)+(counts.review||0)+(counts.wish||0)+(counts.bugs||0)+(counts.rating||0);
+  const n=(counts.inbox||0)+(counts.friends||0)+(counts.review||0)+(counts.wish||0)+(counts.bugs||0)+(counts.rating||0);
   const count=n>99?'99+':String(n);
   dot.hidden=!(n>0);dot.textContent=n>0?count:'';
   const label=n>0?'Почта: непрочитанных '+count:'Почта';
@@ -43,13 +43,17 @@
   if(!force&&Date.now()-last<20000)return;
   running=true;last=Date.now();const ticket=generation;
   try{
+   const friendCount=globalThis.OPBRSocialAPI?.incomingFriends?.().then(rows=>rows.length,()=>null);
+   const mailCounts=async()=>{
    let role=ownerCache.get(uid);
    if(!role||Date.now()-role.at>300000){role={value:await api.owner(),at:Date.now()};ownerCache.set(uid,role);}
    if(uid!==user())return;
    const stamps=await sync(uid,current(uid));
    if(uid!==user())return;
-   const counts=await api.unread(stamps,{owner:role.value});
-   if(ticket===generation&&uid===user()&&!queued)paint(counts);
+   return api.unread(stamps,{owner:role.value});
+   };
+   const [counts,friends]=await Promise.all([mailCounts().catch(()=>null),friendCount]);
+   if(ticket===generation&&uid===user()&&!queued)paint({...((counts)||sections),friends:friends??sections.friends??0});
   }catch{}finally{running=false;if(queued){queued=false;void refresh(true);}}
  }
  function seen(tab,rows){
@@ -66,6 +70,7 @@
  globalThis.OPBRMailBadge={seen,counts:()=>user()===active?sections:{}};
  window.addEventListener('opbr:community-auth',()=>void refresh(true));
  window.addEventListener('opbr:welcome-mail',()=>void refresh(true));
+ window.addEventListener('opbr:friends-changed',()=>void refresh(true));
  window.addEventListener('storage',e=>{if(e.key===prefix+user())void refresh();});
  document.addEventListener('visibilitychange',()=>void refresh());
  setInterval(refresh,45000);void refresh(true);
