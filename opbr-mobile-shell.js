@@ -27,7 +27,7 @@
   [['tier','support'],'Инструменты','Tools'],
   [['news','updates','shop','minigames','gacha'],'Сайт','Site']
  ];
- const moved=new Map(), originalIndex=new WeakMap();
+ const moved=new Map(), originalIndex=new WeakMap(), updateContent=new WeakMap();
  let mounted=false;
  const labels=()=>{
   trigger.setAttribute('aria-label',tr('Открыть меню','Open menu'));
@@ -37,6 +37,7 @@
   drawerTitle.textContent=tr('Разделы OPBRBase','OPBRBase sections');
   toolsTitle.textContent=tr('Профиль и настройки','Profile and settings');
   if(mounted)profile?.setAttribute('aria-label',tr('Мой профиль','My profile'));
+  nav.querySelectorAll('.opbr-drawer-update-label').forEach(label=>{label.textContent=tr('Обновления','Updates');});
   nav.querySelectorAll('[data-drawer-label]').forEach((label,i)=>{
    const def=sections[i];if(def)label.textContent=tr(def[1],def[2]);
   });
@@ -51,10 +52,16 @@
   const all=[...nav.querySelectorAll(':scope > a')], built=document.createDocumentFragment();
   all.forEach((link,i)=>{
     originalIndex.set(link,i);
-    if(!link.querySelector('svg,img,.site-icon')){
+    if(link.getAttribute('href')==='#updates'){
+      if(!updateContent.has(link))updateContent.set(link,[...link.childNodes]);
+      const caption=make('span','opbr-drawer-update-label');
+      caption.textContent=tr('Обновления','Updates');
+      link.innerHTML=svg('M4 11a8 8 0 1 1 2 6M4 5v6h6m2-3v4l3 2');
+      link.append(caption);
+    }else if(!link.querySelector('svg,img,.site-icon')){
       const icon=make('span','opbr-drawer-fallback-icon');
       icon.dataset.drawerFallback='';icon.setAttribute('aria-hidden','true');
-      icon.innerHTML=link.getAttribute('href')==='#updates'?svg('M4 11a8 8 0 1 1 2 6M4 5v6h6m2-3v4l3 2'):svg('M5 7h14M5 12h14M5 17h9');
+      icon.innerHTML=svg('M5 7h14M5 12h14M5 17h9');
       link.prepend(icon);
     }
   });
@@ -93,6 +100,7 @@
    shut();mounted=false;observeNav.disconnect();
    const links=[...nav.querySelectorAll('a[href]')];
    nav.querySelectorAll('[data-drawer-fallback]').forEach(icon=>icon.remove());
+   for(const link of links)if(updateContent.has(link)){link.replaceChildren(...updateContent.get(link));updateContent.delete(link);}
    nav.replaceChildren(...links.sort((a,b)=>(originalIndex.get(a)??999)-(originalIndex.get(b)??999)));
    nav.classList.remove('opbr-mobile-drawer-nav');
    for(const [node,marker] of [...moved].reverse())marker.replaceWith(node);
@@ -101,6 +109,38 @@
   }
   labels();
  }
+ // Start just inside the left edge to leave the OS back gesture alone.
+ let swipe=null;
+ const passiveCapture={passive:true,capture:true};
+ document.addEventListener('touchstart',e=>{
+  swipe=null;
+  if(!mounted||e.touches.length!==1||!(e.target instanceof Element))return;
+  const target=e.target, touch=e.touches[0], closing=drawer.open;
+  if(target.closest('input,textarea,select,[contenteditable=true],[role=slider]'))return;
+  if(closing){if(!inner.contains(target))return;}
+  else{
+   if(!trigger.contains(target)&&(touch.clientX<16||touch.clientX>56||!target.closest('.shell')))return;
+   if(target.closest('dialog,.opbr-community-dock,[draggable=true]')||document.querySelector('dialog[open],[aria-modal=true]:not([hidden])'))return;
+  }
+  swipe={id:touch.identifier,x:touch.clientX,y:touch.clientY,closing};
+ },passiveCapture);
+ function movedVertically(dx,dy){return Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx);}
+ document.addEventListener('touchmove',e=>{
+  if(!swipe)return;
+  const t=e.touches[0];
+  if(e.touches.length!==1||t.identifier!==swipe.id||movedVertically(t.clientX-swipe.x,t.clientY-swipe.y))swipe=null;
+ },passiveCapture);
+ document.addEventListener('touchcancel',()=>{swipe=null;},passiveCapture);
+ document.addEventListener('touchend',e=>{
+  const start=swipe;swipe=null;
+  if(!start||!mounted||e.touches.length||drawer.open!==start.closing)return;
+  const t=[...e.changedTouches].find(touch=>touch.identifier===start.id);
+  if(!t)return;
+  const dx=t.clientX-start.x,dy=t.clientY-start.y;
+  if(Math.abs(dx)<Math.max(56,Math.abs(dy)*1.65))return;
+  if(start.closing&&dx<0)shut(true);
+  else if(!start.closing&&dx>0)open();
+ },passiveCapture);
  trigger.addEventListener('click',open);
  close.addEventListener('click',()=>shut(true));
  drawer.addEventListener('cancel',e=>{e.preventDefault();shut(true);});

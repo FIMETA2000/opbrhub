@@ -42,6 +42,10 @@
  @media(prefers-reduced-motion:reduce){[data-opbr-mobile-shell] .opbr-mobile-drawer[open]{animation:none}}
 }
 @media(max-width:760px){
+ [data-opbr-mobile-shell] .opbr-mobile-drawer,
+ [data-opbr-mobile-shell] .opbr-mobile-drawer-toggle{touch-action:pan-y pinch-zoom}
+ html[data-opbr-mobile-shell] .shell>header .opbr-mobile-drawer nav a[href="#updates"]>.opbr-drawer-update-label{grid-column:2;white-space:nowrap}
+ html[data-opbr-mobile-shell] .shell>header .opbr-mobile-drawer nav a[href="#updates"]>svg{grid-column:1;display:block;visibility:visible}
  html[data-opbr-mobile-shell] .shell>header .opbr-mobile-drawer nav.opbr-mobile-drawer-nav{display:block!important;grid-template-columns:none;gap:0}
  html[data-opbr-mobile-shell] .shell>header .opbr-mobile-drawer .opbr-drawer-links{display:grid;grid-template-columns:minmax(0,1fr)}
  html[data-opbr-mobile-shell] .shell>header .opbr-mobile-drawer nav.opbr-mobile-drawer-nav a{
