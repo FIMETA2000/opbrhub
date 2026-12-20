@@ -53,7 +53,7 @@ const LiveTabs=(()=>{
    }else if(key==='updates'){
     await renderUpdates(root,selected);
    }else if(key==='medals'){
-    const {mountMedals}=await import('./medals-view.js?v=11');
+    const {mountMedals}=await import('./medals-view.js?v=12');
     if(root.isConnected)await mountMedals(root);
    }else{
     const {mountTier}=await import('./tier-view.js?v=17');if(root.isConnected)await mountTier(root);

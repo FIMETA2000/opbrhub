@@ -4,7 +4,7 @@
  const get=(f,fallback)=>fetch(f).then(r=>r.ok?r.json():fallback).catch(()=>fallback);
  let guide, medals;
  async function getMedals(){
-  return medals??=Promise.all([get('data/medals.json',{items:[]}),get('data/medal-colors.json',{}),get('data/medal-images.json',{})]).then(([m,colors,images])=>new Map(m.items.map(x=>[Number(x.id),{name:x.name,img:colors[x.id]||images[x.id]||''}])));
+  return medals??=Promise.all([get('data/medals.json',{items:[]}),get('data/medal-colors.json',{}),get('data/medal-images.json?v=2',{})]).then(([m,colors,images])=>new Map(m.items.map(x=>[Number(x.id),{name:x.name,img:colors[x.id]||images[x.id]||''}])));
  }
  async function load(id){
   const data=await (guide??=get('data/character-guides.json?v=4',{}));

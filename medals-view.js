@@ -1,4 +1,4 @@
-import {medalData,read} from './preview-db.js';
+import {medalData,read} from './preview-db.js?v=2';
 import {parseSlots,placeMedal,slotQuery,SLOT_COUNT} from './medal-slots.js?v=1';
 import {blankFilters,effectGroups,tagGroups,medalTraits,matchMedalFilters} from './medal-filters.js?v=2';
 import {filterLocale,englishEffects,englishGroups,filterConditionLabel,filterTagLabel} from './medal-filter-language.js?v=1';

@@ -61,7 +61,7 @@
  let medalsPromise,medalSearch,epoch=0;
  const safeMedalArt=s=>typeof s==='string'&&/^images\/[\w/ .-]+\.(png|webp|jpe?g)$/i.test(s)&&!s.includes('..')?encodeURI(s):uri(s);
  function getMedals(){
-  return medalsPromise??=Promise.all(['medals','medal-images','medal-colors'].map((f,i)=>fetch('data/'+f+'.json').then(r=>{if(!r.ok)throw Error('Не удалось загрузить медали.');return r.json()}).catch(e=>{if(i===0)throw e;return {}})))
+  return medalsPromise??=Promise.all(['medals','medal-images','medal-colors'].map((f,i)=>fetch('data/'+f+'.json'+(f==='medal-images'?'?v=2':'')).then(r=>{if(!r.ok)throw Error('Не удалось загрузить медали.');return r.json()}).catch(e=>{if(i===0)throw e;return {}})))
   .then(async ([data,images,colors])=>{
    const files={...images,...colors};
    try{

@@ -35,7 +35,7 @@ let catalogPending;
 function getCatalog(en){
  return catalogPending??=Promise.all([
   get('data/medals.json'),get('data/medal-owners.json?v=1').catch(()=>({})),
-  get('data/medal-images.json').catch(()=>({})),get('data/medal-colors.json').catch(()=>({})),
+  get('data/medal-images.json?v=2').catch(()=>({})),get('data/medal-colors.json').catch(()=>({})),
   import('./profile-medal-search.js?v=1'),import('./medal-filters.js?v=2'),import('./medal-filter-language.js?v=1')
  ]).then(([d,p,i,c,s,r,l])=>{const all=s.build(d,p,{...i,...c},en,safeArt);return{all,byId:new Map(all.map(x=>[x.id,x])),search:s.search,filters:catalogFilters(d,all,en,r,l)};}).catch(e=>{catalogPending=null;throw e});
 }
