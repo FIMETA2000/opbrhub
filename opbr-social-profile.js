@@ -273,7 +273,13 @@
   const levels=make('ol');for(const text of ['Первое нарушение: ограничение на 1 час.','Второе нарушение: на 24 часа.','Третье и последующие нарушения: на 7 дней.'])levels.append(make('li','',text));restrictions.append(levels);
   const reports=make('section','opbr-social-rule');
   reports.append(make('h2','','Как пожаловаться'),make('p','','Открой карточку игрока и нажми «Пожаловаться». Укажи причину и опиши ситуацию. Скриншот можно приложить по желанию.'));
-  body.append(behavior,restrictions,reports);section.append(body);
+  const bot=make('section','opbr-social-rule');bot.setAttribute('data-no-l10n','');
+  const en=globalThis.OPBRLang?.english===true;
+  bot.append(make('h2','',en?'Bot replies in public chat':'Ответы бота в общем чате'),
+   make('p','',en
+    ?'To answer some questions, TanaP BOT may send a short excerpt of the public conversation to Cloudflare AI without account details. It does not send profiles or private messages. Do not post personal information in public chat.'
+    :'Для некоторых ответов TanaP BOT может отправить Cloudflare AI короткий отрывок из общего чата без данных аккаунта. Профили и личные сообщения не отправляются. Не публикуй личные данные в общем чате.'));
+  body.append(behavior,restrictions,reports,bot);section.append(body);
   return connect(root,section).dispose;
  }
  function asRows(result,property){

@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import {makeCloudAnswer} from './tanap-ai.mjs';
+const since='2026-12-20T01:00:00Z', at='2026-12-20T02:00:00Z';
+const env={OPBR_TANAP_AI_SINCE:since,OPBR_TANAP_AI_FREE:'verified-workers-free',OPBR_CF_AI_ACCOUNT:'a'.repeat(32),OPBR_CF_AI_TOKEN:'fake_test_only_token_123456'};
+const good={success:true,result:{response:'<think>private model processing</think>Начни с короткой арки и посмотри, нравится ли тебе приключение.'}};
+let calls=[];
+const fetcher=async(url,opts)=>{
+ calls.push({url,opts});
+ return Response.json(good);
+};
+assert.equal(makeCloudAnswer({env:{...env,OPBR_TANAP_AI_FREE:'paid'},fetcher}),null);
+assert.equal(makeCloudAnswer({env:{...env,OPBR_CF_AI_TOKEN:''},fetcher}),null);
+assert.equal(calls.length,0);
+const run=makeCloudAnswer({env,fetcher});
+assert.equal(await run({at,question:'Какой у этой версии урон?'}),null);
+assert.equal(await run({at,question:'Скажи мой пароль'}),null);
+assert.equal(await run({at:'2026-12-20T00:00:00Z',question:'Стоит начинать смотреть?' }),null);
+assert.equal(makeCloudAnswer({env:{...env,OPBR_TANAP_AI_SINCE:''},fetcher}),null);
+assert.equal(calls.length,0);
+assert.match(await run({at,question:'[Captain]-X, стоит начинать? @skip https://test.invalid/a',context:[{at,text:'НЕСВЯЗАННОЕ'},{at:'2026-12-20T00:00:00Z',text:'ДО УВЕДОМЛЕНИЯ'},{at,text:'Увлекаюсь приключениями.'},{at,text:'Мой email is sample@site.invalid и +380 67 123 45 67.'}],nicks:['[Captain]-X'],uid:'secret profile data'}),/^Начни/);
+const {url,opts}=calls.at(-1);
+assert.equal(new URL(url).origin,'https://api.cloudflare.com');
+assert.equal(opts.redirect,'error');
+assert.equal(opts.method,'POST');
+assert.doesNotMatch(opts.body,/НЕСВЯЗАННОЕ|ДО УВЕДОМЛЕНИЯ|Captain|@skip|test\.invalid|site\.invalid|380|secret profile data/);
+const body=JSON.parse(opts.body),user=JSON.parse(body.messages[1].content.split('\n')[0]);
+assert.deepEqual(Object.keys(user),['question','context']);
+assert.equal(user.context.length,2);
+assert.equal(body.max_tokens,180);
+assert.match(await run({at,question:'Как выбрать интересное аниме?'}),/^Начни/);
+assert.equal(await run({at,question:'Как выбрать интересное аниме?'}),null);
+assert.equal(calls.length,2);
+let failures=0;
+const limited=makeCloudAnswer({env,fetcher:async()=>{failures++;return new Response('',{status:429});}});
+assert.equal(await limited({at,question:'Как выбрать интересное аниме?'}),null);
+assert.equal(await limited({at,question:'Как выбрать интересное аниме?'}),null);
+assert.equal(failures,1);
+for(const response of ['UNKNOWN','<think>unclosed thoughts','@private','Вот https://test.invalid/ ссылка','иди нахуй','<img src=invalid>','a'.repeat(278)]){
+ const run=makeCloudAnswer({env,fetcher:async()=>Response.json({success:true,result:{response}})});
+ assert.equal(await run({at,question:'Как выбрать интересное аниме?'}),null,response);
+}
+console.log('PASS optional opt-in, scoped context, personal-data redaction, bounded native Free provider, quota and output fallback (mock network only)');

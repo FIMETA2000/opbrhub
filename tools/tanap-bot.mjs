@@ -3,6 +3,7 @@ import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
+import { makeCloudAnswer } from './tanap-ai.mjs';
 
 const load=async(name,context)=>vm.runInContext(await fs.readFile(new URL('../'+name,import.meta.url),'utf8'),context,{filename:name});
 const c=vm.createContext({});
@@ -271,7 +272,7 @@ export function contextFor(row, rows){
  return before.filter(r=>r.author===row.author&&addressed(r.text)&&!followup.test(unpack(r.text).q))
   .sort((a,b)=>Date.parse(b.at)-Date.parse(a.at))[0]||null;
 }
-export async function tick(db, {now=new Date(), tips=true, maxReplies=1, delay=16000}={}){
+export async function tick(db, {now=new Date(), tips=true, maxReplies=1, delay=16000, cloudAnswer=null}={}){
  await verify(db);
  const accepted=await friends(db);
  // Scheduled GitHub jobs may be delayed hours even with a ten-minute cron.
@@ -307,7 +308,15 @@ export async function tick(db, {now=new Date(), tips=true, maxReplies=1, delay=1
   }
   if(already)continue;
   if(count)await pause(delay);
-  if(await post(db,{id:postId('reply:'+row.id),text:answer(row.text,context?.text||''),reply:row.id})){count++;responded.add(row.author);}
+  const related=context?.text||'';
+  let replyText=answer(row.text,related);
+  if(cloudAnswer&&needsModelFallback(row.text,related)){
+   try{
+    const generated=await cloudAnswer({question:row.text,at:row.at,context:related?[{text:related,at:context.at}]:[],nicks:[row.nick,context?.nick]});
+    if(generated)replyText=generated;
+   }catch{/* A provider failure must not prevent local replies. */}
+  }
+  if(await post(db,{id:postId('reply:'+row.id),text:replyText,reply:row.id})){count++;responded.add(row.author);}
  }
  if(count)return {accepted,posted:'reply'};
  const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',hour:'numeric',hourCycle:'h23'}).format(now));
@@ -353,6 +362,7 @@ async function main(){
  const key=process.env.OPBR_BOT_REFRESH_TOKEN||(process.env.OPBR_BOT_TOKEN_FILE?await fs.readFile(process.env.OPBR_BOT_TOKEN_FILE,'utf8'):'');
  const s=await refresh(key.trim()), db=client(s);
  if(args.has('--verify')){await verify(db);console.log('TanaP BOT account verified; no writes.');return;}
- console.log(JSON.stringify(await tick(db,{tips:!args.has('--no-tip'),maxReplies:3})));
+ const cloudAnswer=!process.env.FIRESTORE_EMULATOR_HOST&&!process.env.FIREBASE_AUTH_EMULATOR_HOST?makeCloudAnswer():null;
+ console.log(JSON.stringify(await tick(db,{tips:!args.has('--no-tip'),maxReplies:3,cloudAnswer})));
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main().catch(e=>{console.error(e.message);process.exitCode=1;});

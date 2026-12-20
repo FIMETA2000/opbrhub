@@ -97,6 +97,23 @@ assert.match(sent[1].text.stringValue,/романтическое/);
 assert.deepEqual(await tick(mock,{now,tips:false}),{accepted:0,posted:'none'});
 console.log('PASS screenshot prompts, private author context, missed 4-hour schedule, bounded catch-up, no fast/worker duplicate, release gate');
 
+
+const publicReply=row(10,'theta','Ищу короткий сериал, а длинные не успеваю смотреть.',44);
+const unrelated=row(11,'other-author','Обычная беседа, не вопрос для бота.',43);
+const custom=row(12,'theta','@TanaP на что обратить внимание при выборе?',42,publicReply.id);
+const known=row(13,'iota','Что такое Tremor?',41);
+records.push(publicReply,unrelated,custom,known);
+const requests=[];
+assert.deepEqual(await tick(mock,{now,tips:false,maxReplies:3,delay:0,cloudAnswer:async(data)=>{
+ requests.push(data); return 'Выбирай короткий сезон и начни с одной серии.';
+}}),{accepted:0,posted:'reply'});
+assert.equal(requests.length,1);
+assert.equal(requests[0].question,custom.text);
+assert.deepEqual(requests[0].context,[{text:publicReply.text,at:publicReply.at}]);
+assert.equal(sent.find(x=>x.replyTo.stringValue===custom.id).text.stringValue,'Выбирай короткий сезон и начни с одной серии.');
+assert.match(sent.find(x=>x.replyTo.stringValue===known.id).text.stringValue,/дрожь/);
+console.log('PASS optional provider runs only on the scoped unknown public question; known answers remain local');
+
 if(!process.argv.includes('--emulator'))process.exit();
 const project='demo-tanap-bot', pwd='OnlyForLocalEmulator-1234!';
 const accounts=[

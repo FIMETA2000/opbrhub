@@ -36,6 +36,11 @@ jobs:
           OPBR_BOT_REFRESH_TOKEN: ''
       - name: Check chat and incoming requests
         if: steps.configured.outputs.ready == 'true'
+        env:
+          OPBR_TANAP_AI_FREE: ${{ vars.OPBR_TANAP_AI_FREE }}
+          OPBR_TANAP_AI_SINCE: ${{ vars.OPBR_TANAP_AI_SINCE }}
+          OPBR_CF_AI_ACCOUNT: ${{ vars.OPBR_CF_AI_ACCOUNT }}
+          OPBR_CF_AI_TOKEN: ${{ secrets.OPBR_CF_AI_TOKEN }}
         shell: bash
         run: |
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
