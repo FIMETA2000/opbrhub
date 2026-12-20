@@ -1,0 +1,6 @@
+.opbr-combat-term{font-weight:680;color:#81dbff;text-decoration:underline dotted color-mix(in srgb,currentColor 50%,transparent);text-underline-offset:.15em}
+.opbr-combat-term[data-term-kind="status"]{color:#ffc38d}
+.opbr-combat-term[data-term-kind="resist"]{color:#9aefce}
+.opbr-combat-term[data-term-kind="capture"]{color:#b9d4ff}
+.opbr-combat-term-ru{color:inherit;font-weight:550}
+@media(forced-colors:active){.opbr-combat-term{color:LinkText;text-decoration:underline}}
