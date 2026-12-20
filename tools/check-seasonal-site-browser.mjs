@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {readFile,mkdtemp} from 'node:fs/promises';
+import {readFile,mkdtemp,writeFile} from 'node:fs/promises';
 import {spawn} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join,resolve,sep} from 'node:path';
@@ -54,6 +54,21 @@ try{
    assert.equal(await ev("document.querySelector('[data-theme-preview-banner]').hidden"),false);
    assert.equal(await ev("getComputedStyle(document.querySelector('.material-field')).backgroundImage.includes('"+asset+"')"),true);
    assert.equal(await ev("getComputedStyle(document.querySelector('.home-flag-cloth')).fill"),theme==='winter-fest'?'rgb(160, 246, 225)':'rgb(255, 192, 120)');
+   const svgPaths=theme==='winter-fest'?['site-winter-fest.svg','site-winter-snow.svg']:['site-halloween-night.svg','site-halloween-gourds.svg','site-halloween-pumpkin.svg'];
+   for(const src of svgPaths){
+    await ev("window.artLoaded=false;{const i=new Image();i.onload=()=>window.artLoaded=i.naturalWidth>10;i.src='/assets/"+src+"';}");
+    await until('window.artLoaded');
+   }
+   const foreground=theme==='winter-fest'?'season-snowfall':'season-ember';
+   assert.equal(await ev("getComputedStyle(document.querySelector('.material-field'),'::after').animationName"),foreground);
+   if(theme==='halloween-night'&&width===1280){
+    await cdp('Input.dispatchMouseEvent',{type:'mouseMoved',x:1070,y:460,button:'none'});
+    await until("!matchMedia('(pointer: fine)').matches||parseFloat(document.documentElement.style.getPropertyValue('--season-x'))>0");
+   }
+   if(process.env.OPBR_SEASON_ART_SHOTS){
+    const shot=await cdp('Page.captureScreenshot',{format:'jpeg',quality:80});
+    await writeFile(join(process.env.OPBR_SEASON_ART_SHOTS,theme+'-'+width+'.jpg'),Buffer.from(shot.data,'base64'));
+   }
    await tap(25,780);
    assert.equal(await ev("document.querySelector('.season-click[data-kind="+theme+"]')?.childElementCount"),count);
    assert.equal(await ev("getComputedStyle(document.querySelector('.season-click')).pointerEvents"),'none');
