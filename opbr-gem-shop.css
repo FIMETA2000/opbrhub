@@ -53,6 +53,7 @@
 .opbr-token-guide-note{margin:12px 0;color:var(--muted);font-size:.92rem;line-height:1.45}
 
 /* Compact top-of-shop rail. Native horizontal scroll preserves touch and keyboard access. */
+[data-shop-arrivals]{min-width:0}
 .opbr-new-arrivals{min-width:0;padding:10px 11px 8px;border:1px solid var(--border);border-radius:12px;background:var(--panel)}
 .opbr-new-arrivals-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 5px}
 .opbr-new-arrivals-head h2{margin:0;font-size:clamp(1.1rem,3vw,1.4rem);line-height:1.15}
