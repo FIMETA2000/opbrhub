@@ -58,7 +58,7 @@
    writes.push({...write('/community_card_owners/'+id,{uid:sv(s.id)}),currentDocument:{exists:false}});
   }
   writes.push(write('/community_cards/'+id,fields));
-  if(!currentId)writes.push({...write('/site_public_players/'+id,{showOnline:{booleanValue:false}}),currentDocument:{exists:false}});
+  if(!currentId)writes.push({...write('/site_public_players/'+id,{showOnline:{booleanValue:true}}),currentDocument:{exists:false}});
   try{await request(':commit',s,writes)}
   catch(e){
    if(!currentId){const other=await request('/community_card_settings/'+s.id,s,null,true).catch(()=>null);if(uuid(other?.fields?.cardId?.stringValue))return go(false)}

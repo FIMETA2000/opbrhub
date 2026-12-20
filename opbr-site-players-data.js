@@ -36,28 +36,11 @@
    if(rev!==epoch||user!==uid())return no();
    const marker=!doc&&uuid(card)?await request('/'+paths.directory+'/'+card,null,null,true):null;
    if(rev!==epoch||user!==uid())return no();
-   const value={listed:doc?doc.fields?.listed?.booleanValue===true:Boolean(marker),showOnline:doc?.fields?.showOnline?.booleanValue===true};
+   const value={listed:doc?doc.fields?.listed?.booleanValue===true:Boolean(marker),showOnline:doc?doc.fields?.showOnline?.booleanValue===true:marker?.fields?.showOnline?.booleanValue===true};
    if(!value.listed)value.showOnline=false;
    state={user,card:uuid(card)?card:'',value};return {...value};
   })();
   lookup={user,job};const clear=()=>{if(lookup?.job===job)lookup=null};job.then(clear,clear);return job;
- }
- async function setPreference(next){
-  if(globalThis.OPBRVisitorView?.enabled())throw Error('Visitor preview cannot change directory preferences');
-  const s=await identity();await preference();
-  const value={listed:next?.listed===true,showOnline:next?.listed===true&&next?.showOnline===true};
-  let card=state?.user===s.id?state.card:'';
-  if(value.listed)card=(await globalThis.OPBRPublicCard?.ensure(true))?.id||card;
-  if(s.id!==uid()||!uuid(card)){if(!value.listed&&!card)return no();throw Error('Save a public nickname first');}
-  // Bump epoch before enqueuing opt-out so a pending pulse cannot publish afterward.
-  ++epoch;state=null;lookup=null;beat=null;
-  const choice=put(paths.pref,card,{listed:{booleanValue:value.listed},showOnline:{booleanValue:value.showOnline}});
-  const writes=[choice,value.listed?put(paths.directory,card,{showOnline:{booleanValue:value.showOnline}}):drop(paths.directory,card)];
-  if(!value.showOnline)writes.push(drop(paths.online,card));
-  await request(':commit',{writes},s.token);
-  if(s.id!==uid())return no();
-  state={user:s.id,card,value};try{localStorage.removeItem('opbr.player-online.slot.'+card)}catch{} if(value.showOnline)void pulse();
-  return {...value};
  }
  function rowId(name){const x=String(name||'').split('/').at(-1);return uuid(x)?x:'';}
  async function list(mode,{cursor}={}){
@@ -82,10 +65,7 @@
      .then(found=>({found})).catch(err=>{if(String(err?.message).endsWith('403'))return {found:null};throw err;})));
   }
   const found=new Map();
-  const status=new Map(await Promise.all(ids.filter(id=>visibility.get(id)).map(async id=>{
-   try{return [id,Boolean(await request('/'+paths.online+'/'+id,null,null,true))];}
-   catch(e){return [id,String(e.message).endsWith('403')?false:null];}
-  })));
+  const status=await states(ids.filter(id=>visibility.get(id)));
   for(const r of Array.isArray(rows2)?rows2:[]){
    const d=r?.found,id=rowId(d?.name),f=d?.fields;
    const nick=f?.nick?.stringValue;
@@ -96,6 +76,38 @@
    found.set(id,{id,nick,avatarId:avatar,online:visibility.get(id)?status.get(id)??null:null});
   }
   return {players:ids.map(id=>found.get(id)).filter(Boolean),cursor:ids.length===pageSize?ids.at(-1):null};
+ }
+ async function states(ids){
+  const selected=[...new Set(Array.isArray(ids)?ids.filter(uuid):[])].slice(0,160),results=new Map();
+  async function one(id){
+   try{results.set(id,Boolean(await request('/'+paths.online+'/'+id,null,null,true)));}
+   catch(e){results.set(id,String(e.message).endsWith('403')?false:null);}
+  }
+  if(!selected.length)return results;
+  try{
+   const slot=Math.floor(clock()/interval),active=new Set();
+   let cursor='';
+   for(let batch=0;batch<10;batch++){
+    const q={from:[{collectionId:paths.online}],select:{fields:[{fieldPath:'__name__'}]},
+     limit:16,orderBy:[{field:{fieldPath:'__name__'},direction:'ASCENDING'}],
+     where:{fieldFilter:{field:{fieldPath:'slot'},op:'IN',value:{arrayValue:{values:[num(slot),num(slot-1)]}}}}};
+    if(cursor)q.startAt={values:[key(doc(paths.online,cursor))],before:false};
+    const res=await request(':runQuery',{structuredQuery:q});
+    const page=(Array.isArray(res)?res:[]).map(x=>rowId(x.document?.name)).filter(Boolean);
+    page.forEach(id=>active.add(id));
+    if(page.length<16){for(const id of selected)results.set(id,active.has(id));return results;}
+    cursor=page.at(-1);
+   }
+   for(const id of selected)if(active.has(id))results.set(id,true);
+  }catch{}
+  for(let i=0;i<selected.length;i+=16)await Promise.all(selected.slice(i,i+16).filter(id=>!results.has(id)).map(one));
+  return results;
+ }
+ function clearOnline(session){
+  const card=state?.card;
+  if(!session?.token||state?.user!==session.id||!state.value.showOnline||!uuid(card))return;
+  void fetch(base+':commit',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',keepalive:true,headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.token},body:JSON.stringify({writes:[drop(paths.online,card)]})}).catch(()=>{});
+  try{localStorage.removeItem('opbr.player-online.slot.'+card)}catch{}
  }
  async function pulse(){
   if(document.hidden||!uid()||globalThis.OPBRVisitorView?.enabled())return;
@@ -121,5 +133,5 @@
  window.addEventListener('opbr:community-auth',reset);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void pulse();});
  setTimeout(pulse,4200);setInterval(()=>{if(state?.value.showOnline)void pulse();},55000);
- globalThis.OPBRSitePlayersData=Object.freeze({list,getPreference:preference,setPreference});
+ globalThis.OPBRSitePlayersData=Object.freeze({list,states,clearOnline});
 })();

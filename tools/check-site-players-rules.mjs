@@ -57,10 +57,14 @@ await commit(b.idToken,[
  put('community_card_settings/'+b.localId,{cardId:make(b.card)}),
  put('community_card_owners/'+b.card,{uid:make(b.localId)}),
  put('community_cards/'+b.card,{nick:make(b.name),avatarId:num(310)}),
- put(list(b.card),{showOnline:flag(false)})
+ put(list(b.card),{showOnline:flag(true)})
 ]);
-assert.deepEqual((await get(list(b.card),null)).fields,{showOnline:flag(false)});
-await commit(b.idToken,[put(list(b.card),{showOnline:flag(true)})],403);
-await commit(b.idToken,[put(online(b.card),{slot:num(slot)})],403);
-console.log('PASS first public card auto-indexed, status never auto enabled, opt-out persists');
+assert.deepEqual((await get(list(b.card),null)).fields,{showOnline:flag(true)});
+await commit(b.idToken,[put(list(b.card),{showOnline:flag(false)})],403);
+await commit(b.idToken,[put(online(b.card),{slot:num(slot)})]);
+const matched=await q('site_online_players',{slots:[slot,slot-1]});
+assert.deepEqual(matched.filter(x=>x.document).map(x=>x.document.name.split('/').at(-1)),[b.card]);
+await commit(b.idToken,[del(online(b.card))]);
+await get(online(b.card),null,403);
+console.log('PASS automatic online for a first public card, bounded status query, logout delete, explicit opt-out preserved');
 console.log('PASS guest directory, private preferences, strict fields, own write, guest listing with read bound, two current coarse slots, expired denial, immediate opt-out');

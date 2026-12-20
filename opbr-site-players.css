@@ -33,3 +33,7 @@
 .opbr-owner-player-state::before{content:'';width:.48em;height:.48em;display:inline-block;background:currentColor;border-radius:100%;margin-right:.35em;vertical-align:.1em}
 .opbr-site-player-row{display:flex;align-items:center;justify-content:space-between;gap:9px}
 .opbr-site-player-name{display:flex;align-items:center;gap:9px;min-width:0;color:var(--ink);overflow-wrap:anywhere}
+
+.opbr-site-player-avatar{position:relative;overflow:hidden}
+.opbr-site-player-avatar>img.opbr-player-list-portrait{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.opbr-site-player-avatar>img.opbr-player-list-portrait.is-ready{opacity:1}

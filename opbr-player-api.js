@@ -30,6 +30,7 @@
   return s;
  }
  const signedOut=()=>{
+  globalThis.OPBRSitePlayersData?.clearOnline?.(active);
   active=null;revision++;renewal=null;
   write(key,null,'sessionStorage');remember(null);signal();
  };
