@@ -336,6 +336,15 @@ assert.equal(projected.gemSpent,winner.gemSpent);
 assert.deepEqual(projected.shopOwned,winner.shopOwned);
 assert.equal((await buyGem(winner.itemId)).status,'owned');
 assert.deepEqual(await gemService.balance(player.localId),projected);
+const lavender='site-lavender-snow';
+assert.equal((await buyGem(lavender)).status,'insufficient');
+const seedLavender=await fetch(endpoint+':commit',{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:JSON.stringify({writes:[{update:{name:dbase+'/gem_accounts/'+player.localId+'/rewards/emulator-lavender-fixture',fields:{amount:{integerValue:'275'}}}}]})});
+assert(seedLavender.ok);
+const lavenderRace=await Promise.all([buyGem(lavender),buyGem(lavender)]);
+assert.deepEqual(lavenderRace.map(v=>v.status).sort(),['owned','purchased']);
+const lavenderWallet=await gemService.balance(player.localId);
+assert.equal(lavenderWallet.gemSpent,350);
+assert.equal(lavenderWallet.shopOwned.filter(s=>s===lavender).length,1);
 console.log('PASS scoped Writer Firebase Rules and Firestore REST CAS with real Auth/Firestore emulator transactions');
 
 const pDoc='shop_price_config/'+testSku;
