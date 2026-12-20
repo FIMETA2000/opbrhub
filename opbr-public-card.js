@@ -33,21 +33,23 @@
   const entitlements=reservedFrame&&!privileged?await globalThis.OPBRTokens?.owned?.().catch(()=>null):null;
   const paidFrame=Array.isArray(entitlements)&&entitlements.includes('avatar-'+p.frame);
   const x=Number(p.coverCharacterId), chosen=p.background==='custom'&&Number.isSafeInteger(x)&&x>0&&x<1000000000;
-  const style={cover:sv(option(reservedCover&&!privileged?'flag':p.cover,['flag','navy','storm','flame','jade','cherry','dusk','glacier','abyss','ink','copper-forge','silver-mist','gold-vault','amethyst-prism','halloween-pumpkin-plaza','halloween-shadow-castle','halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower','gem-dressrosa-tyrant','gem-soul-king','new-year-festive-castle','new-year-snowbound-castle','pirates-sunflower-field','pirates-drum-island','pirates-coral-reef','pirates-bubble-grove','pirates-colosseum','strawhat-going-merry','blackbeard-hachinosu','egghead-future-island'])),frame:sv(option((reservedFrame&&!privileged&&!paidFrame)||p.frame==='gold'?'steel':p.frame,['steel','violet','mint','ruby','sapphire','copper','pearl','obsidian','rose','copper-glow','silver-glow','gold-glow','obsidian-glow'])),background:sv(chosen?'custom':option(p.background,['portrait','lead','off'])),effect:sv(option(p.effect||'shine',['off','shine','embers','charge','snow','rain','cracks','fx-halloween-pumpkins','fx-halloween-bats','fx-new-year-garlands','fx-new-year-ornaments'])),characters:{arrayValue:{values:ids(p.characters).map(number)}},medals:{arrayValue:{values:ids(p.medals).map(number)}}};
+  const style={cover:sv(option(reservedCover&&!privileged?'flag':p.cover,['flag','navy','storm','flame','jade','cherry','dusk','glacier','abyss','ink','copper-forge','silver-mist','gold-vault','amethyst-prism','halloween-pumpkin-plaza','halloween-shadow-castle','halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower','gem-dressrosa-tyrant','gem-soul-king','new-year-festive-castle','new-year-snowbound-castle','pirates-sunflower-field','pirates-drum-island','pirates-coral-reef','pirates-bubble-grove','pirates-colosseum','strawhat-going-merry','blackbeard-hachinosu','egghead-future-island','pixel-gift-square','pixel-frozen-rink','pixel-lantern-woods','pixel-polar-express','pixel-mansion-courtyard','pixel-pumpkin-harvest','pixel-ghost-galleon','pixel-witchwood-trail','pixel-beach'])),frame:sv(option((reservedFrame&&!privileged&&!paidFrame)||p.frame==='gold'?'steel':p.frame,['steel','violet','mint','ruby','sapphire','copper','pearl','obsidian','rose','copper-glow','silver-glow','gold-glow','obsidian-glow'])),background:sv(chosen?'custom':option(p.background,['portrait','lead','off'])),effect:sv(option(p.effect||'shine',['off','shine','embers','charge','snow','rain','cracks','fx-halloween-pumpkins','fx-halloween-bats','fx-new-year-garlands','fx-new-year-ornaments'])),characters:{arrayValue:{values:ids(p.characters).map(number)}},medals:{arrayValue:{values:ids(p.medals).map(number)}}};
   if(chosen)style.coverCharacterId=number(x);
   if(reservedBackground&&privileged)style.motionBackground=sv(p.motionBackground);
   if(p.motionCard==='gunko'&&privileged)style.motionCard=sv('gunko');
   if(!nick)throw changed('NICK_REQUIRED','Сначала сохрани ник в профиле.');
   const avatar=Number(profile?.fields?.avatarId?.integerValue);
   const avatarId=Number.isSafeInteger(avatar)&&avatar>=0&&avatar<1000000000?avatar:0;
+  // Keep the canonical field for Firestore validation and the visible fallback for local chat.
+  const displayAvatarId=avatarId||ids(p.characters).find(Boolean)||0;
   if(api().session()?.id!==s.id)throw changed('LOGIN_REQUIRED','Сессия закончилась. Войди снова.');
-  if(globalThis.OPBRVisitorView?.enabled())return uuid(currentId)?{id:currentId,nick,avatarId}:null;
+  if(globalThis.OPBRVisitorView?.enabled())return uuid(currentId)?{id:currentId,nick,avatarId,displayAvatarId}:null;
   const id=uuid(currentId)?currentId:crypto.randomUUID();
   const fields={nick:sv(nick),avatarId:number(avatarId),style:{mapValue:{fields:style}}};
   const canonical=d=>JSON.stringify(d,(_,value)=>value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value);
   if(currentId){
    const already=await request('/community_cards/'+id,null,null,true).catch(()=>null);
-   if(canonical(already?.fields)===canonical(fields))return {id,nick,avatarId};
+   if(canonical(already?.fields)===canonical(fields))return {id,nick,avatarId,displayAvatarId};
   }
   const write=(path,fields)=>({update:{name:db+path,fields}});
   const writes=[];
@@ -61,7 +63,7 @@
    if(!currentId){const other=await request('/community_card_settings/'+s.id,s,null,true).catch(()=>null);if(uuid(other?.fields?.cardId?.stringValue))return go(false)}
    throw e;
   }
-  return {id,nick,avatarId};
+  return {id,nick,avatarId,displayAvatarId};
  }
  function ensure(create=true){
   const job=(pending||Promise.resolve()).catch(()=>{}).then(()=>go(create));

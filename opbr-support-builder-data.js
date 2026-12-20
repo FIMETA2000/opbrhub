@@ -49,7 +49,7 @@ const mark={
  'Straw Hat Fleet':tag('Великий флот Соломенной Шляпы','Straw Hat Grand Fleet','crew',plain('При падении откат навыка 1 сокращается на @%.','Being downed cuts the Skill 1 cooldown by @%.',cd)),
  'Navy Admiral / Former Navy Admiral':tag('Адмирал / бывший адмирал','Admiral / Former Admiral','crew',typed('max','Урон по раннерам +@%.','Deal @% more damage to Runners.',round)),
  'Alabasta Kingdom':tag('Королевство Алабаста','Alabasta Kingdom','crew'),
- 'Celestial Dragons / Former Celestial Dragons':tag('Небесные Драконы / бывшие Небесные Драконы','Celestial Dragons / Former Celestial Dragons','crew'),
+ 'Celestial Dragons / Former Celestial Dragons':tag('Тенрьюбито / бывший Тенрьюбито','Celestial Dragons / Former Celestial Dragons','crew'),
  'Royalty / Former Royalty':tag('Королевские особы / бывшие королевские особы','Royalty / Former Royalty','other',plain('Победа над противником восстанавливает @% HP.','K.O.ing an enemy restores @% HP.',flat)),
  'Giant':tag('Гигант','Giant','other'),
  'Supreme Grade Sword Wielder':tag('Владелец меча высшего ранга','Supreme Grade Sword Wielder','other',typed('max','Урон по защитникам +@%.','Deal @% more damage to Defenders.',round)),

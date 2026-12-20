@@ -50,14 +50,18 @@
   return [label,language==='en'?field.replace(/(\d)\s*(?:секунд(?:ы|у)?|сек\.)/giu,'$1 s'):field];
  }
  let preference=globalThis.OPBRLang?.english?'en':'ru';
- const markup=(lang,p,rows,active)=>{
+ const formatTerms=(text,lang,refs)=> {
+  const fallback=(value)=>globalThis.OPBRCombatTerms?.format(value,lang)??esc(value);
+  return refs?globalThis.OPBRSkillReferences?.format(text,refs,lang,fallback)??fallback(text):fallback(text);
+ };
+ const markup=(lang,p,rows,active,refs)=>{
   const ru=lang==='ru';
   const description=(p||[]).map(trim).filter(Boolean).join(' ');
-  const heading=description?'<tr class="skill-sheet-copy"><td colspan="2"><b>'+ (ru?'Описание навыка':'Skill description')+'</b><p>'+esc(description)+'</p></td></tr>':'';
-  const stats=rows.length?'<tr class="skill-sheet-head"><th colspan="2">'+(ru?'Характеристики':'Stats')+'</th></tr>'+rows.map(([key,value])=>'<tr class="skill-sheet-stat"><th scope="row">'+esc(key)+'</th><td>'+esc(value)+'</td></tr>').join(''):'';
+  const heading=description?'<tr class="skill-sheet-copy"><td colspan="2"><b>'+ (ru?'Описание навыка':'Skill description')+'</b><p>'+formatTerms(description,lang,refs)+'</p></td></tr>':'';
+  const stats=rows.length?'<tr class="skill-sheet-head"><th colspan="2">'+(ru?'Характеристики':'Stats')+'</th></tr>'+rows.map(([key,value])=>'<tr class="skill-sheet-stat"><th scope="row">'+formatTerms(key,lang)+'</th><td>'+formatTerms(value,lang)+'</td></tr>').join(''):'';
   return '<tbody lang="'+lang+'"'+(active?'':' hidden')+'>'+(heading||stats?heading+stats:'<tr><td colspan="2">'+(ru?'Описание пока не добавлено.':'No description yet.')+'</td></tr>')+'</tbody>';
  };
- function render(skill,extra,legacy=false){
+ function render(skill,extra,legacy=false,refs){
   const ru=(skill.ru||[]).map(s=>legacy?plain(s):trim(s));
   const en=(skill.en||[]).map(s=>legacy?plain(s):trim(s));
   const base=(skill.stats||[]).map(s=>legacy?plain(s):trim(s)).filter(Boolean).filter(s=>!isRepeatedBasePower(s,extra));
@@ -73,7 +77,7 @@
   const langs=ru.length&&en.length?'<div class="skill-sheet-lang" role="group" aria-label="Язык навыка"><button type="button" data-sheet-lang="ru" aria-pressed="'+(global==='ru')+'">RU</button><button type="button" data-sheet-lang="en" aria-pressed="'+(global==='en')+'">EN</button></div>':'';
   return '<div class="skill-sheet">'+langs+'<table aria-label="Описание и параметры навыка"><colgroup><col><col></colgroup>'+(
    !available?markup('ru',[],[],true):
-   (ru.length||!en.length?markup('ru',ru,select('ru'),global==='ru'):'')+(en.length?markup('en',en,select('en'),global==='en'):'')
+   (ru.length||!en.length?markup('ru',ru,select('ru'),global==='ru',refs):'')+(en.length?markup('en',en,select('en'),global==='en',refs):'')
   )+'</table></div>';
  }
  document.addEventListener('click',e=>{

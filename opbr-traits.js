@@ -27,9 +27,13 @@
   template.content.querySelectorAll('script,style,template,noscript').forEach(node=>node.remove());
   return template.content.textContent;
  };
- const format=s=>esc(stripped(s).replace(/\.\s+and\s+/gi,'. ').replace(/\.\s+и\s+(?=[А-ЯЁ])/g,'. ')).replace(/(\b\d+(?:[.,]\d+)?\s?%)/g,'<strong>$1</strong>');
- const list=lines=>'<ul class="opbr-trait-list">'+lines.map(s=>'<li>'+format(s)+'</li>').join('')+'</ul>';
- function render(traits){
+ const formatTerms=(text,lang,refs)=> {
+  const fallback=(value)=>globalThis.OPBRCombatTerms?.format(value,lang)??esc(value);
+  return refs?globalThis.OPBRSkillReferences?.format(text,refs,lang,fallback)??fallback(text):fallback(text);
+ };
+ const normalized=s=>stripped(s).replace(/\.\s+and\s+/gi,'. ').replace(/\.\s+и\s+(?=[А-ЯЁ])/g,'. ');
+ const list=(lines,lang,refs)=>'<ul class="opbr-trait-list">'+lines.map(s=>'<li>'+formatTerms(normalized(s),lang,refs)+'</li>').join('')+'</ul>';
+ function render(traits,refs){
   const measured=groups(traits);
   if(!measured.length)return '';
   const styles=measured.filter(g=>g.scope!=='shared'),shared=measured.filter(g=>g.scope==='shared');
@@ -39,7 +43,7 @@
   const controls=hasEnglish?'<div class="opbr-trait-tools"><button class="opbr-trait-language" type="button" aria-pressed="'+String(english)+'">'+(english?'Russian':'English')+'</button></div>':'';
   return '<div class="opbr-traits">'+controls+sorted.map(g=>{
    const mark=g.scope!=='shared'?'form':g.title==='Трейты усиления'?'boost':/^Трейт [12]$/.test(g.title)?'level':'common';
-   return '<details class="opbr-trait-group" data-trait-group="'+g.index+'" data-scope="'+g.scope+'"><summary><h3><span class="opbr-trait-mark" data-mark="'+mark+'" aria-hidden="true"></span>'+esc(g.title)+'</h3>'+(g.boost?'<span class="opbr-boost-stage">Boost 2</span>':'')+'</summary><div class="opbr-trait-body">'+(g.ru.length?'<div'+(g.en.length?' data-trait-lang="ru"'+(english?' hidden':''):'')+'>'+list(g.ru)+'</div>':'')+(g.en.length?'<div lang="en"'+(g.ru.length?' data-trait-lang="en"'+(english?'':' hidden'):'')+'>'+list(g.en)+'</div>':'')+'</div></details>';
+   return '<details class="opbr-trait-group" data-trait-group="'+g.index+'" data-scope="'+g.scope+'"><summary><h3><span class="opbr-trait-mark" data-mark="'+mark+'" aria-hidden="true"></span>'+esc(g.title)+'</h3>'+(g.boost?'<span class="opbr-boost-stage">Boost 2</span>':'')+'</summary><div class="opbr-trait-body">'+(g.ru.length?'<div'+(g.en.length?' data-trait-lang="ru"'+(english?' hidden':''):'')+'>'+list(g.ru,'ru',refs)+'</div>':'')+(g.en.length?'<div lang="en"'+(g.ru.length?' data-trait-lang="en"'+(english?'':' hidden'):'')+'>'+list(g.en,'en',refs)+'</div>':'')+'</div></details>';
   }).join('')+'</div>';
  }
  function mount(root=document){
