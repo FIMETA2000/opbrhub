@@ -661,7 +661,7 @@ service cloud.firestore {
         || (s.motionBackground in ['night-deck','demonic-eyes','copper-forge','silver-mist','gold-vault','amethyst-prism'] && siteOwner()))
     && (!('motionCard' in s) || (s.motionCard == 'gunko' && siteOwner()))
     && (s.cover in ['flag','navy','storm','flame','jade','cherry','dusk','glacier','abyss','ink','copper-forge','silver-mist','gold-vault','amethyst-prism']
-        || (purchasedProfileCover(s.cover) && ownsPurchasedProfileCover(s.cover)))
+        || (purchasedProfileCover(s.cover) && (siteOwner() || ownsPurchasedProfileCover(s.cover))))
     && (!(s.cover in ['copper-forge','silver-mist','gold-vault','amethyst-prism']) || siteOwner())
     && s.frame in ['gold','steel','violet','mint','ruby','sapphire','copper','pearl','obsidian','rose','copper-glow','silver-glow','gold-glow','obsidian-glow']
     && (!(s.frame in ['copper-glow','silver-glow','gold-glow','obsidian-glow'])
@@ -669,7 +669,7 @@ service cloud.firestore {
     && s.background in ['portrait','lead','off','custom']
     && (s.background == 'custom' ? (visualId(s.get('coverCharacterId',0)) && s.get('coverCharacterId',0) > 0) : !('coverCharacterId' in s))
     && (s.effect in ['shine','embers','charge','off','snow','rain','cracks']
-        || (s.effect in ['fx-halloween-pumpkins','fx-halloween-bats','fx-new-year-garlands','fx-new-year-ornaments'] && ownsPurchasedProfileCover(s.effect)))
+        || (s.effect in ['fx-halloween-pumpkins','fx-halloween-bats','fx-new-year-garlands','fx-new-year-ornaments'] && (siteOwner() || ownsPurchasedProfileCover(s.effect))))
     && visualIds(s.characters) && visualIds(s.medals);
   }
   function publicCardValid(id) {

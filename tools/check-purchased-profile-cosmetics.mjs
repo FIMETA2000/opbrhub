@@ -30,8 +30,9 @@ function cosmetics(u,patch={}){return write(u.token,update(profile(u),{nick:S(u.
 for(const item of list){
  await status(cosmetics(buyer,{cover:S(item)}),200);
  await status(cosmetics(visitor,{cover:S(item)}),403);
+ await status(cosmetics(owner,{cover:S(item)}),200);
 }
-await status(cosmetics(owner,{cover:S(cover)}),403);
+await status(cosmetics(owner,{cover:S('unguarded-halloween')}),403);
 await status(cosmetics(buyer,{cover:S(cover),motionBackground:S(film)}),403);
 await status(cosmetics(visitor,{motionBackground:S(film)}),403);
 await status(cosmetics(buyer,{cover:S('unguarded-halloween')}),403);
@@ -42,10 +43,17 @@ for(const item of ['copper-forge','silver-mist','gold-vault','amethyst-prism']){
  await status(cosmetics(owner,{motionBackground:S(item)}),200);
  await status(cosmetics(visitor,{motionBackground:S(item)}),403);
 }
+for(const item of ['night-deck','demonic-eyes']){
+ await status(cosmetics(owner,{motionBackground:S(item)}),200);
+ await status(cosmetics(visitor,{motionBackground:S(item)}),403);
+ await status(cosmetics(buyer,{motionBackground:S(item)}),403);
+}
+await status(cosmetics(owner,{motionCard:S('gunko')}),200);
+await status(cosmetics(visitor,{motionCard:S('gunko')}),403);
 for(const effect of fx){
  await status(cosmetics(buyer,{cover:S(cover),effect:S(effect)}),200);
  await status(cosmetics(visitor,{effect:S(effect)}),403);
- await status(cosmetics(owner,{effect:S(effect)}),403);
+ await status(cosmetics(owner,{effect:S(effect)}),200);
 }
 for(const frame of frames){
  await status(cosmetics(buyer,{cover:S(cover),effect:S(fx.at(-1)),frame:S(frame)}),200);

@@ -10,7 +10,7 @@
  function options(value,allowed=false,materialBackdrop){
   const rarity=globalThis.OPBRProfileRarity;
   const tile=(id,label,art)=>{
-   const locked=art&&(!allowed||id!=='demonic-eyes'&&id!==choice(value));
+   const locked=art&&!allowed;
    const body='<span class="profile-film-swatch'+(art?' is-deck':'')+'" data-film-swatch="'+id+'">'+(materials.has(id)?materialBackdrop?.(id)||'':'')+(rarity?.badge('backdrop',id)||'')+label+(locked?'<span class="profile-film-lock" title="'+tr('Только просмотр','Preview only')+'" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.7"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg></span>':'')+'</span>';
    const tag=rarity?.attr('backdrop',id)||'';
    if(locked)return '<button type="button" class="profile-film-option is-locked"'+tag+' data-try-style="motionBackground" data-try-value="'+id+'" aria-pressed="false" aria-label="'+tr('Посмотреть: ','Preview: ')+label+'">'+body+'</button>';
