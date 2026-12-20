@@ -408,7 +408,7 @@ function newArrivals(root){
  const forward=step(1,tr('Следующие новинки','Next arrivals'),'›');
  back.disabled=true;
  const setControls=()=>{
-  back.disabled=strip.scrollLeft<2;
+  back.disabled=strip.scrollLeft<=2;
   forward.disabled=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-2;
  };
  strip.addEventListener('scroll',setControls,{passive:true});
