@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {addressed, answer, identity, kyivDay, postId, tipFor, register, seed, client, verify, tick} from './tanap-bot.mjs';
+import fs from 'node:fs';
+import {addressed, answer, identity, kyivDay, postId, tipFor, contextFor, needsModelFallback, register, seed, client, verify, tick} from './tanap-bot.mjs';
 assert.equal(identity.name,'TanaP BOT');
 assert(!addressed('Кто такой Танапи?'));
 assert(addressed('помогите, пожалуйста'));
@@ -24,6 +25,78 @@ assert.equal(postId('tip:'+kyivDay(new Date('2026-12-19T12:00:00Z'))),postId('ti
 assert.notEqual(postId('tip:2026-12-19'),postId('tip:2026-12-20'));
 assert(tipFor('2026-12-19').length>20);
 console.log('PASS bot name, explicit requests, corpus answers, no rumor claims, deterministic Kyiv day dedup');
+for(const [message,pattern] of [
+ ['що такое CRIT',/вероятность крита/],
+ ['Что такое tremor',/дрожь/],
+ ['Что такое tremro?',/дрожь/],
+ ['What is tremr?',/prevents the target/],
+ ['Кто наносит больше урона раннерам',/Нусдзюро.*100%.*50%.*profile\/346/],
+ ['Стоит ли мне начинать смотреть аниме Ван-Пис?',/East Blue/],
+ ['а ну как дерьмовый мой тана пи скажи да весь ложь доложи Луччи ли всех сильнее сексуальнее и быстрее?',/дело вкуса/],
+ ['Что такое гомосексуальность',/сексуальная ориентация/],
+ ['Тана пи помоги',/Могу объяснить/],
+ ['Где найти токен?',/черепка/],
+ ['Где получить гемы?',/активность/],
+ ['Кто такая Гунко?',/profile\/365/]
+]){
+ assert(addressed(message),message);
+ assert.match(answer(message),pattern,message);
+}
+assert(!addressed('гандон'));
+assert(!addressed('@TanaP гандон'));
+assert(!needsModelFallback('@TanaP гандон'));
+assert(!needsModelFallback('Что такое Tremor?'));
+assert(!needsModelFallback('А сколько длится?', 'Что такое Tremor?'));
+assert(needsModelFallback('@TanaP подскажи как сыграть в этой ситуации?'));
+assert(!addressed('спасибо',true));
+assert(!addressed('И где мой ответ'));
+assert.match(answer('И где мой ответ','Что такое tremor'),/дрожь/);
+assert.match(answer('А какой цвет?','Кто такая Гунко?'),/красный/);
+assert.match(answer('А это увеличивает урон?','Що таке CRIT'),/не его множитель/);
+assert.match(answer('А сколько длится?','Что такое Tremor?'),/конкретного навыка/);
+assert.doesNotMatch(answer('What is tremr?'),/undefined/);
+assert.match(fs.readFileSync(new URL('../characters/ex/nusjuro-five-elders.html',import.meta.url),'utf8'),/\+100% урона по Runner/);
+assert.match(fs.readFileSync(new URL('../characters/ex/nusjuro-five-elders.html',import.meta.url),'utf8'),/\+50% урона по Runner/);
+const wf=fs.readFileSync(new URL('../.github/workflows/tanap-bot.yml',import.meta.url),'utf8');
+assert.match(wf,/if: github\.ref == 'refs\/heads\/main'/);
+assert.match(wf,/ref: refs\/heads\/production/);
+assert.doesNotMatch(wf,/ref:.*default_branch/);
+const slot=n=>'05d751dd-5bac-4152-82ee-'+String(n).padStart(12,'0');
+const now=new Date('2026-12-20T07:00:00Z');
+const row=(n,author,text,minutes,reply='')=>({id:slot(n),author,nick:author===identity.card?identity.name:'Test only',text,at:new Date(+now-minutes*60000).toISOString(),reply});
+const original=row(1,'alpha','Что такое гомосексуальность',260);
+const other=row(2,'beta','Что такое tremor',255);
+const follow=row(3,'alpha','И где мой ответ',250);
+const stray=row(4,'gamma','И где мой ответ',245);
+const contextual=row(5,'delta','Кто наносит больше урона раннерам',210);
+const orphan=row(6,'epsilon','Кто такая Гунко?',740);
+const quote=row(7,'delta','А какой цвет?',205,orphan.id);
+const fastExisting=row(8,'zeta','Что такое tremor',208);
+const fastReply=row(9,identity.card,'Tremor — дрожь.',208,fastExisting.id);
+const records=[original,other,follow,stray,contextual,orphan,quote,fastExisting,fastReply];
+assert.equal(contextFor(follow,records).id,original.id);
+assert.equal(contextFor(stray,records),null);
+assert.equal(contextFor(quote,records),null,'ignore context outside 45 minutes');
+const firestore=(r)=>({name:'/community_chat/'+r.id,fields:{authorId:{stringValue:r.author},nick:{stringValue:r.nick},text:{stringValue:r.text},replyTo:{stringValue:r.reply},createdAt:{timestampValue:r.at}}});
+const sent=[];
+const mock={
+ uid:'local-bot',
+ get:async k=>{
+  if(k.startsWith('/player_profiles'))return {fields:{nickname:{stringValue:identity.name},avatarId:{integerValue:identity.avatar}}};
+  if(k.startsWith('/community_card_settings'))return {fields:{cardId:{stringValue:identity.card}}};
+  if(k.startsWith('/community_cards'))return {fields:{nick:{stringValue:identity.name}}};
+  const r=records.find(v=>k==='/community_chat/'+v.id);return r?firestore(r):null;
+ },
+ query:async (collection)=>collection==='community_chat'?records.map(firestore).reverse():[],
+ write:(path,fields)=>({path,fields}),
+ commit:async ([w])=>{sent.push(w.fields);records.push({...row(99,identity.card,w.fields.text.stringValue,0,w.fields.replyTo.stringValue),id:w.path.split('/').at(-1)});}
+};
+assert.deepEqual(await tick(mock,{now,tips:false,maxReplies:3,delay:0}),{accepted:0,posted:'reply'});
+assert.deepEqual(sent.map(x=>x.replyTo.stringValue),[other.id,follow.id,contextual.id]);
+assert.match(sent[1].text.stringValue,/романтическое/);
+assert.deepEqual(await tick(mock,{now,tips:false}),{accepted:0,posted:'none'});
+console.log('PASS screenshot prompts, private author context, missed 4-hour schedule, bounded catch-up, no fast/worker duplicate, release gate');
+
 if(!process.argv.includes('--emulator'))process.exit();
 const project='demo-tanap-bot', pwd='OnlyForLocalEmulator-1234!';
 const accounts=[
@@ -52,6 +125,10 @@ assert.deepEqual(await tick(db,{tips:false}),{accepted:1,posted:'reply'});
 assert.deepEqual(await tick(db,{tips:false}),{accepted:0,posted:'none'});
 const f=await user.get('/community_friend_requests/'+uid+'_'+db.uid);
 assert.equal(f.fields.status.stringValue,'accepted');
+await assert.rejects(user.query('community_chat',{limit:100}),e=>e.status===403,'ordinary account cannot use extended backlog');
+await assert.rejects(db.query('community_chat',{limit:101}),e=>e.status===403,'even bot is capped at 100');
+await assert.rejects(user.get('/community_chat/'+postId('reply:'+message)),e=>e.status===403,'ordinary account cannot bypass get restriction');
+assert.equal((await db.get('/community_chat/'+postId('reply:'+message))).fields.replyTo.stringValue,message);
 const chat=await user.query('community_chat',{limit:30});
 const r=chat.find(ro=>ro.name.endsWith(postId('reply:'+message)));
 assert.equal(r.fields.replyTo.stringValue,message);

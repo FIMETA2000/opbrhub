@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
+import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
 const load=async(name,context)=>vm.runInContext(await fs.readFile(new URL('../'+name,import.meta.url),'utf8'),context,{filename:name});
@@ -34,14 +35,18 @@ const tips=[
  'CD — время восстановления навыка. Если в трейте сказано «сокращает CD навыка 1», это не ускоряет навык 2.'
 ];
 export function tipFor(day){const n=Math.floor(Date.parse(day+'T00:00:00Z')/86400000);return tips[((n%tips.length)+tips.length)%tips.length];}
-const botMention=/(?:^|[\s(])@(?:tanap(?:[\s_-]*bot)?|танапи)(?=$|[\s,:!?;.)])/iu;
+const botAlias='(?:tanap(?:[ _-]+bot)?|танап(?:и|пий)?|тана[ -]+(?:пи|п))';
+const botMention=new RegExp('(?:^|[\\s(])@'+botAlias+'(?=$|[\\s,:!?;.)])','iu');
+const nameFirst=new RegExp('^'+botAlias+'(?: |$)','iu');
 const hints={
- help:'Могу объяснить термин, найти версию персонажа или подсказать, где на сайте нужный раздел. Примеры: «Подскажите, что такое Knockback?» или «Как собрать саппорт?». Можно также ответить на моё сообщение.',
+ help:'Могу объяснить термин, найти версию персонажа или подсказать, где на сайте нужный раздел. Примеры: «Что такое CRIT?» и «Кто наносит больше урона раннерам?».',
  support:'Открой «Собрать саппорт». Выбери до 10 персонажей и их уровни: увидишь подтверждённые пороги и эффекты общих тегов. Общий процент саппорта калькулятор не считает.',
  proposal:'Открой карточку нужного персонажа → «Предложить саппорт». Собери 10 персонажей и отправь. Другие игроки увидят состав только после одобрения.',
  medals:'В «Медалях» можно собрать три медали и сверить бонусы. Описания и теги переключаются между RU и EN независимо от общего языка сайта.',
  tier:'В «Тир-листе» расставь персонажей по рангам. Перед скачиванием PNG можно открыть предпросмотр. Опубликованные сборки игроков находятся в «Тир-листах сообщества».',
- glossary:'Открой «Словарь» в верхнем меню. Он ищет по оригинальному названию, русскому переводу и сокращениям. Можешь написать в чат: «Подскажите, что такое Stagger?»',
+ glossary:'Открой «Словарь» в верхнем меню. Он ищет по оригинальному названию, русскому переводу и сокращениям.',
+ gems:'Гемы на сайте начисляются за активность, ежедневный вход и подтверждённые сообщения об ошибках. В магазине открой «Как получить гемы». Это валюта OPBRBase, не алмазы игры.',
+ tokens:'Ищи страницы персонажей со значком черепка. На них есть шанс найти токен; повторная попытка у того же персонажа доступна через три дня. Подробности в магазине: «Как получить токены».',
  news:'Проверенные анонсы ищи в разделе «Новости». У меня нет доступа к свежим утечкам, и даты будущих обновлений я не угадываю.'
 };
 const catalog=roster.map(x=>({x,fields:[x.name,x.ru,x.version].map(norm)}));
@@ -50,52 +55,144 @@ const roles={Runner:'раннер',Attacker:'атакер',Defender:'защит�
 const colors={Red:'красный',Blue:'синий',Green:'зелёный',Light:'светлый',Dark:'тёмный'};
 const separate=x=>String(x||'').split('-').filter(Boolean);
 const enumText=(v,dict)=>separate(v).map(x=>dict[x]||x).join(' / ');
+const hasWord=(text,word)=>(' '+text+' ').includes(' '+word+' ');
+const aliases=new Map([['луччи',['лучи','луччи','lucci']],['луффи',['луффи','luffy']],['гунко',['гунко','gunko']],['долл',['долл','doll']],['нусдзюро',['нусджуро','нусдзюро','nusjuro']]]);
+const canonical=w=>[...aliases].find(([,forms])=>forms.includes(w))?.[0]||w;
+const colorQualifiers={темный:'Dark',темная:'Dark',черный:'Dark',черная:'Dark',dark:'Dark',black:'Dark',светлый:'Light',белый:'Light',light:'Light',white:'Light',красный:'Red',red:'Red',синий:'Blue',blue:'Blue',зеленый:'Green',green:'Green'};
 function findCharacter(q){
- const words=q.split(' '), exact=catalog.filter(r=>r.fields.includes(q));
- return exact.length?exact:catalog.filter(r=>words.every(w=>r.fields.some(x=>x.includes(w))));
+ const words=q.split(' ').filter(Boolean);
+ if(!words.length)return [];
+ const exact=catalog.filter(r=>r.fields.includes(q));
+ return exact.length?exact:catalog.filter(r=>words.every(v=>{
+  const word=canonical(v), forms=aliases.get(word)||[word];
+  if(Object.hasOwn(colorQualifiers,word))return separate(r.x.color).includes(colorQualifiers[word]);
+  return r.fields.some(f=>forms.some(alias=>hasWord(f,alias)));
+ }));
 }
-const nonmatch='Не нашёл точного ответа в базе. Уточни термин или версию персонажа. Можешь написать «помогите» или «подскажите».';
-const helpWords=/(?:^| )(?:помогите|помоги|подскажите|подскажи|объясните|объясни|кто знает|нужна помощь|help me|please help)(?: |$)/;
-const starter=/^(?:пожалуйста |пж )?(?:помогите|помоги|подскажите|подскажи|объясните|объясни|кто знает|нужна помощь|help me|please help)(?: |$)/;
-const directQuestion=/^(?:что (?:такое|значит)|как (?:собрать|предложить|добавить|найти|скачать)|где (?:найти|посмотреть|открыть)|what is|how to (?:build|find))(?: |$)/;
-const bareHelp=/^(?:(?:мне|нам|плиз|пж|пожалуйста|please|срочно)(?: |$))*$/;
-const remaining=q=>q.replace(starter,'').replace(/^(?:(?:мне|нам|плиз|пж|пожалуйста|please) )+/,'').trim();
-export function addressed(text,replyToBot=false){
- if(typeof text!=='string')return false;
- if(replyToBot||botMention.test(text))return true;
- const q=norm(text), help=helpWords.test(q), plain=directQuestion.test(q);
- if(/^(?:бот|помощь|команды|help)$/.test(q))return true;
- if(/^(?:tanap(?: bot)?|танапи)(?: |$)/.test(q))return true;
- if(!help&&!plain)return false;
- if(help&&starter.test(q)&&bareHelp.test(remaining(q)))return true;
- return answer(text)!==nonmatch;
-}
-export function answer(text){
- const q=remaining(norm(String(text||'').replace(botMention,' ')).replace(/^(?:tanap(?: bot)?|танапи)(?: |$)/,''));
- if(!q||bareHelp.test(q)||/^(помощь|help|что умеешь|команды|привет|бот)$/.test(q))return hints.help;
- if(/(?:утеч|следующ.{0,12}(?:обновлен|персонаж)|официальн|анонс|новост)/.test(q))return hints.news;
- if(/(?:саппорт|сапорт|support)/.test(q)){
-  if(/(?:предлож|заявк|сво[йю]|одобрен)/.test(q))return hints.proposal;
-  if(/(?:собра|конструктор|процент|как |бонус|тег|build|level|tag)/.test(q)||q==='саппорт'||q==='support')return hints.support;
+const nonmatch='Не нашёл точного ответа в базе. Уточни термин, персонажа или ситуацию в матче.';
+const helpWords='помогите|помоги|подскажите|подскажи|объясните|объясни|підкажіть|підкажи|допоможи|допоможіть|поясни|кто знает|нужна помощь|help me|please help';
+const starter=new RegExp('^(?:пожалуйста |будь ласка |пж )?(?:'+helpWords+')(?: |$)');
+const bareHelp=/^(?:(?:мне|нам|мені|плиз|пж|пожалуйста|будь ласка|please|срочно)(?: |$))*$/;
+const remaining=q=>q.replace(starter,'').replace(/^(?:(?:мне|нам|мені|плиз|пж|пожалуйста|будь ласка|please) )+/,'').trim();
+const define=/^(?:что (?:такое|значит|означает)|що (?:таке|такое|значить|означає)|шо (?:такое|таке)|чо такое|значение|what (?:is|are|does)|define) /;
+const followup=/^(?:(?:а|и|ну|а ну|так|то) )?(?:(?:где|де) (?:(?:же|там) )?(?:мой |мій )?ответ|де (?:моя )?відповідь|ответь|відповідай|what about (?:my question|that)|where is (?:my |the )?answer)(?: |$)/;
+const termQuestion=/^(?:а )?(?:(?:это|он|она) )?(?:как долго (?:действует|длится)|сколько длится|(?:увеличивает|повышает) (?:свой )?урон|а урон|does it (?:increase|affect) damage|how long does it last)$/;
+const followColor=/^(?:(?:а|и|і|а у него|а у нее|а в нього|а в неї|and|what is its) )?(?:какой элемент|какого цвета|какой цвет|какая роль|какой класс|якого кольору|what color|which role|color|role)(?: (?:у него|у нее|он|она|у них|у них в игре|в игре))?$/;
+const unpack=text=>{
+ const raw=norm(String(text??'').replace(botMention,' ')), invoked=botMention.test(String(text??''))||nameFirst.test(raw);
+ return {raw,q:remaining(raw.replace(nameFirst,'').trim()),invoked};
+};
+const language=q=>/^(?:what|how|who|which|where|is|does|can|define|should|help me|please help|and) /.test(q)?'en':/^(?:що|хто|як|де|якого|яка|чи|підкаж|допомож|поясни)/.test(q)?'uk':'ru';
+const termAliases=new Map([['крит шанс','crit'],['шанс крита','crit'],['крит рейт','crit'],['critical rate','crit'],['critrate','crit'],['кріт','crit'],['crit rate','crit'],['пошатывание','stagger']]);
+const exactTerm=x=>glossary.search(x).find(r=>r.fields.includes(x));
+function oneEdit(a,b){
+ if(Math.abs(a.length-b.length)>1)return false;
+ if(a.length===b.length){
+  const misses=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i])misses.push(i);
+  return misses.length===1||(misses.length===2&&misses[1]===misses[0]+1&&a[misses[0]]===b[misses[1]]&&a[misses[1]]===b[misses[0]]);
  }
- if(/(?:медал|medal)/.test(q)&&/(?:как |собра|конструктор|где|фильтр|перевод|build)/.test(q))return hints.medals;
- if(/тир ?лист|tier ?list/.test(q))return hints.tier;
- if(/словар|glossary/.test(q))return hints.glossary;
- const lookup=q.replace(/^(?:что (?:такое|значит)|объясни|значение|what (?:is|does)) /,'').replace(/ (?:в опбр|в игре|mean)$/,'');
- const terms=glossary.search(lookup);
- const t=terms.find(r=>r.fields.includes(lookup));
- if(t)return clips(t.term+' — '+t.ru.toLowerCase()+'. '+t.detail);
- const who=q.replace(/^(?:(?:найди|покажи) )?(?:карточк[уа]|персонажа?|character|кто такой|кто такая) /,'').replace(/^(?:какой элемент у|какого цвета|какая роль у) /,'');
+ if(a.length>b.length)[a,b]=[b,a];
+ let i=0;while(i<a.length&&a[i]===b[i])i++;
+ return a.slice(i)===b.slice(i+1);
+}
+const termIndex=glossary.search('');
+function termFor(q){
+ const lookup=q.replace(define,'').replace(/ (?:в опбр|в игре|в грі|in opbr|in the game|mean)$/,'').trim();
+ if(!lookup)return null;
+ const exact=exactTerm(termAliases.get(lookup)||lookup);if(exact)return exact;
+ if(!define.test(q)||lookup.length<5||lookup.length>26)return null;
+ const near=termIndex.filter(r=>r.fields.some(f=>f.length>=5&&oneEdit(lookup,f)));
+ return near.length===1?near[0]:null;
+}
+function paidLocation(q){
+ if(/(?:гем|gems?)/.test(q)&&/(?:как|где|як|де|how|where|получ|начисл|дают|зароб)/.test(q))return hints.gems;
+ if(/(?:токен|жетон|черепок|черепк|tokens?)/.test(q)&&/(?:как|где|як|де|how|where|получ|начисл|дают|найти|знайти)/.test(q))return hints.tokens;
+ return '';
+}
+function characterQuestion(q){
+ return q.replace(/^(?:(?:найди|покажи|знайди|show) )?(?:карточк[уа]|персонажа?|персонажка|character|кто такой|кто такая|хто такий|хто така|who is) /,'')
+  .replace(/^(?:какой элемент у|какого цвета|какой цвет у|какая роль у|яка роль у|якого кольору|what color is|what role is|что за) /,'').trim();
+}
+function characterAnswer(who,{locale='ru',attribute=false}={}){
  const matches=findCharacter(who);
  if(matches.length===1){
-  const x=matches[0].x;
-  return clips(names(x)+' · '+x.version+'. Роль: '+enumText(x.role,roles)+'. Элемент: '+enumText(x.color,colors)+'. Карточка: opbrbase.web.app/#profile/'+x.id);
+  const x=matches[0].x,href='opbrbase.web.app/#profile/'+x.id;
+  return locale==='en'?clips(x.name+' · '+x.version+'. Role: '+x.role+'. Element: '+x.color+'. Profile: '+href):
+   clips(names(x)+' · '+x.version+'. Роль: '+enumText(x.role,roles)+'. Элемент: '+enumText(x.color,colors)+'. Карточка: '+href);
  }
- if(matches.length>1&&matches.length<=35&&(who!==q||q.length>3)){
-  return clips('Нашёл несколько версий: '+matches.slice(0,3).map(r=>names(r.x)+' · '+r.x.version).join('; ')+'. Уточни версию, цвет или имя целиком.');
+ if(matches.length>1&&matches.length<=35&&who.length>2){
+  if(attribute)return clips((locale==='en'?'Which version? ':'Уточни версию: ')+matches.slice(0,3).map(r=>names(r.x)+' · '+r.x.version+' ('+enumText(r.x.color,colors)+')').join('; ')+'.');
+  return clips((locale==='en'?'Found multiple versions: ':'Нашёл несколько версий: ')+matches.slice(0,3).map(r=>names(r.x)+' · '+r.x.version).join('; ')+(locale==='en'?'. Which one?':'. Уточни версию, цвет или имя целиком.'));
  }
- return nonmatch;
+ return '';
 }
+function resolve(text,{context='',explicit=false}={}){
+ const {raw,q,invoked}=unpack(text), locale=language(raw), predecessor=unpack(context).q;
+ const lang=(ru,uk,en)=>({ru,uk,en})[locale];
+ if(followup.test(q)){
+  if(!predecessor||followup.test(predecessor))return {text:'Уточни, какой вопрос остался без ответа. Удобнее ответить на исходное сообщение.',topic:''};
+  return resolve(context,{explicit:true});
+ }
+ if(termQuestion.test(q)&&predecessor){
+  const previous=termFor(predecessor);
+  if(previous?.term==='CRIT'&&/(?:урон|damage)/.test(q))
+   return {text:lang('Нет. CRIT увеличивает шанс критического удара, не его множитель урона.','Ні. CRIT збільшує шанс критичного удару, а не його множник шкоди.','No. CRIT increases the chance of a critical hit, not its damage multiplier.'),topic:previous.term};
+  if(previous?.term==='Tremor'&&/(?:долго|длится|long)/.test(q))
+   return {text:lang('У Tremor нет одной длительности для всех персонажей: смотри время эффекта в описании конкретного навыка или трейта.','Tremor не має однакової тривалості для всіх персонажів: дивись опис конкретної навички.','Tremor has no single duration for every character. Check the relevant skill or trait.'),topic:previous.term};
+ }
+ if(followColor.test(q)&&predecessor){
+  const who=characterQuestion(predecessor), reply=characterAnswer(who,{locale,attribute:true});
+  if(reply)return {text:reply,topic:who};
+ }
+ if(!q||bareHelp.test(q)||/^(помощь|help|що вмієш|что умеешь|команды|commands|привет|бот)$/.test(q))return {text:hints.help,topic:''};
+ if(/(?:утеч|следующ.{0,12}(?:обновлен|персонаж)|leak|next (?:release|banner|update))/.test(q)&&/(?:анонс|возьм|когда|новост|дата|персонаж|обновлен|leak|release|when)/.test(q))return {text:hints.news,topic:''};
+ if(/(?:саппорт|сапорт|support)/.test(q)){
+  if(/(?:предлож|заявк|сво[йю]|одобрен)/.test(q))return {text:hints.proposal,topic:''};
+  if(/(?:собра|конструктор|процент|як |как |бонус|тег|build|level|tag)/.test(q)||q==='саппорт'||q==='support')return {text:hints.support,topic:''};
+ }
+ if(/(?:медал|medal)/.test(q)&&/(?:как |як |собра|конструктор|где|фильтр|перевод|build)/.test(q))return {text:hints.medals,topic:''};
+ if(/тир ?лист|tier ?list/.test(q))return {text:hints.tier,topic:''};
+ if(/словар|словник|glossary/.test(q))return {text:hints.glossary,topic:''};
+ const where=paidLocation(q); if(where)return {text:where,topic:''};
+ if(/^(?:что|що|шо|what) (?:такое|таке|is) (?:гомосексуал\w*|гомосексуальн\p{L}*|homosexuality)$/u.test(q)||/^(?:что|що|шо) (?:такое|таке) гомосексуальність$/u.test(q))
+  return {text:lang('Гомосексуальность — романтическое или сексуальное влечение к людям своего пола. Это сексуальная ориентация, а не болезнь.','Гомосексуальність — романтичний або сексуальний потяг до людей своєї статі. Це сексуальна орієнтація, а не хвороба.','Homosexuality is romantic or sexual attraction to people of the same sex. It is a sexual orientation, not a disorder.'),topic:''};
+ if(/(?:ван ?пис|ван ?піс|one piece)/.test(q)&&/(?:смотр|дивит|watch|начин|почин|читать|читати)/.test(q)&&/(?:стоит|чи |should|с чего|з чого|where|как начать)/.test(q))
+  return {text:lang('Если любишь приключения, юмор и истории про команду, попробуй арку East Blue с первой серии. Если темп аниме не зайдёт, попробуй мангу. Не жди сотню серий: первые приключения уже хорошо показывают, твоё это или нет.','Якщо любиш пригоди, гумор та історії про команду, спробуй East Blue з першої серії. Якщо темп аніме не сподобається, спробуй манґу.','If you like adventures, humor and found-family stories, start with East Blue from episode one. If the pacing feels slow, try the manga.'),topic:''};
+ if(/(?:ранн?ер|runner)/.test(q)&&/(?:урон|шкод|damage)/.test(q)&&/(?:кто|хто|who|контр|counter|больше|більше)/.test(q)){
+  const x=roster.find(r=>/nusjuro/i.test(r.name));
+  const link=x?' opbrbase.web.app/#profile/'+x.id:'';
+  return {text:clips(lang('Пример — Нусдзюро: у его навыков есть +100% и +50% урона по раннерам соответственно. Это бонус к навыкам, не рейтинг общего урона: сравнение зависит от версии, цели и условий.','Приклад — Нусдзюро: його навички мають +100% і +50% шкоди по раннерах відповідно. Це бонус навичок, а не рейтинг загальної шкоди.','Example: Nusjuro’s skills get +100% and +50% damage against runners, respectively. That is a skill bonus, not a universal damage ranking.')+link),topic:'nusjuro'};
+ }
+ if(/(?:^| )(?:луччи|лучи|lucci)(?: |$)/.test(q)&&/(?:сильне|быстр|сексуаль|stronger|fast|sexier)/.test(q))
+  return {text:lang('Луччи может победить в голосовании, но «сексуальнее» — дело вкуса 😄 А силу и скорость сравнивают по конкретным версиям и соперникам. Ты про EX «Неожиданный союз»?','«Сексуальніший» — справа смаку 😄 А силу й швидкість порівнюють за конкретними версіями й суперниками. Ти про EX Луччі?','Sexier is a matter of taste 😄 Strength and speed depend on the versions and opponents you compare. Do you mean EX Lucci?'),topic:'луччи'};
+ const t=termFor(q);
+ if(t)return {text:clips(locale==='en'?t.term+' — '+t.english:t.term+' — '+t.ru.toLowerCase()+'. '+t.detail),topic:t.term};
+ const who=characterQuestion(q), info=characterAnswer(who,{locale,attribute:who!==q&&/(?:роль|элемент|цвет|кольор|color|role)/.test(q)});
+ if(info&&(who!==q||explicit||invoked))return {text:info,topic:who};
+ return {text:nonmatch,topic:''};
+}
+const questions=/^(?:что|що|шо|чо|кто|хто|как|як|где|де|стоит ли|чи|когда|коли|како[йяег]|яко[їг]|what|how|who|where|when|which|should|does|is|define|почему|чому)(?: |$)/;
+const abuseOnly=q=>/^(?:(?:ты|ти|бот|черт|гандон|гондон|дебил|долбоеб|тупой|долбоебина|идиот|лох|пошел|нахуй|сука|блять|бля|урод)(?: |$)){1,8}$/.test(q)&&q!=='бот';
+export function addressed(text,replyToBot=false,context=''){
+ if(typeof text!=='string')return false;
+ const {raw,q,invoked}=unpack(text);
+ if(abuseOnly(q)||/^(?:спасибо|спс|дякую|ок|ага|ладно|договорились|thanks|thank you|ok|okay)$/.test(q))return false;
+ if(invoked||replyToBot)return true;
+ if(followup.test(q))return !!context;
+ if((followColor.test(q)||termQuestion.test(q))&&context)return resolve(text,{context}).text!==nonmatch;
+ if(/^(?:бот|помощь|команды|help)$/.test(q))return true;
+ if(starter.test(raw)&&bareHelp.test(q))return true;
+ // Answer supported questions without requiring a mention, but never every line in the chat.
+ const result=resolve(text,{context});
+ return (questions.test(q)||starter.test(raw)||/[?？]$/.test(text.trim()))&&result.text!==nonmatch;
+}
+export function answer(text,context=''){return resolve(text,{context,explicit:true}).text;}
+// Call only for an already addressed public-chat candidate, after duplicate checks.
+export function needsModelFallback(text,context=''){
+ const {q}=unpack(text);
+ return q.length>=3&&!abuseOnly(q)&&resolve(text,{context,explicit:true}).text===nonmatch;
+}
+
 const headers=(token)=>({'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})});
 async function body(url,{method='POST',token,data}={}){
  const r=await fetch(url,{method,headers:headers(token),body:data===undefined?undefined:JSON.stringify(data),signal:AbortSignal.timeout(15000),redirect:'error'});
@@ -164,24 +261,55 @@ async function friends(db){
  }
  return accepted;
 }
-export async function tick(db, {now=new Date(), tips=true}={}){
+export function contextFor(row, rows){
+ const before=rows.filter(r=>r.id!==row.id&&Date.parse(r.at)<=Date.parse(row.at)&&Date.parse(row.at)-Date.parse(r.at)<=45*60000);
+ const linked=before.find(r=>r.id===row.reply);
+ const source=linked?.author===card?before.find(r=>r.id===linked.reply):linked;
+ if(row.reply)return source&&source.author!==card?source:null;
+ const {q}=unpack(row.text);
+ if(!followup.test(q)&&!followColor.test(q)&&!termQuestion.test(q))return null;
+ return before.filter(r=>r.author===row.author&&addressed(r.text)&&!followup.test(unpack(r.text).q))
+  .sort((a,b)=>Date.parse(b.at)-Date.parse(a.at))[0]||null;
+}
+export async function tick(db, {now=new Date(), tips=true, maxReplies=1, delay=16000}={}){
  await verify(db);
  const accepted=await friends(db);
- const raw=await db.query('community_chat',{limit:30,orderBy:[{field:{fieldPath:'createdAt'},direction:'DESCENDING'}]});
+ // Scheduled GitHub jobs may be delayed hours even with a ten-minute cron.
+ const raw=await db.query('community_chat',{limit:100,orderBy:[{field:{fieldPath:'createdAt'},direction:'DESCENDING'}]});
  const rows=raw.map(decode).filter(Boolean), bots=rows.filter(r=>r.author===card&&r.nick===name), replies=new Set(bots.map(r=>r.reply));
- const today=kyivDay(now), daily=postId('tip:'+today);
- const candidates=rows.filter(row=>row.author&&row.author!==card&&now.getTime()-Date.parse(row.at)<=65*60000&&!replies.has(row.id)&&addressed(row.text,bots.some(b=>b.id===row.reply)));
- let candidate;
- for(const row of candidates.slice(0,6)){
-  const fastId=fast.answer(row.text)?fast.replyId(row.id):'';
-  const prior=fastId?await db.get('/community_chat/'+fastId):null;
-  if(field(prior,'replyTo')===row.id&&field(prior,'authorId')===card)continue;
-  candidate=row;break;
+ const today=kyivDay(now), daily=postId('tip:'+today), byId=new Map(rows.map(r=>[r.id,r]));
+ const resolvedByFollowUp=new Set(bots.flatMap(b=>{
+  const target=byId.get(b.reply);
+  return target&&followup.test(unpack(target.text).q)?[contextFor(target,rows)?.id].filter(Boolean):[];
+ }));
+ const pending=rows.filter(row=>row.author&&row.author!==card&&Date.parse(row.at)<=now.getTime()+5000&&
+  now.getTime()-Date.parse(row.at)<=12*60*60000&&!replies.has(row.id)&&!resolvedByFollowUp.has(row.id))
+  .map(row=>({row,context:contextFor(row,rows),replyToBot:byId.get(row.reply)?.author===card}))
+  .filter(({row,context,replyToBot})=>addressed(row.text,replyToBot,context?.text||''));
+ // Prefer a user's follow-up when it refers to an unanswered original; do not answer both in one run.
+ const repeated=new Set(pending.filter(({row,context})=>context&&followup.test(unpack(row.text).q)).map(({context})=>context.id));
+ const candidates=pending.filter(({row})=>!repeated.has(row.id)).sort((a,b)=>Date.parse(a.row.at)-Date.parse(b.row.at)||a.row.id.localeCompare(b.row.id));
+ let count=0;
+ const responded=new Set(), cap=Math.max(1,Math.min(3,maxReplies));
+ for(const {row,context} of candidates.slice(0,12)){
+  if(count>=cap)break;
+  if(responded.has(row.author))continue;
+  const isFollowUp=followup.test(unpack(row.text).q);
+  if(isFollowUp&&context&&replies.has(context.id))continue;
+  // Old fast/worker replies may fall outside the bounded page of chat history.
+  const linked=[row,...(isFollowUp&&context?[context]:[])];
+  let already=false;
+  for(const target of linked){
+   const fastId=fast.answer(target.text)?fast.replyId(target.id):'';
+   const priorId=postId('reply:'+target.id);
+   const [prior,immediate]=await Promise.all([db.get('/community_chat/'+priorId),fastId?db.get('/community_chat/'+fastId):null]);
+   if([prior,immediate].some(doc=>field(doc,'replyTo')===target.id&&field(doc,'authorId')===card)){already=true;break;}
+  }
+  if(already)continue;
+  if(count)await pause(delay);
+  if(await post(db,{id:postId('reply:'+row.id),text:answer(row.text,context?.text||''),reply:row.id})){count++;responded.add(row.author);}
  }
- if(candidate){
-  const sent=await post(db,{id:postId('reply:'+candidate.id),text:answer(candidate.text),reply:candidate.id});
-  return {accepted,posted:sent?'reply':'none'};
- }
+ if(count)return {accepted,posted:'reply'};
  const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',hour:'numeric',hourCycle:'h23'}).format(now));
  if(tips&&hour>=11&&hour<22&&!bots.some(r=>r.id===daily)){
   const sent=await post(db,{id:daily,text:tipFor(today)});return {accepted,posted:sent?'tip':'none'};
@@ -225,6 +353,6 @@ async function main(){
  const key=process.env.OPBR_BOT_REFRESH_TOKEN||(process.env.OPBR_BOT_TOKEN_FILE?await fs.readFile(process.env.OPBR_BOT_TOKEN_FILE,'utf8'):'');
  const s=await refresh(key.trim()), db=client(s);
  if(args.has('--verify')){await verify(db);console.log('TanaP BOT account verified; no writes.');return;}
- console.log(JSON.stringify(await tick(db,{tips:!args.has('--no-tip')})));
+ console.log(JSON.stringify(await tick(db,{tips:!args.has('--no-tip'),maxReplies:3})));
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main().catch(e=>{console.error(e.message);process.exitCode=1;});

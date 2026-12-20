@@ -10,13 +10,18 @@ assert.match(answer('Подскажите, что такое Knockback?'),/от�
 assert.match(answer('Подскажите пожалуйста, что значит HP?'),/здоровье/);
 assert.match(answer('@TanaP BOT: ПОДСКАЖИ, ЧТО ТАКОЕ CD?'),/восстановления/);
 assert.match(answer('Как собрать саппорт?'),/10 персонажей/);
+assert.match(answer('що такое CRIT'),/вероятность крита/);
+assert.match(answer('Что такое tremor'),/дрожь/);
+assert.match(answer('Тана пи, що таке tremor?'),/дрожь/);
+assert.match(answer('What is Tremor?'),/control effect/);
+assert.equal(answer('пишите всё что такое crit'),'');
 assert.equal(answer('атака'),'');
 assert.equal(answer('Плохая атака'),'');
 assert.equal(replyId('bad'),'');
 assert.equal(replyId('ffffffff-b8f0-4792-b534-6372d415a807'),'');
 assert.equal(replyId('a8cc1198-b8f0-4792-b534-6372d415a807'),'ffffffff-b8f0-4792-b534-6372d415a807');
 const fastRules=await fs.readFile(new URL('../firestore.rules',import.meta.url),'utf8');
-for(const q of ['помогите','Подскажите, что такое Knockback?','Подскажите пожалуйста, что значит HP?','@TanaP BOT: ПОДСКАЖИ, ЧТО ТАКОЕ CD?','Как собрать саппорт?']){
+for(const q of ['помогите','Подскажите, что такое Knockback?','Подскажите пожалуйста, что значит HP?','@TanaP BOT: ПОДСКАЖИ, ЧТО ТАКОЕ CD?','Как собрать саппорт?','що такое CRIT','Что такое tremor','What is Tremor?']){
  assert(fastRules.includes(JSON.stringify(answer(q))),'matching immutable server answer for '+q);
 }
 console.log('PASS exact known replies, natural RU help, no unrelated messages, same reviewed text shipped to Rules');
@@ -73,6 +78,8 @@ async function member(label,card){
  return {d,label,card};
 }
 const u=await member('Fast Tester','c31a43dd-c18d-44e5-a98e-b42cb0fca0ab');
+const critMember=await member('Crit Tester','c31a43dd-c18d-44e5-a98e-b42cb0fca0ae');
+const tremorMember=await member('Tremor Tester','c31a43dd-c18d-44e5-a98e-b42cb0fca0af');
 const v=await member('Other Tester','c31a43dd-c18d-44e5-a98e-b42cb0fca0ac');
 const z=await member('Third Tester','c31a43dd-c18d-44e5-a98e-b42cb0fca0ad');
 const source='a8cc1198-b8f0-4792-b534-6372d415a807';
@@ -100,6 +107,13 @@ const fallback='@TanaP как вывести состав из игры в та�
 await v.d.commit(base(v,other,fallback));
 await z.d.commit([...base(z,help,'помогите'),bot(z,help,answer('помогите'))]);
 assert.equal((await u.d.get('/community_chat/'+replyId(help))).fields.text.stringValue,answer('помогите'));
+const critId='a8cc1198-b8f0-4792-b534-6372d415a813',tremorId='a8cc1198-b8f0-4792-b534-6372d415a814';
+const critText='що такое CRIT',tremorText='Что такое tremor';
+await deny(critMember.d.commit([...base(critMember,critId,critText),bot(critMember,critId,answer(tremorText))]));
+await critMember.d.commit([...base(critMember,critId,critText),bot(critMember,critId,answer(critText))]);
+await tremorMember.d.commit([...base(tremorMember,tremorId,tremorText),bot(tremorMember,tremorId,answer(tremorText))]);
+assert.equal((await u.d.get('/community_chat/'+replyId(critId))).fields.text.stringValue,answer(critText));
+assert.equal((await u.d.get('/community_chat/'+replyId(tremorId))).fields.text.stringValue,answer(tremorText));
 assert.deepEqual(await tick(db,{tips:false}),{accepted:0,posted:'reply'});
 const chat=await u.d.query('community_chat',{limit:30});
 assert.equal(chat.filter(x=>x.fields?.replyTo?.stringValue===source).length,1);
