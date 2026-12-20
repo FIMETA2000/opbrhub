@@ -11,7 +11,7 @@ const server=createServer(async(req,res)=>{
  const u=new URL(req.url,'http://localhost');
  const path=resolve(base,decodeURIComponent(u.pathname).replace(/^[/\\]+/,'')||'index.html');
  if(!path.startsWith(base+sep)){res.writeHead(403).end();return;}
- try{const binary=await readFile(path);res.writeHead(200,{'content-type':(mime[path.split('.').at(-1)]||'application/octet-stream')+'; charset=utf-8'}).end(binary);}
+ try{const bytes=await readFile(path);const binary=path.endsWith(sep+'app.js')?"if(new URLSearchParams(location.search).has('owner')){window.fixtureOwner=true;window.OPBRAccountAPI={...window.OPBRAccountAPI,session:()=>window.fixtureOwner?{id:'owner-fixture'}:null};window.OPBRMailAPI={...window.OPBRMailAPI,owner:async()=>window.fixtureOwner};window.OPBRTokens={...window.OPBRTokens,demo:false,owned:async()=>[]};}\n"+bytes.toString('utf8'):bytes;res.writeHead(200,{'content-type':(mime[path.split('.').at(-1)]||'application/octet-stream')+'; charset=utf-8'}).end(binary);}
  catch{res.writeHead(404).end();}
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -69,4 +69,18 @@ try{
   assert.equal(await ev("localStorage.getItem('opbr.theme.palette')"),null);
   console.log('PASS '+width+'px: both locked previews, actual pointer clicks, artwork, motion preference, no purchase or persistence');
  }
+ const ownerUrl='http://127.0.0.1:'+server.address().port+'/?owner#home';
+ await cdp('Page.navigate',{url:ownerUrl});
+ await until("window.fixtureOwner&&document.querySelector('[data-theme-option=winter-fest]')?.dataset.themeLocked==='false'");
+ assert.equal(await ev("document.querySelector('[data-theme-option=halloween-night]').dataset.themeLocked"),'false');
+ await ev("document.querySelector('[data-theme-option=halloween-night]').click(); location.hash='catalog'");
+ await until("location.hash==='#catalog'&&document.documentElement.dataset.theme==='halloween-night'");
+ assert.equal(await ev("localStorage.getItem('opbr.theme.purchased.owner-fixture')"),'halloween-night');
+ await cdp('Page.reload');
+ await until("window.fixtureOwner&&document.documentElement.dataset.theme==='halloween-night'");
+ await ev("document.querySelector('[data-theme-option=winter-fest]').click()");
+ await until("document.documentElement.dataset.theme==='winter-fest'");
+ await ev("window.fixtureOwner=false;dispatchEvent(new Event('opbr:community-auth'))");
+ await until("document.documentElement.dataset.theme==='ocean'&&document.querySelector('[data-theme-option=winter-fest]').dataset.themeLocked==='true'");
+ console.log('PASS verified owner applies both themes and retains selection after reload; logout locks themes');
 }finally{socket?.close();chrome.kill();server.close();}

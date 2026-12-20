@@ -80,7 +80,11 @@ const shopThemes=Object.freeze({'site-copper-forge':'copper','site-silver-mist':
  const themeChoiceKey=()=>themeBuyer()?'opbr.theme.purchased.'+themeBuyer():'';
  let boughtPalettes=new Set(),purchaseAccount='';
  let roleCheck=null,ownerAccount='';
- const entitledPalette=t=>!seasonalLocked.has(t)&&Boolean((ownerAccount&&ownerAccount===themeAccount())||(purchaseAccount&&purchaseAccount===themeBuyer()&&boughtPalettes.has(t)));
+ const entitledPalette=t=>{
+  const owner=Boolean(ownerAccount&&ownerAccount===themeAccount());
+  if(seasonalLocked.has(t))return owner&&!globalThis.OPBRVisitorView?.enabled();
+  return owner||Boolean(purchaseAccount&&purchaseAccount===themeBuyer()&&boughtPalettes.has(t));
+ };
 function canUseOwnerStyle(){
  const id=themeAccount();
  if(!id)return Promise.resolve(false);
