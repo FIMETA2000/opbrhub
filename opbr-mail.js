@@ -157,8 +157,9 @@
     panel.removeAttribute('aria-busy');
     if(!rows.length){panel.replaceChildren(status(tr('Нет входящих заявок в друзья.','No incoming friend requests.')));return;}
     const list=node('ul','opbr-mail-list');
-    const open=node('a','btn alt',tr('Открыть раздел «Друзья»','Open Friends'));
+    const open=node('a','btn alt opbr-mail-friend-open',tr('Открыть раздел «Друзья»','Open Friends'));
     open.href='#player/friends';
+    const notice=status('');notice.classList.add('opbr-mail-friend-notice');
     for(const x of rows){
      const li=node('li','opbr-mail-item');
      const card=node('article','opbr-mail-message');
@@ -170,9 +171,44 @@
      const date=asDate(x.createdAt);
      if(date){const time=node('time','opbr-mail-time',dateFormatter.format(date));time.dateTime=date.toISOString();head.append(time);}
      card.append(head,node('p','opbr-mail-text',tr('Хочет добавить тебя в друзья.','Wants to add you as a friend.')));
+     const actions=node('div','opbr-mail-friend-actions');
+     const openProfile=node('a','opbr-mail-friend-profile',tr('Открыть профиль','Open profile'));
+     openProfile.href=profile.getAttribute('href');actions.append(openProfile);
+     const controls=node('div','opbr-mail-friend-buttons');
+     if(!globalThis.OPBRVisitorView?.enabled()){
+      const answer=node('button','opbr-mail-friend-answer is-accept');
+      const decline=node('button','opbr-mail-friend-answer is-decline');
+      const feedback=status('');feedback.classList.add('opbr-mail-friend-feedback');
+      let busy=false;
+      for(const [button,accept] of [[answer,true],[decline,false]]){
+       const label=accept?tr('Принять','Accept'):tr('Отклонить','Decline');
+       const icon=node('span','opbr-mail-friend-symbol',accept?'✓':'×');icon.setAttribute('aria-hidden','true');
+       button.type='button';button.title=label;button.append(icon,node('span','',label));
+       button.addEventListener('click',async()=>{
+        if(busy||!alive(ticket)||globalThis.OPBRVisitorView?.enabled())return;
+        busy=true;answer.disabled=decline.disabled=true;
+        feedback.textContent=tr('Сохраняю ответ…','Saving your response…');
+        try{
+         await social.answerFriend(x.id,accept);
+         if(!alive(ticket))return;
+         const next=(li.nextElementSibling||li.previousElementSibling)?.querySelector('.opbr-mail-friend-profile');
+         li.remove();
+         if(!list.childElementCount){list.remove();panel.append(status(tr('Нет входящих заявок в друзья.','No incoming friend requests.')));}
+         notice.textContent=accept?tr('Заявка принята. Игрок добавлен в друзья.','Request accepted. Player added to friends.'):tr('Заявка отклонена.','Request declined.');
+         (next||open).focus({preventScroll:true});
+        }catch(e){
+         if(!alive(ticket))return;
+         if(e?.code==='REQUEST_MISSING'){select('friends');return;}
+         feedback.textContent=tr('Не удалось ответить. Попробуй ещё раз.','Could not respond. Try again.');
+         answer.disabled=decline.disabled=false;
+        }finally{busy=false;}
+       });
+      }
+      controls.append(answer,decline);actions.append(controls);card.append(actions,feedback);
+     }else card.append(actions);
      li.append(card);list.append(li);
     }
-    panel.replaceChildren(open,list);
+    panel.replaceChildren(open,notice,list);
    }catch{
     if(!alive(ticket))return;
     panel.removeAttribute('aria-busy');

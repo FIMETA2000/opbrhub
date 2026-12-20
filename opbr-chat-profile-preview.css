@@ -1,24 +1,40 @@
 .opbr-chat-card-preview.player-showcase {
- position:fixed;inset:auto;margin:0;box-sizing:border-box;width:min(252px,calc(100vw - 16px));height:auto;
- min-height:0;max-height:none;padding:0;border:1px solid var(--player-a,var(--accent,#6de4de));
- border-radius:14px;overflow:hidden;pointer-events:none;box-shadow:0 8px 28px #030914cc;
+ position:fixed;inset:auto;margin:0;box-sizing:border-box;
+ width:min(380px,var(--chat-card-available,100vw),calc(100vw - 16px));height:auto;min-height:0;
+ max-height:calc(100dvh - 16px);padding:0;border:1px solid var(--player-a,var(--accent,#6de4de));
+ border-radius:16px;overflow:hidden;pointer-events:none;box-shadow:0 12px 36px #030914cc;
  color:var(--text,#eef7ff);background:var(--panel,#15253a);
 }
 .opbr-chat-card-preview::backdrop{background:transparent;pointer-events:none}
 .opbr-chat-card-preview-head{
- padding:12px;background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--player-a,var(--accent,#6de4de)) 25%,transparent),transparent 67%),var(--player-base,#101c2a);
+ padding:15px 16px;background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--player-a,var(--accent,#6de4de)) 25%,transparent),transparent 67%),var(--player-base,#101c2a);
  background-position:center;background-size:cover;
 }
 .opbr-chat-card-preview-label{color:var(--text,#eef7ff);font-size:.68rem;line-height:1.35;letter-spacing:.09em;font-weight:750;text-transform:uppercase}
-.opbr-chat-card-preview-identity{display:flex;align-items:center;gap:10px;margin-top:8px}
-.opbr-chat-card-preview-name{min-width:0;overflow-wrap:anywhere;color:#fff;font-size:.97rem;font-weight:850;line-height:1.2}
-.opbr-chat-card-preview-badge{display:table;margin-top:3px;padding:2px 5px;border-radius:4px;color:#ffdf91;background:#4b3113;font-size:.67rem}
+.opbr-chat-card-preview-identity{display:flex;align-items:center;gap:12px;margin-top:8px}
+.opbr-chat-card-preview-name{min-width:0;overflow-wrap:anywhere;color:#fff;font-size:1.14rem;font-weight:850;line-height:1.2}
+.opbr-chat-card-preview-badge{display:table;margin-top:4px;padding:2px 6px;border-radius:4px;color:#ffdf91;background:#4b3113;font-size:.69rem}
 .opbr-chat-card-preview-photo{
- display:grid;position:relative;place-items:center;flex:none;width:44px;height:44px;overflow:hidden;
+ display:grid;position:relative;place-items:center;flex:none;width:55px;height:55px;overflow:hidden;
  border-radius:50%;border:2px solid var(--player-frame,var(--player-a,var(--accent,#6de4de)));
- box-shadow:0 0 10px var(--player-frame-shadow,transparent);font-size:.82rem;font-weight:850;background:#142238;
+ box-shadow:0 0 10px var(--player-frame-shadow,transparent);font-size:.98rem;font-weight:850;background:#142238;
 }
 .opbr-chat-card-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.opbr-chat-card-preview-favorites{padding:9px 12px 12px}
-.opbr-chat-card-preview-portraits{display:flex;gap:6px;margin-top:5px}
-.opbr-chat-card-preview-portraits span{position:relative;width:32px;height:32px;border-radius:5px;overflow:hidden}
+.opbr-chat-card-preview-favorites{display:grid;gap:9px;padding:12px 14px 14px}
+.opbr-chat-card-preview-portraits,.opbr-chat-card-preview-medals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opbr-chat-card-preview-portraits span{
+ position:relative;display:block;aspect-ratio:1;height:auto;border-radius:9px;overflow:hidden;
+ border:1px solid color-mix(in srgb,var(--player-a,var(--accent,#6de4de)) 45%,transparent);
+ background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--player-a,var(--accent,#6de4de)) 20%,transparent),#101a28);
+}
+.opbr-chat-card-preview-portraits img{object-position:50% 28%}
+.opbr-chat-card-preview-medals{border-top:1px solid color-mix(in srgb,var(--player-a,var(--accent,#6de4de)) 28%,transparent);padding-top:7px}
+.opbr-chat-card-preview-medals:empty{display:none}
+.opbr-chat-card-preview-medals span{position:relative;justify-self:center;width:100%;max-width:54px;aspect-ratio:1;overflow:hidden}
+.opbr-chat-card-preview-medals img{object-fit:contain}
+@media(max-height:390px){
+ .opbr-chat-card-preview-head{padding:8px 12px}
+ .opbr-chat-card-preview-favorites{padding:7px 12px 9px;gap:6px}
+ .opbr-chat-card-preview-portraits span{height:clamp(30px,20dvh,75px);aspect-ratio:auto}
+ .opbr-chat-card-preview-medals span{max-width:40px}
+}

@@ -5,7 +5,7 @@
  const find=t=>t instanceof Element?t.closest(selector):null;
  const cfg=globalThis.OPBRPlayerConfig;
  if(!/^[a-z][a-z0-9-]{5,29}$/.test(cfg?.projectId||'')||!('showPopover' in HTMLElement.prototype))return;
- const fields=['nick','avatarId','style.characters','style.cover','style.frame'];
+ const fields=['nick','avatarId','style.characters','style.medals','style.cover','style.frame'];
  const base='https://firestore.googleapis.com/v1/projects/'+cfg.projectId+'/databases/(default)/documents/community_cards/';
  const query=new URLSearchParams(fields.map(f=>['mask.fieldPaths',f]));
  const entries=new Map();
@@ -19,7 +19,15 @@
  const unit=v=>typeof REAL_OPBR==='object'?REAL_OPBR.characters.find(c=>c.id===Number(v?.integerValue)):null;
  const art=u=>typeof u?.img==='string'&&/^(?:images|assets)\/[a-z0-9_.\/ -]+\.(?:webp|png|jpe?g|avif)(?:\?v=\d+)?$/i.test(u.img)&&!u.img.includes('..')?u.img:'';
  const key=v=>/^[a-z0-9-]{1,64}$/.test(str(v))?str(v):'';
- let current=null,tip=null,observer=null,x=0,y=0;
+ let current=null,tip=null,observer=null,x=0,y=0,medalCatalog=null;
+ function readMedalCatalog(){
+  if(medalCatalog)return medalCatalog;
+  const get=path=>fetch(path,{credentials:'omit',mode:'same-origin',redirect:'error',signal:AbortSignal.timeout(7500)})
+   .then(r=>{if(!r.ok)throw Error('Medal artwork unavailable');return r.json()});
+  medalCatalog=Promise.all([get('data/medal-images.json?v=2'),get('data/medal-colors.json').catch(()=>({}))])
+   .then(([images,colors])=>({...images,...colors})).catch(()=>{medalCatalog=null;return {}});
+  return medalCatalog;
+ }
  const tr=(ru,en)=>globalThis.OPBRLang?.english===true?en:ru;
  const portrait=(parent,src,fallback)=>{
   parent.textContent=fallback;
@@ -40,7 +48,8 @@
   if(!nick)return null;
   const s=f.style?.mapValue?.fields||{};
   const favorites=(s.characters?.arrayValue?.values||[]).slice(0,3).map(unit).filter(Boolean);
-  const data={nick,photo:art(unit(f.avatarId))||art(favorites[0]),favorites,cover:key(s.cover),frame:key(s.frame)};
+  const medals=(s.medals?.arrayValue?.values||[]).slice(0,3).map(v=>Number(v?.integerValue)).filter(id=>Number.isSafeInteger(id)&&id>0);
+  const data={nick,medals,photo:art(unit(f.avatarId))||art(favorites[0]),favorites,cover:key(s.cover),frame:key(s.frame)};
   if(entries.size>=80)entries.delete(entries.keys().next().value);
   entries.set(id,{data,until:Date.now()+60000});
   return data;
@@ -49,6 +58,8 @@
   if(!tip)return;
   const chat=entry.dialog.getBoundingClientRect(),a=entry.anchor.getBoundingClientRect();
   const vw=document.documentElement.clientWidth,vh=window.innerHeight;
+  const available=Math.floor(chat.left-20);
+  tip.style.setProperty('--chat-card-available',available>=208?available+'px':'100vw');
   const w=tip.offsetWidth,h=tip.offsetHeight;
   const left=chat.left>=w+20?chat.left-w-12:(a.right+w+20<=vw?a.right+12:Math.max(8,a.left-w-12));
   const top=Math.min(Math.max(8,a.top+(a.height-h)/2),Math.max(8,vh-h-8));
@@ -69,6 +80,23 @@
   current.anchor=anchor;
   position(current);
  }
+ function appendMedals(entry,data,container){
+  if(!data.medals.length)return;
+  const row=create('div','opbr-chat-card-preview-medals');
+  container.append(row);
+  void readMedalCatalog().then(catalog=>{
+   if(current!==entry||!container.isConnected)return;
+   for(const id of data.medals){
+    const src=art({img:catalog[id]});
+    if(!src)continue;
+    const medal=create('span');
+    portrait(medal,src,'');
+    row.append(medal);
+   }
+   if(!row.childElementCount){row.remove();if(!container.childElementCount)container.remove();}
+   position(entry);
+  });
+ }
  function display(entry,data){
   tip=create('aside','opbr-chat-card-preview player-showcase');
   tip.setAttribute('popover','manual');tip.setAttribute('aria-hidden','true');
@@ -88,12 +116,15 @@
   }
   identity.append(photo,name);head.append(identity);tip.append(head);
   const favorites=data.favorites.filter(u=>art(u));
-  if(favorites.length){
+  if(favorites.length||data.medals.length){
    const section=create('div','opbr-chat-card-preview-favorites');
-   section.append(create('div','opbr-chat-card-preview-label',tr('Любимые персонажи','Favorite characters')));
-   const row=create('div','opbr-chat-card-preview-portraits');
-   for(const unit of favorites){const tile=create('span');portrait(tile,art(unit),'');row.append(tile)}
-   section.append(row);tip.append(section);
+   if(favorites.length){
+    const row=create('div','opbr-chat-card-preview-portraits');
+    for(const unit of favorites){const tile=create('span');portrait(tile,art(unit),'');row.append(tile)}
+    section.append(row);
+   }
+   tip.append(section);
+   appendMedals(entry,data,section);
   }
   entry.dialog.append(tip);tip.showPopover();position(entry);
  }
