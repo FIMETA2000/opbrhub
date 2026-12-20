@@ -1,216 +1,98 @@
 (() => {
  'use strict';
- const doc=document, root=doc.documentElement;
- const trigger=doc.querySelector('[data-site-players]');
- if(!trigger||typeof HTMLDialogElement==='undefined'||!HTMLDialogElement.prototype.showModal)return;
- const tr=(ru,en)=>root.lang==='en'?en:ru;
- const make=(tag,cls='')=>Object.assign(doc.createElement(tag),{className:cls});
- const button=(txt,cls='chip')=>Object.assign(make('button',cls),{type:'button',textContent:txt});
- const idOK=id=>typeof id==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id);
- const session=()=>globalThis.OPBRAccountAPI?.local===true&&globalThis.OPBRAccountAPI.session()?.id||'';
- const isMirror=location.origin==='https://fimeta2000.github.io'&&location.pathname.startsWith('/opbrhub/');
- const demo=isMirror&&new URLSearchParams(location.search).get('playersDemo')==='1';
- const samples=[
-  {id:'c7ef8306-8e1b-4f10-a31f-d8276f701168',nick:'Комета',avatarId:357},
-  {id:'fb0c1dad-8cd8-427b-b21e-b6d658565cea',nick:'Шторм',avatarId:133},
-  {id:'521dd9f0-d4b4-442c-aa36-2b6ed877614f',nick:'Фонарь',avatarId:318}
- ];
- let samplePreferences={listed:false,showOnline:false};
- const provider=()=>demo?{
-  list:async mode=>({players:mode==='online'?samples.slice(0,2):samples}),
-  getPreference:async()=>samplePreferences,
-  setPreference:async value=>(samplePreferences=value)
- }:globalThis.OPBRSitePlayersData;
- const dialog=make('dialog','opbr-site-players');
- dialog.id='opbr-site-players';
- dialog.setAttribute('aria-labelledby','opbr-site-players-title');
- dialog.dataset.noL10n='';
- const head=make('header','opbr-site-players-head');
- const title=make('h2');
- title.id='opbr-site-players-title';
- const close=button('');
- head.append(title,close);
- const tabs=make('div','opbr-site-players-tabs');
- tabs.setAttribute('role','tablist');
- const modes=['online','players'];
- const tab=Object.fromEntries(modes.map(key=>{
-  const b=button('');b.id='opbr-site-players-tab-'+key;
-  b.setAttribute('role','tab');b.setAttribute('aria-controls','opbr-site-players-panel');
-  b.addEventListener('click',()=>switchMode(key));tabs.append(b);return [key,b];
- }));
- const demoNotice=make('p','meta opbr-site-players-demo');
- demoNotice.hidden=!demo;
- const panel=make('div','opbr-site-players-panel');
- panel.id='opbr-site-players-panel';panel.setAttribute('role','tabpanel');panel.tabIndex=0;
- const live=make('p','meta opbr-site-players-live');
- live.setAttribute('role','status');
- const list=make('ul','opbr-site-players-list');
- const actions=make('div','opbr-site-players-actions');
- const refresh=button('');
- const more=button('');
- more.hidden=true;
- actions.append(refresh,more);panel.append(live,list,actions);
- const settings=make('details','opbr-site-players-preferences');
- const summary=make('summary');
- const listed=Object.assign(make('input'),{type:'checkbox'});
- const showOnline=Object.assign(make('input'),{type:'checkbox'});
- const labelListed=make('span');
- const labelOnline=make('span');
- const wrap=(input,label)=>{const box=make('label');box.append(input,label);return box;};
- const hint=make('p','meta');
- const prefMsg=make('p','meta');
- prefMsg.setAttribute('role','status');
- const save=button('');
- settings.append(summary,hint,wrap(listed,labelListed),wrap(showOnline,labelOnline),save,prefMsg);
- dialog.append(head,demoNotice,tabs,panel,settings);
- doc.body.append(dialog);
- let mode='online', cursor, readGen=0, prefGen=0, ids=new Set(), working=false, preferenceLoaded=false;
+ const d=document,trigger=d.querySelector('[data-site-players]');
+ if(!trigger||!globalThis.HTMLDialogElement)return;
+ const tr=(ru,en)=>d.documentElement.lang==='en'?en:ru;
+ const el=(tag,cl='',text='')=>Object.assign(d.createElement(tag),{className:cl,textContent:text});
+ const api=()=>globalThis.OPBRSitePlayersData;
+ const signed=()=>globalThis.OPBRAccountAPI?.local===true&&globalThis.OPBRAccountAPI.session()?.id||'';
+ const idOK=x=>typeof x==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x);
+ const dial=el('dialog','opbr-site-players');dial.id='opbr-site-players';dial.setAttribute('aria-labelledby','opbr-site-players-title');
+ const head=el('header','opbr-site-players-head'),title=el('h2');title.id='opbr-site-players-title';
+ const button=(s)=>Object.assign(el('button','chip',s),{type:'button'});
+ const close=button(''),refresh=button(''),more=button('');
+ const intro=el('p','opbr-owner-players-hint'),status=el('p','meta');
+ status.setAttribute('role','status');
+ const list=el('ul','opbr-site-players-list');list.setAttribute('aria-label',tr('Публичные профили','Public profiles'));
+ const settings=el('details','opbr-site-players-preferences'),summary=el('summary'),prefs=el('p','meta');
+ const listed=Object.assign(el('input'),{type:'checkbox'}),online=Object.assign(el('input'),{type:'checkbox'});
+ const listedCopy=el('span'),onlineCopy=el('span'),save=button(''),feedback=el('p','meta');feedback.setAttribute('role','status');
+ const label=(toggle,txt)=>{const l=el('label');l.append(toggle,txt);return l;};
+ settings.append(summary,prefs,label(listed,listedCopy),label(online,onlineCopy),save,feedback);
+ const actions=el('div','opbr-owner-players-actions');actions.append(refresh,more);
+ head.append(title,close);dial.append(head,intro,status,list,actions,settings);d.body.append(dial);
+ let gen=0,prefGen=0,cursor=null,ready=false,known=new Set();
  function labels(){
-  const name=tr('На сайте','On site');
-  trigger.querySelector('span').textContent=name;
-  trigger.setAttribute('aria-label',name);trigger.title=name;
-  title.textContent=name;
-  close.textContent=tr('Закрыть','Close');
-  tab.online.textContent=tr('Сейчас онлайн','Online now');
-  tab.players.textContent=tr('Игроки','Players');
-  tabs.setAttribute('aria-label',tr('Списки игроков','Player lists'));
-  demoNotice.textContent=tr('Предпросмотр: это вымышленные игроки. Настройки действуют только здесь.','Preview: fictional players. Settings only apply here.');
-  refresh.textContent=tr('Обновить','Refresh');
-  more.textContent=tr('Показать ещё','Load more');
-  summary.textContent=tr('Моя видимость','My visibility');
-  hint.textContent=tr('Можно скрыть себя в любой момент. Гости остаются анонимными.','You can hide yourself anytime. Guests stay anonymous.');
-  labelListed.textContent=tr('Показывать мой профиль в списке игроков','Show my profile in the player directory');
-  labelOnline.textContent=tr('Показывать, когда я онлайн','Show when I am online');
-  save.textContent=tr('Сохранить','Save');
+  title.textContent=tr('На сайте','On site');
+  trigger.querySelector('span').textContent=title.textContent;
+  trigger.setAttribute('aria-label',title.textContent);trigger.title=title.textContent;
+  close.textContent=tr('Закрыть','Close');refresh.textContent=tr('Обновить','Refresh');more.textContent=tr('Показать ещё','Show more');
+  save.textContent=tr('Сохранить','Save');summary.textContent=tr('Видимость моего профиля','My visibility');
+  intro.textContent=tr('Публичные профили игроков, в том числе тех, кто сейчас офлайн.','Public profiles, including players who are offline.');
+  prefs.textContent=tr('Показ статуса можно включить отдельно. Гости и закрытые профили в список не попадают.','Share your status separately. Guests and hidden profiles do not appear here.');
+  listedCopy.textContent=tr('Показывать мою карточку в списке','List my public card');
+  onlineCopy.textContent=tr('Показывать мой статус онлайн','Share my online status');
  }
- function switchMode(next){
-  mode=next;
-  for(const key of modes){
-   tab[key].setAttribute('aria-selected',String(key===mode));
-   tab[key].tabIndex=key===mode?0:-1;
+ function avatar(entry){
+  const n=el('span','opbr-site-player-avatar',entry.nick.slice(0,2).toUpperCase());
+  const catalogue=typeof REAL_OPBR==='object'?REAL_OPBR.characters:[];
+  const src=catalogue.find(x=>x.id===entry.avatarId)?.img;
+  if(typeof src==='string'&&/^images\/[\w/.-]+\.(png|webp|jpe?g)(\?v=[0-9]+)?$/i.test(src)){
+   const pic=el('img');pic.alt='';pic.decoding='async';pic.loading='lazy';pic.onload=()=>n.replaceChildren(pic);pic.src=src;
   }
-  panel.setAttribute('aria-labelledby',tab[mode].id);
-  load(false);
+  return n;
  }
- tabs.addEventListener('keydown',event=>{
-  if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
-  event.preventDefault();
-  const next=event.key==='Home'?'online':event.key==='End'?'players':mode==='online'?'players':'online';
-  tab[next].focus();switchMode(next);
- });
- function portrait(player){
-  const slot=make('span','opbr-site-player-avatar');
-  const letter=make('span');
-  letter.textContent=Array.from(player.nick).slice(0,2).join('').toLocaleUpperCase();
-  slot.setAttribute('aria-hidden','true');slot.append(letter);
-  const art=typeof REAL_OPBR==='object'?REAL_OPBR.characters.find(c=>c.id===player.avatarId)?.img:'';
-  if(typeof art==='string'&&/^images\/[\w/.-]+\.(?:png|webp|jpe?g)(?:\?v=\d+)?$/i.test(art)&&!art.split('/').includes('..')){
-   const img=make('img');img.alt='';img.loading='lazy';img.decoding='async';
-   img.addEventListener('load',()=>{letter.hidden=true;img.hidden=false;},{once:true});
-   img.addEventListener('error',()=>img.remove(),{once:true});
-   img.hidden=true;slot.append(img);img.src=art;
-  }
-  return slot;
+ function row(x){
+  if(typeof x?.nick!=='string'||!x.nick.trim()||!idOK(x?.id))return null;
+  const li=el('li','opbr-site-player-row'),name=el('a','opbr-site-player-name');
+  name.href='#player/card/'+x.id;name.onclick=()=>dial.close();
+  name.append(avatar(x),el('span','',x.nick.slice(0,30)));
+  const text=x.online===true?tr('Онлайн','Online'):x.online===false?tr('Офлайн','Offline'):tr('Статус скрыт','Status hidden');
+  const state=el('span','opbr-owner-player-state',text);
+  state.classList.toggle('is-online',x.online===true);li.append(name,state);return li;
  }
- function playerRow(player){
-  const row=make('li');
-  const link=make('a','opbr-site-player-link');
-  link.href='#player/card/'+player.id;
-  const nick=make('span','opbr-site-player-nick');nick.textContent=player.nick;
-  link.append(portrait(player),nick);
-  if(mode==='online'){const dot=make('i','opbr-site-player-online');dot.setAttribute('aria-hidden','true');link.append(dot);}
-  link.addEventListener('click',event=>{
-   if(demo){event.preventDefault();live.textContent=tr('На основном сайте здесь откроется публичный профиль.','On the live site, this opens the public profile.');return;}
-   if(!(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey))dialog.close();
-  });
-  row.append(link);return row;
- }
- async function load(append){
-  const gen=++readGen;
-  if(!append){ids=new Set();list.replaceChildren();cursor=undefined;}
-  more.hidden=true;
-  refresh.disabled=true;more.disabled=true;panel.setAttribute('aria-busy','true');
-  live.textContent=tr('Загрузка…','Loading…');
+ async function openPage(reset=false){
+  const run=++gen;refresh.disabled=more.disabled=true;
+  if(reset){cursor=null;known=new Set();list.replaceChildren();}
+  status.textContent=tr('Загружаю список…','Loading players…');
   try{
-   const data=provider();
-   if(typeof data?.list!=='function'){live.textContent=tr('Списки пока недоступны.','Lists are not available yet.');return;}
-   const result=await data.list(mode,{cursor:append?cursor:undefined});
-   if(gen!==readGen||!dialog.open)return;
-   for(const raw of Array.isArray(result?.players)?result.players.slice(0,100):[]){
-    if(!idOK(raw?.id)||typeof raw.nick!=='string'||ids.has(raw.id))continue;
-    const nick=raw.nick.trim().slice(0,30);
-    if(!nick)continue;
-    ids.add(raw.id);
-    list.append(playerRow({id:raw.id,nick,avatarId:Number.isSafeInteger(raw.avatarId)&&raw.avatarId>0?raw.avatarId:0}));
-   }
-   const next=result?.cursor;
-   cursor=next&&next!==cursor?next:undefined;more.hidden=!cursor;
-   live.textContent=ids.size?'':mode==='online'?tr('Нет игроков, которые сейчас показывают статус онлайн.','No players are currently sharing online status.'):tr('В открытом списке пока нет игроков.','No players are listed yet.');
-  }catch{
-   if(gen===readGen&&dialog.open)live.textContent=tr('Не получилось загрузить список. Попробуй обновить.','Could not load the list. Try refreshing.');
-  }finally{
-   if(gen===readGen&&dialog.open){refresh.disabled=false;more.disabled=false;panel.removeAttribute('aria-busy');}
-  }
+   const result=await api().list('players',{cursor});
+   if(run!==gen||!dial.open)return;
+   for(const x of result.players||[]){const item=row(x);if(item&&!known.has(x.id)){known.add(x.id);list.append(item);}}
+   cursor=result.cursor||null;
+   status.textContent=list.childElementCount?'':tr('Публичные профили пока не найдены.','No public profiles found yet.');
+  }catch{if(run===gen&&dial.open)status.textContent=tr('Не удалось загрузить список. Попробуй обновить.','Could not load the list. Try refreshing.');}
+  finally{if(run===gen&&dial.open){refresh.disabled=more.disabled=false;more.hidden=!cursor;}}
  }
- function allowedPreference(){return demo||Boolean(session());}
- function paintPreference(){
-  listed.disabled=!preferenceLoaded||working;
-  showOnline.disabled=!listed.checked||listed.disabled;
-  save.disabled=listed.disabled;
+ const prefButtons=()=>{listed.disabled=!ready;online.disabled=!ready||!listed.checked;save.disabled=!ready;};
+ async function readPrefs(){
+  const id=signed(),rev=++prefGen;
+  ready=false;prefButtons();feedback.textContent='';
+  if(!id||!api())return;
+  try{const p=await api().getPreference();if(id!==signed()||rev!==prefGen||!dial.open)return;
+   listed.checked=p.listed===true;online.checked=listed.checked&&p.showOnline===true;ready=true;prefButtons();}
+  catch{if(rev===prefGen)feedback.textContent=tr('Не удалось загрузить настройки.','Could not load preferences.');}
  }
- function initPreference(value){
-  listed.checked=value?.listed===true;
-  showOnline.checked=listed.checked&&value?.showOnline===true;
- }
- async function readPreference(){
-  const gen=++prefGen,current=session(),data=provider();
-  settings.hidden=!(allowedPreference()&&typeof data?.getPreference==='function'&&typeof data?.setPreference==='function');
-  preferenceLoaded=false;working=false;initPreference();paintPreference();prefMsg.textContent='';
-  if(settings.hidden||!settings.open)return;
-  prefMsg.textContent=tr('Загрузка…','Loading…');
-  try{
-   const value=await data.getPreference();
-   if(gen!==prefGen||current!==session()||!dialog.open)return;
-   preferenceLoaded=true;initPreference(value);prefMsg.textContent='';paintPreference();
-  }catch{
-   if(gen===prefGen&&dialog.open)prefMsg.textContent=tr('Не получилось загрузить настройки.','Could not load settings.');
-  }
- }
- settings.addEventListener('toggle',()=>{if(dialog.open&&settings.open)readPreference()});
- listed.addEventListener('change',()=>{if(!listed.checked)showOnline.checked=false;paintPreference()});
- save.addEventListener('click',async()=>{
-  if(working||!preferenceLoaded||!allowedPreference())return;
-  const gen=++prefGen,current=session(),choice={listed:listed.checked,showOnline:listed.checked&&showOnline.checked};
-  working=true;paintPreference();
-  prefMsg.textContent=tr('Сохранение…','Saving…');
-  try{
-   const value=await provider().setPreference(choice);
-   if(gen!==prefGen||current!==session()||!dialog.open)return;
-   initPreference(value||choice);prefMsg.textContent=tr('Сохранено.','Saved.');load(false);
-  }catch{
-   if(gen===prefGen&&dialog.open)prefMsg.textContent=tr('Не получилось сохранить настройки.','Could not save settings.');
-  }finally{
-   if(gen===prefGen&&dialog.open){working=false;paintPreference();}
-  }
- });
+ settings.ontoggle=()=>{if(settings.open&&dial.open)void readPrefs();};
+ listed.onchange=()=>{if(!listed.checked)online.checked=false;prefButtons();};
+ save.onclick=async()=>{
+  if(!ready||!signed())return;
+  const rev=++prefGen,identity=signed();ready=false;prefButtons();
+  try{const p=await api().setPreference({listed:listed.checked,showOnline:listed.checked&&online.checked});
+   if(rev!==prefGen||identity!==signed()||!dial.open)return;
+   listed.checked=p.listed;online.checked=p.showOnline;feedback.textContent=tr('Сохранено','Saved');void openPage(true);
+  }catch{if(rev===prefGen)feedback.textContent=tr('Не удалось сохранить. Проверь, что у профиля есть ник.','Could not save. Check that your profile has a nickname.');}
+  finally{if(rev===prefGen){ready=true;prefButtons();}}
+ };
+ trigger.onclick=()=>{
+  if(dial.open)return;more.hidden=true;settings.hidden=!signed()||globalThis.OPBRVisitorView?.enabled()===true;settings.open=false;
+  dial.showModal();trigger.setAttribute('aria-expanded','true');close.focus({preventScroll:true});void openPage(true);
+ };
+ refresh.onclick=()=>void openPage(true);more.onclick=()=>void openPage();
+ close.onclick=()=>dial.close();
+ dial.addEventListener('click',e=>{if(e.target===dial)dial.close();});
+ dial.addEventListener('close',()=>{++gen;++prefGen;cursor=null;list.replaceChildren();trigger.setAttribute('aria-expanded','false');if(!trigger.hidden)trigger.focus({preventScroll:true});});
+ window.addEventListener('opbr:community-auth',()=>{if(dial.open)dial.close();});
+ new MutationObserver(labels).observe(d.documentElement,{attributes:true,attributeFilter:['lang']});
  labels();
- new MutationObserver(labels).observe(root,{attributes:true,attributeFilter:['lang']});
- trigger.addEventListener('click',()=>{
-  if(dialog.open)return;
-  settings.open=false;
-  dialog.showModal();trigger.setAttribute('aria-expanded','true');
-  switchMode('online');readPreference();tab.online.focus({preventScroll:true});
- });
- close.addEventListener('click',()=>dialog.close());
- dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
- dialog.addEventListener('close',()=>{
-  if(dialog.open)return;
-  readGen++;prefGen++;trigger.setAttribute('aria-expanded','false');
-  list.replaceChildren();ids.clear();
-  if(trigger.isConnected)trigger.focus({preventScroll:true});
- });
- globalThis.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
- globalThis.addEventListener('opbr:community-auth',()=>{if(dialog.open)readPreference()});
- refresh.addEventListener('click',()=>load(false));
- more.addEventListener('click',()=>{if(cursor)load(true)});
 })();

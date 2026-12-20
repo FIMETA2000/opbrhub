@@ -799,8 +799,12 @@ service cloud.firestore {
   match /site_public_players/{id} {
    allow get: if true;
    allow list: if request.query.limit != null && request.query.limit <= 16;
-   allow create, update: if listingOwner(id) && exists(cardPath(id))
-    && request.resource.data.keys().size() == 0 && getAfter(siteListingPref(id)).data.listed == true;
+   allow create, update: if member() && uuid(id) && getAfter(cardOwnerPath(id)).data.uid == request.auth.uid && existsAfter(cardPath(id))
+    && request.resource.data.keys().hasOnly(['showOnline'])
+    && request.resource.data.get('showOnline',false) is bool
+    && (existsAfter(siteListingPref(id))
+      ? (getAfter(siteListingPref(id)).data.listed == true && request.resource.data.get('showOnline',false) == getAfter(siteListingPref(id)).data.showOnline)
+      : (request.resource.data.get('showOnline',false) == false && !exists(cardPath(id))));
    allow delete: if listingOwner(id);
   }
   match /site_player_listing_settings/{id} {

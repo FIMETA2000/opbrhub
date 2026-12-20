@@ -34,7 +34,9 @@
    const card=row?.fields?.cardId?.stringValue;
    const doc=uuid(card)?await request('/'+paths.pref+'/'+card,null,auth.token,true):null;
    if(rev!==epoch||user!==uid())return no();
-   const value={listed:doc?.fields?.listed?.booleanValue===true,showOnline:doc?.fields?.showOnline?.booleanValue===true};
+   const marker=!doc&&uuid(card)?await request('/'+paths.directory+'/'+card,null,null,true):null;
+   if(rev!==epoch||user!==uid())return no();
+   const value={listed:doc?doc.fields?.listed?.booleanValue===true:Boolean(marker),showOnline:doc?.fields?.showOnline?.booleanValue===true};
    if(!value.listed)value.showOnline=false;
    state={user,card:uuid(card)?card:'',value};return {...value};
   })();
@@ -50,7 +52,7 @@
   // Bump epoch before enqueuing opt-out so a pending pulse cannot publish afterward.
   ++epoch;state=null;lookup=null;beat=null;
   const choice=put(paths.pref,card,{listed:{booleanValue:value.listed},showOnline:{booleanValue:value.showOnline}});
-  const writes=[choice,value.listed?put(paths.directory,card,{}):drop(paths.directory,card)];
+  const writes=[choice,value.listed?put(paths.directory,card,{showOnline:{booleanValue:value.showOnline}}):drop(paths.directory,card)];
   if(!value.showOnline)writes.push(drop(paths.online,card));
   await request(':commit',{writes},s.token);
   if(s.id!==uid())return no();
@@ -59,21 +61,15 @@
  }
  function rowId(name){const x=String(name||'').split('/').at(-1);return uuid(x)?x:'';}
  async function list(mode,{cursor}={}){
-  if(mode!=='online'&&mode!=='players')throw Error('Unknown directory tab');
-  const online=mode==='online',collection=online?paths.online:paths.directory;
-  const slot=Math.floor(clock()/interval);
+  if(mode!=='players')throw Error('Unknown directory view');
+  const collection=paths.directory;
   const at=typeof cursor==='string'&&uuid(cursor)?cursor:'';
-  const q={from:[{collectionId:collection}],select:{fields:[{fieldPath:'__name__'}]},orderBy:[{field:{fieldPath:'__name__'},direction:'ASCENDING'}],limit:pageSize};
+  const q={from:[{collectionId:collection}],select:{fields:[{fieldPath:'__name__'},{fieldPath:'showOnline'}]},orderBy:[{field:{fieldPath:'__name__'},direction:'ASCENDING'}],limit:pageSize};
   if(at)q.startAt={values:[key(doc(collection,at))],before:false};
-  if(online)q.where={fieldFilter:{field:{fieldPath:'slot'},op:'IN',value:{arrayValue:{values:[num(slot),num(slot-1)]}}}};
   // Each directory marker is empty; hydrate only public profile fields.
-  let rows;try{rows=await request(':runQuery',{structuredQuery:q});}
-  catch(error){
-   const latest=Math.floor(clock()/interval);
-   if(!online||latest===slot||!String(error?.message).endsWith('403'))throw error;
-   q.where.fieldFilter.value.arrayValue.values=[num(latest),num(latest-1)];
-   rows=await request(':runQuery',{structuredQuery:q});
-  }
+  const rows=await request(':runQuery',{structuredQuery:q});
+  const input=Array.isArray(rows)?rows:[];
+  const visibility=new Map(input.map(x=>[rowId(x?.document?.name),x?.document?.fields?.showOnline?.booleanValue===true]));
   const ids=(Array.isArray(rows)?rows:[]).map(x=>rowId(x?.document?.name)).filter(Boolean);
   if(!ids.length)return {players:[],cursor:null};
   const names=ids.map(id=>doc('community_cards',id));
@@ -86,6 +82,10 @@
      .then(found=>({found})).catch(err=>{if(String(err?.message).endsWith('403'))return {found:null};throw err;})));
   }
   const found=new Map();
+  const status=new Map(await Promise.all(ids.filter(id=>visibility.get(id)).map(async id=>{
+   try{return [id,Boolean(await request('/'+paths.online+'/'+id,null,null,true))];}
+   catch(e){return [id,String(e.message).endsWith('403')?false:null];}
+  })));
   for(const r of Array.isArray(rows2)?rows2:[]){
    const d=r?.found,id=rowId(d?.name),f=d?.fields;
    const nick=f?.nick?.stringValue;
@@ -93,7 +93,7 @@
    const arts=[f.avatarId,...(f.style?.mapValue?.fields?.characters?.arrayValue?.values||[]).slice(0,3)];
    const safe=x=>Number.isInteger(x)&&x>0&&x<1000000000;
    const avatar=arts.map(x=>Number(x?.integerValue)).find(safe)||0;
-   found.set(id,{id,nick,avatarId:avatar});
+   found.set(id,{id,nick,avatarId:avatar,online:visibility.get(id)?status.get(id)??null:null});
   }
   return {players:ids.map(id=>found.get(id)).filter(Boolean),cursor:ids.length===pageSize?ids.at(-1):null};
  }

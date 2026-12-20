@@ -24,3 +24,12 @@
  .opbr-mobile-row .opbr-site-players-trigger{flex:none;width:40px;height:40px;min-width:0;padding:0}
  .opbr-mobile-row .opbr-site-players-trigger span{display:none}
 }
+
+[data-site-players][hidden]{display:none!important}
+.opbr-owner-players-hint{margin:0 0 10px;color:var(--muted);font-size:.85rem}
+.opbr-owner-players-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.opbr-owner-player-state{color:var(--muted);font-size:.79rem;border:1px solid var(--border);border-radius:100px;padding:3px 8px;white-space:nowrap;justify-self:end}
+.opbr-owner-player-state.is-online{color:var(--accent);border-color:var(--accent)}
+.opbr-owner-player-state::before{content:'';width:.48em;height:.48em;display:inline-block;background:currentColor;border-radius:100%;margin-right:.35em;vertical-align:.1em}
+.opbr-site-player-row{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.opbr-site-player-name{display:flex;align-items:center;gap:9px;min-width:0;color:var(--ink);overflow-wrap:anywhere}
