@@ -56,7 +56,7 @@
  function template(){
   return '<section class="opbr-shop" data-no-l10n aria-labelledby="opbr-shop-title"><header class="opbr-shop-hero"><div><p class="eyebrow">OPBRBASE</p><h1 id="opbr-shop-title">'+tr('Магазин','Shop')+'</h1><p>'+tr('Гемы за активность. Токены за находки.','Gems for activity. Tokens for discoveries.')+'</p></div><div class="opbr-shop-wallet-tools"><div class="opbr-shop-balance">'+badge()+'<span>'+tr('Гемы','Gems')+'</span><strong data-gem-count>—</strong></div><div class="opbr-shop-help-tools"><button type="button" class="opbr-gem-help chip" data-gem-help aria-haspopup="dialog"><span aria-hidden="true">?</span>'+tr('Как получить гемы','How to earn gems')+'</button><button type="button" class="opbr-gem-help opbr-token-help chip" data-token-help aria-haspopup="dialog"><img src="assets/shop/tokens/shop.png" width="20" height="20" alt="">'+tr('Как получить токены','How to find tokens')+'</button></div></div></header>'+
    (demo?'<p class="opbr-shop-demo">'+tr('Зеркало: тестовый магазин. Баланс и письма здесь показаны для примера.','Mirror: demo shop. Balance and mail shown here are examples.')+'</p>':'')+
-   '<nav class="opbr-shop-tabs" aria-label="'+tr('Разделы магазина','Shop sections')+'"></nav><section class="opbr-shop-panel" data-shop-panel></section></section>';
+   '<div data-shop-arrivals></div><nav class="opbr-shop-tabs" aria-label="'+tr('Разделы магазина','Shop sections')+'"></nav><section class="opbr-shop-panel" data-shop-panel></section></section>';
  }
  function showInfo(node,header,body){
   const h=document.createElement('h2'),p=document.createElement('p');h.textContent=header;p.textContent=body;node.replaceChildren(h,p);
@@ -130,6 +130,11 @@
   }
   if(demo){const count=root.querySelector('[data-gem-count]');if(count)count.textContent=number(globalThis.OPBRTokens?.demoGemBalance?.()??12);}
   else if(uid())void wallet().then(value=>{if(root.isConnected)paintBalance(value)}).catch(()=>{});
+  const arrivals=root.querySelector('[data-shop-arrivals]');
+  if(arrivals){
+   if(key==='gems'&&!category&&!item)globalThis.OPBRTokens?.newArrivals?.(arrivals);
+   if(!arrivals.childElementCount)arrivals.remove();
+  }
   if(key==='gems')earnPanel(panel,selected==='gems'&&!category?item:'');
   else if(key==='tokens')globalThis.OPBRTokens?.panel(panel,category,item);
   else bugs(panel);

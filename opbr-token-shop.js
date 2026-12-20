@@ -372,6 +372,70 @@ function productPreview(item,dialog,opener){
  dialog.opbrPreviewOpener=opener;rich?.load();
  if(motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches)void media.play().catch(()=>{});
 }
+
+const arrivalSkus=Object.freeze([
+ 'pixel-gift-square','site-winter-aurora','pixel-pumpkin-harvest','pixel-beach',
+ 'site-winter-alpine','pixel-frozen-rink','site-winter-harbor','pixel-lantern-woods',
+ 'site-winter-garden','pixel-polar-express','pixel-mansion-courtyard','pixel-ghost-galleon','pixel-witchwood-trail'
+]);
+function newArrivals(root){
+ const catalog=new Map(items().map(item=>[item.id,item]));
+ const cards=arrivalSkus.map(id=>catalog.get(id)).filter(Boolean);
+ if(!cards.length)return;
+ const section=el('section','opbr-new-arrivals');section.dataset.noL10n='';
+ section.setAttribute('aria-labelledby','opbr-new-arrivals-title');
+ const head=el('div','opbr-new-arrivals-head');
+ const heading=el('h2','',tr('Новинки','New arrivals'));heading.id='opbr-new-arrivals-title';
+ const controls=el('div','opbr-new-arrivals-controls');
+ const strip=el('ul','opbr-new-arrivals-strip');strip.id='opbr-new-arrivals-strip';
+ const modal=el('dialog','opbr-market-dialog');
+ modal.addEventListener('close',()=>{
+  if(modal.open)return;
+  previews.get(modal)?.();previews.delete(modal);
+  modal.replaceChildren();
+  if(modal.opbrPreviewOpener?.isConnected)modal.opbrPreviewOpener.focus({preventScroll:true});
+  modal.opbrPreviewOpener=null;modal.opbrPreviewPrice=null;modal.opbrPreviewTiming=null;
+ });
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.close();});
+ const step=(direction,label,glyph)=>{
+  const button=el('button','chip',glyph);button.type='button';
+  button.setAttribute('aria-label',label);
+  button.setAttribute('aria-controls',strip.id);
+  button.onclick=()=>strip.scrollBy({left:direction*Math.max(132,strip.clientWidth*.78),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  controls.append(button);return button;
+ };
+ const back=step(-1,tr('Предыдущие новинки','Previous arrivals'),'‹');
+ const forward=step(1,tr('Следующие новинки','Next arrivals'),'›');
+ back.disabled=true;
+ const setControls=()=>{
+  back.disabled=strip.scrollLeft<2;
+  forward.disabled=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-2;
+ };
+ strip.addEventListener('scroll',setControls,{passive:true});
+ for(const item of cards){
+  const card=el('li','opbr-new-arrival');card.dataset.newArrival=item.id;
+  const preview=el('button','opbr-new-arrival-button');preview.type='button';preview.setAttribute('aria-haspopup','dialog');
+  const figure=el('span','opbr-new-arrival-figure');
+  if(item.asset){
+   const art=el('img');art.alt='';art.src=item.asset;art.loading='lazy';art.decoding='async';art.width=210;art.height=100;
+   if(item.position)art.style.objectPosition=item.position;
+   figure.append(art);
+  }else if(visualStyle(item))figure.append(stylePreview(item,true));
+  const accent=el('span','opbr-new-arrival-kind',item.kind==='site-design'?tr('Стиль сайта','Site theme'):tr('Анимированный фон','Animated cover'));
+  preview.append(figure,el('strong','opbr-new-arrival-name',productName(item)),accent);
+  preview.onclick=()=>{
+   productPreview(item,modal,preview);
+   const target=el('a','chip opbr-new-arrival-link',tr('Перейти к товару','View in shop'));
+   const category=item.currency==='gems'?'gems':'tokens/'+encodeURIComponent(item.currency);
+   target.href='#shop/'+category+'?item='+encodeURIComponent(item.id);
+   target.onclick=()=>modal.close();
+   modal.querySelector('.opbr-market-preview-price')?.append(target);
+  };
+  card.append(preview);strip.append(card);
+ }
+ head.append(heading,controls);section.append(head,strip,modal);root.append(section);
+ requestAnimationFrame(setControls);
+}
 function products(root,currency,requestedItem){
  const order=globalThis.OPBRTokenCosmetics?.rank;
  const cards=saleItems(currency).sort((a,b)=>order?order(a.rarity)-order(b.rarity):0);if(!cards.length)return false;
@@ -775,5 +839,5 @@ window.addEventListener('opbr:community-auth',()=>{
  refreshProfile();
 });
 readSample();
-globalThis.OPBRTokens=Object.freeze({panel,products,owned,gemSpent,demoGemBalance,demo:mirror,mountProfile,catalogBadges,clearFind,icon:()=>image('shop','opbr-shop-token-icon')});
+globalThis.OPBRTokens=Object.freeze({panel,products,newArrivals,owned,gemSpent,demoGemBalance,demo:mirror,mountProfile,catalogBadges,clearFind,icon:()=>image('shop','opbr-shop-token-icon')});
 })();
