@@ -663,5 +663,10 @@
   motion()?.bind(root);
   return true;
  }
- globalThis.OPBRPlayer={mount,publicCard,pickFavorites,init:updateTop,storefrontPreview,disposeStorefrontPreview};
+ function pixelExample(root){
+  if(root?.nodeType!==1||!globalThis.OPBRPixelCovers)return;
+  const sample=clean({name:'OPBRBase',tagline:english?'Profile preview':'Пример карточки профиля',avatarId:365,cover:'navy',effect:'off',motionBackground:'off',motionCard:'off'});
+  root.innerHTML=playerCard(sample,[],true,false,true);
+ }
+ globalThis.OPBRPlayer={mount,publicCard,pickFavorites,init:updateTop,storefrontPreview,disposeStorefrontPreview,pixelExample};
 })();

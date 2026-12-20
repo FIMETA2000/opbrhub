@@ -33,7 +33,9 @@ function render(){
  const active=['akainu','profile','catalog'].includes(view)?'catalog':view;
  $('.shell>header nav').innerHTML=tabs.map(([route,label])=>'<a '+(route===active?'aria-current="page" ':'')+'href="#'+route+'">'+glyph(route==='buffs'?'up':route==='gacha'?'gift':route)+label+'</a>').join('');
  let markup='';
- if(view==='shop'){
+ if(view==='pixel-covers'&&globalThis.OPBRPixelCovers){
+ markup=globalThis.OPBRPixelCovers.template();
+ }else if(view==='shop'){
  markup=globalThis.OPBRGemShop.template();
  }else if(view==='minigames'||view==='gacha'){
  markup=globalThis.OPBRGemShop.minigames(view);
@@ -53,12 +55,14 @@ function render(){
  window.OPBRExperience?.route(view);
  globalThis.OPBRTokens?.clearFind();
  $('#page').opbrMailDispose?.();
+ $('#page').opbrPixelCoverDispose?.();
  $('#page').querySelector('[data-shop-panel]')?.opbrGemBugsDispose?.();
  $('#page').querySelector('[data-character-reviews]')?.opbrReviewDispose?.();
  $('#page').querySelector('[data-player-medal-sets]')?.opbrMedalSetsDispose?.();
  $('#page').querySelector('[data-community-support], .cs-moderation')?.opbrSupportDispose?.();
  $('#page').innerHTML=markup;
  globalThis.OPBRBackdrop?.update(view);
+ if(view==='pixel-covers')globalThis.OPBRPixelCovers?.mount($('#page'),id);
  if(view==='glossary')globalThis.OPBRGlossary.mount($('#page'));
  if(view==='buffs')OPBRBuffs.mount($('#page'));
  if(view==='player')globalThis.OPBRPlayer?.mount($('#page'),[id||'',...pathParts].join('/'));
@@ -69,7 +73,7 @@ function render(){
  if(view==='shop')globalThis.OPBRGemShop.mount($('#page'),id,pathParts[0],pathParts.length<2?shopItem:'');
  if(view==='home')void showLatestUpdate($('[data-home-release]'));
  if(['medals','tier','news','updates'].includes(view))LiveTabs.boot(view,id);
- document.title=(view==='support'?(globalThis.OPBRLang?.language==='en'?'Support Builder':'Собрать саппорт'):view==='akainu'?'Акаину · Fleet Admiral':tabs.find(x=>x[0]===active)?.[1]||(view==='player'?'Мой профиль':'Превью'))+' · OPBRBase';
+ document.title=(view==='pixel-covers'?(globalThis.OPBRLang?.language==='en'?'Pixel covers':'Пиксельные обложки'):view==='support'?(globalThis.OPBRLang?.language==='en'?'Support Builder':'Собрать саппорт'):view==='akainu'?'Акаину · Fleet Admiral':tabs.find(x=>x[0]===active)?.[1]||(view==='player'?'Мой профиль':'Превью'))+' · OPBRBase';
 }
 const ownerThemes=[...document.querySelectorAll('[data-owner-theme]')];
 const themeAccount=()=>globalThis.OPBRAccountAPI?.session()?.id||'';

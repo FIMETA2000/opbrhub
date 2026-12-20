@@ -55,7 +55,7 @@
  }
  function template(){
   return '<section class="opbr-shop" data-no-l10n aria-labelledby="opbr-shop-title"><header class="opbr-shop-hero"><div><p class="eyebrow">OPBRBASE</p><h1 id="opbr-shop-title">'+tr('Магазин','Shop')+'</h1><p>'+tr('Гемы за активность. Токены за находки.','Gems for activity. Tokens for discoveries.')+'</p></div><div class="opbr-shop-wallet-tools"><div class="opbr-shop-balance">'+badge()+'<span>'+tr('Гемы','Gems')+'</span><strong data-gem-count>—</strong></div><div class="opbr-shop-help-tools"><button type="button" class="opbr-gem-help chip" data-gem-help aria-haspopup="dialog"><span aria-hidden="true">?</span>'+tr('Как получить гемы','How to earn gems')+'</button><button type="button" class="opbr-gem-help opbr-token-help chip" data-token-help aria-haspopup="dialog"><img src="assets/shop/tokens/shop.png" width="20" height="20" alt="">'+tr('Как получить токены','How to find tokens')+'</button></div></div></header>'+
-   (demo?'<p class="opbr-shop-demo">'+tr('Зеркало: тестовый магазин. Баланс и письма здесь показаны для примера.','Mirror: demo shop. Balance and mail shown here are examples.')+'</p>':'')+
+   (demo?'<p class="opbr-shop-demo">'+tr('Зеркало: тестовый магазин. Баланс и письма здесь показаны для примера.','Mirror: demo shop. Balance and mail shown here are examples.')+' <a href="#pixel-covers" class="chip">'+tr('Пиксельные обложки: посмотреть','Preview pixel covers')+'</a></p>':'')+
    '<nav class="opbr-shop-tabs" aria-label="'+tr('Разделы магазина','Shop sections')+'"></nav><section class="opbr-shop-panel" data-shop-panel></section></section>';
  }
  function showInfo(node,header,body){
