@@ -63,6 +63,8 @@
 
 .player-portrait-choice>.player-portrait-silhouette[aria-hidden]{inset:0}
 .profile-look-options:is(.look-options-cover,.look-options-frame){max-height:clamp(300px,57vh,552px);overflow:auto;overscroll-behavior:contain;padding:1px 3px 1px 1px}
+/* At either end of the cover gallery, keep scrolling the profile page. */
+.profile-look-options.look-options-cover{overscroll-behavior-y:auto}
 
 .profile-look-options.look-options-background{grid-template-columns:repeat(2,minmax(0,1fr))}
 
@@ -156,9 +158,17 @@
 .player-hero:has(>.profile-token-backdrop) :is(.player-name h1,.player-name h3,.player-kicker){text-shadow:0 1px 3px #060614e6,0 2px 8px #060614ad}
 .player-photo-return{display:none}
 @media(max-width:790px){
- .player-cover-chooser{max-height:clamp(250px,47svh,410px);overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable;padding:0 4px 4px 1px}
+ .player-cover-chooser{max-height:clamp(250px,47svh,410px);overflow-y:auto;scrollbar-gutter:stable;padding:0 4px 4px 1px}
+ .player-effect-chooser{overscroll-behavior-y:contain}
  .player-cover-chooser .look-options-cover{max-height:none;overflow:visible;overscroll-behavior:auto}
  .player-photo-return:not([hidden]){display:inline-flex;margin:0 0 9px;scroll-margin-top:62px}
+}
+
+/* A mouse wheel should move the whole editor, not get latched to one gallery.
+   Keep the compact nested picker for touch, with vertical scroll handoff. */
+@media(pointer:fine){
+ .player-cover-chooser:not(.player-effect-chooser),
+ .player-cover-chooser .look-options-cover{max-height:none;overflow:visible}
 }
 
 /* Purchased FX belong to the profile hero, not the avatar or its controls. */
