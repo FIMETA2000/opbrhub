@@ -361,5 +361,5 @@ function mount(root,explicitId){
   io.observe(root);
  }else start();
 }
-globalThis.OPBRPlayerMedalSets={mount};
+globalThis.OPBRPlayerMedalSets={mount,getCatalog};
 })();

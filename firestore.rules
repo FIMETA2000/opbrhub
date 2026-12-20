@@ -973,6 +973,24 @@ service cloud.firestore {
    return m is list && m.size() == 3 && m.toSet().size() == 3
     && canonicalMedal(m[0]) && canonicalMedal(m[1]) && canonicalMedal(m[2]);
   }
+  // Curated recommendations are separate from community submissions and votes.
+  function editorialMedalRow(r) {
+   return r == null || (r is map && r.keys().hasAll(['title','description','medals']) && r.keys().hasOnly(['title','description','medals'])
+    && reviewField(r.title,3,60) && !r.title.matches('.*[\\r\\n].*') && reviewField(r.description,0,450)
+    && r.medals is list && r.medals.size() in [2,3] && r.medals.toSet().size() == r.medals.size()
+    && canonicalMedal(r.medals[0]) && canonicalMedal(r.medals[1]) && (r.medals.size() == 2 || canonicalMedal(r.medals[2])));
+  }
+  match /editorial_medal_sets/{c} {
+   allow get: if characterKey(c);
+   allow create, update: if characterKey(c) && siteOwner()
+    && request.resource.data.keys().hasOnly(['default','one','two','three'])
+    && request.resource.data.keys().size() > 0
+    && editorialMedalRow(request.resource.data.get('default',null))
+    && editorialMedalRow(request.resource.data.get('one',null))
+    && editorialMedalRow(request.resource.data.get('two',null))
+    && editorialMedalRow(request.resource.data.get('three',null));
+  }
+
   function medalSetRate(c,s) {
    let rate = getAfter(ratePath('community_medal_set_rate',request.auth.uid)).data;
    return rate.character == c && rate.setId == s && rate.lastAt == request.time;
