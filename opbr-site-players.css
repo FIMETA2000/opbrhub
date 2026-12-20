@@ -1,0 +1,26 @@
+.opbr-site-players-trigger{display:inline-flex;align-items:center;justify-content:center;gap:.4rem}
+.opbr-site-players-trigger svg{width:18px;height:18px;flex:none}
+.opbr-site-players{width:min(32rem,calc(100vw - 1.5rem));max-height:calc(100dvh - 1.5rem);overflow:auto;padding:1rem;border:1px solid var(--border,#697c90);border-radius:12px;color:var(--ink,#fff);background:var(--panel,#1b2636);box-shadow:0 12px 50px #0008}
+.opbr-site-players::backdrop{background:#08111ccc}
+.opbr-site-players-head,.opbr-site-players-tabs,.opbr-site-players-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.opbr-site-players-head{justify-content:space-between;margin-bottom:.8rem}
+.opbr-site-players-head h2{margin:0;font-size:1.3rem}
+.opbr-site-players-tabs [aria-selected=true]{background:var(--accent,#4bb1d4);color:var(--on,#101010)}
+.opbr-site-players-panel{margin-top:.65rem}
+.opbr-site-players-live:empty,.opbr-site-players-preferences [role=status]:empty{display:none}
+.opbr-site-players-list{padding:0;margin:.5rem 0;list-style:none}
+.opbr-site-players-list li+li{margin-top:.35rem}
+.opbr-site-player-link{display:flex;gap:.65rem;align-items:center;min-height:46px;border:1px solid var(--border,#697c90);border-radius:9px;padding:.26rem .6rem;color:inherit;text-decoration:none}
+.opbr-site-player-avatar{width:35px;height:35px;flex:none;display:grid;place-items:center;position:relative;overflow:hidden;border-radius:50%;border:1px solid var(--border,#697c90);font-size:.8rem}
+.opbr-site-player-avatar img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.opbr-site-player-nick{overflow-wrap:anywhere}
+.opbr-site-player-online{margin-left:auto;width:.56rem;height:.56rem;border-radius:50%;background:#47db94;flex:none}
+.opbr-site-players-preferences{margin-top:1rem;border-top:1px solid var(--border,#697c90);padding-top:.65rem}
+.opbr-site-players-preferences label{display:flex;align-items:center;gap:.55rem;margin:.45rem 0}
+.opbr-site-players-preferences input{flex:none}
+.opbr-site-players-preferences summary{cursor:pointer}
+.opbr-site-players-preferences[hidden],.opbr-site-players [hidden]{display:none!important}
+@media(max-width:760px){
+ .opbr-mobile-row .opbr-site-players-trigger{flex:none;width:40px;height:40px;min-width:0;padding:0}
+ .opbr-mobile-row .opbr-site-players-trigger span{display:none}
+}

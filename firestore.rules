@@ -782,6 +782,49 @@ service cloud.firestore {
    allow create, update: if publicCardValid(id);
   }
 
+
+  // An opt-in registration index. The index itself has no account identifier or profile fields.
+  function siteListing(id) { return /databases/$(db)/documents/site_public_players/$(id); }
+  function siteListingPref(id) { return /databases/$(db)/documents/site_player_listing_settings/$(id); }
+  function siteListingOnline(id) { return /databases/$(db)/documents/site_online_players/$(id); }
+  function listingOwner(id) {
+   return member() && uuid(id) && get(cardOwnerPath(id)).data.uid == request.auth.uid;
+  }
+  function allowedSlot(slot) {
+   return slot is int && slot >= 0 && slot < 40000000
+    && timestamp.value(slot * 120000) <= request.time
+    && request.time < timestamp.value((slot + 2) * 120000);
+  }
+  match /site_public_players/{id} {
+   allow get: if true;
+   allow list: if request.query.limit != null && request.query.limit <= 16;
+   allow create, update: if listingOwner(id) && exists(cardPath(id))
+    && request.resource.data.keys().size() == 0 && getAfter(siteListingPref(id)).data.listed == true;
+   allow delete: if listingOwner(id);
+  }
+  match /site_player_listing_settings/{id} {
+   allow get: if listingOwner(id);
+   allow create, update: if listingOwner(id)
+    && request.resource.data.keys().hasOnly(['listed','showOnline'])
+    && request.resource.data.listed is bool && request.resource.data.showOnline is bool
+    && (request.resource.data.listed == existsAfter(siteListing(id)))
+    && (request.resource.data.showOnline
+      ? request.resource.data.listed
+      : !existsAfter(siteListingOnline(id)));
+  }
+  match /site_online_players/{id} {
+   // Two rolling two-minute slots; never store a last-seen timestamp or session ID.
+   allow get: if allowedSlot(resource.data.slot);
+   allow list: if request.query.limit != null && request.query.limit <= 16 && allowedSlot(resource.data.slot);
+   allow create, update: if listingOwner(id) && exists(siteListing(id))
+    && get(siteListingPref(id)).data.showOnline == true
+    && request.resource.data.keys().hasOnly(['slot'])
+    && allowedSlot(request.resource.data.slot)
+    && request.time < timestamp.value((request.resource.data.slot + 1) * 120000)
+    && (!exists(siteListingOnline(id)) || resource.data.slot < request.resource.data.slot);
+   allow delete: if listingOwner(id);
+  }
+
   // Only the verified site owner edits the unofficial bot's public appearance.
   match /site_bot_profiles/{slug} {
    allow get: if slug == 'tanap';
