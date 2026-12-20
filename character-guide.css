@@ -17,3 +17,11 @@
  .opbr-matchup-side[open]>:not(summary){grid-row:2;grid-column:1/-1}
  .opbr-matchup-title{letter-spacing:0}
 }
+#matchups[hidden],[data-section="matchups"][hidden]{display:none!important}
+.opbr-matchup-editor{margin-top:1rem}
+.opbr-matchup-editor summary{cursor:pointer;font-weight:750}
+.opbr-matchup-editor fieldset{border:1px solid var(--line,currentColor);border-radius:.6rem;min-inline-size:0;margin-block:.8rem;padding:.7rem}
+.opbr-matchup-edit-row,.opbr-matchup-add,.opbr-matchup-edit-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;padding-block:.45rem}
+.opbr-matchup-edit-row + .opbr-matchup-edit-row{border-top:1px solid var(--line,currentColor)}
+.opbr-matchup-editor input:not([type="checkbox"]),.opbr-matchup-editor select{max-width:100%;min-height:2rem;padding:.24rem;border-radius:.4rem;color:inherit;background:var(--panel,#172539);border:1px solid var(--line,currentColor)}
+.opbr-matchup-editor label{font-size:.85rem;max-width:100%}
