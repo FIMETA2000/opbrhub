@@ -73,13 +73,14 @@ function render(){
 }
 const ownerThemes=[...document.querySelectorAll('[data-owner-theme]')];
 const themeAccount=()=>globalThis.OPBRAccountAPI?.session()?.id||'';
+const seasonalLocked=new Set(['winter-fest','halloween-night']);
 const shopThemes=Object.freeze({'site-copper-forge':'copper','site-silver-mist':'silver','site-gold-vault':'gold','site-amethyst-prism':'diamond'});
  const themeProduct=palette=>Object.keys(shopThemes).find(id=>shopThemes[id]===palette)||'';
  const themeBuyer=()=>globalThis.OPBRTokens?.demo===true?'mirror-demo':themeAccount();
  const themeChoiceKey=()=>themeBuyer()?'opbr.theme.purchased.'+themeBuyer():'';
  let boughtPalettes=new Set(),purchaseAccount='';
  let roleCheck=null,ownerAccount='';
- const entitledPalette=t=>Boolean((ownerAccount&&ownerAccount===themeAccount())||(purchaseAccount&&purchaseAccount===themeBuyer()&&boughtPalettes.has(t)));
+ const entitledPalette=t=>!seasonalLocked.has(t)&&Boolean((ownerAccount&&ownerAccount===themeAccount())||(purchaseAccount&&purchaseAccount===themeBuyer()&&boughtPalettes.has(t)));
 function canUseOwnerStyle(){
  const id=themeAccount();
  if(!id)return Promise.resolve(false);
@@ -112,7 +113,7 @@ function showThemePreview(b){
  if(previewBanner){
   const en=globalThis.OPBRLang?.english===true,name=b.querySelector('span')?.textContent||'';
   previewBanner.querySelector('[data-theme-preview-label]').textContent=(en?'Preview: ':'Предпросмотр: ')+name;
-  previewBanner.querySelector('[data-theme-preview-note]').textContent=en?'Home page only. Not saved.':'Только на главной. Тема не сохраняется.';
+  previewBanner.querySelector('[data-theme-preview-note]').textContent=seasonalLocked.has(t)?(en?'Home page preview only. Purchase is not available yet.':'Предпросмотр на главной. Покупка пока недоступна.'):(en?'Home page only. Not saved.':'Только на главной. Тема не сохраняется.');
   previewBanner.querySelector('button').textContent=en?'Close preview':'Закрыть предпросмотр';
   const shop=previewBanner.querySelector('[data-theme-preview-shop]'),sku=themeProduct(t);
   if(shop){shop.hidden=!sku;shop.href='#shop/gems?item='+encodeURIComponent(sku);shop.textContent=en?'Go to shop':'Перейти в магазин';}
