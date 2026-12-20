@@ -11,7 +11,7 @@ const server=createServer(async(req,res)=>{
  const u=new URL(req.url,'http://localhost');
  const path=resolve(base,decodeURIComponent(u.pathname).replace(/^[/\\]+/,'')||'index.html');
  if(!path.startsWith(base+sep)){res.writeHead(403).end();return;}
- try{const bytes=await readFile(path);const binary=path.endsWith(sep+'app.js')?"if(new URLSearchParams(location.search).has('owner')){window.fixtureOwner=true;window.OPBRAccountAPI={...window.OPBRAccountAPI,session:()=>window.fixtureOwner?{id:'owner-fixture'}:null};window.OPBRMailAPI={...window.OPBRMailAPI,owner:async()=>window.fixtureOwner};window.OPBRTokens={...window.OPBRTokens,demo:false,owned:async()=>[]};}\n"+bytes.toString('utf8'):bytes;res.writeHead(200,{'content-type':(mime[path.split('.').at(-1)]||'application/octet-stream')+'; charset=utf-8'}).end(binary);}
+ try{const bytes=await readFile(path);const binary=path.endsWith(sep+'app.js')?"{const clock=new URLSearchParams(location.search).get('clock');if(clock){window.fixtureNow=Date.parse(clock==='before'?'2026-12-31T21:55:00Z':'2026-12-31T22:00:00Z');Date.now=()=>window.fixtureNow;}}if(new URLSearchParams(location.search).has('owner')){window.fixtureOwner=true;window.OPBRAccountAPI={...window.OPBRAccountAPI,session:()=>window.fixtureOwner?{id:'owner-fixture'}:null};window.OPBRMailAPI={...window.OPBRMailAPI,owner:async()=>window.fixtureOwner};window.OPBRTokens={...window.OPBRTokens,demo:false,owned:async()=>[]};}\n"+bytes.toString('utf8'):bytes;res.writeHead(200,{'content-type':(mime[path.split('.').at(-1)]||'application/octet-stream')+'; charset=utf-8'}).end(binary);}
  catch{res.writeHead(404).end();}
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -42,60 +42,56 @@ try{
  };
  await cdp('Network.enable');
  await cdp('Network.setBlockedURLs',{urls:['https://*','http://0.0.0.0/*']});
+ const winter='[data-theme-option=winter-fest]';
+ const end=Date.parse('2026-12-31T22:00:00Z');
+ const url=(query,hash='#home')=>'http://127.0.0.1:'+server.address().port+'/?'+query+hash;
  for(const width of [375,820,1280]){
   await cdp('Emulation.setDeviceMetricsOverride',{width,height:840,deviceScaleFactor:1,mobile:width<600});
-  await cdp('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/?layout='+width+'#home'});
-  await until("!!document.querySelector('.home-hero-flag')&&document.querySelector('[data-theme-option=winter-fest]')?.dataset.themeLocked==='true'");
-  assert.equal(await ev("document.documentElement.dataset.theme"),'ocean');
-  for(const [theme,count,asset] of [['winter-fest',7,'site-winter-fest.svg'],['halloween-night',6,'site-halloween-night.svg']]){
-   await ev("document.querySelector('[data-theme-option="+theme+"]').click()");
-   await until("document.documentElement.dataset.theme==='"+theme+"'");
-   assert.equal(await ev("document.querySelector('[data-theme-preview-shop]').hidden"),true);
-   assert.equal(await ev("document.querySelector('[data-theme-preview-banner]').hidden"),false);
-   assert.equal(await ev("getComputedStyle(document.querySelector('.material-field')).backgroundImage.includes('"+asset+"')"),true);
-   assert.equal(await ev("getComputedStyle(document.querySelector('.home-flag-cloth')).fill"),theme==='winter-fest'?'rgb(160, 246, 225)':'rgb(255, 192, 120)');
-   const svgPaths=theme==='winter-fest'?['site-winter-fest.svg','site-winter-snow.svg']:['site-halloween-night.svg','site-halloween-gourds.svg','site-halloween-pumpkin.svg'];
-   for(const src of svgPaths){
-    await ev("window.artLoaded=false;{const i=new Image();i.onload=()=>window.artLoaded=i.naturalWidth>10;i.src='/assets/"+src+"';}");
-    await until('window.artLoaded');
-   }
-   const foreground=theme==='winter-fest'?'season-snowfall':'season-ember';
-   assert.equal(await ev("getComputedStyle(document.querySelector('.material-field'),'::after').animationName"),foreground);
-   if(theme==='halloween-night'&&width===1280){
-    await cdp('Input.dispatchMouseEvent',{type:'mouseMoved',x:1070,y:460,button:'none'});
-    await until("!matchMedia('(pointer: fine)').matches||parseFloat(document.documentElement.style.getPropertyValue('--season-x'))>0");
-   }
-   if(process.env.OPBR_SEASON_ART_SHOTS){
-    const shot=await cdp('Page.captureScreenshot',{format:'jpeg',quality:80});
-    await writeFile(join(process.env.OPBR_SEASON_ART_SHOTS,theme+'-'+width+'.jpg'),Buffer.from(shot.data,'base64'));
-   }
-   await tap(25,780);
-   assert.equal(await ev("document.querySelector('.season-click[data-kind="+theme+"]')?.childElementCount"),count);
-   assert.equal(await ev("getComputedStyle(document.querySelector('.season-click')).pointerEvents"),'none');
-   await until("!document.querySelector('.season-click')");
+  await cdp('Page.navigate',{url:url('clock=before&layout='+width)});
+  await until("!!document.querySelector('.home-hero-flag')&&document.querySelector('"+winter+"')?.dataset.themeLocked==='false'");
+  assert.equal(await ev("document.querySelector('[data-winter-offer]').hidden"),false);
+  assert.equal(await ev("!!document.querySelector('[data-theme-option=halloween-night]')"),false);
+  await ev("document.querySelector('"+winter+"').click()");
+  await until("document.documentElement?.dataset.theme==='winter-fest'");
+  assert.equal(await ev("document.querySelector('[data-theme-preview-banner]').hidden"),true);
+  assert.equal(await ev("localStorage.getItem('opbr.theme.winter-guest')"),'winter-fest');
+  await ev("window.artLoaded=false;{const i=new Image();i.onload=()=>window.artLoaded=i.naturalWidth>1000;i.src='/assets/site-winter-fest-v3.webp';}");
+  await until('window.artLoaded');
+  assert.equal(await ev("getComputedStyle(document.querySelector('.material-field'),'::after').animationName"),'season-snowfall');
+  if(process.env.OPBR_SEASON_ART_SHOTS){
+   const shot=await cdp('Page.captureScreenshot',{format:'jpeg',quality:86});
+   await writeFile(join(process.env.OPBR_SEASON_ART_SHOTS,'winter-v3-'+width+'.jpg'),Buffer.from(shot.data,'base64'));
   }
+  await tap(25,780);
+  assert.equal(await ev("document.querySelector('.season-click')?.childElementCount"),7);
+  await until("!document.querySelector('.season-click')");
   await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await tap(25,780);
   assert.equal(await ev("!!document.querySelector('.season-click')"),false);
   await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
   await ev("location.hash='catalog'");
-  await until("document.documentElement.dataset.theme==='ocean'&&document.querySelector('[data-theme-preview-banner]').hidden");
-  assert.equal(await ev("document.querySelector('[data-theme-option=halloween-night]').disabled"),true);
-  assert.equal(await ev("localStorage.getItem('opbr.theme.palette')"),null);
-  console.log('PASS '+width+'px: both locked previews, actual pointer clicks, artwork, motion preference, no purchase or persistence');
+  await until("location.hash==='#catalog'&&document.documentElement?.dataset.theme==='winter-fest'");
+  await cdp('Page.reload');
+  await until("location.hash==='#catalog'&&document.documentElement?.dataset.theme==='winter-fest'");
+  await ev("window.fixtureNow="+(end-1)+";dispatchEvent(new Event('focus'))");
+  assert.equal(await ev("document.documentElement?.dataset.theme"),'winter-fest');
+  await ev("window.fixtureNow="+end+";dispatchEvent(new Event('focus'))");
+  await until("document.documentElement?.dataset.theme==='ocean'&&document.querySelector('"+winter+"').disabled");
+  assert.equal(await ev("document.querySelector('[data-winter-offer]').hidden"),true);
+  await ev("location.hash='home'");
+  await until("!document.querySelector('"+winter+"').disabled");
+  await ev("document.querySelector('"+winter+"').click()");
+  await until("document.documentElement?.dataset.theme==='winter-fest'&&!document.querySelector('[data-theme-preview-banner]').hidden");
+  console.log('PASS '+width+'px: winter free before deadline, selection and snow work; locked at Kyiv midnight with preview only');
  }
- const ownerUrl='http://127.0.0.1:'+server.address().port+'/?owner#home';
- await cdp('Page.navigate',{url:ownerUrl});
- await until("window.fixtureOwner&&document.querySelector('[data-theme-option=winter-fest]')?.dataset.themeLocked==='false'");
- assert.equal(await ev("document.querySelector('[data-theme-option=halloween-night]').dataset.themeLocked"),'false');
- await ev("document.querySelector('[data-theme-option=halloween-night]').click(); location.hash='catalog'");
- await until("location.hash==='#catalog'&&document.documentElement.dataset.theme==='halloween-night'");
- assert.equal(await ev("localStorage.getItem('opbr.theme.purchased.owner-fixture')"),'halloween-night');
+ await cdp('Page.navigate',{url:url('clock=after&owner')});
+ await until("window.fixtureOwner&&document.querySelector('"+winter+"')?.dataset.themeLocked==='false'");
+ await ev("document.querySelector('"+winter+"').click(); location.hash='catalog'");
+ await until("location.hash==='#catalog'&&document.documentElement?.dataset.theme==='winter-fest'");
+ assert.equal(await ev("localStorage.getItem('opbr.theme.purchased.owner-fixture')"),'winter-fest');
  await cdp('Page.reload');
- await until("window.fixtureOwner&&document.documentElement.dataset.theme==='halloween-night'");
- await ev("document.querySelector('[data-theme-option=winter-fest]').click()");
- await until("document.documentElement.dataset.theme==='winter-fest'");
+ await until("window.fixtureOwner&&document.documentElement?.dataset.theme==='winter-fest'");
  await ev("window.fixtureOwner=false;dispatchEvent(new Event('opbr:community-auth'))");
- await until("document.documentElement.dataset.theme==='ocean'&&document.querySelector('[data-theme-option=winter-fest]').dataset.themeLocked==='true'");
- console.log('PASS verified owner applies both themes and retains selection after reload; logout locks themes');
+ await until("document.documentElement?.dataset.theme==='ocean'&&document.querySelector('"+winter+"').dataset.themeLocked==='true'");
+ console.log('PASS owner still selects and saves winter after cutoff; logout locks it');
 }finally{socket?.close();chrome.kill();server.close();}
