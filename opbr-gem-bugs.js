@@ -116,6 +116,7 @@ function mount(root,{owner=false,demo=false,onSeen,onDemoAward}={}){
  section.append(intro);
  if(demo)section.append(e('p',tr('Демонстрация: заявки и награды не отправляются на сайт.','Demo: reports and rewards are not sent to the live site.'),'gem-bugs-demo'));
  if(!demo&&!live()){section.append(e('p',tr('Баг-репорты пока недоступны.','Bug reports are not available yet.')));return;}
+ if(!owner&&!demo)intro.append(e('p',tr('За подтверждённую ошибку ты получишь '+defaultAward+' гемов.','You’ll get '+defaultAward+' gems for a confirmed bug.'),'gem-bugs-award'));
  if(!demo&&!eligible()){const p=e('p',tr('Войди в профиль, чтобы отправить и отслеживать заявку. ','Sign in to submit and track a report. ')), link=e('a',tr('Войти','Sign in'));link.href=login();p.append(link);section.append(p);return;}
  const account=current(), still=()=>section.isConnected&&(demo||same({id:account}));
  if(!demo){
