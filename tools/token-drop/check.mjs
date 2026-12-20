@@ -260,6 +260,27 @@ assert.equal(lookedUp,1,'same-project claim still requires authoritative token v
 
 console.log('PASS exact odds, per-account/character limits, UTC reset, challenge expiry, idempotency, concurrent state and shop checkout, protected HTTP/auth');
 
+
+const pixelWinter=['gift-square','frozen-rink','lantern-woods','polar-express'];
+const pixelHalloween=['mansion-courtyard','pumpkin-harvest','ghost-galleon','witchwood-trail'];
+for(const [type,slugs,other] of [['new-year',pixelWinter,'halloween'],['halloween',pixelHalloween,'new-year']]){
+ for(const slug of slugs){
+  const itemId='pixel-'+slug, fixture=new MemoryCAS(), uid='pixel-player';
+  const checkout=createTokenService({store:fixture,roster});
+  assert(TOKEN_SHOP_ITEMS.includes(itemId));
+  await fixture.update(uid,()=>({write:{...stateDefault(),balances:{[type]:19,[other]:100}},response:null}));
+  assert.equal((await checkout.buy(uid,{itemId,expectedPrice:20})).status,'insufficient');
+  await fixture.update(uid,()=>({write:{...stateDefault(),balances:{[type]:20,[other]:100}},response:null}));
+  const buy=()=>checkout.buy(uid,{itemId,expectedPrice:20});
+  const orders=await Promise.all([buy(),buy()]);
+  assert.deepEqual(orders.map(row=>row.status).sort(),['owned','purchased']);
+  const result=await checkout.balance(uid);
+  assert.deepEqual(result.balances,{[other]:100});
+  assert.deepEqual(result.owned,[itemId]);
+ }
+}
+console.log('PASS all eight pixel-token SKU charges, exact currencies, insufficient balance and replay protection.');
+
 if(!process.argv.includes('--emulator'))process.exit();
 const demo='demo-token-drop';
 const authHost=process.env.FIREBASE_AUTH_EMULATOR_HOST, firestoreHost=process.env.FIRESTORE_EMULATOR_HOST;
@@ -345,6 +366,17 @@ assert.deepEqual(lavenderRace.map(v=>v.status).sort(),['owned','purchased']);
 const lavenderWallet=await gemService.balance(player.localId);
 assert.equal(lavenderWallet.gemSpent,350);
 assert.equal(lavenderWallet.shopOwned.filter(s=>s===lavender).length,1);
+await realStore.update(player.localId,prior=>({write:{...prior,balances:{...prior.balances,'new-year':80,halloween:80}}}));
+for(const [type,covers] of [['new-year',pixelWinter],['halloween',pixelHalloween]]){
+ for(const cover of covers)assert.equal((await protectedService.buy(player.localId,{itemId:'pixel-'+cover,expectedPrice:20})).status,'purchased');
+ assert.equal((await protectedService.balance(player.localId)).balances[type]??0,0);
+}
+const seedBeach=await fetch(endpoint+':commit',{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:JSON.stringify({writes:[{update:{name:dbase+'/gem_accounts/'+player.localId+'/rewards/emulator-beach-fixture',fields:{amount:{integerValue:'50'}}}}]})});
+assert(seedBeach.ok);
+assert.equal((await buyGem('pixel-beach')).status,'purchased');
+assert.equal((await buyGem('pixel-beach')).status,'owned');
+assert.equal((await gemService.balance(player.localId)).gemSpent,400);
+console.log('PASS all nine pixel covers persist in the scoped Firestore ledger.');
 console.log('PASS scoped Writer Firebase Rules and Firestore REST CAS with real Auth/Firestore emulator transactions');
 
 const pDoc='shop_price_config/'+testSku;

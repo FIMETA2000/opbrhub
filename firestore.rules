@@ -732,7 +732,7 @@ service cloud.firestore {
   function cardSettingPath(uid) { return /databases/$(db)/documents/community_card_settings/$(uid); }
   function visualId(i) { return i is int && i >= 0 && i < 1000000000; }
   function visualIds(a) { return a is list && a.size() == 3 && visualId(a[0]) && visualId(a[1]) && visualId(a[2]); }
-  function purchasedProfileCover(cover) { return cover in ['halloween-pumpkin-plaza','halloween-shadow-castle','halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower','gem-dressrosa-tyrant','gem-soul-king','new-year-festive-castle','new-year-snowbound-castle','pirates-sunflower-field','pirates-drum-island','pirates-coral-reef','pirates-bubble-grove','pirates-colosseum','strawhat-going-merry','blackbeard-hachinosu','egghead-future-island']; }
+  function purchasedProfileCover(cover) { return cover in ['halloween-pumpkin-plaza','halloween-shadow-castle','halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower','gem-dressrosa-tyrant','gem-soul-king','new-year-festive-castle','new-year-snowbound-castle','pixel-gift-square','pixel-frozen-rink','pixel-lantern-woods','pixel-polar-express','pixel-mansion-courtyard','pixel-pumpkin-harvest','pixel-ghost-galleon','pixel-witchwood-trail','pixel-beach','pirates-sunflower-field','pirates-drum-island','pirates-coral-reef','pirates-bubble-grove','pirates-colosseum','strawhat-going-merry','blackbeard-hachinosu','egghead-future-island']; }
   function ownsPurchasedProfileCover(cover) {
    let account = /databases/$(db)/documents/token_drop_accounts/$(request.auth.uid);
    return exists(account) && get(account).data.get('shopOwned',[]) is list
@@ -1257,7 +1257,7 @@ service cloud.firestore {
   match /shop_price_config/{sku} {
    function pricedSku() {
     return sku in ['halloween-pumpkin-plaza','halloween-shadow-castle',
-     'halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower','gem-dressrosa-tyrant','gem-soul-king','new-year-festive-castle','new-year-snowbound-castle',
+     'halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower','gem-dressrosa-tyrant','gem-soul-king','new-year-festive-castle','new-year-snowbound-castle','pixel-gift-square','pixel-frozen-rink','pixel-lantern-woods','pixel-polar-express','pixel-mansion-courtyard','pixel-pumpkin-harvest','pixel-ghost-galleon','pixel-witchwood-trail','pixel-beach',
      'pirates-sunflower-field','pirates-drum-island','pirates-coral-reef','pirates-bubble-grove','pirates-colosseum','strawhat-going-merry','blackbeard-hachinosu','egghead-future-island',
      'fx-halloween-pumpkins','fx-halloween-bats','fx-new-year-garlands','fx-new-year-ornaments',
      'site-copper-forge','site-silver-mist','site-gold-vault','site-amethyst-prism','site-lavender-snow',
@@ -1287,10 +1287,10 @@ service cloud.firestore {
     && request.resource.data.keys().hasOnly(['state','shopOwned'])
     && request.resource.data.state is string && request.resource.data.state.size() <= 32768
     && request.resource.data.shopOwned is list
-    && request.resource.data.shopOwned.size() <= 31
+    && request.resource.data.shopOwned.size() <= 40
     && request.resource.data.shopOwned.toSet().size() == request.resource.data.shopOwned.size()
     && request.resource.data.shopOwned.hasOnly(['halloween-pumpkin-plaza','halloween-shadow-castle',
-       'halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower','gem-dressrosa-tyrant','gem-soul-king','new-year-festive-castle','new-year-snowbound-castle',
+       'halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower','gem-dressrosa-tyrant','gem-soul-king','new-year-festive-castle','new-year-snowbound-castle','pixel-gift-square','pixel-frozen-rink','pixel-lantern-woods','pixel-polar-express','pixel-mansion-courtyard','pixel-pumpkin-harvest','pixel-ghost-galleon','pixel-witchwood-trail','pixel-beach',
        'pirates-sunflower-field','pirates-drum-island','pirates-coral-reef','pirates-bubble-grove','pirates-colosseum','strawhat-going-merry','blackbeard-hachinosu','egghead-future-island',
        'fx-halloween-pumpkins','fx-halloween-bats','fx-new-year-garlands','fx-new-year-ornaments',
        'site-copper-forge','site-silver-mist','site-gold-vault','site-amethyst-prism','site-lavender-snow',

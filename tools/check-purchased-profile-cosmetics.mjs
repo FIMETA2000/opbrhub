@@ -15,6 +15,7 @@ async function signup(nick){
 const [buyer,visitor,owner]=await Promise.all([signup('Buyer'),signup('Visitor'),signup('Owner')]);
 const write=(token,...writes)=>post(base+':commit',{writes},token);
 const profile=u=>'/community_cards/'+u.card;
+const pixel=['gift-square','frozen-rink','lantern-woods','polar-express','mansion-courtyard','pumpkin-harvest','ghost-galleon','witchwood-trail','beach'].map(x=>'pixel-'+x);
 const cover='halloween-clocktower',film='gem-prism-drift';
 const frames=['copper-glow','silver-glow','gold-glow','obsidian-glow'];
 const fx=['fx-halloween-pumpkins','fx-halloween-bats','fx-new-year-garlands','fx-new-year-ornaments'];
@@ -24,10 +25,10 @@ await status(write('owner',...([buyer,visitor,owner].flatMap(u=>[
  update('/community_card_settings/'+u.uid,{cardId:S(u.card)}),
  update('/community_card_owners/'+u.card,{uid:S(u.uid)})
  ])),update('/site_roles/'+owner.uid,{owner:{booleanValue:true}}),
- update('/token_drop_accounts/'+buyer.uid,{shopOwned:A([...list,...fx,...frames.map(x=>'avatar-'+x)].map(S))})),200);
+ update('/token_drop_accounts/'+buyer.uid,{shopOwned:A([...list,...pixel,...fx,...frames.map(x=>'avatar-'+x)].map(S))})),200);
 const legacy={frame:S('steel'),cover:S('flag'),background:S('custom'),coverCharacterId:I(45),effect:S('off'),characters:A([I(0),I(0),I(0)]),medals:A([I(0),I(0),I(0)])};
 function cosmetics(u,patch={}){return write(u.token,update(profile(u),{nick:S(u.nick),avatarId:I(45),style:{mapValue:{fields:{...legacy,...patch}}}}))}
-for(const item of list){
+for(const item of [...list,...pixel]){
  await status(cosmetics(buyer,{cover:S(item)}),200);
  await status(cosmetics(visitor,{cover:S(item)}),403);
  await status(cosmetics(owner,{cover:S(item)}),200);

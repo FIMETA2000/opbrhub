@@ -18,7 +18,7 @@
  const demoFrame=()=>{try{return localStorage.getItem(demoFrameKey)||'steel'}catch{return 'steel'}};
  const rememberDemoFrame=frame=>{try{localStorage.setItem(demoFrameKey,frame)}catch{}};
 
- const tokenCoverIds=new Set(['halloween-pumpkin-plaza','halloween-shadow-castle','halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower','gem-dressrosa-tyrant','gem-soul-king','new-year-festive-castle','new-year-snowbound-castle','pirates-sunflower-field','pirates-drum-island','pirates-coral-reef','pirates-bubble-grove','pirates-colosseum','strawhat-going-merry','blackbeard-hachinosu','egghead-future-island']);
+ const tokenCoverIds=new Set(['halloween-pumpkin-plaza','halloween-shadow-castle','halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower','gem-dressrosa-tyrant','gem-soul-king','new-year-festive-castle','new-year-snowbound-castle','pirates-sunflower-field','pirates-drum-island','pirates-coral-reef','pirates-bubble-grove','pirates-colosseum','strawhat-going-merry','blackbeard-hachinosu','egghead-future-island','pixel-gift-square','pixel-frozen-rink','pixel-lantern-woods','pixel-polar-express','pixel-mansion-courtyard','pixel-pumpkin-harvest','pixel-ghost-galleon','pixel-witchwood-trail','pixel-beach']);
  const tokenCoverList=()=>Array.isArray(globalThis.OPBRTokenCosmetics?.items)?
   globalThis.OPBRTokenCosmetics.items.filter(x=>tokenCoverIds.has(x?.id)&&['halloween','gems','new-year','pirates','strawhat','blackbeard','egghead'].includes(x.currency)):[];
  const demoCoverKey='opbr.profile.demo.token-cover.v1';
@@ -27,6 +27,9 @@
  function tokenCoverArt(id){
   const item=tokenCoverList().find(x=>x.id===id);
   if(!item)return '';
+  if(item.pixel&&id==='pixel-'+item.pixel&&/^[a-z0-9-]+$/.test(item.pixel)&&item.asset==='assets/pixel-profile/'+item.pixel+'.webp'){
+   return '<span class="pixel-profile-stage" data-pixel-profile="'+item.pixel+'" aria-hidden="true"><img src="'+item.asset+'" alt="" decoding="async" loading="lazy" draggable="false"><canvas width="480" height="160"></canvas></span>';
+  }
   const expected=id.startsWith('halloween-')?'assets/profile/halloween/'+id.slice('halloween-'.length)+'.webp':'assets/profile/'+id+'.webp';
   if(item.asset!==expected)return '';
   const pos=String(item.position||'').match(/^(\d{1,3}(?:\.\d+)?%) (\d{1,3}(?:\.\d+)?%)$/);
