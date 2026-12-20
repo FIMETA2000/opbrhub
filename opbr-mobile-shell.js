@@ -21,7 +21,16 @@
  const close=make('button','opbr-mobile-drawer-close');close.type='button';close.innerHTML=svg('m6 6 12 12M18 6 6 18');
  const tools=make('section','opbr-drawer-tools'), toolsTitle=make('h2','');
  toolsTitle.id='opbr-mobile-tools-title';tools.setAttribute('aria-labelledby',toolsTitle.id);
- top.append(drawerTitle,close);tools.append(toolsTitle);inner.append(top,tools);drawer.append(inner);
+ const drawerProfile=make('a','opbr-drawer-profile');
+ const drawerProfileLabel=make('span','');
+ drawerProfile.innerHTML=svg('M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-14a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z');
+ drawerProfile.append(drawerProfileLabel);
+ top.append(drawerTitle,close);tools.append(toolsTitle,drawerProfile);inner.append(top,tools);drawer.append(inner);
+ function syncDrawerProfile(){
+   drawerProfile.hidden=!profile||profile.hidden;
+   if(profile)drawerProfile.href=profile.getAttribute('href')||'#player';
+ }
+ if(profile)new MutationObserver(syncDrawerProfile).observe(profile,{attributes:true,attributeFilter:['hidden','href']});
  const sections=[
   [['home','catalog','medals','buffs','glossary'],'База игры','Game database'],
   [['tier','support'],'Инструменты','Tools'],
@@ -36,6 +45,7 @@
   find.title=tr('Поиск по персонажам','Find characters');
   drawerTitle.textContent=tr('Разделы OPBRBase','OPBRBase sections');
   toolsTitle.textContent=tr('Профиль и настройки','Profile and settings');
+   drawerProfileLabel.textContent=tr('Мой профиль','My profile');syncDrawerProfile();
   if(mounted)profile?.setAttribute('aria-label',tr('Мой профиль','My profile'));
   nav.querySelectorAll('.opbr-drawer-update-label').forEach(label=>{label.textContent=tr('Обновления','Updates');});
   nav.querySelectorAll('[data-drawer-label]').forEach((label,i)=>{
@@ -87,7 +97,7 @@
  }
  function open(dragging=false){
   if(!mounted||drawer.open)return;
-  groupLinks();drawer.showModal();doc.dataset.opbrDrawerOpen='true';
+  groupLinks();drawer.scrollTop=0;drawer.showModal();doc.dataset.opbrDrawerOpen='true';
   trigger.setAttribute('aria-expanded','true');if(!dragging)close.focus({preventScroll:true});
  }
  function activate(){
@@ -97,7 +107,7 @@
    header.prepend(row);header.append(drawer);
    row.append(trigger);
    move(brand,row);row.append(find);move(players,row);move(profile,row);
-   move(nav,inner,tools);move(review,tools);
+   move(nav,inner);move(review,tools);
    groupLinks();observeNav.observe(nav,{childList:true});
   }else if(!media.matches&&mounted){
    shut();mounted=false;observeNav.disconnect();

@@ -35,7 +35,9 @@
  [data-opbr-mobile-shell] .opbr-mobile-drawer nav a svg{width:29px;height:29px;max-width:none;max-height:none;padding:6px;border-radius:7px;background:var(--panel);border:1px solid var(--border);color:var(--accent);box-sizing:border-box}
  [data-opbr-mobile-shell] .opbr-mobile-drawer nav a[aria-current=page]{background:var(--hi);border-left-color:var(--accent);color:var(--ink);box-shadow:none}
  [data-opbr-mobile-shell] .opbr-mobile-drawer nav a[aria-current=page] svg{background:var(--accent);color:var(--on);border-color:var(--accent)}
- [data-opbr-mobile-shell] .opbr-drawer-tools{margin:0 0 5px;border-top:1px solid var(--border);padding-bottom:6px}
+ [data-opbr-mobile-shell] .opbr-drawer-tools{margin:0 0 5px;border-bottom:1px solid var(--border);padding-bottom:6px}
+ [data-opbr-mobile-shell] .opbr-drawer-profile:not([hidden]){display:flex;align-items:center;gap:8px;min-height:44px;margin:4px 10px 2px;padding:5px 9px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--ink);font-weight:750;text-decoration:none}
+ [data-opbr-mobile-shell] .opbr-drawer-profile svg{flex:none;color:var(--accent)}
  html[data-opbr-mobile-shell] .opbr-drawer-tools>.review{display:grid;position:static;min-width:0;padding:5px 10px 8px;gap:5px;border:0;background:transparent}
  html[data-opbr-mobile-shell] .opbr-drawer-tools .preview-controls{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;width:100%;min-width:0;gap:5px;margin:0}
  [data-opbr-mobile-shell] .opbr-drawer-tools .review-lead>strong{display:none}

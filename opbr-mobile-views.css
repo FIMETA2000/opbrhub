@@ -127,15 +127,32 @@
 
  /* Player route only: compact identity/collections without hiding fields or actions. */
  #page>.player-account-layout{padding-inline:0}
- #page .player-account-layout .player-session-bar{margin:0 0 3px}
- #page .player-account-layout .player-hero,#page .player-public-showcase .player-hero{min-height:150px;padding:10px 10px}
- #page :is(.player-account-layout,.player-public-showcase) .player-hero-copy{width:min(92%,520px)}
- #page :is(.player-account-layout,.player-public-showcase) .player-identity{gap:6px}
- #page :is(.player-account-layout,.player-public-showcase) .player-game{margin-top:5px}
- #page :is(.player-account-layout,.player-public-showcase) .player-kicker{margin:0 0 4px;font-size:.67rem}
- #page :is(.player-account-layout,.player-public-showcase) .player-name{font-size:clamp(1.15rem,6.2vw,2.15rem);overflow-wrap:anywhere}
+ #page .player-account-layout .player-session-bar{margin:0 0 5px}
+ #page .player-account-layout .player-session-bar button{min-height:40px;padding:4px 9px;font-size:.76rem}
+ /* Keep actual profile artwork at its own aspect ratio, independent of the text height. */
+ #page :is(.player-own-showcase,.player-public-showcase)>.player-hero{min-height:0;aspect-ratio:3 / 1;padding:clamp(9px,2.5vw,18px)}
+ #page :is(.player-own-showcase,.player-public-showcase)>.player-hero:has(>.profile-token-backdrop,>.profile-film){aspect-ratio:2.35 / 1}
+ #page :is(.player-own-showcase,.player-public-showcase) .player-hero-copy{width:100%;max-width:520px}
+ #page :is(.player-own-showcase,.player-public-showcase) .player-identity{gap:clamp(7px,2vw,14px)}
+ #page :is(.player-own-showcase,.player-public-showcase) .player-ring{width:clamp(38px,12vw,75px);padding:3px}
+ #page :is(.player-own-showcase,.player-public-showcase) .player-kicker{margin:0 0 4px;font-size:clamp(.55rem,1.7vw,.69rem);letter-spacing:.075em}
+ #page :is(.player-own-showcase,.player-public-showcase) .player-name{overflow-wrap:anywhere}
+ #page :is(.player-own-showcase,.player-public-showcase) .player-name :is(h1,h3){min-width:0;margin:0;font-size:clamp(1rem,4.6vw,1.9rem);line-height:1.1}
+ #page :is(.player-own-showcase,.player-public-showcase) .player-name:has(.player-admin-badge){gap:3px 6px}
+ #page :is(.player-own-showcase,.player-public-showcase) .player-admin-badge{min-height:16px;padding:1px 4px;gap:3px;font-size:.52rem;letter-spacing:.06em}
+ #page :is(.player-own-showcase,.player-public-showcase) .player-admin-badge svg{width:11px;height:11px}
+ #page :is(.player-own-showcase,.player-public-showcase) .player-tagline{margin:3px 0 0;font-size:clamp(.69rem,2.5vw,1rem);line-height:1.2}
+ #page :is(.player-own-showcase,.player-public-showcase) .player-game{margin-top:5px;padding:2px 5px;font-size:.69rem;max-width:100%;overflow-wrap:anywhere}
+ #page :is(.player-own-showcase,.player-public-showcase)>.player-hero:has(>.pixel-profile-stage){border-top:0}
+ #page :is(.player-own-showcase,.player-public-showcase) .player-hero>.pixel-profile-stage{left:50%;width:100%;min-width:0;transform:translate(-50%,-50%)}
+ #page :is(.player-own-showcase,.player-public-showcase) .profile-token-backdrop,
+ #page :is(.player-own-showcase,.player-public-showcase) .profile-film video{object-fit:contain;object-position:center}
+ #page :is(.player-own-showcase,.player-public-showcase) .profile-film{background-size:contain;background-position:center}
+ #page :is(.player-own-showcase,.player-public-showcase) .player-hero:has(>.pixel-profile-stage)::after{z-index:1;background:linear-gradient(90deg,#080b17c4,transparent 90%)}
+ #page :is(.player-own-showcase,.player-public-showcase) .player-hero:has(>.pixel-profile-stage)>.player-hero-copy{position:relative;z-index:2}
  #page :is(.player-account-layout,.player-public-showcase) .player-info{gap:5px;padding:6px 8px}
- #page :is(.player-account-layout,.player-public-showcase) .player-bio{margin:0;font-size:.81rem}
+ #page :is(.player-account-layout,.player-public-showcase) .player-bio{margin:0;font-size:.81rem;overflow-wrap:anywhere}
+ #page :is(.player-own-showcase,.player-public-showcase) .player-info :is(.btn,.chip){min-height:40px;padding:4px 8px;font-size:.76rem;white-space:normal;overflow-wrap:anywhere}
  #page :is(.player-account-layout,.player-public-showcase) .player-community-nav{gap:4px;margin-block:5px}
  #page :is(.player-account-layout,.player-public-showcase) .player-community-nav .chip{min-height:40px;padding:3px 6px;font-size:.71rem}
  #page :is(.player-account-layout,.player-public-showcase) .player-collection{gap:7px;padding:7px}
