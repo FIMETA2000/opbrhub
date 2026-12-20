@@ -18,10 +18,31 @@
  .opbr-matchup-title{letter-spacing:0}
 }
 #matchups[hidden],[data-section="matchups"][hidden]{display:none!important}
-.opbr-matchup-editor{margin-top:1rem}
-.opbr-matchup-editor summary{cursor:pointer;font-weight:750}
-.opbr-matchup-editor fieldset{border:1px solid var(--line,currentColor);border-radius:.6rem;min-inline-size:0;margin-block:.8rem;padding:.7rem}
-.opbr-matchup-edit-row,.opbr-matchup-add,.opbr-matchup-edit-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;padding-block:.45rem}
-.opbr-matchup-edit-row + .opbr-matchup-edit-row{border-top:1px solid var(--line,currentColor)}
-.opbr-matchup-editor input:not([type="checkbox"]),.opbr-matchup-editor select{max-width:100%;min-height:2rem;padding:.24rem;border-radius:.4rem;color:inherit;background:var(--panel,#172539);border:1px solid var(--line,currentColor)}
-.opbr-matchup-editor label{font-size:.85rem;max-width:100%}
+.opbr-matchup-editor{margin:.7rem 0 1rem;border:1px solid var(--accent,#7de7dd);border-radius:.7rem;background:var(--panel,#172539);min-width:0}
+.opbr-matchup-editor>summary,.profile-tabs .opbr-matchup-quick{cursor:pointer;font-weight:850;color:var(--text,#ecf7ff);background:color-mix(in srgb,var(--accent,#7de7dd) 24%,var(--panel,#172539));border:1px solid var(--accent,#7de7dd);border-radius:.45rem;padding:.6rem .8rem;min-height:42px}
+.opbr-matchup-editor>summary{margin:0 0 .55rem}
+.opbr-matchup-editor label{display:grid;gap:.3rem;font-size:.84rem;max-width:100%}
+.opbr-matchup-editor label:has([type="checkbox"]){display:block}
+.opbr-matchup-edit-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:.65rem}
+.opbr-matchup-editor fieldset{border:1px solid var(--border,#38546a);border-radius:.6rem;min-inline-size:0;margin:.7rem 0 0;padding:.65rem}
+.opbr-matchup-editor legend{font-weight:850;padding:0 .3rem}
+.opbr-matchup-choose{width:100%;margin-bottom:.25rem}
+.opbr-matchup-edit-row{display:grid;gap:.5rem;padding:.65rem 0}
+.opbr-matchup-edit-row + .opbr-matchup-edit-row{border-top:1px solid var(--border,#38546a)}
+.opbr-matchup-edit-identity{display:flex;align-items:center;gap:.5rem;overflow-wrap:anywhere}
+.opbr-matchup-edit-identity small{display:block;color:var(--muted,#a8bbcd)}
+.opbr-matchup-editor textarea,.opbr-matchup-editor select,.opbr-matchup-editor input[type="search"]{box-sizing:border-box;width:100%;min-width:0;min-height:2.35rem;padding:.46rem .55rem;border-radius:.4rem;color:inherit;background:var(--bg,#101b2c);border:1px solid var(--border,#38546a);font:inherit}
+.opbr-matchup-editor textarea{resize:vertical}
+.opbr-matchup-edit-actions,.opbr-matchup-row-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.opbr-matchup-editor :focus-visible{outline:2px solid var(--accent,#7de7dd);outline-offset:2px}
+.opbr-matchup-picker{box-sizing:border-box;width:min(92vw,680px);max-height:85dvh;padding:1rem;border:1px solid var(--accent,#7de7dd);border-radius:.8rem;color:var(--text,#ecf7ff);background:var(--panel,#172539);overflow:auto;overscroll-behavior:contain}
+.opbr-matchup-picker::backdrop{background:#060d18b5}
+.opbr-matchup-pick-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.opbr-matchup-picker h3,.opbr-matchup-picker [data-pick-side]{margin:.25rem 0 .5rem}
+.opbr-matchup-pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,105px),1fr));align-items:stretch;gap:.48rem;margin-top:.65rem;max-height:53dvh;overflow-y:auto;overscroll-behavior:contain;padding:.2rem}
+.opbr-matchup-pick-card{display:grid;align-content:start;justify-items:center;gap:.28rem;padding:.34rem;min-width:0;line-height:1.15;overflow-wrap:anywhere;border-radius:.4rem;border:1px solid var(--border,#38546a);background:var(--bg,#101b2c);color:inherit;cursor:pointer}
+.opbr-matchup-pick-card:hover{border-color:var(--accent,#7de7dd)}
+.opbr-matchup-pick-card .opbr-matchup-art{width:100%;height:65px}
+.opbr-matchup-pick-card strong{font-size:.85rem}
+.opbr-matchup-pick-card small{font-size:.73rem;color:var(--muted,#a8bbcd)}
+@media(max-width:650px){.opbr-matchup-edit-sides{grid-template-columns:1fr}.opbr-matchup-editor textarea,.opbr-matchup-editor input[type="search"]{font-size:16px}}

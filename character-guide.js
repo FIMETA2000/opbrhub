@@ -65,6 +65,10 @@
   form:['Зависит от формы персонажа.','Depends on the character’s form.']
  };
  let matchupGroup=0;
+ function matchupPortrait(c,label){
+  const art=/^(?:images|assets)\/[a-z0-9_.\/-]+\.(?:webp|png|jpe?g|avif)$/i.test(c.img||'')&&!String(c.img).includes('..')?c.img:'';
+  return art?'<img class="opbr-matchup-art" loading="lazy" decoding="async" width="56" height="56" alt="" src="'+esc(art)+'">':'<span class="opbr-matchup-art opbr-matchup-initial" aria-hidden="true">'+esc(String(label).slice(0,2).toUpperCase())+'</span>';
+ }
  function matchupOpponent(row,link){
   const id=Number(row?.id);
   if(!Number.isSafeInteger(id)||id<=0)return '';
@@ -72,8 +76,7 @@
   if(!c)return '';
   const label=OPBRLocale.name(c);
   const fullVersion=OPBRLocale.version(c.version)||c.version;
-  const art=/^(?:images|assets)\/[a-z0-9_.\/-]+\.(?:webp|png|jpe?g|avif)$/i.test(c.img||'')&&!String(c.img).includes('..')?c.img:'';
-  const icon=art?'<img class="opbr-matchup-art" loading="lazy" decoding="async" width="56" height="56" alt="" src="'+esc(art)+'">':'<span class="opbr-matchup-art opbr-matchup-initial" aria-hidden="true">'+esc(String(label).slice(0,2).toUpperCase())+'</span>';
+  const icon=matchupPortrait(c,label);
   return '<a class="opbr-matchup-card" href="'+esc(link(id))+'">'+icon+'<span class="opbr-matchup-identity"><strong>'+esc(label)+'</strong><small>'+esc(fullVersion)+'</small></span><span class="opbr-matchup-arrow" aria-hidden="true">↗</span></a>';
  }
  function matchupRows(entry,link){
@@ -170,13 +173,32 @@
   if(items.length>maxRows||new Set(items.map(x=>x.id)).size!==items.length||items.some(x=>!allowedId(x.id)||x.id===id))throw Error('Invalid override');
   return items;
  }
+ const maxNote=240;
+ function packNote(s){
+  return btoa(String.fromCharCode(...new TextEncoder().encode(s))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+ }
+ function unpackNotes(raw,rows){
+  if(typeof raw!=='string'||raw.length>29500)return;
+  const known=new Map(rows.map(e=>[e.id,e]));
+  for(const part of raw.split(';').slice(0,maxRows)){
+   const m=/^([1-9]\d{0,8}),([A-Za-z0-9_-]{1,960})$/.exec(part),row=m&&known.get(Number(m[1]));
+   if(!row||row.note!==undefined)continue;
+   try{
+    const bytes=Uint8Array.from(atob(m[2].replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
+    const note=new TextDecoder('utf-8',{fatal:true}).decode(bytes).trim();
+    if(note&&note.length<=maxNote)row.note=note;
+   }catch{}
+  }
+ }
  async function readOverride(id){
   const response=await request(docPath(id));
   if(response.status===404)return null;
   if(!response.ok)throw Error('Cannot read matchup override');
   const d=await response.json();
   if(typeof d.updateTime!=='string')throw Error('Missing override version');
-  return {version:d.updateTime,rows:decode(d.fields?.rows?.stringValue,id)};
+  const rows=decode(d.fields?.rows?.stringValue,id);
+  unpackNotes(d.fields?.notes?.stringValue,rows);
+  return {version:d.updateTime,rows};
  }
  const encode=rows=>rows.map(e=>[e.id,e.edge,e.key].join(',')).join(';');
  async function writeOverride(id,rows,version){
@@ -184,14 +206,17 @@
   if(!await canEditMatchups(s))throw Object.assign(Error('No matchup access'),{status:403});
   const name=database()+docPath(id);
   const currentDocument=version?{updateTime:version}:{exists:false};
-  const op=rows===null?{delete:name,currentDocument}:{update:{name,fields:{rows:{stringValue:encode(rows)}}},currentDocument};
+  const fields=rows===null?null:{rows:{stringValue:encode(rows)}};
+  const notes=rows?.filter(e=>e.note).map(e=>e.id+','+packNote(e.note)).join(';');
+  if(notes)fields.notes={stringValue:notes};
+  const op=rows===null?{delete:name,currentDocument}:{update:{name,fields},currentDocument};
   const result=await request(':commit',{token:s.token,body:{writes:[op]}});
   if(!result.ok)throw Object.assign(Error('Cannot save matchup override'),{status:result.status});
   return (await result.json()).writeResults?.[0]?.updateTime;
  }
  function resolvedRows(rows,entry,link){
   const originals=new Map(matchupRows(entry,link).map(x=>[x.id,x]));
-  return rows.map(({id,edge,key})=>({id,edge,ru:key==='base'?originals.get(id)?.ru:key==='none'?'':templates[key][0],
+  return rows.map(({id,edge,key,note})=>note!==undefined?{id,edge,ru:note,en:note}:({id,edge,ru:key==='base'?originals.get(id)?.ru:key==='none'?'':templates[key][0],
     en:key==='base'?originals.get(id)?.en:key==='none'?'':templates[key][1]}));
  }
  async function mountMatchups(root,id,entry,link){
@@ -220,7 +245,7 @@
   editor.dataset.ownerMatchups='';
   editor.className='box opbr-matchup-editor';
   editor.innerHTML='<summary>'+label('Редактировать контру и контрпики','Edit counters and counter picks')+'</summary><p class="meta">'+label('Правки применяются только к этой версии персонажа.','Changes apply only to this character version.')+'</p><div role="status" data-matchup-status></div>';
-  slot.append(editor);
+  slot.prepend(editor);
   visibility();
   const status=editor.querySelector('[data-matchup-status]');
   if(outcome.failed){
@@ -232,26 +257,102 @@
   let rows=(live?.rows||defaultRows()).map(e=>({...e})), busy=false;
   const body=document.createElement('div');
   editor.append(body);
-  const characters=REAL_OPBR.characters.filter(x=>x.id!==id).map(c=>[c.id,OPBRLocale.name(c)+' · '+(OPBRLocale.version(c.version)||c.version)]).sort((a,b)=>a[1].localeCompare(b[1]));
-  const charNames=new Map(characters);
-  const listId='opbr-matchup-opponents-'+id;
-  const shownKey=k=>label(...templates[k]);
+
+  const characters=REAL_OPBR.characters.filter(x=>allowedId(x.id)&&x.id!==id).map(c=>{
+   const name=OPBRLocale.name(c),version=OPBRLocale.version(c.version)||c.version||'';
+   const search=[name,version,c.name,c.version,'#'+c.id].join(' ').toLocaleLowerCase().replaceAll('ё','е');
+   const portrait=matchupPortrait(c,name);
+   return {id:c.id,name,version,search,portrait};
+  }).sort((a,b)=>a.name.localeCompare(b.name)||a.version.localeCompare(b.version));
+  const byId=new Map(characters.map(c=>[c.id,c]));
+  const originalsById=new Map(originals.map(e=>[e.id,e]));
+  const originalNote=e=>{
+   if(e.note!==undefined)return e.note;
+   if(e.key==='base'){const o=originalsById.get(e.id);return lang(o?.ru,o?.en||o?.ru)||'';}
+   return e.key==='none'?'':lang(...templates[e.key]);
+  };
+  const sideName=sign=>sign===1?label('Контра','Counters'):label('Кого брать против него','Counter picks against this unit');
+  const quick=document.createElement('button');
+  quick.type='button';
+  quick.className='opbr-matchup-quick';
+  quick.textContent=lang('✎ Редактировать матчапы','✎ Edit matchups');
+  if(tab){
+   if(tab.nextElementSibling?.classList.contains('opbr-matchup-quick'))tab.nextElementSibling.remove();
+   tab.insertAdjacentElement('afterend',quick);
+  }
+  quick.addEventListener('click',()=>{tab?.click();editor.open=true;editor.scrollIntoView({block:'start'});editor.querySelector('summary').focus({preventScroll:true});});
+  const picker=document.createElement('dialog');
+  picker.className='opbr-matchup-picker';
+  picker.setAttribute('aria-labelledby','opbr-matchup-pick-title-'+id);
+  picker.innerHTML='<div class="opbr-matchup-pick-head"><h3 id="opbr-matchup-pick-title-'+id+'">'+label('Выбор персонажа','Choose a character')+'</h3><button type="button" class="chip" data-close-picker>'+label('Закрыть','Close')+'</button></div><p data-pick-side></p><label class="opbr-matchup-search">'+label('Поиск по имени или версии','Search by name or version')+'<input type="search" data-picker-search autocomplete="off" placeholder="'+label('Например, Луффи','For example, Luffy')+'"></label><div class="opbr-matchup-pick-grid" data-pick-grid></div>';
+  editor.append(picker);
+  const search=picker.querySelector('[data-picker-search]'),grid=picker.querySelector('[data-pick-grid]');
+  let pickSign=1,selectedToFocus=0,visibleCount=48;
+  function paintPicker(){
+   const used=new Set(rows.map(e=>e.id)),words=search.value.trim().toLocaleLowerCase().replaceAll('ё','е').split(/\s+/).filter(Boolean);
+   const hits=characters.filter(c=>!used.has(c.id)&&words.every(w=>c.search.includes(w)));
+   grid.innerHTML=hits.slice(0,visibleCount).map(c=>'<button type="button" class="opbr-matchup-pick-card" data-opponent="'+c.id+'">'+c.portrait+'<strong>'+esc(c.name)+'</strong><small>'+esc(c.version)+'</small></button>').join('')+
+    (hits.length>visibleCount?'<button type="button" class="chip" data-more-picker>'+label('Показать ещё','Show more')+'</button>':hits.length?'':'<p>'+label('Никого не нашли. Попробуй другое имя.','No matches. Try another name.')+'</p>');
+  }
+  function openPicker(sign){
+   if(rows.length>=maxRows){status.textContent=lang('Не больше '+maxRows+' соперников.','Limit: '+maxRows+' opponents.');return;}
+   pickSign=sign;selectedToFocus=0;visibleCount=48;search.value='';
+   picker.querySelector('[data-pick-side]').innerHTML=sideName(sign);
+   paintPicker();picker.showModal();if(!matchMedia('(pointer: coarse)').matches)search.focus();
+  }
+  search.addEventListener('input',()=>{visibleCount=48;paintPicker();grid.scrollTop=0;});
+  picker.addEventListener('click',event=>{
+   const b=event.target.closest('button');
+   if(!b)return;
+   if(b.hasAttribute('data-close-picker')){picker.close();return;}
+   if(b.hasAttribute('data-more-picker')){
+    const start=visibleCount;visibleCount+=48;paintPicker();grid.querySelectorAll('[data-opponent]')[start]?.focus();return;
+   }
+   const opp=Number(b.dataset.opponent);
+   if(!byId.has(opp)||rows.length>=maxRows||rows.some(e=>e.id===opp))return;
+   const orig=originalsById.get(opp);
+   rows.push({id:opp,edge:pickSign,key:orig&&(orig.ru||orig.en)?'base':'none'});
+   selectedToFocus=opp;picker.close();render();
+   body.querySelector('[data-note-id="'+opp+'"]')?.focus();
+  });
+  picker.addEventListener('close',()=>{
+   if(!selectedToFocus)body.querySelector('[data-open-picker="'+pickSign+'"]')?.focus();
+   selectedToFocus=0;
+  });
   function render(){
-   const side=(sign,title)=>'<fieldset><legend>'+title+'</legend>'+
-    rows.map((e,i)=>({e,i})).filter(({e})=>Math.sign(e.edge)===sign).map(({e,i})=>'<div class="opbr-matchup-edit-row"><strong>'+esc(charNames.get(e.id)||('#'+e.id))+'</strong><label>'+label('Оценка','Advantage')+' <select data-edge="'+i+'">'+[1,2,3].map(n=>'<option value="'+n+'"'+(Math.abs(e.edge)===n?' selected':'')+'>'+label(edgeLabels[n*sign+3],edgeEn[n*sign+3])+'</option>').join('')+'</select></label><label>'+label('Приписка','Annotation')+' <select data-note="'+i+'">'+Object.keys(templates).filter(k=>k!=='base'||originals.some(x=>x.id===e.id&&(x.ru||x.en))).map(k=>'<option value="'+k+'"'+(e.key===k?' selected':'')+'>'+shownKey(k)+'</option>').join('')+'</select></label><div><button type="button" class="chip" data-up="'+i+'" aria-label="'+label('Выше','Move up')+'">↑</button> <button type="button" class="chip" data-down="'+i+'" aria-label="'+label('Ниже','Move down')+'">↓</button> <button type="button" class="chip" data-remove="'+i+'">'+label('Убрать','Remove')+'</button></div></div>').join('')+
-    '<div class="opbr-matchup-add"><label>'+label('Версия соперника','Opponent version')+' <input type="search" list="'+listId+'" data-pick="'+sign+'" placeholder="'+label('Имя или ID','Name or ID')+'"></label> <button type="button" class="chip" data-add="'+sign+'">'+label('Добавить','Add')+'</button></div></fieldset>';
-   body.innerHTML='<datalist id="'+listId+'">'+characters.map(([n,name])=>'<option value="'+esc(name+' (#'+n+')')+'"></option>').join('')+'</datalist>'+
-    side(1,label('Контрит','Counters'))+side(-1,label('Его контрпики','Counter picks against this unit'))+
-    (!rows.length?'<label><input type="checkbox" data-confirm-empty> '+label('Опубликовать пустые списки вместо списков из базы','Publish empty lists instead of defaults')+'</label>':'')+
-    '<p class="opbr-matchup-edit-actions"><button type="button" class="btn" data-save-matchups>'+label('Опубликовать','Publish')+'</button> <button type="button" class="chip" data-discard-matchups>'+label('Отменить правки','Discard edits')+'</button>'+
-    (live?' <button type="button" class="chip" data-restore-matchups>'+label('Вернуть списки из базы','Restore defaults')+'</button>':'')+'</p>';
+   const side=sign=>{
+    const entries=rows.map((e,i)=>({e,i})).filter(({e})=>Math.sign(e.edge)===sign);
+    return '<fieldset><legend>'+sideName(sign)+' <small>('+entries.length+')</small></legend>'+
+     '<button type="button" class="btn opbr-matchup-choose" data-open-picker="'+sign+'">'+label('+ Выбор персонажа','+ Choose a character')+'</button>'+
+     (entries.length?'':'<p class="meta">'+label('Список пока пуст.','No characters yet.')+'</p>')+
+     entries.map(({e,i},pos)=>{
+      const c=byId.get(e.id);
+      return '<div class="opbr-matchup-edit-row"><div class="opbr-matchup-edit-identity">'+(c?.portrait||'')+'<div><strong>'+esc(c?.name||('#'+e.id))+'</strong><small>'+esc(c?.version||'')+'</small></div></div>'+
+       '<label>'+label('Оценка','Advantage')+' <select data-edge="'+i+'">'+[1,2,3].map(n=>'<option value="'+n+'"'+(Math.abs(e.edge)===n?' selected':'')+'>'+label(edgeLabels[n*sign+3],edgeEn[n*sign+3])+'</option>').join('')+'</select></label>'+
+       '<label class="opbr-matchup-edit-note">'+label('Приписка (необязательно)','Note (optional)')+'<textarea rows="2" maxlength="'+maxNote+'" data-note="'+i+'" data-note-id="'+e.id+'" placeholder="'+label('Почему этот матчап работает?','Why does this matchup work?')+'">'+esc(originalNote(e))+'</textarea></label>'+
+       '<div class="opbr-matchup-row-actions"><button type="button" class="chip" data-up="'+i+'" aria-label="'+label('Выше','Move up')+'" '+(pos===0?'disabled':'')+'>↑</button> <button type="button" class="chip" data-down="'+i+'" aria-label="'+label('Ниже','Move down')+'" '+(pos===entries.length-1?'disabled':'')+'>↓</button> <button type="button" class="chip" data-remove="'+i+'">'+label('Убрать','Remove')+'</button></div></div>';
+     }).join('')+'</fieldset>';
+   };
+   body.innerHTML='<div class="opbr-matchup-edit-sides">'+side(1)+side(-1)+'</div>'+
+    (!rows.length?'<label><input type="checkbox" data-confirm-empty> '+label('Опубликовать пустые списки вместо списков по базе','Publish empty lists instead of defaults')+'</label>':'')+
+    '<p class="opbr-matchup-edit-actions"><button type="button" class="btn" data-save-matchups>'+label('Сохранить изменения','Save changes')+'</button> <button type="button" class="chip" data-discard-matchups>'+label('Отменить правки','Discard edits')+'</button>'+
+    (live?' <button type="button" class="chip" data-restore-matchups>'+label('Вернуть списки по базе','Restore defaults')+'</button>':'')+'</p>';
   }
   render();
+  body.addEventListener('input',event=>{
+   const elm=event.target;
+   if(busy||!elm.matches('textarea[data-note]'))return;
+   const e=rows[Number(elm.dataset.note)];
+   if(!e)return;
+   const note=elm.value.trim().slice(0,maxNote);
+   e.key='none';
+   if(note)e.note=note;else delete e.note;
+  });
   body.addEventListener('change',event=>{
    const elm=event.target;
-   if(busy||!elm.matches('select'))return;
-   if(elm.dataset.edge!==undefined){const e=rows[Number(elm.dataset.edge)];e.edge=Math.sign(e.edge)*Number(elm.value);}
-   if(elm.dataset.note!==undefined)rows[Number(elm.dataset.note)].key=elm.value;
+   if(busy||!elm.matches('select[data-edge]'))return;
+   const e=rows[Number(elm.dataset.edge)];
+   if(e)e.edge=Math.sign(e.edge)*Number(elm.value);
   });
   body.addEventListener('click',async event=>{
    const b=event.target.closest('button');
@@ -264,17 +365,7 @@
     for(let j=i+direction;j>=0&&j<rows.length;j+=direction)if(Math.sign(rows[j].edge)===Math.sign(rows[i].edge)){[rows[i],rows[j]]=[rows[j],rows[i]];render();break;}
     return;
    }
-   if(d.add!==undefined){
-    const sign=Number(d.add),input=body.querySelector('[data-pick="'+sign+'"]'),value=input.value.trim();
-    const opp=Number(value.match(/\(#(\d+)\)$/)?.[1]||(/^\d+$/.test(value)?value:NaN));
-    if(!charNames.has(opp)||rows.some(e=>e.id===opp)||rows.length>=maxRows){
-     status.textContent=rows.length>=maxRows?lang('Лимит: '+maxRows+' соперников.', 'Limit: '+maxRows+' opponents.'):lang('Выберите версию из списка; один соперник не может быть в двух списках.','Choose a version from the list; an opponent cannot be in both lists.');
-     return;
-    }
-    const orig=originals.find(e=>e.id===opp);
-    rows.push({id:opp,edge:sign,key:orig&&(orig.ru||orig.en)?'base':'none'});render();
-    body.querySelector('[data-pick="'+sign+'"]').focus();return;
-   }
+   if(d.openPicker!==undefined){openPicker(Number(d.openPicker));return;}
    if(d.discardMatchups!==undefined){rows=(live?.rows||defaultRows()).map(e=>({...e}));render();return;}
    const restore=d.restoreMatchups!==undefined;
    if(d.saveMatchups===undefined&&!restore)return;
@@ -284,7 +375,7 @@
    }
    if(rows.length>maxRows){status.textContent=lang('Лимит: '+maxRows+' соперников.','Limit: '+maxRows+' opponents.');return;}
    busy=true;
-   body.querySelectorAll('button,select,input').forEach(x=>x.disabled=true);
+   body.querySelectorAll('button,select,input,textarea').forEach(x=>x.disabled=true);
    try{
     const version=await writeOverride(id,restore?null:rows,live?.version);
     live=restore?null:{rows:rows.map(e=>({...e})),version};
