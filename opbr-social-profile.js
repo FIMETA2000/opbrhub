@@ -215,6 +215,40 @@
     row.append(about);
     if(prefs)bot.editor(about,{...prefs,characters:prefs.characters??card.style?.characters,medals:prefs.medals??card.style?.medals},async next=>{bio.textContent=next.bio;bio.hidden=!next.bio;await renderSkin(next);});
    }
+   if(!preview&&!isBot&&globalThis.OPBRGuide?.matchupEditorStatus){
+    const roles=globalThis.OPBRGuide, area=make('div','opbr-social-actions opbr-social-editor-role');
+    const wording=(ru,english)=>en?english:ru;
+    void (async()=>{
+     const [initial,owner]=await Promise.all([
+      roles.matchupEditorStatus(id),
+      authenticated===true&&card.own!==true&&Promise.resolve().then(()=>globalThis.OPBRMailAPI?.owner?.()).catch(()=>false)
+     ]);
+     if(!state.alive()||(!initial&&!owner))return;
+     let enabled=initial;
+     const badge=make('span','chip',wording('Редактор','Editor'));
+     badge.title=wording('Может менять только контру и контрпики','Can edit character matchups only');
+     const notice=status('');
+     const toggle=button('',async()=>{
+      const next=!enabled;
+      const question=next?wording('Дать игроку «'+nick+'» право менять контру и контрпики?','Allow '+nick+' to edit character matchups?'):wording('Снять звание «Редактор» у игрока «'+nick+'»?','Remove the Editor role from '+nick+'?');
+      if(!confirm(question))return;
+      toggle.disabled=true;
+      try{
+       await roles.setMatchupEditor(id,next);
+       enabled=next;drawRole();
+       notice.textContent=next?wording('Звание выдано.','Editor role granted.'):wording('Звание снято.','Editor role removed.');
+      }catch{
+       notice.textContent=wording('Не удалось изменить право. Обнови профиль и попробуй снова.','Could not change access. Reload this profile and try again.');
+      }finally{toggle.disabled=false;}
+     },'chip');
+     function drawRole(){
+      badge.hidden=!enabled;
+      toggle.textContent=enabled?wording('Снять звание «Редактор»','Remove Editor role'):wording('Выдать звание «Редактор»','Grant Editor role');
+     }
+     drawRole();
+     area.append(badge);if(owner)area.append(toggle,notice);row.append(area);
+    })().catch(()=>{});
+   }
    if(!preview&&card.own===true)return;
    let relation={friendStatus:'none',blocked:false},signed=authenticated===true,busy=false;
    const actions=make('div','opbr-social-actions opbr-social-card-actions');row.append(actions);

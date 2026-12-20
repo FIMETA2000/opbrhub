@@ -622,17 +622,39 @@ service cloud.firestore {
   function siteOwner() {
    return namedMember() && get(/databases/$(db)/documents/site_roles/$(request.auth.uid)).data.owner == true;
   }
+  function matchupEditorPath(id) {
+   return /databases/$(db)/documents/character_matchup_editors/$(id);
+  }
+  function currentMatchupEditor() {
+   let id = get(cardSettingPath(request.auth.uid)).data.cardId;
+   return uuid(id) && get(cardOwnerPath(id)).data.uid == request.auth.uid
+    && exists(matchupEditorPath(id));
+  }
+  function canEditCharacterMatchups() {
+   return namedMember() && (exists(/databases/$(db)/documents/site_roles/$(request.auth.uid))
+    && siteOwner() || currentMatchupEditor());
+  }
+  // This badge grants access only to character matchup overrides.
+  match /character_matchup_editors/{id} {
+   allow get: if uuid(id);
+   allow create: if siteOwner() && uuid(id) && exists(cardPath(id))
+    && validNick(get(profilePath(get(cardOwnerPath(id)).data.uid)).data.nickname)
+    && get(cardOwnerPath(id)).data.uid != request.auth.uid
+    && request.resource.data.keys().hasOnly(['grantedAt'])
+    && request.resource.data.grantedAt == request.time;
+   allow delete: if siteOwner() && uuid(id);
+  }
   match /character_matchup_overrides/{characterId} {
-   function validId() { return characterId.matches('^[1-9][0-9]{0,5}$'); }
+   function validId() { return characterId.matches('^[1-9][0-9]{0,8}$'); }
    function validRows() {
     let d = request.resource.data;
-    let row = '[1-9][0-9]{0,5},-?[1-3],(base|none|status|treasure|range|timing|gauge|form)';
+    let row = '[1-9][0-9]{0,8},-?[1-3],(base|none|status|treasure|range|timing|gauge|form)';
     return d.keys().hasOnly(['rows']) && d.rows is string && d.rows.size() <= 700
      && (d.rows == '' || d.rows.matches('^' + row + '(;' + row + '){0,29}$'));
    }
    allow get: if validId();
-   allow create, update: if siteOwner() && validId() && validRows();
-   allow delete: if siteOwner() && validId();
+   allow create, update: if canEditCharacterMatchups() && validId() && validRows();
+   allow delete: if canEditCharacterMatchups() && validId();
   }
   match /site_roles/{uid} {
    allow get: if member() && request.auth.uid == uid;

@@ -116,7 +116,7 @@
 
  const label=(ru,en)=>esc(lang(ru,en));
  const maxRows=30;
- const allowedId=id=>Number.isSafeInteger(id)&&id>0&&id<=999999;
+ const allowedId=id=>Number.isSafeInteger(id)&&id>0&&id<=999999999;
  function matchupSlot(entry={},link){
   return '<div data-matchup-editor-root><div data-matchup-public>'+meta(entry,link)+'</div></div>';
  }
@@ -135,10 +135,35 @@
   });
  }
  const docPath=id=>'/character_matchup_overrides/'+id;
+ const roleDoc=id=>'/character_matchup_editors/'+id;
+ const cardIdPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+ async function matchupEditorStatus(id){
+  if(!cardIdPattern.test(id||''))return false;
+  const result=await request(roleDoc(id));
+  if(result.status===404)return false;
+  if(!result.ok)throw Error('Cannot check editor access');
+  return true;
+ }
+ async function canEditMatchups(s){
+  if(!s?.token||globalThis.OPBRVisitorView?.enabled())return false;
+  if(await globalThis.OPBRMailAPI?.owner?.().catch(()=>false))return true;
+  const result=await request('/community_card_settings/'+encodeURIComponent(s.id),{token:s.token});
+  if(!result.ok)return false;
+  const id=(await result.json()).fields?.cardId?.stringValue;
+  return matchupEditorStatus(id);
+ }
+ async function setMatchupEditor(id,enable){
+  const s=await globalThis.OPBRAccountAPI?.identity?.();
+  if(!cardIdPattern.test(id||'')||!s?.token||!await globalThis.OPBRMailAPI?.owner?.())throw Error('Not site owner');
+  const name=database()+roleDoc(id);
+  const op=enable?{transform:{document:name,fieldTransforms:[{fieldPath:'grantedAt',setToServerValue:'REQUEST_TIME'}]},currentDocument:{exists:false}}:{delete:name};
+  const result=await request(':commit',{token:s.token,body:{writes:[op]}});
+  if(!result.ok)throw Error('Cannot change editor access');
+ }
  function decode(value,id){
   if(typeof value!=='string')throw Error('Invalid override');
   const items=value===''?[]:value.split(';').map(row=>{
-   if(!/^\d{1,6},-?[1-3],(?:base|none|status|treasure|range|timing|gauge|form)$/.test(row))throw Error('Invalid override');
+   if(!/^\d{1,9},-?[1-3],(?:base|none|status|treasure|range|timing|gauge|form)$/.test(row))throw Error('Invalid override');
    const [r,e,key]=row.split(',');
    return {id:Number(r),edge:Number(e),key};
   });
@@ -156,7 +181,7 @@
  const encode=rows=>rows.map(e=>[e.id,e.edge,e.key].join(',')).join(';');
  async function writeOverride(id,rows,version){
   const s=await globalThis.OPBRAccountAPI?.identity?.();
-  if(!s?.token||!await globalThis.OPBRMailAPI?.owner?.())throw Error('Not site owner');
+  if(!await canEditMatchups(s))throw Object.assign(Error('No matchup access'),{status:403});
   const name=database()+docPath(id);
   const currentDocument=version?{updateTime:version}:{exists:false};
   const op=rows===null?{delete:name,currentDocument}:{update:{name,fields:{rows:{stringValue:encode(rows)}}},currentDocument};
@@ -179,9 +204,9 @@
    if(tab)tab.hidden=!visible;
   }
   visibility();
-  const [outcome,owner]=await Promise.all([
+  const [outcome,canEdit]=await Promise.all([
    readOverride(id).then(value=>({value})).catch(()=>({failed:true})),
-   Promise.resolve().then(()=>globalThis.OPBRMailAPI?.owner?.()).catch(()=>false)
+   Promise.resolve().then(()=>globalThis.OPBRAccountAPI?.identity?.()).then(canEditMatchups).catch(()=>false)
   ]);
   if(!slot.isConnected)return;
   let live=outcome.value||null;
@@ -190,7 +215,7 @@
    visibility();
   }
   paint();
-  if(!owner)return;
+  if(!canEdit)return;
   const editor=document.createElement('details');
   editor.dataset.ownerMatchups='';
   editor.className='box opbr-matchup-editor';
@@ -267,10 +292,10 @@
     paint();
     status.textContent=lang('Изменения опубликованы.','Changes published.');
    }catch(e){
-    status.textContent=[409,412].includes(e.status)?lang('Список изменился в другой вкладке. Обновите страницу перед сохранением.','The list changed elsewhere. Reload before saving.'):lang('Не удалось сохранить. Правки остались в редакторе.','Could not publish. Your edits are still in the editor.');
+    status.textContent=e.status===403?lang('Нет права редактировать матчапы. Обнови страницу.','You no longer have access to edit matchups. Reload the page.'):[409,412].includes(e.status)?lang('Список изменился в другой вкладке. Обновите страницу перед сохранением.','The list changed elsewhere. Reload before saving.'):lang('Не удалось сохранить. Правки остались в редакторе.','Could not publish. Your edits are still in the editor.');
    }finally{busy=false;render();}
   });
  }
 
- window.OPBRGuide={load,statsRows,builds,meta,matchupSlot,mountMatchups};
+ window.OPBRGuide={load,statsRows,builds,meta,matchupSlot,mountMatchups,matchupEditorStatus,setMatchupEditor};
 })();
