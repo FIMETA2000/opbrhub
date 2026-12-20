@@ -73,7 +73,7 @@ function render(){
 }
 const ownerThemes=[...document.querySelectorAll('[data-owner-theme]')];
 const themeAccount=()=>globalThis.OPBRAccountAPI?.session()?.id||'';
-const shopThemes=Object.freeze({'site-copper-forge':'copper','site-silver-mist':'silver','site-gold-vault':'gold','site-amethyst-prism':'diamond'});
+const shopThemes=Object.freeze({'site-copper-forge':'copper','site-silver-mist':'silver','site-gold-vault':'gold','site-amethyst-prism':'diamond','site-lavender-snow':'lavender-snow'});
  const themeProduct=palette=>Object.keys(shopThemes).find(id=>shopThemes[id]===palette)||'';
  const themeBuyer=()=>globalThis.OPBRTokens?.demo===true?'mirror-demo':themeAccount();
  const themeChoiceKey=()=>themeBuyer()?'opbr.theme.purchased.'+themeBuyer():'';

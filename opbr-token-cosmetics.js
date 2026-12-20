@@ -41,6 +41,7 @@
  const gemLooks=[
   ['site-design','site-copper-forge','copper-forge','Медная кузня','Copper Forge',100,'rare'],
   ['site-design','site-silver-mist','silver-mist','Серебряный туман','Silver Mist',300,'epic'],
+  ['site-design','site-lavender-snow','lavender-snow','Лавандовый снег','Lavender Snow',300,'epic'],
   ['site-design','site-gold-vault','gold-vault','Золотая сокровищница','Gold Vault',700,'legendary'],
   ['site-design','site-amethyst-prism','amethyst-prism','Аметистовая призма','Amethyst Prism',1000,'arcane'],
   ['avatar-frame','avatar-copper-glow','copper-glow','Медное сияние','Copper Glow',150,'rare'],

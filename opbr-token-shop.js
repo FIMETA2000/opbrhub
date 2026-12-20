@@ -311,7 +311,7 @@ function openRichPreview(item,dialog){
   observe.observe(page,{childList:true});
  }
  if(theme){
-  const themeFor=Object.freeze({'site-copper-forge':'copper','site-silver-mist':'silver','site-gold-vault':'gold','site-amethyst-prism':'diamond'});
+  const themeFor=Object.freeze({'site-copper-forge':'copper','site-silver-mist':'silver','site-gold-vault':'gold','site-amethyst-prism':'diamond','site-lavender-snow':'lavender-snow'});
   const home=globalThis.OPBRHomeView;
   const snapshot=Object.hasOwn(themeFor,item.id)?home?.themeSnapshot?.(themeFor[item.id]):'';
   const itemUpdate=home?.latestSnapshot?.();
