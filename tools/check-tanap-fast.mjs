@@ -14,6 +14,11 @@ assert.match(answer('що такое CRIT'),/вероятность крита/)
 assert.match(answer('Что такое tremor'),/дрожь/);
 assert.match(answer('Тана пи, що таке tremor?'),/дрожь/);
 assert.match(answer('What is Tremor?'),/control effect/);
+for(const q of ['Тана','Эй, Тана Пи!', 'Тана пидор', '@Тана, ты тут?'])assert.match(answer(q),/Я тут/);
+for(const q of ['катана','пидор','Тана пидор какой лучший раннер?', 'это Тана?'])assert.equal(answer(q),'');
+assert.match(answer('Тана, що таке tremor?'),/дрожь/);
+assert.match(answer('Тана, что такое CD?'),/восстановления/);
+assert.match(answer('Привет, Тана Пи: как дела?'),/На связи/);
 assert.equal(answer('пишите всё что такое crit'),'');
 assert.equal(answer('атака'),'');
 assert.equal(answer('Плохая атака'),'');
@@ -78,6 +83,8 @@ async function member(label,card){
  return {d,label,card};
 }
 const u=await member('Fast Tester','c31a43dd-c18d-44e5-a98e-b42cb0fca0ab');
+const namedMember=await member('Call Tester','c31a43dd-c18d-44e5-a98e-b42cb0fca0ba');
+const tauntMember=await member('Taunt Tester','c31a43dd-c18d-44e5-a98e-b42cb0fca0bb');
 const critMember=await member('Crit Tester','c31a43dd-c18d-44e5-a98e-b42cb0fca0ae');
 const tremorMember=await member('Tremor Tester','c31a43dd-c18d-44e5-a98e-b42cb0fca0af');
 const v=await member('Other Tester','c31a43dd-c18d-44e5-a98e-b42cb0fca0ac');
@@ -114,6 +121,13 @@ await critMember.d.commit([...base(critMember,critId,critText),bot(critMember,cr
 await tremorMember.d.commit([...base(tremorMember,tremorId,tremorText),bot(tremorMember,tremorId,answer(tremorText))]);
 assert.equal((await u.d.get('/community_chat/'+replyId(critId))).fields.text.stringValue,answer(critText));
 assert.equal((await u.d.get('/community_chat/'+replyId(tremorId))).fields.text.stringValue,answer(tremorText));
+const call='a8cc1198-b8f0-4792-b534-6372d415a815', taunt='a8cc1198-b8f0-4792-b534-6372d415a816';
+const callText='Тана Пи', tauntText='тана пидор';
+await deny(namedMember.d.commit([...base(namedMember,call,'привет всем'),bot(namedMember,call,answer(callText))]));
+await namedMember.d.commit([...base(namedMember,call,callText),bot(namedMember,call,answer(callText))]);
+await tauntMember.d.commit([...base(tauntMember,taunt,tauntText),bot(tauntMember,taunt,answer(tauntText))]);
+assert.equal((await u.d.get('/community_chat/'+replyId(call))).fields.text.stringValue,answer(callText));
+assert.match((await u.d.get('/community_chat/'+replyId(taunt))).fields.text.stringValue,/Я тут/);
 assert.deepEqual(await tick(db,{tips:false}),{accepted:0,posted:'reply'});
 const chat=await u.d.query('community_chat',{limit:30});
 assert.equal(chat.filter(x=>x.fields?.replyTo?.stringValue===source).length,1);

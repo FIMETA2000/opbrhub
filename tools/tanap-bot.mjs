@@ -36,9 +36,9 @@ const tips=[
  'CD — время восстановления навыка. Если в трейте сказано «сокращает CD навыка 1», это не ускоряет навык 2.'
 ];
 export function tipFor(day){const n=Math.floor(Date.parse(day+'T00:00:00Z')/86400000);return tips[((n%tips.length)+tips.length)%tips.length];}
-const botAlias='(?:tanap(?:[ _-]+bot)?|танап(?:и|пий)?|тана[ -]+(?:пи|п))';
-const botMention=new RegExp('(?:^|[\\s(])@'+botAlias+'(?=$|[\\s,:!?;.)])','iu');
-const nameFirst=new RegExp('^'+botAlias+'(?: |$)','iu');
+const botAlias='(?:tanap(?:[ ._-]+bot)?|танап(?:и|пий)?(?:[ ._-]+бот)?|тана(?:[ ._-]+(?:пи|п))?(?:[ ._-]+бот)?)';
+const botCall=new RegExp('(?<![\\p{L}\\p{N}_])@?'+botAlias+'(?![\\p{L}\\p{N}_])','giu');
+const present='Я тут 🙂 О чём поговорим?';
 const hints={
  help:'Могу объяснить термин, найти версию персонажа или подсказать, где на сайте нужный раздел. Примеры: «Что такое CRIT?» и «Кто наносит больше урона раннерам?».',
  support:'Открой «Собрать саппорт». Выбери до 10 персонажей и их уровни: увидишь подтверждённые пороги и эффекты общих тегов. Общий процент саппорта калькулятор не считает.',
@@ -80,9 +80,13 @@ const followup=/^(?:(?:а|и|ну|а ну|так|то) )?(?:(?:где|де) (?:(
 const termQuestion=/^(?:а )?(?:(?:это|он|она) )?(?:как долго (?:действует|длится)|сколько длится|(?:увеличивает|повышает) (?:свой )?урон|а урон|does it (?:increase|affect) damage|how long does it last)$/;
 const followColor=/^(?:(?:а|и|і|а у него|а у нее|а в нього|а в неї|and|what is its) )?(?:какой элемент|какого цвета|какой цвет|какая роль|какой класс|якого кольору|what color|which role|color|role)(?: (?:у него|у нее|он|она|у них|у них в игре|в игре))?$/;
 const unpack=text=>{
- const raw=norm(String(text??'').replace(botMention,' ')), invoked=botMention.test(String(text??''))||nameFirst.test(raw);
- return {raw,q:remaining(raw.replace(nameFirst,'').trim()),invoked};
+ let invoked=false;
+ const raw=norm(String(text??'').replace(botCall,()=>{invoked=true;return ' ';}));
+ return {raw,q:remaining(raw),invoked};
 };
+const shortContinuation=/^(?:(?:а|и|і|ну|тогда|а тогда) )?(?:почему(?: (?:так|нет|да))?|чому(?: так)?|как именно|як саме|расскажи подробнее|поясни подробнее|а подробнее|детальніше|что дальше|що далі|и что это значит|на примере|например|можно пример|а как это работает|а про него|а про нее|про него|про нее|why(?: is that)?|tell me more|how so|for example)$/;
+const confirms=/^(?:да(?: про ex)?|так|угу|ага|именно|yes|yep|точно|нет|ні|no)$/;
+const pleasantry=/^(?:спасибо|спс|дякую|ок|ага|ладно|понял|поняла|договорились|thanks|thank you|ok|okay)$/;
 const language=q=>/^(?:what|how|who|which|where|is|does|can|define|should|help me|please help|and) /.test(q)?'en':/^(?:що|хто|як|де|якого|яка|чи|підкаж|допомож|поясни)/.test(q)?'uk':'ru';
 const termAliases=new Map([['крит шанс','crit'],['шанс крита','crit'],['крит рейт','crit'],['critical rate','crit'],['critrate','crit'],['кріт','crit'],['crit rate','crit'],['пошатывание','stagger']]);
 const exactTerm=x=>glossary.search(x).find(r=>r.fields.includes(x));
@@ -130,6 +134,26 @@ function characterAnswer(who,{locale='ru',attribute=false}={}){
 function resolve(text,{context='',explicit=false}={}){
  const {raw,q,invoked}=unpack(text), locale=language(raw), predecessor=unpack(context).q;
  const lang=(ru,uk,en)=>({ru,uk,en})[locale];
+ if(invoked&&starter.test(raw)&&!q)return {text:hints.help,topic:''};
+ if(invoked&&(!q||abuseOnly(q)||/^(?:эй|слушай|йо|привет|здрасте|алло|ты тут|ты здесь|ты жив|где ты|на связи|ти тут|ти тут є|де ти|are you there|hello|hey)$/.test(q)))
+  return {text:lang(present,'Я тут 🙂 Про що поговоримо?','I’m here 🙂 What’s on your mind?'),topic:''};
+ if((invoked||explicit)&&/^(?:(?:а|ну|привет|йо|слушай) )?(?:как дела(?: у тебя)?|як справи|how are you)$/.test(q))
+  return {text:lang('На связи 🙂 А как у тебя? Сегодня играешь или просто заглянул в чат?','Я на зв’язку 🙂 А як у тебе? Сьогодні граєш чи просто зайшов у чат?','I’m here 🙂 How about you? Playing today or just stopping by?'),topic:''};
+ if(invoked&&/^(?:кто такой|хто такий|who is|кто ты|хто ти|who are you)$/.test(q))return {text:hints.help,topic:''};
+ if(invoked&&pleasantry.test(q)&&!confirms.test(q))return {text:lang('Пожалуйста 🙂','Будь ласка 🙂','You’re welcome 🙂'),topic:''};
+ if(predecessor&&confirms.test(q)&&/(?:^| )(?:луччи|лучи|lucci)(?: |$)/.test(predecessor)&&/(?:сильне|быстр|сексуаль|stronger|fast|sexier)/.test(predecessor)){
+  const positive=!/^(?:нет|ні|no)$/.test(q);
+  const link=roster.find(x=>/lucci/i.test(x.name)&&/unexpected collaboration/i.test(x.version));
+  const info=positive?(link?characterAnswer(link.name+' '+link.version,{locale}):''):'';
+  return {text:positive?clips(info||'Тогда говорим про EX Луччи «Неожиданный союз». Что сравниваем: урон, мобильность или игру за флаг?'):'Понял, не про EX. Назови цвет или версию Луччи, чтобы сравнить нужного.',topic:'луччи'};
+ }
+ if(predecessor&&shortContinuation.test(q)){
+  const pt=termFor(predecessor);
+  if(pt?.term==='CRIT')return {text:lang('На примере: если шанс крита 20%, то в среднем примерно два из десяти ударов критические. Насколько сильнее сам крит, это другой показатель.','Наприклад, за шансу 20% у середньому близько двох із десяти ударів будуть критичними. Множник шкоди окремий.','For example, at a 20% crit chance, about two hits out of ten crit on average. The damage multiplier is separate.'),topic:'CRIT'};
+  if(pt?.term==='Tremor')return {text:lang('Например: если навык наложил Tremor, персонаж на время эффекта не может нормально действовать. Если в его трейтах есть иммунитет к дрожи, этот контроль не сработает.','Якщо навичка накладає Tremor, ціль на час дії ефекту не може нормально діяти. Імунітет до тремтіння блокує цей контроль.','Tremor stops the target from acting normally while it lasts. Tremor immunity prevents that control effect.'),topic:'Tremor'};
+  const who=characterQuestion(predecessor), prior=characterAnswer(who,{locale,attribute:true});
+  if(prior)return {text:clips(prior+' Что уточнить: роль, элемент или версию?'),topic:who};
+ }
  if(followup.test(q)){
   if(!predecessor||followup.test(predecessor))return {text:'Уточни, какой вопрос остался без ответа. Удобнее ответить на исходное сообщение.',topic:''};
   return resolve(context,{explicit:true});
@@ -173,12 +197,15 @@ function resolve(text,{context='',explicit=false}={}){
  return {text:nonmatch,topic:''};
 }
 const questions=/^(?:что|що|шо|чо|кто|хто|как|як|где|де|стоит ли|чи|когда|коли|како[йяег]|яко[їг]|what|how|who|where|when|which|should|does|is|define|почему|чому)(?: |$)/;
-const abuseOnly=q=>/^(?:(?:ты|ти|бот|черт|гандон|гондон|дебил|долбоеб|тупой|долбоебина|идиот|лох|пошел|нахуй|сука|блять|бля|урод)(?: |$)){1,8}$/.test(q)&&q!=='бот';
+const abuseOnly=q=>/^(?:(?:ты|ти|бот|черт|гандон|гондон|п[ие]д[оа]р(?:ок|ас)?|педик|дебил|долбоеб|тупой|тупишь|тупит|долбоебина|идиот|лох|пошел|нахуй|сука|блять|бля|урод|дурак)(?: |$)){1,8}$/.test(q)&&q!=='бот';
 export function addressed(text,replyToBot=false,context=''){
  if(typeof text!=='string')return false;
  const {raw,q,invoked}=unpack(text);
- if(abuseOnly(q)||/^(?:спасибо|спс|дякую|ок|ага|ладно|договорились|thanks|thank you|ok|okay)$/.test(q))return false;
- if(invoked||replyToBot)return true;
+ if(invoked)return true;
+ if(abuseOnly(q))return false;
+ if(pleasantry.test(q)&&!(confirms.test(q)&&context))return false;
+ if(replyToBot)return true;
+ if((shortContinuation.test(q)||confirms.test(q))&&context)return resolve(text,{context}).text!==nonmatch;
  if(followup.test(q))return !!context;
  if((followColor.test(q)||termQuestion.test(q))&&context)return resolve(text,{context}).text!==nonmatch;
  if(/^(?:бот|помощь|команды|help)$/.test(q))return true;
@@ -262,15 +289,38 @@ async function friends(db){
  }
  return accepted;
 }
+const carriesOnlyContext=q=>!q||abuseOnly(q)||pleasantry.test(q)||followup.test(q)
+ ||followColor.test(q)||termQuestion.test(q)||shortContinuation.test(q)||confirms.test(q);
 export function contextFor(row, rows){
- const before=rows.filter(r=>r.id!==row.id&&Date.parse(r.at)<=Date.parse(row.at)&&Date.parse(row.at)-Date.parse(r.at)<=45*60000);
- const linked=before.find(r=>r.id===row.reply);
- const source=linked?.author===card?before.find(r=>r.id===linked.reply):linked;
- if(row.reply)return source&&source.author!==card?source:null;
- const {q}=unpack(row.text);
- if(!followup.test(q)&&!followColor.test(q)&&!termQuestion.test(q))return null;
- return before.filter(r=>r.author===row.author&&addressed(r.text)&&!followup.test(unpack(r.text).q))
-  .sort((a,b)=>Date.parse(b.at)-Date.parse(a.at))[0]||null;
+ const before=rows.filter(r=>r.id!==row.id&&Date.parse(r.at)<=Date.parse(row.at)&&Date.parse(row.at)-Date.parse(r.at)<=45*60000)
+  .sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
+ const byId=new Map(before.map(r=>[r.id,r]));
+ const stable=r=>r&&r.author!==card&&!carriesOnlyContext(unpack(r.text).q);
+ const ownTopic=(source)=>before.find(r=>r.id!==source.id&&r.author===source.author&&Date.parse(r.at)<=Date.parse(source.at)
+  &&stable(r)&&addressed(r.text))||null;
+ function anchor(source,depth=0){
+  if(!source||source.author===card||depth>3)return null;
+  if(stable(source))return source;
+  const original=byId.get(source.reply);
+  const earlier=original?.author===card?byId.get(original.reply):original;
+  if(earlier&&earlier.author===source.author&&Date.parse(earlier.at)<=Date.parse(source.at)){
+   const fromQuote=anchor(earlier,depth+1);
+   if(fromQuote)return fromQuote;
+  }
+  return ownTopic(source);
+ }
+ const linked=byId.get(row.reply);
+ if(row.reply){
+  const source=linked?.author===card?byId.get(linked.reply):linked;
+  return anchor(source);
+ }
+ const {q,invoked}=unpack(row.text);
+ if(followup.test(q)||followColor.test(q)||termQuestion.test(q))return ownTopic(row);
+ if(!shortContinuation.test(q)&&!confirms.test(q)&&!invoked)return null;
+ // An implicit continuation requires a recent bot reply to the same player.
+ const priorReply=before.find(r=>r.author===card&&byId.get(r.reply)?.author===row.author
+  &&Date.parse(row.at)-Date.parse(r.at)<=8*60000&&(!confirms.test(q)||/\?\s*$/.test(r.text)));
+ return anchor(byId.get(priorReply?.reply));
 }
 export async function tick(db, {now=new Date(), tips=true, maxReplies=1, delay=16000, cloudAnswer=null}={}){
  await verify(db);
