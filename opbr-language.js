@@ -132,7 +132,7 @@
   });
   observer.observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:attrs,characterData:true,childList:true});
  }
- const ready=english?fetch('data/ui-en.json?v=1',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(data=>{
+ const ready=english?fetch('data/ui-en.json?v=2',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(data=>{
   if(data&&typeof data==='object')for(const [k,v] of Object.entries(data))if(typeof v==='string')dict[normal(k)]=v;
   syncControls();if(document.body)apply(document.body);
  }).catch(()=>{}):Promise.resolve();

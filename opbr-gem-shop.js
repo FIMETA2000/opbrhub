@@ -10,8 +10,7 @@
  const number=x=>numberFormatter.format(x);
  const routes=()=>[
   ['gems',tr('За гемы','For gems')],
-  ['tokens',tr('За токены','For tokens')],
-  ['bugs',tr('Сообщить об ошибке','Report a bug')]
+  ['tokens',tr('За токены','For tokens')]
  ];
  const messages=()=>({
   chat:tr('Сообщение в чате','Chat message'),
@@ -112,11 +111,10 @@
   showInfo(node,tr('За гемы','For gems'),tr('Оформление для твоего профиля.','Cosmetics for your profile.'));
   node.classList.add('opbr-shop-gem-panel');
   const art=document.createElement('img');art.className='opbr-shop-gem-display';art.src='assets/shop/gem.png';art.alt='';art.width=112;art.height=112;node.prepend(art);
-  const buttons=document.createElement('div');buttons.className='opbr-shop-actions';
-  const links=[['#shop/bugs',tr('Сообщить об ошибке','Report a bug')]];
-  if(!demo&&!uid())links.push(['#player/login',tr('Войти в аккаунт','Sign in')]);
-  for(const [href,label] of links){const a=document.createElement('a');a.className='chip';a.href=href;a.textContent=label;buttons.append(a);}
-  node.append(buttons);
+  if(!demo&&!uid()){
+   const buttons=document.createElement('div'),a=document.createElement('a');
+   buttons.className='opbr-shop-actions';a.className='chip';a.href='#player/login';a.textContent=tr('Войти в аккаунт','Sign in');buttons.append(a);node.append(buttons);
+  }
   globalThis.OPBRTokens?.products?.(node,'gems',item);
  }
  function mount(root,selected,category,item){
@@ -124,7 +122,7 @@
   mountHelp(root,'gem',tr('Как получить гемы','How to earn gems'),earnList);
   mountHelp(root,'token',tr('Как получить токены','How to find tokens'),tokenGuide);
   if(selected==='gems'&&category==='help')root.querySelector('[data-gem-help]')?.click();
-  const sections=routes(), key=sections.some(([k])=>k===selected)?selected:'gems';
+  const sections=routes(), key=selected==='bugs'||sections.some(([k])=>k===selected)?selected:'gems';
   for(const [id,text] of sections){
    const a=document.createElement('a');a.className='chip';a.href='#shop/'+id;if(id==='gems')a.innerHTML=badge();if(id==='tokens'&&globalThis.OPBRTokens)a.append(globalThis.OPBRTokens.icon());a.append(text);
    if(id===key)a.setAttribute('aria-current','page');

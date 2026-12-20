@@ -44,6 +44,10 @@
 @media(prefers-reduced-motion:reduce){.opbr-community-dock *,.opbr-community-dialog *{transition:none!important}}
 /* Header utilities keep profile and feedback side by side while pause sits by the logo. */
 .review .review-lead{justify-content:flex-start;flex:0 0 auto;gap:9px}
+.review .opbr-report-top{display:inline-flex;align-items:center;gap:5px;min-height:35px;padding:5px 8px;white-space:nowrap;font-size:.8rem;border-color:color-mix(in srgb,var(--accent) 55%,var(--border))}
+.review .opbr-report-top svg{flex:none}
+@media(max-width:440px){.review .review-lead{flex-wrap:wrap}.review .opbr-report-top{font-size:.74rem}}
+
 .review .review-actions{margin-inline-start:auto;flex-wrap:nowrap}
 .opbr-feedback-entry{min-height:38px;padding:4px 10px;white-space:nowrap;background:var(--panel);color:var(--ink);font-size:.86rem}
 .opbr-feedback-entry[hidden]{display:none}
