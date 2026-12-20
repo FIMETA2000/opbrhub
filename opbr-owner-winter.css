@@ -72,3 +72,8 @@ html[data-winter-theme] .theme-current{--swatch:var(--winter-light);--swatch-bg:
 @media(max-width:540px){
  .theme-menu>.themes.theme-folds{position:static;margin-top:5px;width:min(270px,calc(100vw - 32px))}
 }
+.winter-click-burst{position:fixed;z-index:2147483000;width:0;height:0;pointer-events:none;overflow:visible}
+.winter-click-burst>i{position:absolute;display:block;width:var(--snow-bit);height:var(--snow-bit);background:#fff;box-shadow:1px 1px 0 #a5e6fb;image-rendering:pixelated;animation:winter-click-pixel var(--snow-time) cubic-bezier(.18,.65,.28,1) both}
+.winter-click-burst>i.is-snow-cross{clip-path:polygon(40% 0,60% 0,60% 40%,100% 40%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0 60%,0 40%,40% 40%);background:#eafaff}
+@keyframes winter-click-pixel{0%{transform:translate(-50%,-50%) scale(.45);opacity:.85}24%{opacity:1}70%{opacity:.82}100%{transform:translate(var(--dx),calc(var(--dy) + var(--drop))) rotate(var(--turn)) scale(.5);opacity:0}}
+@media(prefers-reduced-motion:reduce){.winter-click-burst{display:none}}

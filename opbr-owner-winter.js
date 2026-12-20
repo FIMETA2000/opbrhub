@@ -42,7 +42,34 @@
    const lights=make('div','winter-hero-light-map');lights.append(...glimmers(id));fx.append(lights);snow(fx,16);
    return fx;
  }
+ function installClickSnow(){
+   const doc=document.documentElement, bursts=new Set(), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+   const clear=node=>{node.remove();bursts.delete(node);};
+   document.addEventListener('click',event=>{
+    if(!doc.hasAttribute('data-winter-theme')||doc.dataset.arcadePaused==='true'||document.hidden||reduced.matches||event.detail<1||event.button!==0)return;
+    const target=event.target, dialog=target instanceof Element?target.closest('dialog[open]'):null;
+    const burst=document.createElement('span');
+    burst.className='winter-click-burst';burst.setAttribute('aria-hidden','true');
+    burst.style.left=event.clientX+'px';burst.style.top=event.clientY+'px';
+    while(bursts.size>=5)clear(bursts.values().next().value);
+    for(let i=0;i<9;i++){
+     const bit=document.createElement('i'), angle=(i/9)*Math.PI*2+Math.random()*.28, length=17+Math.random()*35;
+     bit.className=i%3===0?'is-snow-cross':'';
+     bit.style.setProperty('--dx',Math.cos(angle)*length+'px');
+     bit.style.setProperty('--dy',Math.sin(angle)*length+'px');
+     bit.style.setProperty('--drop',10+Math.random()*13+'px');
+     bit.style.setProperty('--turn',(i%2?1:-1)*(26+Math.random()*70)+'deg');
+     bit.style.setProperty('--snow-bit',(i%3===0?5:2+Math.floor(Math.random()*2))+'px');
+     bit.style.setProperty('--snow-time',330+Math.floor(Math.random()*180)+'ms');
+     burst.append(bit);
+    }
+    (dialog||document.body).append(burst);bursts.add(burst);
+    setTimeout(()=>clear(burst),540);
+   },{capture:true,passive:true});
+ }
+ installClickSnow();
  globalThis.OPBRWinterPreview=Object.freeze({
+   clickScript:'('+installClickSnow.toString()+')();',
    markup(id,hero,hold=false){
     if(!Object.hasOwn(sources,id))return '';
     const layer=createScene(id,true),effects=createHero(id);

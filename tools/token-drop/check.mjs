@@ -262,6 +262,7 @@ console.log('PASS exact odds, per-account/character limits, UTC reset, challenge
 
 
 const pixelWinter=['gift-square','frozen-rink','lantern-woods','polar-express'];
+const winterTokenThemes=['site-winter-alpine','site-winter-harbor'];
 const pixelHalloween=['mansion-courtyard','pumpkin-harvest','ghost-galleon','witchwood-trail'];
 for(const [type,slugs,other] of [['new-year',pixelWinter,'halloween'],['halloween',pixelHalloween,'new-year']]){
  for(const slug of slugs){
@@ -279,6 +280,15 @@ for(const [type,slugs,other] of [['new-year',pixelWinter,'halloween'],['hallowee
   assert.deepEqual(result.owned,[itemId]);
  }
 }
+for(const itemId of winterTokenThemes){
+ const fixture=new MemoryCAS(),uid='winter-player';
+ await fixture.update(uid,()=>({write:{...stateDefault(),balances:{'new-year':20,halloween:40}}}));
+ const service=createTokenService({store:fixture,roster});
+ const orders=await Promise.all([service.buy(uid,{itemId,expectedPrice:20}),service.buy(uid,{itemId,expectedPrice:20})]);
+ assert.deepEqual(orders.map(x=>x.status).sort(),['owned','purchased']);
+ assert.deepEqual((await service.balance(uid)).balances,{halloween:40});
+}
+console.log('PASS both Pixel Winter token-theme purchases charge 20 New Year tokens once.');
 console.log('PASS all eight pixel-token SKU charges, exact currencies, insufficient balance and replay protection.');
 
 if(!process.argv.includes('--emulator'))process.exit();
@@ -376,6 +386,13 @@ assert(seedBeach.ok);
 assert.equal((await buyGem('pixel-beach')).status,'purchased');
 assert.equal((await buyGem('pixel-beach')).status,'owned');
 assert.equal((await gemService.balance(player.localId)).gemSpent,400);
+await realStore.update(player.localId,prior=>({write:{...prior,balances:{...prior.balances,'new-year':40}}}));
+for(const itemId of winterTokenThemes)assert.equal((await protectedService.buy(player.localId,{itemId,expectedPrice:20})).status,'purchased');
+const seedWinter=await fetch(endpoint+':commit',{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:JSON.stringify({writes:[{update:{name:dbase+'/gem_accounts/'+player.localId+'/rewards/emulator-winter-fixture',fields:{amount:{integerValue:'400'}}}}]})});
+assert(seedWinter.ok);
+for(const itemId of ['site-winter-aurora','site-winter-garden'])assert.equal((await buyGem(itemId)).status,'purchased');
+assert.equal((await gemService.balance(player.localId)).gemSpent,800);
+console.log('PASS four site themes persist after real Firestore emulator transactions.');
 console.log('PASS all nine pixel covers persist in the scoped Firestore ledger.');
 console.log('PASS scoped Writer Firebase Rules and Firestore REST CAS with real Auth/Firestore emulator transactions');
 
