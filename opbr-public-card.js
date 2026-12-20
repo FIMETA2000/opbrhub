@@ -40,14 +40,16 @@
   if(!nick)throw changed('NICK_REQUIRED','Сначала сохрани ник в профиле.');
   const avatar=Number(profile?.fields?.avatarId?.integerValue);
   const avatarId=Number.isSafeInteger(avatar)&&avatar>=0&&avatar<1000000000?avatar:0;
+  // Keep the canonical field for Firestore validation and the visible fallback for local chat.
+  const displayAvatarId=avatarId||ids(p.characters).find(Boolean)||0;
   if(api().session()?.id!==s.id)throw changed('LOGIN_REQUIRED','Сессия закончилась. Войди снова.');
-  if(globalThis.OPBRVisitorView?.enabled())return uuid(currentId)?{id:currentId,nick,avatarId}:null;
+  if(globalThis.OPBRVisitorView?.enabled())return uuid(currentId)?{id:currentId,nick,avatarId,displayAvatarId}:null;
   const id=uuid(currentId)?currentId:crypto.randomUUID();
   const fields={nick:sv(nick),avatarId:number(avatarId),style:{mapValue:{fields:style}}};
   const canonical=d=>JSON.stringify(d,(_,value)=>value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value);
   if(currentId){
    const already=await request('/community_cards/'+id,null,null,true).catch(()=>null);
-   if(canonical(already?.fields)===canonical(fields))return {id,nick,avatarId};
+   if(canonical(already?.fields)===canonical(fields))return {id,nick,avatarId,displayAvatarId};
   }
   const write=(path,fields)=>({update:{name:db+path,fields}});
   const writes=[];
@@ -61,7 +63,7 @@
    if(!currentId){const other=await request('/community_card_settings/'+s.id,s,null,true).catch(()=>null);if(uuid(other?.fields?.cardId?.stringValue))return go(false)}
    throw e;
   }
-  return {id,nick,avatarId};
+  return {id,nick,avatarId,displayAvatarId};
  }
  function ensure(create=true){
   const job=(pending||Promise.resolve()).catch(()=>{}).then(()=>go(create));

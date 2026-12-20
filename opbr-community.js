@@ -382,11 +382,13 @@
         if(validAuthor){sender.href='#player/card/'+row.authorId;sender.addEventListener('click',()=>closePanel())}
         const avatar=element('span','opbr-chat-avatar');
         const unit=typeof REAL_OPBR==='object'?REAL_OPBR.characters.find(c=>c.id===row.avatarId):null;
-        if(isBot&&botPhoto){
-         const portrait=element('img');portrait.alt='';portrait.loading='lazy';portrait.src=botPhoto;avatar.append(portrait);
-        }else if(unit?.img&&/^(?:images|assets)\/[a-z0-9_.\/ -]+\.(?:webp|png|jpe?g|avif)$/i.test(unit.img)&&!unit.img.includes('..')){
-         const portrait=element('img');portrait.alt='';portrait.loading='lazy';portrait.src=unit.img;avatar.append(portrait);
-        }else avatar.textContent=Array.from(row.nick).slice(0,2).join('').toUpperCase();
+        const initials=()=>{avatar.textContent=Array.from(row.nick).slice(0,2).join('').toUpperCase();};
+        const unitPhoto=unit?.img&&/^(?:images|assets)\/[a-z0-9_.\/ -]+\.(?:webp|png|jpe?g|avif)(?:\?v=\d+)?$/i.test(unit.img)&&!unit.img.includes('..')?unit.img:'';
+        const photo=isBot&&botPhoto?botPhoto:unitPhoto;
+        if(photo){
+         const portrait=element('img');portrait.alt='';portrait.loading='lazy';portrait.decoding='async';
+         portrait.addEventListener('error',initials,{once:true});portrait.src=photo;avatar.append(portrait);
+        }else initials();
         avatar.setAttribute('aria-hidden','true');
         const isOwner=!row.localState&&Boolean(ownerCardId)&&row.authorId===ownerCardId;
         const nick = element('strong', isOwner?'opbr-chat-owner-nick':'', row.nick.slice(0, 60));
@@ -599,7 +601,7 @@
           for(const [id,row] of localMessages)if(row.localState==='failed')localMessages.delete(id);
           const card=window.OPBRPublicCard?.peek();
           const id=retryIds.get(key)||window.crypto.randomUUID();
-          preview={id,nick:card?.nick||'Ты',text:value,time:new Date().toISOString(),authorId:card?.id,avatarId:card?.avatarId,replyTo,color,localState:'pending'};
+          preview={id,nick:card?.nick||'Ты',text:value,time:new Date().toISOString(),authorId:card?.id,avatarId:card?.displayAvatarId??card?.avatarId,replyTo,color,localState:'pending'};
           localMessages.set(id,preview);
           restoredId='';state.input.value='';chooseReply(null);
           readMessages(lastRows,true);

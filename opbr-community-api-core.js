@@ -9,6 +9,7 @@
  const apiBase=db?'https://firestore.googleapis.com/v1/'+db:'';
  const validUid=id=>typeof id==='string'&&/^[\w-]{1,128}$/.test(id);
  const validId=id=>typeof id==='string'&&/^[0-9a-f-]{36}$/.test(id);
+ const validAvatar=id=>Number.isSafeInteger(id)&&id>0&&id<1000000000;
  const palette=new Set(['gold','mint','sky','rose','lilac','peach']);
  function portalOrigin(){
   try{
@@ -129,7 +130,7 @@
    if(card&&time&&a.session()?.id===uid)lastOwnChat={uid,authorId:card.id,text,timestamp:time};
    // The sender reads the server-confirmed reply now rather than after the normal polling window.
    if(instantSaved&&a.session()?.id===uid&&listeners.size&&visible()){interrupt();void poll();}
-   return card?{id:messageId,time,nick,text,authorId:card.id,avatarId:card.avatarId,replyTo:replyTo||'',color:palette.has(color)?color:''}:{id:messageId,time};
+   return card?{id:messageId,time,nick,text,authorId:card.id,avatarId:card.displayAvatarId??card.avatarId,replyTo:replyTo||'',color:palette.has(color)?color:''}:{id:messageId,time};
   }finally{lock.delete(collection)}
  }
  async function sendChat(text,id,replyTo,color){
@@ -171,7 +172,7 @@
  function currentIdentity(row){
   const self=globalThis.OPBRPublicCard?.peek();
   const live=self?.id===row.authorId?self:profiles.get(row.authorId);
-  return live?.nick?{...row,nick:live.nick,avatarId:live.avatarId}:row;
+  return live?.nick?{...row,nick:live.nick,avatarId:live.displayAvatarId??live.avatarId}:row;
  }
  const output=()=>rows.map(({name,timestamp,...rest})=>currentIdentity({id:name.split('/').at(-1),...rest}));
  function hydrate(){
@@ -179,17 +180,21 @@
   const ids=[...new Set([...rows.map(r=>r.authorId),extraAuthor].filter(validId))].filter(id=>!(profiles.get(id)?.until>Date.now())).slice(0,32);
   if(!ids.length)return;
   const prefix=db+'/community_cards/';
-  lookup=request('batchGet',{documents:ids.map(id=>prefix+id),mask:{fieldPaths:['nick','avatarId']}}).then(data=>{
+  lookup=request('batchGet',{documents:ids.map(id=>prefix+id),mask:{fieldPaths:['nick','avatarId','style.characters']}}).then(data=>{
    if(!Array.isArray(data))return;
    const docs=new Map(data.flatMap(x=>{
     const f=x?.found, id=f?.name?.startsWith(prefix)?f.name.slice(prefix.length):'';
     const nick=f?.fields?.nick?.stringValue, avatarId=Number(f?.fields?.avatarId?.integerValue)||0;
-    return ids.includes(id)&&typeof nick==='string'&&nick.trim()&&nick.length<=30&&Number.isSafeInteger(avatarId)&&avatarId>=0&&avatarId<1000000000?[[id,{nick,avatarId}]]:[];
+    // A public profile with no explicit avatar uses the first selected favorite.
+    const favorites=f?.fields?.style?.mapValue?.fields?.characters?.arrayValue?.values;
+    const first=Array.isArray(favorites)?favorites.slice(0,3).map(v=>Number(v?.integerValue)).find(validAvatar):0;
+    const displayAvatarId=validAvatar(avatarId)?avatarId:first||0;
+    return ids.includes(id)&&typeof nick==='string'&&nick.trim()&&nick.length<=30?[[id,{nick,displayAvatarId}]]:[];
    }));
    let changed=false;const now=Date.now();
    for(const id of ids){
     const before=profiles.get(id), next=docs.get(id)||before||{};
-    if(next.nick&&(before?.nick!==next.nick||before?.avatarId!==next.avatarId))changed=true;
+    if(next.nick&&(before?.nick!==next.nick||before?.displayAvatarId!==next.displayAvatarId))changed=true;
     profiles.set(id,{...next,until:now+(docs.has(id)?45000:30000)});
    }
    if(changed&&listeners.size&&visible())notify('cb',output());
@@ -198,7 +203,7 @@
  }
  function refreshIdentity(){
   const card=globalThis.OPBRPublicCard?.peek();
-  if(validId(card?.id))profiles.set(card.id,{nick:card.nick,avatarId:card.avatarId,until:Date.now()+45000});
+  if(validId(card?.id))profiles.set(card.id,{nick:card.nick,displayAvatarId:card.displayAvatarId??card.avatarId,until:Date.now()+45000});
   if(listeners.size&&visible()){notify('cb',output());hydrate();}
  }
  async function publicDoc(path){
