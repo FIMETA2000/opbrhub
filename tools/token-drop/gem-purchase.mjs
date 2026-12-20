@@ -4,6 +4,8 @@ export const GEM_SHOP_ITEMS=Object.freeze([
  Object.freeze({id:'gem-dressrosa-tyrant',price:50,currency:'gems'}),
  Object.freeze({id:'gem-soul-king',price:50,currency:'gems'}),
  Object.freeze({id:'pixel-beach',price:50,currency:'gems'}),
+ Object.freeze({id:'site-winter-aurora',price:200,currency:'gems'}),
+ Object.freeze({id:'site-winter-garden',price:200,currency:'gems'}),
  Object.freeze({id:'site-copper-forge',price:100,currency:'gems'}),
  Object.freeze({id:'site-silver-mist',price:300,currency:'gems'}),
  Object.freeze({id:'site-lavender-snow',price:300,currency:'gems'}),

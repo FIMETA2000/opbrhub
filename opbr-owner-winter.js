@@ -30,15 +30,34 @@
      put(d,{x:x+'%',y:y+'%',time:(6+i*.9)+'s',delay:-(j*1.67+i*.63)+'s'});return d;
    }))];
  }
+ function createScene(id,compact=false){
+   const layer=make('div','winter-scene');layer.setAttribute('aria-hidden','true');
+   const lights=make('div','winter-lights'),flakes=make('div','winter-snow');
+   lights.append(...glimmers(id));snow(flakes,compact?24:36);
+   layer.append(make('div','winter-full'),lights,flakes);
+   return layer;
+ }
+ function createHero(id){
+   const fx=make('div','winter-hero-fx');fx.setAttribute('aria-hidden','true');fx.dataset.theme=id;
+   const lights=make('div','winter-hero-light-map');lights.append(...glimmers(id));fx.append(lights);snow(fx,16);
+   return fx;
+ }
+ globalThis.OPBRWinterPreview=Object.freeze({
+   markup(id,hero,hold=false){
+    if(!Object.hasOwn(sources,id))return '';
+    const layer=createScene(id,true),effects=createHero(id);
+    layer.classList.toggle('paused',hold);effects.classList.toggle('paused',hold);
+    hero?.append(effects);
+    return layer.outerHTML;
+   }
+ });
  function mountHero(){
    const hero=document.querySelector('.hero.home-hero'), active=hero?.querySelector('.winter-hero-fx');
    if(!current){active?.remove();return;}
    if(!hero)return;
    if(active?.dataset.theme===current){active.classList.toggle('paused',paused());return;}
    active?.remove();
-   const fx=make('div','winter-hero-fx');fx.setAttribute('aria-hidden','true');fx.dataset.theme=current;
-   const lights=make('div','winter-hero-light-map');lights.append(...glimmers(current));fx.append(lights);
-   snow(fx,16);fx.classList.toggle('paused',paused());hero.append(fx);
+   const fx=createHero(current);fx.classList.toggle('paused',paused());hero.append(fx);
  }
  function sync(){
    const t=root.dataset.theme||'';
@@ -49,10 +68,7 @@
      scene?.remove();scene=null;
      if(id){
        root.dataset.winterTheme=id;
-       scene=make('div','winter-scene');scene.setAttribute('aria-hidden','true');
-       const lights=make('div','winter-lights'), flakes=make('div','winter-snow');
-       lights.append(...glimmers(id));snow(flakes,36);
-       scene.append(make('div','winter-full'),lights,flakes);document.body.prepend(scene);
+       scene=createScene(id);document.body.prepend(scene);
      }else delete root.dataset.winterTheme;
    }
    scene?.classList.toggle('paused',paused());mountHero();

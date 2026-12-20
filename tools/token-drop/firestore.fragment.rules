@@ -9,12 +9,12 @@
     && request.resource.data.keys().hasOnly(['state','shopOwned'])
     && request.resource.data.state is string && request.resource.data.state.size() <= 32768
     && request.resource.data.shopOwned is list
-    && request.resource.data.shopOwned.size() <= 40
+    && request.resource.data.shopOwned.size() <= 44
     && request.resource.data.shopOwned.toSet().size() == request.resource.data.shopOwned.size()
     && request.resource.data.shopOwned.hasOnly(['halloween-pumpkin-plaza','halloween-shadow-castle',
        'halloween-moonlit-village','halloween-midnight-ball','halloween-pumpkin-courtyard','halloween-clocktower','gem-dressrosa-tyrant','gem-soul-king','new-year-festive-castle','new-year-snowbound-castle','pixel-gift-square','pixel-frozen-rink','pixel-lantern-woods','pixel-polar-express','pixel-mansion-courtyard','pixel-pumpkin-harvest','pixel-ghost-galleon','pixel-witchwood-trail','pixel-beach',
        'pirates-sunflower-field','pirates-drum-island','pirates-coral-reef','pirates-bubble-grove','pirates-colosseum','strawhat-going-merry','blackbeard-hachinosu','egghead-future-island',
        'fx-halloween-pumpkins','fx-halloween-bats','fx-new-year-garlands','fx-new-year-ornaments',
-       'site-copper-forge','site-silver-mist','site-gold-vault','site-amethyst-prism','site-lavender-snow',
+       'site-copper-forge','site-silver-mist','site-gold-vault','site-amethyst-prism','site-lavender-snow','site-winter-alpine','site-winter-aurora','site-winter-harbor','site-winter-garden',
        'avatar-copper-glow','avatar-silver-glow','avatar-gold-glow','avatar-obsidian-glow']);
   }

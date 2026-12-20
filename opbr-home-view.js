@@ -43,7 +43,7 @@
  }
  const copy=selector=>document.querySelector(selector)?.cloneNode(true);
  const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
- const renderable=new Set(['copper','silver','gold','diamond','lavender-snow']);
+ const renderable=new Set(['copper','silver','gold','diamond','lavender-snow','winter-alpine','winter-aurora','winter-harbor','winter-garden']);
  function themeSnapshot(theme){
   if(!renderable.has(theme))return '';
   const en=globalThis.OPBRLang?.english===true,lang=en?'en':'ru';
@@ -51,6 +51,10 @@
   const shell=document.createElement('div');shell.className='shell';
   const header=copy('.shell>header');
   if(header){
+   if(header.querySelector(".opbr-mobile-row")){
+    const brand=header.querySelector(".brand"), mobile=header.querySelector(".opbr-mobile-drawer-nav");
+    if(brand&&mobile){const nav=document.createElement("nav");nav.append(...mobile.querySelectorAll("a[href]"));header.replaceChildren(brand,nav);}
+   }
    const home=[...header.querySelectorAll('nav a')].find(a=>a.getAttribute('href')==='#home');
    header.querySelectorAll('[aria-current]').forEach(node=>node.removeAttribute('aria-current'));
    home?.setAttribute('aria-current','page');shell.append(scrub(header));
@@ -59,6 +63,8 @@
   const release=main.querySelector('[data-home-release-title]');
   if(release)release.textContent=en?'Loading latest update…':'Загружается последнее обновление…';
   shell.append(scrub(main));main.dataset.view='home';
+  const winter=theme.startsWith('winter-')?theme.slice(7):'';
+  const winterArt=winter?(globalThis.OPBRWinterPreview?.markup(winter,main.querySelector('.home-hero'),document.documentElement.dataset.arcadePaused==='true')||''):'';
   const footer=copy('.shell>footer');if(footer)shell.append(scrub(footer));
   const review=document.createElement('div');review.className='review';
   const lead=copy('.review>.review-lead');if(lead)review.append(scrub(lead));
@@ -82,9 +88,9 @@
    'addEventListener("message",e=>{if(e.source!==parent||e.origin!=='+JSON.stringify(location.origin)+'||e.data?.type!=="opbr:theme-public-release")return;'+
    'const card=document.querySelector("[data-home-release]");if(!card)return;const title=card.querySelector("[data-home-release-title]"),when=card.querySelector("time"),text=card.querySelector("[data-home-release-text]");const item=e.data.item;'+
    'title.textContent=item?.title||'+JSON.stringify(en?'Site changelog':'Что нового на сайте')+';text.textContent=item?.summary||"";when.hidden=!item?.date;if(item?.date){when.dateTime=item.date;when.textContent=item.date.split("-").reverse().join(".");}});';
-  return '<!doctype html><html lang="'+lang+'" data-style="arcade" data-arcade-view="home" data-arcade-paused="'+String(document.documentElement.dataset.arcadePaused==='true')+'" data-theme="'+theme+'"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="'+esc(csp)+'"><title>OPBRBase</title>'+css+
+  return '<!doctype html><html lang="'+lang+'" data-style="arcade" data-arcade-view="home" data-arcade-paused="'+String(document.documentElement.dataset.arcadePaused==='true')+'" data-theme="'+theme+'"'+(winter?' data-winter-theme="'+winter+'"':'')+'><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="'+esc(csp)+'"><title>OPBRBase</title>'+css+
    '<style>html,body{max-width:100%;min-width:0;overflow-x:hidden;overflow-y:visible}body{min-height:100dvh}html{overflow-y:auto;scrollbar-gutter:stable}#page,.shell,.review,.hero,.home-overview,.home-dock,.home-release{min-width:0}img,svg{max-width:100%}.review .preview-controls{flex-wrap:wrap}.shell>header nav{min-width:0;max-width:100%;overflow-wrap:anywhere}.theme-menu>summary{white-space:normal}.shell a,.review button,.review summary,.opbr-social-dock a{pointer-events:none;cursor:default}.arcade-ambient-parade{max-width:100%;overflow:hidden}@media(max-width:420px){.shell>header nav{grid-template-columns:repeat(3,minmax(0,1fr))}.home-release{overflow-wrap:anywhere}}</style></head><body>'+
-   (theme==='lavender-snow'?(globalThis.OPBRLavender?.art()||''):'')+(background?scrub(background).outerHTML:'')+review.outerHTML+shell.outerHTML+(socials?scrub(socials).outerHTML:'')+'<script>'+frameLogic+'</script></body></html>';
+   winterArt+(theme==='lavender-snow'?(globalThis.OPBRLavender?.art()||''):'')+(background?scrub(background).outerHTML:'')+review.outerHTML+shell.outerHTML+(socials?scrub(socials).outerHTML:'')+'<script>'+frameLogic+'</script></body></html>';
  }
  let releaseJob;
  function latestSnapshot(){

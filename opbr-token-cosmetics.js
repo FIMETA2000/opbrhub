@@ -65,6 +65,15 @@
   ['avatar-frame','avatar-obsidian-glow','obsidian-glow','Обсидиановое сияние','Obsidian Glow',1000,'arcane']
  ];
  for(const [kind,id,style,ru,en,price,rarity] of gemLooks)items.push(Object.freeze({kind,id,style,ru,en,price,rarity,currency:'gems'}));
+ const winterThemes=[
+  ['alpine','Альпийское Рождество','Alpine Christmas','new-year',20,'legendary'],
+  ['aurora','Северное сияние','Northern Lights','gems',200,'epic'],
+  ['harbor','Рождественская гавань','Christmas Harbor','new-year',20,'legendary'],
+  ['garden','Лавандовый сад','Lavender Garden','gems',200,'epic']
+ ];
+ for(const [key,ru,en,currency,price,rarity] of winterThemes)items.push(Object.freeze({
+  kind:'site-design',id:'site-winter-'+key,style:'winter-'+key,asset:'assets/winter-preview/'+key+'.webp?pixel=2',ru,en,currency,price,rarity
+ }));
  const sources=Object.freeze({
   pirates:Object.freeze({asset:'assets/shop/tokens/pirates.png',ru:'За пиратские токены',en:'For Pirate tokens'}),
   strawhat:Object.freeze({asset:'assets/shop/tokens/strawhat.png',ru:'За токены Мугивар',en:'For Straw Hat tokens'}),

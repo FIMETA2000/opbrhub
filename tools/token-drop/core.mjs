@@ -15,6 +15,8 @@ const TOKEN_SHOP_PRICES=Object.freeze(Object.fromEntries([
  ['pixel-pumpkin-harvest',Object.freeze({currency:'halloween',price:20})],
  ['pixel-ghost-galleon',Object.freeze({currency:'halloween',price:20})],
  ['pixel-witchwood-trail',Object.freeze({currency:'halloween',price:20})],
+ ['site-winter-alpine',Object.freeze({currency:'new-year',price:20})],
+ ['site-winter-harbor',Object.freeze({currency:'new-year',price:20})],
  ['new-year-festive-castle',Object.freeze({currency:'new-year',price:5})],
  ['new-year-snowbound-castle',Object.freeze({currency:'new-year',price:1})],
  ['strawhat-going-merry',Object.freeze({currency:'strawhat',price:1})],
