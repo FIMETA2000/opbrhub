@@ -79,13 +79,33 @@ const define=/^(?:что (?:такое|значит|означает)|що (?:т
 const followup=/^(?:(?:а|и|ну|а ну|так|то) )?(?:(?:где|де) (?:(?:же|там) )?(?:мой |мій )?ответ|де (?:моя )?відповідь|ответь|відповідай|what about (?:my question|that)|where is (?:my |the )?answer)(?: |$)/;
 const termQuestion=/^(?:а )?(?:(?:это|он|она) )?(?:как долго (?:действует|длится)|сколько длится|(?:увеличивает|повышает) (?:свой )?урон|а урон|does it (?:increase|affect) damage|how long does it last)$/;
 const followColor=/^(?:(?:а|и|і|а у него|а у нее|а в нього|а в неї|and|what is its) )?(?:какой элемент|какого цвета|какой цвет|какая роль|какой класс|якого кольору|what color|which role|color|role)(?: (?:у него|у нее|он|она|у них|у них в игре|в игре))?$/;
+const addressingNoise=/^(?:(?:(?:ты|ти) )?(?:п[ие]д[оа]р(?:ок|ас)?|г[ао]ндон|дебил|тупой|тупишь|идиот|лох|дурак|урод|долбоеб|черт)|эй|слышь|слушай|ну|бля|блять|скажи|ответь|ответьте|подскажи|подскажите)(?: |$)/;
 const unpack=text=>{
- let invoked=false;
- const raw=norm(String(text??'').replace(botCall,()=>{invoked=true;return ' ';}));
- return {raw,q:remaining(raw),invoked};
+ const source=String(text??''), calls=[...source.matchAll(botCall)], invoked=calls.length>0;
+ const clean=value=>norm(value.replace(botCall,' '));
+ // Let the clause addressed to the bot win over earlier chatter. A name at
+ // the end is also a valid address: “Что такое CRIT, Тана?”.
+ const suffix=invoked?clean(source.slice(calls[0].index+calls[0][0].length)):'';
+ const raw=suffix&&!/^(?:пожалуйста|пж|будь ласка)$/.test(suffix)?suffix:clean(source);
+ let q=remaining(raw);
+ if(invoked){
+  let meaningful=q;
+  for(let i=0;i<8;i++){
+   const next=meaningful.replace(addressingNoise,'').trim();
+   if(next===meaningful)break;
+   meaningful=next;
+  }
+  // Pure taunts still get a neutral acknowledgement. A mixed message keeps
+  // its actual question and never becomes the bare-name response.
+  if(meaningful)q=remaining(meaningful);
+ }
+ return {raw,q,invoked};
 };
 const shortContinuation=/^(?:(?:а|и|і|ну|тогда|а тогда) )?(?:почему(?: (?:так|нет|да))?|чому(?: так)?|как именно|як саме|расскажи подробнее|поясни подробнее|а подробнее|детальніше|что дальше|що далі|и что это значит|на примере|например|можно пример|а как это работает|а про него|а про нее|про него|про нее|why(?: is that)?|tell me more|how so|for example)$/;
 const confirms=/^(?:да(?: про ex)?|так|угу|ага|именно|yes|yep|точно|нет|ні|no)$/;
+const continuesThought=/^(?:(?:и еще|ещ[её]|и кстати|а кстати|уточню|имею в виду|в смысле|я про|речь про|конкретно|добавлю|то есть|а именно|до речі|уточню|маю на увазі|i mean|also|to clarify|specifically)(?: |$)|(?:а|і|и) (?:как|почему|где|когда|сколько|зачем|як|чому|де|what|how|why|when|where)(?: |$))/;
+const stripContinuation=q=>q.replace(/^(?:(?:и еще|еще|и кстати|а кстати|уточню|я про|речь про|конкретно|добавлю|то есть|а именно|до речі|also|to clarify|specifically) )/,'').replace(/^(?:а|і|и) (?=(?:как|почему|где|когда|сколько|зачем|як|чому|де|what|how|why|when|where)(?: |$))/,'');
+
 const pleasantry=/^(?:спасибо|спс|дякую|ок|ага|ладно|понял|поняла|договорились|thanks|thank you|ok|okay)$/;
 const language=q=>/^(?:what|how|who|which|where|is|does|can|define|should|help me|please help|and) /.test(q)?'en':/^(?:що|хто|як|де|якого|яка|чи|підкаж|допомож|поясни)/.test(q)?'uk':'ru';
 const termAliases=new Map([['крит шанс','crit'],['шанс крита','crit'],['крит рейт','crit'],['critical rate','crit'],['critrate','crit'],['кріт','crit'],['crit rate','crit'],['пошатывание','stagger']]);
@@ -132,7 +152,8 @@ function characterAnswer(who,{locale='ru',attribute=false}={}){
  return '';
 }
 function resolve(text,{context='',explicit=false}={}){
- const {raw,q,invoked}=unpack(text), locale=language(raw), predecessor=unpack(context).q;
+ const {raw,q:initialQ,invoked}=unpack(text), locale=language(raw), predecessor=unpack(context).q;
+ const q=predecessor&&continuesThought.test(initialQ)?stripContinuation(initialQ):initialQ;
  const lang=(ru,uk,en)=>({ru,uk,en})[locale];
  if(invoked&&starter.test(raw)&&!q)return {text:hints.help,topic:''};
  if(invoked&&(!q||abuseOnly(q)||/^(?:эй|слушай|йо|привет|здрасте|алло|ты тут|ты здесь|ты жив|где ты|на связи|ти тут|ти тут є|де ти|are you there|hello|hey)$/.test(q)))
@@ -205,7 +226,9 @@ export function addressed(text,replyToBot=false,context=''){
  if(abuseOnly(q))return false;
  if(pleasantry.test(q)&&!(confirms.test(q)&&context))return false;
  if(replyToBot)return true;
+ if(continuesThought.test(q)&&context)return true;
  if((shortContinuation.test(q)||confirms.test(q))&&context)return resolve(text,{context}).text!==nonmatch;
+ if(context&&(questions.test(q)||/[?？]$/.test(text.trim())))return true;
  if(followup.test(q))return !!context;
  if((followColor.test(q)||termQuestion.test(q))&&context)return resolve(text,{context}).text!==nonmatch;
  if(/^(?:бот|помощь|команды|help)$/.test(q))return true;
@@ -289,7 +312,7 @@ async function friends(db){
  }
  return accepted;
 }
-const carriesOnlyContext=q=>!q||abuseOnly(q)||pleasantry.test(q)||followup.test(q)
+const carriesOnlyContext=q=>!q||abuseOnly(q)||pleasantry.test(q)||followup.test(q)||continuesThought.test(q)
  ||followColor.test(q)||termQuestion.test(q)||shortContinuation.test(q)||confirms.test(q);
 export function contextFor(row, rows){
  const before=rows.filter(r=>r.id!==row.id&&Date.parse(r.at)<=Date.parse(row.at)&&Date.parse(row.at)-Date.parse(r.at)<=45*60000)
@@ -310,13 +333,25 @@ export function contextFor(row, rows){
   return ownTopic(source);
  }
  const linked=byId.get(row.reply);
+ const {q,invoked}=unpack(row.text);
  if(row.reply){
+  if(linked?.author!==card&&!invoked)return null; // reply to another player, not the bot
   const source=linked?.author===card?byId.get(linked.reply):linked;
   return anchor(source);
  }
- const {q,invoked}=unpack(row.text);
+ if(!invoked&&/(?:^|\s)@[\p{L}\p{N}_]/u.test(row.text))return null;
  if(followup.test(q)||followColor.test(q)||termQuestion.test(q))return ownTopic(row);
- if(!shortContinuation.test(q)&&!confirms.test(q)&&!invoked)return null;
+ const explicitContinuation=shortContinuation.test(q)||continuesThought.test(q);
+ const naturalQuestion=questions.test(q)||/[?？]$/.test(row.text.trim());
+ if(!explicitContinuation&&!naturalQuestion&&!confirms.test(q)&&!invoked)return null;
+ if(!confirms.test(q)&&(explicitContinuation||naturalQuestion)){
+  // A clearly related addition can arrive before the worker answers. Keep a
+  // short per-author window; an otherwise unrelated question gets a smaller window.
+  const ttl=explicitContinuation?4*60000:90000;
+  const open=before.find(r=>r.author===row.author&&stable(r)&&unpack(r.text).invoked
+   &&Date.parse(row.at)-Date.parse(r.at)<=ttl);
+  if(open)return open;
+ }
  // An implicit continuation requires a recent bot reply to the same player.
  const priorReply=before.find(r=>r.author===card&&byId.get(r.reply)?.author===row.author
   &&Date.parse(row.at)-Date.parse(r.at)<=8*60000&&(!confirms.test(q)||/\?\s*$/.test(r.text)));
@@ -351,7 +386,7 @@ export async function tick(db, {now=new Date(), tips=true, maxReplies=1, delay=1
   const linked=[row,...(isFollowUp&&context?[context]:[])];
   let already=false;
   for(const target of linked){
-   const fastId=fast.answer(target.text)?fast.replyId(target.id):'';
+   const fastId=fast.replyId(target.id);
    const priorId=postId('reply:'+target.id);
    const [prior,immediate]=await Promise.all([db.get('/community_chat/'+priorId),fastId?db.get('/community_chat/'+fastId):null]);
    if([prior,immediate].some(doc=>field(doc,'replyTo')===target.id&&field(doc,'authorId')===card)){already=true;break;}

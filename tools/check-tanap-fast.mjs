@@ -4,7 +4,11 @@ import vm from 'node:vm';
 import {register,client,seed,identity,tick} from './tanap-bot.mjs';
 const ctx=vm.createContext({});
 vm.runInContext(await fs.readFile(new URL('../opbr-bot-fast.js',import.meta.url),'utf8'),ctx);
-const {answer,replyId}=ctx.OPBRBotFast;
+const {answer,replyId,contextual}=ctx.OPBRBotFast;
+assert.match(contextual('а это влияет на урон?','Тана пидор, что такое CRIT?'),/шанс критического удара/);
+assert.match(contextual('сколько длится?','Тана, что такое Tremor?'),/нет общей длительности/);
+assert.equal(contextual('а это влияет на урон?','Тана, что такое Tremor?'),'');
+assert.equal(contextual('а это влияет на урон?','а это влияет на урон?'),'');
 assert.match(answer('помогите'),/фан-помощник/);
 assert.match(answer('Подскажите, что такое Knockback?'),/отбрасывание/);
 assert.match(answer('Подскажите пожалуйста, что значит HP?'),/здоровье/);
@@ -19,6 +23,11 @@ for(const q of ['катана','пидор','Тана пидор какой лу
 assert.match(answer('Тана, що таке tremor?'),/дрожь/);
 assert.match(answer('Тана, что такое CD?'),/восстановления/);
 assert.match(answer('Привет, Тана Пи: как дела?'),/На связи/);
+assert.match(answer('Тана пидор, что такое CRIT?'),/вероятность крита/);
+assert.match(answer('Эй, Тана Пи, ты дебил, скажи что такое Tremor?'),/дрожь/);
+assert.equal(answer('пидор, что такое CRIT?'),'');
+assert.equal(answer('Тана пидор это не ко мне, что такое CRIT?'),'');
+
 assert.equal(answer('пишите всё что такое crit'),'');
 assert.equal(answer('атака'),'');
 assert.equal(answer('Плохая атака'),'');
@@ -33,7 +42,7 @@ console.log('PASS exact known replies, natural RU help, no unrelated messages, s
 
 const calls=[];
 const user='ClientTestAuth', sourceId='a8cc1198-b8f0-4792-b534-6372d415a810';
-let rejectFast=true;
+let rejectFast=true;const fixtureNow=new Date().toISOString();
 const ui=vm.createContext({
  AbortController,URL,Date,Set,Map,Promise,setTimeout,clearTimeout,
  OPBRPlayerConfig:{projectId:'opbrbase',accountSite:'https://opbrbase.web.app'},
@@ -44,7 +53,7 @@ const ui=vm.createContext({
  fetch:async(url,opt)=>{
   const q=JSON.parse(opt.body);calls.push(q);
   if(q.writes?.length===3&&rejectFast)return {ok:false,status:403,json:async()=>({error:{status:'PERMISSION_DENIED'}})};
-  return {ok:true,json:async()=>q.writes?{commitTime:'2026-12-19T16:30:00.000Z'}:[]};
+  return {ok:true,json:async()=>q.writes?{commitTime:fixtureNow}:[]};
  }
 });
 for(const js of ['opbr-bot-identity.js','opbr-bot-fast.js','opbr-community-api-core.js'])vm.runInContext(await fs.readFile(new URL('../'+js,import.meta.url),'utf8'),ui);
@@ -58,6 +67,13 @@ calls.length=0;rejectFast=false;
 await core.sendChat('помогите','a8cc1198-b8f0-4792-b534-6372d415a811');
 assert.equal(calls[0].writes.length,3);
 assert(calls[1]?.structuredQuery,'reads the reply immediately after successful commit');
+const mixed='Тана пидор, что такое CRIT?', continuation='а это влияет на урон?';
+await core.sendChat(mixed,'a8cc1198-b8f0-4792-b534-6372d415a812');
+calls.length=0;
+await core.sendChat(continuation,'a8cc1198-b8f0-4792-b534-6372d415a817');
+assert.equal(calls[0].writes.length,3);
+assert.equal(calls[0].writes[0].update.fields.replyTo,undefined,'unquoted continuation stays unquoted in the real user post');
+assert.equal(calls[0].writes[2].update.fields.text.stringValue,contextual(continuation,mixed));
 stop();
 console.log('PASS successful client sends trigger immediate read; rejected fast reply falls back to original');
 
@@ -115,7 +131,7 @@ await v.d.commit(base(v,other,fallback));
 await z.d.commit([...base(z,help,'помогите'),bot(z,help,answer('помогите'))]);
 assert.equal((await u.d.get('/community_chat/'+replyId(help))).fields.text.stringValue,answer('помогите'));
 const critId='a8cc1198-b8f0-4792-b534-6372d415a813',tremorId='a8cc1198-b8f0-4792-b534-6372d415a814';
-const critText='що такое CRIT',tremorText='Что такое tremor';
+const critText='Тана пидор, що такое CRIT',tremorText='Эй, Тана Пи, ты дебил, скажи что такое Tremor?';
 await deny(critMember.d.commit([...base(critMember,critId,critText),bot(critMember,critId,answer(tremorText))]));
 await critMember.d.commit([...base(critMember,critId,critText),bot(critMember,critId,answer(critText))]);
 await tremorMember.d.commit([...base(tremorMember,tremorId,tremorText),bot(tremorMember,tremorId,answer(tremorText))]);
@@ -128,6 +144,30 @@ await namedMember.d.commit([...base(namedMember,call,callText),bot(namedMember,c
 await tauntMember.d.commit([...base(tauntMember,taunt,tauntText),bot(tauntMember,taunt,answer(tauntText))]);
 assert.equal((await u.d.get('/community_chat/'+replyId(call))).fields.text.stringValue,answer(callText));
 assert.match((await u.d.get('/community_chat/'+replyId(taunt))).fields.text.stringValue,/Я тут/);
+// In the isolated demo, age the previous message and rate together to avoid
+// waiting out the human posting cooldown. Never do this against a real project.
+async function age(uid,id,ms){
+ const fsHost=process.env.FIRESTORE_EMULATOR_HOST;
+ assert.match(fsHost||'',/^127\.0\.0\.1:\d+$/);
+ const dbPath='projects/'+project+'/databases/(default)/documents', stamp={timestampValue:new Date(Date.now()-ms).toISOString()};
+ const ticks=await fetch('http://'+fsHost+'/v1/'+dbPath+':commit',{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:JSON.stringify({writes:[
+  {update:{name:dbPath+'/community_chat/'+id,fields:{createdAt:stamp}},updateMask:{fieldPaths:['createdAt']}},
+  {update:{name:dbPath+'/community_chat_rate/'+uid,fields:{lastAt:stamp}},updateMask:{fieldPaths:['lastAt']}}
+ ]})});
+ assert.equal(ticks.status,200,await ticks.clone().text());
+}
+const quickId='a8cc1198-b8f0-4792-b534-6372d415a818', stolen='a8cc1198-b8f0-4792-b534-6372d415a819', oldId='a8cc1198-b8f0-4792-b534-6372d415a820';
+const contested=contextual(continuation,critText);
+assert.ok(contested);
+await age(critMember.d.uid,critId,30000);
+await age(namedMember.d.uid,call,30000);
+await deny(critMember.d.commit([...base(critMember,quickId,continuation),bot(critMember,quickId,'Forged contextual reply')]));
+await deny(namedMember.d.commit([...base(namedMember,stolen,continuation),bot(namedMember,stolen,contested)]));
+await critMember.d.commit([...base(critMember,quickId,continuation),bot(critMember,quickId,contested)]);
+assert.equal((await u.d.get('/community_chat/'+replyId(quickId))).fields.text.stringValue,contested);
+await age(tremorMember.d.uid,tremorId,5*60000);
+await deny(tremorMember.d.commit([...base(tremorMember,oldId,'сколько длится?'),bot(tremorMember,oldId,contextual('сколько длится?',tremorText))]));
+
 assert.deepEqual(await tick(db,{tips:false}),{accepted:0,posted:'reply'});
 const chat=await u.d.query('community_chat',{limit:30});
 assert.equal(chat.filter(x=>x.fields?.replyTo?.stringValue===source).length,1);

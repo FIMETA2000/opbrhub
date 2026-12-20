@@ -47,6 +47,16 @@ for(const message of ['Тана', 'Тана Пи, ты тут?', 'эй, тана
 for(const message of ['Катана лежит', 'Не танаппии и не танатор', 'утана', 'пидор', 'привет'])assert(!addressed(message),message);
 assert.match(answer('тана пидор'),/О чём поговорим/);
 assert.doesNotMatch(answer('тана пидор'),/пидор/iu);
+for(const [q,re] of [
+ ['Тана пидор, что такое CRIT?',/шанс|вероятность/],
+ ['Ну, Тана Пи, ты дебил, скажи что такое Tremor?',/дрожь/],
+ ['Тана, бля, как найти токены?',/черепка/],
+ ['Что такое CRIT, Тана?',/шанс|вероятность/],
+ ['Тана, идиот, скажи, а это увеличивает урон?',/множитель/]
+]){assert(addressed(q),q);assert.match(answer(q, q.includes('увеличивает')?'Что такое CRIT?':''),re,q);}
+assert(needsModelFallback('Тана, дурак, объясни, почему я всегда ставлю дедлайны на понедельник?'));
+assert(!needsModelFallback('Тана, ты тупой'));
+
 assert.match(answer('А как дела, Тана?'),/На связи/);
 assert.match(answer('Тана, что такое CRIT?'),/вероятность|шанс/);
 assert.match(answer('А можно пример?','Тана что такое CRIT?'),/20%/);
@@ -91,6 +101,19 @@ const ownExample=row(22,'alpha','А можно пример?',31), alienExample=
 const contextRows=[botTurn,openTurn,ownExample,alienExample];
 assert.equal(contextFor(ownExample,contextRows)?.id,openTurn.id);
 assert.equal(contextFor(alienExample,contextRows),null);
+assert.equal(contextFor(ownExample,[openTurn,ownExample,alienExample])?.id,openTurn.id);
+assert.equal(contextFor(alienExample,[openTurn,ownExample,alienExample]),null);
+const extra=row(29,'alpha','и ещё, как найти токены?',32);
+assert.equal(contextFor(extra,[openTurn,extra])?.id,openTurn.id);
+assert(addressed(extra.text,false,openTurn.text));
+assert.match(answer(extra.text,openTurn.text),/черепка/);
+const plainQuestion=row(30,'alpha','Это повышает шансы в атаке?',32);
+const directedElsewhere=row(31,'alpha','@Other каков шанс?',32);
+const replyElsewhere=row(32,'beta','А какой шанс?',31,openTurn.id);
+assert.equal(contextFor(plainQuestion,[openTurn,plainQuestion])?.id,openTurn.id);
+assert(addressed(plainQuestion.text,false,openTurn.text));
+assert.equal(contextFor(directedElsewhere,[openTurn,directedElsewhere]),null);
+assert.equal(contextFor(replyElsewhere,[openTurn,replyElsewhere]),null);
 assert.equal(contextFor({...ownExample,at:new Date(+now-20*60000).toISOString()},contextRows),null);
 assert(addressed(ownExample.text,false,contextFor(ownExample,contextRows).text));
 assert(!addressed(alienExample.text,false,contextFor(alienExample,contextRows)?.text));

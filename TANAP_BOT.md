@@ -33,3 +33,7 @@ Only one small model is selectable, at most two short requests per runner with a
 ### Conversational address
 
 Plain `Тана`, `Тана Пи`, `Тана-пи` and the previous names or @ mentions summon the bot, including a direct taunt. Short reviewed calls and supported glossary questions respond immediately; the bot does not repeat insults. Longer replies use the scheduled worker. If the player continues without a mention, the worker takes context only from a recent bot reply to that same player (or an explicitly quoted message). Loose messages from unrelated players do not become the previous topic.
+
+An addressed message with a taunt or filler before a real question still gets a substantive answer: the bot discards that preface, not the question. If there is no question or topic to answer, it acknowledges the call without echoing the wording.
+
+A clear continuation from the same sender shortly after an address can use that sender’s previous topic even before the bot has answered; a reply to another participant does not open bot context. The exact CRIT/Tremor follow-ups can answer immediately without a mention using the sender’s previous server-verified chat post. Other contextual replies still run in the background.
