@@ -3,7 +3,7 @@
  'use strict';
  const media=matchMedia('(max-width:760px)'), doc=document.documentElement;
  const header=document.querySelector('.shell>header'), review=document.querySelector('.review'), nav=header?.querySelector('nav');
- const brand=header?.querySelector('.brand'), profile=review?.querySelector('#player-entry');
+ const brand=header?.querySelector('.brand'), profile=review?.querySelector('#player-entry'), players=review?.querySelector('[data-site-players]');
  if(!header||!review||!nav||!brand||!('showModal' in HTMLDialogElement.prototype))return;
  const en=()=>doc.lang==='en';
  const tr=(ru,english)=>en()?english:ru;
@@ -96,7 +96,7 @@
    nav.classList.add('opbr-mobile-drawer-nav');
    header.prepend(row);header.append(drawer);
    row.append(trigger);
-   move(brand,row);row.append(find);move(profile,row);
+   move(brand,row);row.append(find);move(players,row);move(profile,row);
    move(nav,inner,tools);move(review,tools);
    groupLinks();observeNav.observe(nav,{childList:true});
   }else if(!media.matches&&mounted){
