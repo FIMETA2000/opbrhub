@@ -17,6 +17,7 @@
   chat:tr('Сообщение в чате','Chat message'),
   comment:tr('Комментарий','Comment'),
   daily:tr('Ежедневный вход','Daily visit'),
+  welcome:tr('Приветственный подарок','Welcome gift'),
   bug:tr('Подтверждённая ошибка','Confirmed bug report')
  });
  const validID=id=>/^[\w-]{1,128}$/.test(id);
@@ -66,6 +67,7 @@
   for(const [amount,reason] of [
    ['+1',tr('За сообщение в чате. Гем начисляется не чаще раза в 5 минут. Повтор текста подряд не засчитывается.','For a chat message. Earn at most one gem every 5 minutes. Identical messages in a row do not count.')],
    ['+1',tr('За новый комментарий. Награда начисляется не чаще раза в 10 минут в каждом разделе.','For a new comment. Earn the reward at most once every 10 minutes per section.')],
+   ['+300',tr('Приветственный подарок. Начисляется один раз на аккаунт. Уведомление приходит в почту.','Welcome gift. Awarded once per account, with a notification in Mail.')],
    ['+10',tr('За первый вход за день. Награда приходит в почту.','For your first visit of the day. The reward appears in Mail.')],
    ['+20',tr('За подтверждённую ошибку. 20 гемов по умолчанию, администратор может изменить сумму.','For a confirmed bug. 20 gems by default; the administrator can change the amount.')],
    ['🎮',tr('В мини-играх. Награда будет зависеть от режима и результата, в том числе от победы.','In mini-games. Rewards will depend on the mode and result, including wins.')]

@@ -127,6 +127,7 @@
   }
  }
  async function inbox(){
+  await globalThis.OPBRGemWelcome?.claim().catch(()=>{});
   const s=await identify();
   const isOwner=await role(s).catch(()=>false);
   const [messages,announcements,ownerEvents]=await Promise.all([

@@ -172,16 +172,23 @@
      const wishNotice=key==='inbox'&&x.kind==='wish';
      const charNotice=key==='inbox'&&x.kind==='character';
      const medalNotice=key==='inbox'&&x.kind==='medal-set'&&x.ownerNotice===true;
+     const welcome=key==='inbox'&&x.kind==='welcome';
      const english=globalThis.OPBRLang?.language==='en';
      const charLabel={comment:'Новый комментарий о персонаже',reply:x.ownerNotice?'Новый ответ под персонажем':'Ответ на твой комментарий',like:'Твой комментарий получил лайк',dislike:'Твой комментарий получил дизлайк'}[x.event]||'Уведомление о комментарии';
-     const label=medalNotice?(english?'New player medal set':'Новый сет медалей от игрока'):charNotice?charLabel:wishNotice?(x.event==='answer'?'Ответ на твоё пожелание':'Пожелание рассмотрено'):key==='myWishes'?'Пожелание':bulletin?(typeof x.title==='string'&&x.title.trim()?x.title:'Рассылка OPBRBase'):nick||'Игрок OPBRBase';
-     if(medalNotice||charNotice||wishNotice||key==='myWishes')card.dataset.systemNotice='true';
+     const label=welcome?tr('Приветственный подарок: 300 гемов','Welcome gift: 300 gems'):medalNotice?(english?'New player medal set':'Новый сет медалей от игрока'):charNotice?charLabel:wishNotice?(x.event==='answer'?'Ответ на твоё пожелание':'Пожелание рассмотрено'):key==='myWishes'?'Пожелание':bulletin?(typeof x.title==='string'&&x.title.trim()?x.title:'Рассылка OPBRBase'):nick||'Игрок OPBRBase';
+     if(welcome||medalNotice||charNotice||wishNotice||key==='myWishes')card.dataset.systemNotice='true';
      cardHead.append(node('h2','opbr-mail-message-title',label));
      if(bulletin)cardHead.append(node('span','opbr-mail-time','Рассылка'));
      if(date){const time=node('time','opbr-mail-time',dateFormatter.format(date));time.dateTime=date.toISOString();cardHead.append(time);}
      card.append(cardHead);
      if(key==='rating'&&x.ratings)card.append(ratingDetails(x.ratings));
-     if(typeof x.text==='string'&&x.text.trim())card.append(node('p','opbr-mail-text',x.text));
+     if(welcome){
+      const copy=node('p','opbr-mail-text',tr('300 гемов уже на твоём балансе. Подарок начисляется один раз.','300 gems are already in your balance. This gift is awarded once.'));
+      copy.dataset.noL10n='';card.append(copy);
+      if(buttons.has('rewards')){
+       const open=node('button','btn alt opbr-mail-reply',tr('К наградам','View rewards'));open.type='button';open.onclick=()=>select('rewards');card.append(open);
+      }
+     }else if(typeof x.text==='string'&&x.text.trim())card.append(node('p','opbr-mail-text',x.text));
      if(charNotice&&/^[1-9][0-9]{0,8}$/.test(x.character||'')){
       const c=typeof REAL_OPBR==='object'?REAL_OPBR.characters.find(item=>String(item.id)===x.character):null;
       if(c)card.append(node('p','opbr-mail-text',globalThis.OPBRLocale?.name(c)||c.name));
@@ -208,7 +215,7 @@
       if(x.answer){const answer=node('div','opbr-wish-answer');answer.append(node('strong','','Ответ владельца'),node('p','opbr-mail-text',x.answer));card.append(answer);}
       if(owner&&key==='wish'&&(!x.reviewed||!x.answer))wishActions(card,x,ticket);
      }
-     if(key==='inbox'&&!bulletin&&!wishNotice&&!charNotice&&nick){
+     if(key==='inbox'&&!welcome&&!bulletin&&!wishNotice&&!charNotice&&nick){
       const reply=node('button','btn alt opbr-mail-reply','Ответить');reply.type='button';
       reply.onclick=()=>{composeState.to=nick;select('compose');panel.querySelector('textarea')?.focus();};
       card.append(reply);

@@ -91,6 +91,18 @@ service cloud.firestore {
    return gemDailyClockValid(account)
     && gemDailyReceiptValid(request.resource.data, id, gemDailyClockOffset(account));
   }
+  // Fixed, immutable onboarding award. Both records must be created in the same
+  // atomic commit so a player never receives an empty notice or a duplicate reward.
+  function gemWelcomeGift(d) {
+   return d.keys().hasOnly(['amount','reason','createdAt'])
+    && d.amount is int && d.amount == 300 && d.reason == 'welcome' && d.createdAt == request.time;
+  }
+  function gemWelcomeNotice(d) {
+   return d.keys().hasOnly(['kind','text','createdAt'])
+    && d.kind == 'welcome'
+    && d.text == '300 гемов уже на твоём балансе. Подарок начисляется один раз.'
+    && d.createdAt == request.time;
+  }
   match /gem_accounts/{uid} {
    allow get: if member() && request.auth.uid == uid;
    allow create: if member() && request.auth.uid == uid
@@ -99,6 +111,9 @@ service cloud.firestore {
    match /rewards/{id} {
     allow get, list: if member() && request.auth.uid == uid;
     allow create: if member() && request.auth.uid == uid && gemDailyCreate(uid,id);
+    allow create: if id == 'welcome-v1' && member() && request.auth.uid == uid
+     && gemWelcomeGift(request.resource.data)
+     && gemWelcomeNotice(getAfter(mailPath(uid,'inbox',id)).data);
    }
   }
 
@@ -612,6 +627,9 @@ service cloud.firestore {
   match /community_mailboxes/{uid}/{box}/{id} {
    allow get: if member() && request.auth.uid == uid && box in ['inbox','sent'];
    allow list: if member() && request.auth.uid == uid && box in ['inbox','sent'] && request.query.limit <= 100;
+   allow create: if box == 'inbox' && id == 'welcome-v1' && member() && request.auth.uid == uid
+    && gemWelcomeNotice(request.resource.data)
+    && gemWelcomeGift(getAfter(gemDailyReceiptPath(uid,id)).data);
    allow create: if box == 'inbox' && id.matches('wish-[0-9a-f-]{36}-(review|answer)') && validWishNotice(uid,id);
    allow create: if box == 'inbox' && id.matches('review-[0-9a-f-]{36}') && validCharacterNotice(uid,id);
    allow create: if id.matches('[0-9a-f-]{36}') && mailBody() && mailRate(id)

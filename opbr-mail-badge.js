@@ -65,6 +65,7 @@
  }
  globalThis.OPBRMailBadge={seen,counts:()=>user()===active?sections:{}};
  window.addEventListener('opbr:community-auth',()=>void refresh(true));
+ window.addEventListener('opbr:welcome-mail',()=>void refresh(true));
  window.addEventListener('storage',e=>{if(e.key===prefix+user())void refresh();});
  document.addEventListener('visibilitychange',()=>void refresh());
  setInterval(refresh,45000);void refresh(true);
