@@ -3,7 +3,6 @@ import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { setTimeout as pause } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
-import { makeCloudAnswer } from './tanap-ai.mjs';
 
 const load=async(name,context)=>vm.runInContext(await fs.readFile(new URL('../'+name,import.meta.url),'utf8'),context,{filename:name});
 const c=vm.createContext({});
@@ -444,10 +443,9 @@ async function main(){
   console.log('Bot profile verified; refresh token stored in the private file (not printed).');
   return;
  }
+ if(!args.has('--verify')){console.log('TanaP is available as site tips; chat runner disabled.');return;}
  const key=process.env.OPBR_BOT_REFRESH_TOKEN||(process.env.OPBR_BOT_TOKEN_FILE?await fs.readFile(process.env.OPBR_BOT_TOKEN_FILE,'utf8'):'');
  const s=await refresh(key.trim()), db=client(s);
- if(args.has('--verify')){await verify(db);console.log('TanaP BOT account verified; no writes.');return;}
- const cloudAnswer=!process.env.FIRESTORE_EMULATOR_HOST&&!process.env.FIREBASE_AUTH_EMULATOR_HOST?makeCloudAnswer():null;
- console.log(JSON.stringify(await tick(db,{tips:!args.has('--no-tip'),maxReplies:3,cloudAnswer})));
+ await verify(db);console.log('TanaP BOT account verified; no writes.');
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main().catch(e=>{console.error(e.message);process.exitCode=1;});

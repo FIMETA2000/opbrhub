@@ -1,4 +1,6 @@
 # TanaP BOT
+
+Current release candidate: chat replies and daily posts are disabled. The assistant appears as a context-specific, no-network website tip. Existing chat records and the profile are retained. The remaining notes document the previous chat design, not current activation steps. A production rollout needs both Hosting and Firestore rules plus the approved production ref; the mirror must not change live Firebase rules.
 Visible unofficial OPBRBase fan assistant. It does not claim to be Tana P or Bandai Namco. It cannot read private mail and has no admin membership. The account uses regular Firebase Email/Password authentication and existing profile, chat and friend permissions. Only the scheduled worker or the immutable, Firestore-validated instant reply transaction can post as the bot. The browser never receives bot credentials.
 
 ## Operator setup

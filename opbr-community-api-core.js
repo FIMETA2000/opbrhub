@@ -65,7 +65,6 @@
   if(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(text))throw fault('TEXT_INVALID','В сообщении есть недопустимые символы.');
   return text;
  }
- let lastOwnChat=null;
  async function send(collection,text,kind,id,replyTo,color){
   if(!onProfileHost())throw fault('LOGIN_REQUIRED','Чтобы отправить сообщение, войди на сайте профиля.');
   if(lock.has(collection))throw fault('PENDING','Предыдущее сообщение ещё отправляется.');
@@ -97,27 +96,12 @@
     {update:{name:db+'/'+collection+'/'+messageId,fields},currentDocument:{exists:false},updateTransforms:[serverTime('createdAt')]},
     {update:{name:db+'/'+collection+'_rate/'+uid,fields:{messageId:asString(messageId)}},updateTransforms:[serverTime('lastAt')]}
    ];
-   const bot=globalThis.OPBRBotIdentity, fast=globalThis.OPBRBotFast;
-   const candidate=kind===undefined&&bot&&card.id!==bot.id;
-   const local=lastOwnChat?.uid===uid&&lastOwnChat?.authorId===card?.id?lastOwnChat:null;
-   const visibleOwn=candidate&&!replyTo?rows.filter(row=>row.authorId===card.id).at(-1):null;
-   const previous=local&&(!visibleOwn||Date.parse(local.timestamp)>=Date.parse(visibleOwn.timestamp))?local:visibleOwn;
-   const timeGap=previous?Date.now()-Date.parse(previous.timestamp):Infinity;
-   const instant=candidate?(fast?.answer(text)||(!replyTo&&timeGap>=-5000&&timeGap<=4*60000?fast?.contextual?.(text,previous.text):'')):'';
-   const instantId=instant?fast.replyId(messageId):'';
    const submit=next=>request('commit',{writes:next},identity.token);
    const sendWithGem=next=>kind===undefined&&globalThis.OPBRGemActivity?
     globalThis.OPBRGemActivity.commit(submit,next,db,uid,{source:'chat',item:messageId}):submit(next);
-   let result, instantSaved=false;
+   let result;
    try{
-    if(instantId){
-     const botFields={nick:asString(bot.name),text:asString(instant),authorId:asString(bot.id),avatarId:{integerValue:String(bot.avatar)},replyTo:asString(messageId)};
-     const writeBot={update:{name:db+'/'+CHAT+'/'+instantId,fields:botFields},currentDocument:{exists:false},updateTransforms:[serverTime('createdAt')]};
-     try{result=await sendWithGem([...writes,writeBot]);instantSaved=true;}
-     catch(e){if(e.code!=='WRITE_DENIED')throw e;}
-    }
-    // One atomic failure must never prevent the real chat post. The same ID is create-only.
-    if(!result)result=await sendWithGem(writes);
+    result=await sendWithGem(writes);
    }catch(e){
     if(kind===undefined&&e.code==='WRITE_DENIED'){
      globalThis.OPBRPublicCard?.invalidateChat();
@@ -127,9 +111,6 @@
     throw e;
    }
    const time=result?.writeResults?.[0]?.transformResults?.[0]?.timestampValue||result?.commitTime||null;
-   if(card&&time&&a.session()?.id===uid)lastOwnChat={uid,authorId:card.id,text,timestamp:time};
-   // The sender reads the server-confirmed reply now rather than after the normal polling window.
-   if(instantSaved&&a.session()?.id===uid&&listeners.size&&visible()){interrupt();void poll();}
    return card?{id:messageId,time,nick,text,authorId:card.id,avatarId:card.displayAvatarId??card.avatarId,replyTo:replyTo||'',color:palette.has(color)?color:''}:{id:messageId,time};
   }finally{lock.delete(collection)}
  }

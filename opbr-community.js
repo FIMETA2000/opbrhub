@@ -50,10 +50,6 @@
     for(const panel of [chatPanel,feedbackPanel])panel.setAttribute('aria-labelledby',heading.id);
     const chatSub = element('p', 'opbr-community-copy', 'Общий чат для игроков OPBRBase. ');
     const rules = element('a','opbr-community-rules','Правила сайта');rules.href='#player/rules';rules.addEventListener('click',()=>closePanel());chatSub.append(rules);
-    const aboutBot=element('span','',globalThis.OPBRLang?.english
-      ? ' Some bot replies may use Cloudflare AI.'
-      : ' Для части ответов бот может использовать Cloudflare AI.');
-    aboutBot.setAttribute('data-no-l10n','');chatSub.append(aboutBot);
     const chatState = element('p', 'opbr-community-state');
     chatState.setAttribute('role', 'status');
     const pinBox=element('aside','opbr-chat-pin');pinBox.hidden=true;pinBox.setAttribute('aria-label','Закреплённое сообщение');

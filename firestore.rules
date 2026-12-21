@@ -192,17 +192,11 @@ service cloud.firestore {
     && uuid(src.authorId) && src.authorId != botCard && get(cardOwnerPath(src.authorId)).data.uid == request.auth.uid
     && src.text is string && d.text is string && (fastBotOwnContext(src,d.text) || exactFastBotReply(src.text,d.text));
   }
-  // The enrolled bot alone may read a bounded backlog and verify duplicate public replies.
-  function enrolledChatBot() {
-   let botCard = '6e3234a3-d89e-4e63-96e6-06414ccdad28';
-   return member() && get(cardOwnerPath(botCard)).data.uid == request.auth.uid
-    && get(cardPath(botCard)).data.nick == 'TanaP BOT';
-  }
   match /community_chat/{postId} {
-   allow list: if request.query.limit <= 30 || (request.query.limit <= 100 && enrolledChatBot());
-   allow get: if reservedFastBotReplyId(postId) || enrolledChatBot() || get(chatPinPath()).data.messageId == postId;
-   allow create: if (reservedFastBotReplyId(postId) && fastBotWrite(postId))
-    || (!reservedFastBotReplyId(postId) && postId.matches('[0-9a-f-]{36}')
+   allow list: if request.query.limit <= 30;
+   allow get: if reservedFastBotReplyId(postId) || get(chatPinPath()).data.messageId == postId;
+   allow create: if (!reservedFastBotReplyId(postId) && postId.matches('[0-9a-f-]{36}')
+    && request.resource.data.get('authorId','') != '6e3234a3-d89e-4e63-96e6-06414ccdad28'
     && request.resource.data.keys().hasOnly(['nick','text','createdAt','authorId','avatarId','replyTo','color'])
     && (!request.resource.data.keys().hasAny(['color']) || (siteOwner() && request.resource.data.color in ['gold','mint','sky','rose','lilac','peach']))
     && (!request.resource.data.keys().hasAny(['replyTo'])

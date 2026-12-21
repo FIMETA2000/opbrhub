@@ -309,10 +309,10 @@
   reports.append(make('h2','','Как пожаловаться'),make('p','','Открой карточку игрока и нажми «Пожаловаться». Укажи причину и опиши ситуацию. Скриншот можно приложить по желанию.'));
   const bot=make('section','opbr-social-rule');bot.setAttribute('data-no-l10n','');
   const en=globalThis.OPBRLang?.english===true;
-  bot.append(make('h2','',en?'Bot replies in public chat':'Ответы бота в общем чате'),
+  bot.append(make('h2','',en?'TanaP tips':'Подсказки TanaP'),
    make('p','',en
-    ?'To answer some questions, TanaP BOT may send a short excerpt of the public conversation to Cloudflare AI without account details. It does not send profiles or private messages. Do not post personal information in public chat.'
-    :'Для некоторых ответов TanaP BOT может отправить Cloudflare AI короткий отрывок из общего чата без данных аккаунта. Профили и личные сообщения не отправляются. Не публикуй личные данные в общем чате.'));
+    ?'TanaP no longer posts in public chat. Use “Tip” in the relevant section for quick info. Previous chat messages remain in the history.'
+    :'TanaP больше не пишет в общий чат. Чтобы получить совет, нажми «Подсказка» в нужном разделе. Старые сообщения остаются в истории.'));
   body.append(behavior,restrictions,reports,bot);section.append(body);
   return connect(root,section).dispose;
  }
