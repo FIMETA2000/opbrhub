@@ -13,16 +13,43 @@
  const intro=el('p','opbr-owner-players-hint'),status=el('p','meta');
  status.setAttribute('role','status');
  const list=el('ul','opbr-site-players-list');list.setAttribute('aria-label',tr('Публичные профили','Public profiles'));
+ const metric=el('p','opbr-site-registered-total');metric.hidden=true;metric.setAttribute('role','status');
  const actions=el('div','opbr-owner-players-actions');actions.append(refresh);
  const tail=el('p','meta opbr-site-players-tail');tail.setAttribute('role','status');
- head.append(title,close);dial.append(head,intro,status,actions,list,tail);d.body.append(dial);
+ head.append(title,close);dial.append(head,intro,metric,status,actions,list,tail);d.body.append(dial);
  let gen=0,cursor=null,known=new Set(),timer=0,loading=false,failed=false;
+ let metricRun=0,metricResult=null;
+ function showMetric(){
+  const result=metricResult;
+  metric.hidden=!result||result.state==='hidden';
+  metric.replaceChildren();
+  if(metric.hidden)return;
+  if(result.state!=='ready'){
+   metric.textContent=tr('Всего зарегистрировано: данные пока недоступны.','Total registered: not available yet.');
+   return;
+  }
+  const locale=tr('ru','en');
+  const number=new Intl.NumberFormat(locale).format(result.total);
+  const at=new Intl.DateTimeFormat(locale,{dateStyle:'short',timeStyle:'short'}).format(result.at);
+  metric.append(el('strong','',tr('Всего зарегистрировано: ','Total registered: ')+number),
+    el('small','',tr('По состоянию на ','As of ')+at));
+ }
+ async function loadMetric(){
+  const run=++metricRun;
+  metricResult=null;showMetric();
+  try{
+   const value=await api()?.registeredTotal?.();
+   if(run===metricRun&&dial.open){metricResult=value;showMetric();}
+  }catch{}
+ }
+
  function labels(){
   title.textContent=tr('На сайте','On site');
   trigger.querySelector('span').textContent=title.textContent;
   trigger.setAttribute('aria-label',title.textContent);trigger.title=title.textContent;
   close.textContent=tr('Закрыть','Close');refresh.textContent=tr('Обновить','Refresh');
   intro.textContent=tr('Публичные профили игроков. Статус обновляется автоматически.','Public profiles. Status updates automatically.');
+  showMetric();
  }
  function avatar(entry){
   const n=el('span','opbr-site-player-avatar',entry.nick.slice(0,2).toUpperCase());
@@ -91,12 +118,12 @@
  }
  trigger.onclick=()=>{
   if(dial.open)return;watch?.observe(tail);
-  dial.showModal();trigger.setAttribute('aria-expanded','true');close.focus({preventScroll:true});void openPage(true);timer=setInterval(refreshStates,60000);
+  dial.showModal();trigger.setAttribute('aria-expanded','true');close.focus({preventScroll:true});void openPage(true);void loadMetric();timer=setInterval(refreshStates,60000);
  };
- refresh.onclick=()=>void openPage(true);
+ refresh.onclick=()=>{void openPage(true);void loadMetric();};
  close.onclick=()=>dial.close();
  dial.addEventListener('click',e=>{if(e.target===dial)dial.close();});
- dial.addEventListener('close',()=>{++gen;watch?.disconnect();clearInterval(timer);timer=0;cursor=null;loading=false;failed=false;list.replaceChildren();tail.textContent='';trigger.setAttribute('aria-expanded','false');if(!trigger.hidden)trigger.focus({preventScroll:true});});
+ dial.addEventListener('close',()=>{++gen;++metricRun;metricResult=null;showMetric();watch?.disconnect();clearInterval(timer);timer=0;cursor=null;loading=false;failed=false;list.replaceChildren();tail.textContent='';trigger.setAttribute('aria-expanded','false');if(!trigger.hidden)trigger.focus({preventScroll:true});});
  window.addEventListener('opbr:community-auth',()=>{if(dial.open)dial.close();});
  new MutationObserver(labels).observe(d.documentElement,{attributes:true,attributeFilter:['lang']});
  labels();

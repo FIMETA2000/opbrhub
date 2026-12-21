@@ -1151,6 +1151,11 @@ service cloud.firestore {
    allow create: if siteOwner() && matchesReviewed();
   }
 
+  // Trusted server publishes one aggregate; no site client can write it.
+  match /site_owner_metrics/{metric} {
+   allow get: if metric == 'registered' && siteOwner();
+  }
+
   // Visits are anonymous browser/day markers. Only the signed-in site owner can aggregate them.
   match /site_visit_days/{day}/visits/{uid} {
    function visitDay(t) {

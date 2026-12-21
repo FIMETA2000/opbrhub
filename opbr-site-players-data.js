@@ -133,5 +133,17 @@
  window.addEventListener('opbr:community-auth',reset);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void pulse();});
  setTimeout(pulse,4200);setInterval(()=>{if(state?.value.showOnline)void pulse();},55000);
- globalThis.OPBRSitePlayersData=Object.freeze({list,states,clearOnline});
+ async function registeredTotal(){
+  if(globalThis.OPBRVisitorView?.enabled()||!uid()||!(await globalThis.OPBRMailAPI?.owner()))return {state:'hidden'};
+  const auth=await identity();
+  const row=await request('/site_owner_metrics/registered',null,auth.token,true);
+  if(uid()!==auth.id||globalThis.OPBRVisitorView?.enabled())return {state:'hidden'};
+  if(!row)return {state:'unavailable'};
+  const raw=row.fields?.total?.integerValue, updatedAt=row.fields?.updatedAt?.timestampValue;
+  const total=Number(raw), at=Date.parse(updatedAt);
+  if(typeof raw!=='string'||!/^\d+$/u.test(raw)||!Number.isSafeInteger(total)||total>1000000
+    ||!Number.isFinite(at)||at>Date.now()+300000)return {state:'unavailable'};
+  return {state:'ready',total,at};
+ }
+ globalThis.OPBRSitePlayersData=Object.freeze({list,states,clearOnline,registeredTotal});
 })();
