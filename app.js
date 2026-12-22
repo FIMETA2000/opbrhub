@@ -37,6 +37,8 @@ function render(){
  markup=globalThis.OPBRPixelCovers.template();
  }else if(view==='shop'){
  markup=globalThis.OPBRGemShop.template();
+ }else if(view==='gacha'&&globalThis.OPBRGacha?.enabled){
+ markup=globalThis.OPBRGacha.template(id);
  }else if(view==='minigames'||view==='gacha'){
  if(view==='minigames'&&globalThis.OPBRArcadeMenu?.enabled){
   if(id==='memory'&&globalThis.OPBRMemory?.enabled)markup=globalThis.OPBRMemory.template(id);
@@ -65,6 +67,8 @@ function render(){
  $('#page').opbr2048Dispose=null;
  $('#page').opbrTreasureDispose?.();
  $('#page').opbrTreasureDispose=null;
+ $('#page').opbrGachaDispose?.();
+ $('#page').opbrGachaDispose=null;
  $('#page').opbrMailDispose?.();
  $('#page').opbrPixelCoverDispose?.();
  $('#page').querySelector('[data-shop-panel]')?.opbrGemBugsDispose?.();
@@ -73,6 +77,7 @@ function render(){
  $('#page').querySelector('[data-community-support], .cs-moderation')?.opbrSupportDispose?.();
  $('#page').innerHTML=markup;
  if(view==='minigames'){if(id==='2048')globalThis.OPBR2048?.mount($('#page'));else if(id==='treasure')globalThis.OPBRTreasure?.mount($('#page'));else globalThis.OPBRMemory?.mount($('#page'));}
+ if(view==='gacha'&&globalThis.OPBRGacha?.enabled){const dispose=globalThis.OPBRGacha.mount($('#page'),id);if(typeof dispose==='function')$('#page').opbrGachaDispose=dispose;}
  globalThis.OPBRBackdrop?.update(view);
  if(view==='pixel-covers')globalThis.OPBRPixelCovers?.mount($('#page'),id);
  if(view==='glossary')globalThis.OPBRGlossary.mount($('#page'));
