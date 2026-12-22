@@ -38,7 +38,7 @@ function render(){
  }else if(view==='shop'){
  markup=globalThis.OPBRGemShop.template();
  }else if(view==='minigames'||view==='gacha'){
- markup=globalThis.OPBRGemShop.minigames(view);
+ markup=view==='minigames'&&globalThis.OPBRMemory?.enabled?globalThis.OPBRMemory.template(id):globalThis.OPBRGemShop.minigames(view);
  }else if(view==='support'){
  markup=globalThis.OPBRSupportBuilder.template();
  }else if(view==='home'){
@@ -54,6 +54,8 @@ function render(){
  }else if(view==='glossary'){markup=globalThis.OPBRGlossary.template();}else if(view==='buffs'){markup=OPBRBuffs.template();}else if(view==='player'){markup='';}else { location.hash='home';return; }
  window.OPBRExperience?.route(view);
  globalThis.OPBRTokens?.clearFind();
+ $('#page').opbrMemoryDispose?.();
+ $('#page').opbrMemoryDispose=null;
  $('#page').opbrMailDispose?.();
  $('#page').opbrPixelCoverDispose?.();
  $('#page').querySelector('[data-shop-panel]')?.opbrGemBugsDispose?.();
@@ -61,6 +63,7 @@ function render(){
  $('#page').querySelector('[data-player-medal-sets]')?.opbrMedalSetsDispose?.();
  $('#page').querySelector('[data-community-support], .cs-moderation')?.opbrSupportDispose?.();
  $('#page').innerHTML=markup;
+ if(view==='minigames')globalThis.OPBRMemory?.mount($('#page'));
  globalThis.OPBRBackdrop?.update(view);
  if(view==='pixel-covers')globalThis.OPBRPixelCovers?.mount($('#page'),id);
  if(view==='glossary')globalThis.OPBRGlossary.mount($('#page'));
