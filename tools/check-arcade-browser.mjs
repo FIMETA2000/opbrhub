@@ -26,7 +26,7 @@ try{
  const state2048=()=>ev("JSON.parse(localStorage.getItem('opbr.2048.mirror.v1'))");
  const st=()=>ev("JSON.parse(localStorage.getItem('opbr.treasure.mirror.v1'))");
  await mode(1280,false);await cdp('Page.navigate',{url:base+'#minigames'});await until("document.querySelectorAll('[data-arcade-game]').length===3");
- await until("Array.from(document.querySelectorAll('.arc-menu-demo img')).every(i=>i.complete&&i.naturalWidth>0)");await screenshot('arcade-desktop.png');
+ await until("Array.from(document.querySelectorAll('.arc-menu-demo img,.arc-menu-memory-preview img')).every(i=>i.complete&&i.naturalWidth>0)");await screenshot('arcade-desktop.png');
  await click('[data-arcade-game="2048"]');await until("document.querySelector('[data-g2048-board]')&&document.querySelectorAll('[data-tile]').length===2");
  const start=await state2048();assert.equal(start.moves,0);const directions=['left','up','down','right'];let d=await ev("['left','up','down','right'].find(d=>OPBR2048.mechanics.move(JSON.parse(localStorage.getItem('opbr.2048.mirror.v1')).board,d).changed)");assert(d);await cdp('Input.dispatchKeyEvent',{type:'keyDown',key:'Arrow'+d[0].toUpperCase()+d.slice(1)});await cdp('Input.dispatchKeyEvent',{type:'keyUp',key:'Arrow'+d[0].toUpperCase()+d.slice(1)});await until("JSON.parse(localStorage.getItem('opbr.2048.mirror.v1')).moves===1");
  await mode(390,true);await wait(350);assert(await ev("document.querySelector('[data-g2048-board]').getBoundingClientRect().width<=390"));await screenshot('2048-phone.png');
