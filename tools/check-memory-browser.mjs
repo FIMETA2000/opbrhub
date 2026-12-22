@@ -24,10 +24,11 @@ try{
  await cdp('Page.navigate',{url:base+'#minigames'});await until("document.querySelector('.mm-entry')");await click('.mm-entry');await until("document.querySelectorAll('.mm-mode').length===4");
  assert.equal(await ev("document.querySelectorAll('.mm-mode').length"),4);assert.equal(await ev("OPBRMemory.enabled"),true);
  await cdp('Page.captureScreenshot',{format:'png'}).then(r=>writeFile('memory-menu-test.png',Buffer.from(r.data,'base64')));
+ const seen=new Set();
  for(const [idx,mode,n,reward] of [[0,'easy',12,30],[1,'medium',16,50],[2,'hard',24,70],[3,'expert',36,100],[4,'easy',12,30]]){
   if(idx===3)await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await click('[data-mode='+mode+']');await until("document.querySelectorAll('[data-card]').length==="+n);
-  const s=await state();assert.equal(s.played,idx+1);assert.equal(new Set(s.round.deck).size,n/2);for(const src of new Set(s.round.deck))assert.equal(s.round.deck.filter(x=>x===src).length,2);
+  const s=await state();assert.equal(s.played,idx+1);assert.equal(new Set(s.round.deck).size,n/2);for(const p of new Set(s.round.deck)){assert(!seen.has(p),'Repeated icon');seen.add(p);}if(mode==='hard'||mode==='expert'){const count=await ev('(()=>{const chosen=new Set(JSON.parse(localStorage.getItem(\'opbr.memory.mirror.v1\')).round.deck);return OPBRMemoryIcons.similar.filter(([a,b])=>chosen.has(OPBRMemoryIcons.pool[a])&&chosen.has(OPBRMemoryIcons.pool[b])).length})()');assert(count>=(mode==='expert'?5:3),'Missing visual lookalikes');console.log('similar duos',count);}for(const src of new Set(s.round.deck))assert.equal(s.round.deck.filter(x=>x===src).length,2);
   await until("Array.from(document.querySelectorAll('.mm-card-front img')).every(i=>i.complete&&i.naturalWidth>0)");
   assert(await ev("document.querySelector('.mm-board').scrollWidth<=document.querySelector('.mm-board').clientWidth+1"));
   if(idx===0){
