@@ -138,7 +138,7 @@
   settleTimer=setTimeout(finish,205);
  }
  function hasHorizontalControl(target){
-  if(target.closest('input,textarea,select,[contenteditable=true],[role=slider],[draggable=true],.opbr-community-dock'))return true;
+  if(target.closest('input,textarea,select,[contenteditable=true],[role=slider],[draggable=true],[data-opbr-game-gesture],.opbr-community-dock'))return true;
   for(let el=target;el&&el!==document.body&&el!==drawer;el=el.parentElement){
    if(el.scrollWidth>el.clientWidth+4&&/^(auto|scroll)$/.test(getComputedStyle(el).overflowX))return true;
   }

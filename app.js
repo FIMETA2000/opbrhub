@@ -38,7 +38,12 @@ function render(){
  }else if(view==='shop'){
  markup=globalThis.OPBRGemShop.template();
  }else if(view==='minigames'||view==='gacha'){
- markup=view==='minigames'&&globalThis.OPBRMemory?.enabled?globalThis.OPBRMemory.template(id):globalThis.OPBRGemShop.minigames(view);
+ if(view==='minigames'&&globalThis.OPBRArcadeMenu?.enabled){
+  if(id==='memory'&&globalThis.OPBRMemory?.enabled)markup=globalThis.OPBRMemory.template(id);
+  else if(id==='2048'&&globalThis.OPBR2048?.enabled)markup=globalThis.OPBR2048.template();
+  else if(id==='treasure'&&globalThis.OPBRTreasure?.enabled)markup=globalThis.OPBRTreasure.template();
+  else markup=globalThis.OPBRArcadeMenu.template();
+ }else markup=view==='minigames'&&globalThis.OPBRMemory?.enabled?globalThis.OPBRMemory.template(id):globalThis.OPBRGemShop.minigames(view);
  }else if(view==='support'){
  markup=globalThis.OPBRSupportBuilder.template();
  }else if(view==='home'){
@@ -56,6 +61,10 @@ function render(){
  globalThis.OPBRTokens?.clearFind();
  $('#page').opbrMemoryDispose?.();
  $('#page').opbrMemoryDispose=null;
+ $('#page').opbr2048Dispose?.();
+ $('#page').opbr2048Dispose=null;
+ $('#page').opbrTreasureDispose?.();
+ $('#page').opbrTreasureDispose=null;
  $('#page').opbrMailDispose?.();
  $('#page').opbrPixelCoverDispose?.();
  $('#page').querySelector('[data-shop-panel]')?.opbrGemBugsDispose?.();
@@ -63,7 +72,7 @@ function render(){
  $('#page').querySelector('[data-player-medal-sets]')?.opbrMedalSetsDispose?.();
  $('#page').querySelector('[data-community-support], .cs-moderation')?.opbrSupportDispose?.();
  $('#page').innerHTML=markup;
- if(view==='minigames')globalThis.OPBRMemory?.mount($('#page'));
+ if(view==='minigames'){if(id==='2048')globalThis.OPBR2048?.mount($('#page'));else if(id==='treasure')globalThis.OPBRTreasure?.mount($('#page'));else globalThis.OPBRMemory?.mount($('#page'));}
  globalThis.OPBRBackdrop?.update(view);
  if(view==='pixel-covers')globalThis.OPBRPixelCovers?.mount($('#page'),id);
  if(view==='glossary')globalThis.OPBRGlossary.mount($('#page'));

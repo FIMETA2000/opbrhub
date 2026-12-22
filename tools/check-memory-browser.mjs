@@ -21,7 +21,7 @@ try{
  const state=()=>ev("JSON.parse(localStorage.getItem('opbr.memory.mirror.v1'))");
  const base='https://fimeta2000.github.io/opbrhub/';
  await cdp('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
- await cdp('Page.navigate',{url:base+'#minigames'});await until("document.querySelector('.mm-entry')");await click('.mm-entry');await until("document.querySelectorAll('.mm-mode').length===4");
+ await cdp('Page.navigate',{url:base+'#minigames'});await until("document.querySelector('[data-arcade-game=memory]')");await click('[data-arcade-game=memory]');await until("document.querySelectorAll('.mm-mode').length===4");
  assert.equal(await ev("document.querySelectorAll('.mm-mode').length"),4);assert.equal(await ev("OPBRMemory.enabled"),true);
  await cdp('Page.captureScreenshot',{format:'png'}).then(r=>writeFile('memory-menu-test.png',Buffer.from(r.data,'base64')));
  const seen=new Set();
