@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+<defs>
+<linearGradient id="base" x1="5" y1="24" x2="43" y2="24" gradientUnits="userSpaceOnUse"><stop stop-color="#129ba5"/><stop offset=".34" stop-color="#6aebdc"/><stop offset=".51" stop-color="#e3d5dc"/><stop offset=".68" stop-color="#ff899f"/><stop offset="1" stop-color="#bf284a"/></linearGradient>
+<linearGradient id="facet" x1="7" y1="8" x2="41" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#e9ffff"/><stop offset=".28" stop-color="#7ffff3"/><stop offset=".49" stop-color="#f7e4e7"/><stop offset=".72" stop-color="#ff8da9"/><stop offset="1" stop-color="#df3f69"/></linearGradient>
+<linearGradient id="outline" x1="4" y1="24" x2="44" y2="24" gradientUnits="userSpaceOnUse"><stop stop-color="#b8fff2"/><stop offset=".5" stop-color="#fff4f3"/><stop offset="1" stop-color="#ffc1c7"/></linearGradient>
+</defs>
+<path d="M24 2 39 11 42 30 24 46 6 30 9 11Z" fill="url(#base)" stroke="#20192b" stroke-width="3" stroke-linejoin="round"/>
+<path d="M24 2 32 16 24 46 16 16Z" fill="url(#facet)"/>
+<path d="m9 11 7 5-10 14 18 16-8-30Z" fill="#005d6f" opacity=".26"/>
+<path d="m39 11-7 5 10 14-18 16 8-30Z" fill="#a31941" opacity=".24"/>
+<path d="M24 2 39 11 42 30 24 46 6 30 9 11Z" fill="none" stroke="url(#outline)" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="m9 11 7 5-10 14m33-19-7 5 10 14M24 2 16 16 24 46 32 16 24 2" fill="none" stroke="#fff" stroke-opacity=".66" stroke-width=".85" stroke-linejoin="round"/>
+<path d="m12 12 7-5-3 7-5 3Z" fill="#e1fffa" opacity=".9"/><path d="m34 13 3 1 2 9-5-5Z" fill="#fff0eb" opacity=".62"/>
+</svg>

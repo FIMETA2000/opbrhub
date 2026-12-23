@@ -5,7 +5,7 @@ const tr=(ru,en)=>globalThis.OPBRLang?.english?en:ru;
 const fmt=n=>Number(n||0).toLocaleString(tr('ru-RU','en-US'));
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const gem=(cls='ga-icon')=>'<img class="'+cls+'" src="assets/shop/gem.png" alt="">';
-const shard=()=>'<span class="ga-shard-icon gv3-shard" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="m24 2 15 9 3 19-18 16L6 30l3-19z" fill="#6ac7c9" stroke="#d0f9f6" stroke-width="2"/><path d="m24 2 8 14-8 30-8-30z" fill="#d2ffff"/><path d="m9 11 7 5-10 14m33-19-7 5 10 14" fill="none" stroke="#287c88" stroke-width="2"/></svg></span>';
+const shard=()=>'<span class="ga-shard-icon gv3-shard" aria-hidden="true"><img src="assets/profile/gunko-shard.svg" alt=""></span>';
 const order=['common','rare','epic','legendary','arcane'],rarity=r=>order.includes(r)?r:'common';
 const badge=r=>'<span class="ga-rarity" data-rarity="'+rarity(r)+'">'+rarity(r)[0].toUpperCase()+rarity(r).slice(1)+'</span>';
 const tokenName=id=>{const t=core.tokenGroups.find(x=>x[0]===id);return t?tr(t[1],t[2]):tr('Пиратский токен','Pirate token')};

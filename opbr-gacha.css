@@ -120,3 +120,5 @@
 @media(prefers-reduced-motion:reduce){.gv4-cinematic .ga-feature-card,.gv4-cinematic .ga-feature-card:before{animation:none}}
 .gv4-preview-fx{margin-top:10px;border-top:1px solid #526b7c;padding-top:8px}.gv4-preview-fx summary{cursor:pointer;color:#c4dfed;font-weight:800}.gv4-preview-fx>div{display:flex;flex-wrap:wrap;gap:5px;padding-top:8px}.gv4-preview-fx button{padding:6px 9px;color:var(--rarity);border:1px solid var(--rarity);background:var(--shade,#162b38);border-radius:4px;font-size:12px}
 @media(max-width:700px){.gv4-bar-controls{flex:none}.gv4-bar-controls button{white-space:nowrap}.gv4-bar-controls .gv3-rates-button{font-size:10px}.gv4-bar-controls .gv4-sound{font-size:9px!important}}
+
+.gv3-shard img{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 0 2px #a2f7ef40) drop-shadow(0 0 2px #ee698650)}
