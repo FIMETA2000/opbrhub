@@ -13,9 +13,9 @@ const items=freeze([
  {id:'gunko',kind:'cosmetic',rarity:'arcane',bp:100,qty:1,dupe:25,ru:'Гунко · живой фон',en:'Gunko · animated background'}
 ]);
 const exchanges=freeze([
- {id:'gunko-avatar',kind:'cosmetic',rarity:'arcane',price:100,item:'gunko-avatar',qty:1,limit:1,ru:'Анимированный аватар Гунко',en:'Gunko animated avatar'},
- {id:'gunko-frame',kind:'cosmetic',rarity:'arcane',price:100,item:'gunko-frame',qty:1,limit:1,ru:'Анимированная рамка Гунко',en:'Gunko animated frame'},
- {id:'holy-knight',kind:'cosmetic',rarity:'arcane',price:100,item:'holy-knight',qty:1,limit:1,ru:'Святой рыцарь',en:'Holy Knight'},
+ {id:'gunko-avatar',kind:'cosmetic',rarity:'arcane',price:250,item:'gunko-avatar',qty:1,limit:1,ru:'Анимированный аватар Гунко',en:'Gunko animated avatar'},
+ {id:'gunko-frame',kind:'cosmetic',rarity:'arcane',price:250,item:'gunko-frame',qty:1,limit:1,ru:'Анимированная рамка Гунко',en:'Gunko animated frame'},
+ {id:'holy-knight',kind:'cosmetic',rarity:'arcane',price:250,item:'holy-knight',qty:1,limit:1,ru:'Святой рыцарь',en:'Holy Knight'},
  {id:'gem50',kind:'gem',rarity:'rare',price:10,qty:50,limit:3,ru:'50 гемов',en:'50 gems'}
 ]);
 const tokenGroups=Object.freeze([
@@ -63,7 +63,7 @@ function secureRand(n){
 function sample(roll){if(!Number.isInteger(roll)||roll<0||roll>=10000)throw Error('INVALID_RANDOM');let n=0;for(const i of items){n+=i.bp;if(roll<n)return i;}throw Error('INVALID_ODDS');}
 function purePull(s,count,rand=secureRand,now=Date.now()){
  validate(s);if(count!==1&&count!==10)return {state:s,error:'INVALID_COUNT'};
- const cost=count*10;if(s.gems<cost)return {state:s,error:'INSUFFICIENT_GEMS'};
+ const cost=count===1?50:450;if(s.gems<cost)return {state:s,error:'INSUFFICIENT_GEMS'};
  if(!timestamp(now))throw Error('INVALID_TIME');
  const d=copy(s),results=[];d.gems-=cost;
  for(let n=0;n<count;n++){
