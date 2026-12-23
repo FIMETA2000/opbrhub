@@ -126,7 +126,7 @@ function syncLocal(){
  }catch{}}
 }
 const art=(i=THINKER,cls='')=>{
- const path=i.id==='thinker'?'assets/titles/thinker-gold':'assets/titles/'+i.rarity+'/'+i.id,alt=tr(i.ru,i.en),animated=['epic','elite','special'].includes(i.rarity),lazy=cls==='ach-profile-title'?'':' loading="lazy"';
+ const path=i.id==='thinker'?tr('assets/titles/thinker-gold','assets/titles/en/thinker-gold-v2'):tr('assets/titles/','assets/titles/en/')+i.rarity+'/'+i.id,alt=tr(i.ru,i.en),animated=['epic','elite','special'].includes(i.rarity),lazy=cls==='ach-profile-title'?'':' loading="lazy"';
  if(animated)return '<picture class="ach-title '+(i.id==='pixel-champion'?'ach-pixel-title ':'')+cls+'"><source media="(prefers-reduced-motion: reduce)" srcset="'+path+'.png"><img src="'+path+'.webp" alt="'+alt+'" width="'+(i.id==='holy-knight'?800:i.id==='pixel-champion'?960:576)+'" height="'+(i.id==='holy-knight'?272:i.id==='pixel-champion'?300:i.id==='thinker'?170:148)+'" draggable="false"'+lazy+'></picture>';
  return '<span class="ach-title '+(i.rarity==='uncommon'?'ach-uncommon-title ':'')+cls+'"><img src="'+path+'.png" alt="'+alt+'" width="768" height="'+(i.rarity==='uncommon'?188:170)+'" draggable="false"'+lazy+'></span>';
 };

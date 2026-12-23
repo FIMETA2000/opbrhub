@@ -147,3 +147,6 @@
 @media(prefers-reduced-motion:reduce){.gv9-flipped{animation:none!important}.gv9-card-back{transition:none!important}.gv9-card-back:is(:hover,:focus,.is-armed){transform:none}}
 
 .gv9-card-back.gv9-turning{animation:gv9-turn-away .14s ease-in both;pointer-events:none}@keyframes gv9-turn-away{from{transform:perspective(560px) rotateY(0)}to{transform:perspective(560px) rotateY(85deg) scale(.93)}}@media(prefers-reduced-motion:reduce){.gv9-card-back.gv9-turning{animation:none!important}}
+
+/* Separate, unlimited demo refill only on GitHub Pages mirror. */
+.gv10-demo-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 9px}.gv10-demo-row .gv3-demo-note{margin:0}.gv10-refill{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;padding:7px 11px;border:1px solid #72aeba;border-radius:5px;background:linear-gradient(135deg,#28494d,#193a45);color:#d9fffc;font-size:12px;font-weight:900;box-shadow:0 0 7px #31c7bd30}.gv10-refill .ga-icon{width:16px;height:16px;object-fit:contain}.gv10-refill:hover:not(:disabled){filter:brightness(1.2)}.gv10-refill:disabled{opacity:.5;cursor:wait}@media(max-width:700px){.gv10-demo-row{align-items:stretch;flex-direction:column;gap:5px;margin:6px 0}.gv10-refill{align-self:flex-start;font-size:11px;padding:6px 9px}}

@@ -105,6 +105,7 @@ function pureReveal(s,request){
  if(index!=='all'&&(!Number.isInteger(index)||index<0||index>=s.lastBatch.length))return {state:s,error:'INVALID_REVEAL'};
  const d=copy(s),targets=index==='all'?d.lastBatch.map((_,n)=>n):[index],newlyOpened=targets.filter(n=>!d.reveal.opened.includes(n));d.reveal.opened.push(...newlyOpened);validate(d);return {state:d,newlyOpened};
 }
+function pureRefill(s){validate(s);const d=copy(s);d.gems=safeAdd(d.gems,10000);validate(d);return {state:d,refilled:10000};}
 function create({storage,locks,allowed,rand=secureRand,clock=Date.now}){
  const guard=()=>{if(!allowed())throw Error('MIRROR_ONLY');};
  function read(){guard();const v=storage.getItem(KEY);if(v!==null)return upgradeV3(JSON.parse(v));const old=storage.getItem(V2)??storage.getItem(V1);return old===null?fresh():migrate(JSON.parse(old));}
@@ -112,14 +113,14 @@ function create({storage,locks,allowed,rand=secureRand,clock=Date.now}){
   guard();if(!locks?.request)throw Error('LOCKS_UNAVAILABLE');
   return locks.request(KEY,()=>{
    guard();const current=read();
-   const out=action==='pull'?purePull(current,arg,rand,clock()):action==='exchange'?pureExchange(current,arg):action==='tokenExchange'?pureTokenExchange(current,arg):action==='reveal'?pureReveal(current,arg):action==='reset'&&arg==='RESET_DEMO'?{state:fresh()}:{state:current,error:'INVALID_ACTION'};
+   const out=action==='pull'?purePull(current,arg,rand,clock()):action==='exchange'?pureExchange(current,arg):action==='tokenExchange'?pureTokenExchange(current,arg):action==='reveal'?pureReveal(current,arg):action==='refill'?pureRefill(current):action==='reset'&&arg==='RESET_DEMO'?{state:fresh()}:{state:current,error:'INVALID_ACTION'};
    if(!out.error)storage.setItem(KEY,JSON.stringify(out.state));return out;
   });
  }
- return Object.freeze({key:KEY,items,exchanges,tokens,tokenGroups,read,get state(){return read();},pull:count=>transact('pull',count),exchange:id=>transact('exchange',id),exchangeToken:id=>transact('tokenExchange',id),reveal:(batch,index)=>transact('reveal',{batch,index}),reset:confirmation=>transact('reset',confirmation)});
+ return Object.freeze({key:KEY,items,exchanges,tokens,tokenGroups,read,get state(){return read();},pull:count=>transact('pull',count),exchange:id=>transact('exchange',id),exchangeToken:id=>transact('tokenExchange',id),reveal:(batch,index)=>transact('reveal',{batch,index}),refill:()=>transact('refill'),reset:confirmation=>transact('reset',confirmation)});
 }
 const allowed=()=>globalThis.location?.origin==='https://fimeta2000.github.io'&&/^\/opbrhub\/(?:index\.html)?$/.test(location.pathname);
 const storage={getItem:key=>globalThis.localStorage.getItem(key),setItem:(key,value)=>globalThis.localStorage.setItem(key,value)};
 globalThis.OPBRGachaV3Core=create({storage,locks:globalThis.navigator?.locks,allowed});
-if(typeof module==='object'&&module?.exports)module.exports={items,exchanges,tokens,tokenGroups,create,purePull,pureExchange,pureTokenExchange,pureReveal,pendingReveal,upgradeV3,sample,fresh,migrate,validate,secureRand,KEY,V2,V1};
+if(typeof module==='object'&&module?.exports)module.exports={items,exchanges,tokens,tokenGroups,create,purePull,pureExchange,pureTokenExchange,pureReveal,pureRefill,pendingReveal,upgradeV3,sample,fresh,migrate,validate,secureRand,KEY,V2,V1};
 })();
