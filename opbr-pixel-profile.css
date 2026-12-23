@@ -1,0 +1,6 @@
+.player-hero>.pixel-profile-stage{position:absolute;z-index:0;left:55%;top:50%;transform:translate(-55%,-50%);width:max(100%,525px);min-width:100%;aspect-ratio:3/1;pointer-events:none}
+.pixel-profile-stage>img,.pixel-profile-stage>canvas{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;image-rendering:pixelated}
+.pixel-profile-stage>canvas{z-index:1}
+.player-hero:has(>.pixel-profile-stage)>.player-hero-copy{text-shadow:0 2px 5px #070c14}
+.look-card-demo .pixel-profile-stage canvas{display:none}
+@media(prefers-reduced-motion:reduce){.pixel-profile-stage canvas{visibility:hidden}}

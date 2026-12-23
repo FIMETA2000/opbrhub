@@ -31,6 +31,21 @@
   const id=currency+'-'+slug;
   items.push(Object.freeze({id,ru,en,asset:'assets/profile/'+id+'.webp',position,currency,price,rarity,kind:'photo'}));
  }
+ const pixelCovers={
+  'gift-square':['winter','Площадь подарков','Gift Square','Большая ёлка, гирлянда над площадью и дым над домиками.','A big tree, street garland and chimney smoke.'],
+  'frozen-rink':['winter','Каток под звёздами','Starlit Rink','Два снеговика у катка, праздничные огни и снежные хлопья.','Two snowmen, festive lights and soft snowfall.'],
+  'lantern-woods':['winter','Лес фонариков','Lantern Woods','Лесная избушка, тёплые фонари и заснеженные ёлки.','A wooded cabin, lanterns and frosted evergreens.'],
+  'polar-express':['winter','Северный экспресс','Northern Express','Поезд с гирляндой, пар из трубы и снежная платформа.','A garland-lit train, steam and a snowy platform.'],
+  'mansion-courtyard':['halloween','Особняк при луне','Moonlit Mansion','Свет в окнах и летучие мыши над крышей.','Lit windows and bats above the rooftop.'],
+  'pumpkin-harvest':['halloween','Тыквенный урожай','Pumpkin Harvest','Тыквы с огоньками и светлячки над полем.','Glowing pumpkins and fireflies over the field.'],
+  'ghost-galleon':['halloween','Корабль-призрак','Ghost Galleon','Холодные фонари и призрачный туман над водой.','Cold lanterns and ghostly mist above the sea.'],
+  'witchwood-trail':['halloween','Ведьмин лес','Witchwood Trail','Мерцающие фонари и блуждающие огни среди деревьев.','Flickering lanterns and wandering lights among the trees.'],
+  'beach':['beach','Пиратская бухта','Pirate Cove','Пенная кромка прибоя, блики на воде и парус вдали.','Breaking surf, water glints and a distant sail.']
+ };
+ for(const [slug,[group,ru,en]] of Object.entries(pixelCovers)){
+  const beach=group==='beach', currency=beach?'gems':group==='winter'?'new-year':'halloween';
+  items.push(Object.freeze({id:'pixel-'+slug,ru,en,asset:'assets/pixel-profile/'+slug+'.webp',position:'55% 50%',currency,price:beach?50:20,rarity:beach?'rare':'legendary',kind:'photo',pixel:slug}));
+ }
  const effects=[
   ['fx-halloween-pumpkins','Падающие тыквы','Falling Pumpkins','halloween',3,'rare'],
   ['fx-halloween-bats','Летучие мыши','Bats','halloween',3,'rare'],

@@ -32,6 +32,7 @@ function render(){
  const view=route==='logos'?'home':route;
  const active=['akainu','profile','catalog'].includes(view)?'catalog':view;
  $('.shell>header nav').innerHTML=tabs.map(([route,label])=>'<a '+(route===active?'aria-current="page" ':'')+'href="#'+route+'">'+glyph(route==='buffs'?'up':route==='gacha'?'gift':route)+label+'</a>').join('');
+  globalThis.OPBRHubHome?.nav(active,tabs);
  let markup='';
  if(view==='achievements'&&globalThis.OPBRAchievements?.enabled){
  markup=globalThis.OPBRAchievements.template(id);
@@ -43,7 +44,8 @@ function render(){
  markup=globalThis.OPBRGacha.template(id);
  }else if(view==='minigames'||view==='gacha'){
  if(view==='minigames'&&globalThis.OPBRArcadeMenu?.enabled){
-  if(id==='memory'&&globalThis.OPBRMemory?.enabled)markup=globalThis.OPBRMemory.template(id);
+  if(id==='leaderboard'&&globalThis.OPBRArcadeLeaderboard?.enabled)markup=globalThis.OPBRArcadeLeaderboard.template();
+   else if(id==='memory'&&globalThis.OPBRMemory?.enabled)markup=globalThis.OPBRMemory.template(id);
   else if(id==='2048'&&globalThis.OPBR2048?.enabled)markup=globalThis.OPBR2048.template();
   else if(id==='treasure'&&globalThis.OPBRTreasure?.enabled)markup=globalThis.OPBRTreasure.template();
   else markup=globalThis.OPBRArcadeMenu.template();
@@ -63,7 +65,11 @@ function render(){
  }else if(view==='glossary'){markup=globalThis.OPBRGlossary.template();}else if(view==='buffs'){markup=OPBRBuffs.template();}else if(view==='player'){markup='';}else { location.hash='home';return; }
  window.OPBRExperience?.route(view);
  globalThis.OPBRTokens?.clearFind();
- $('#page').opbrMemoryDispose?.();
+ $('#page').opbrHubDispose?.();
+  $('#page').opbrHubDispose=null;
+  $('#page').opbrLeaderboardDispose?.();
+  $('#page').opbrLeaderboardDispose=null;
+  $('#page').opbrMemoryDispose?.();
  $('#page').opbrMemoryDispose=null;
  $('#page').opbr2048Dispose?.();
  $('#page').opbr2048Dispose=null;
@@ -78,20 +84,20 @@ function render(){
  $('#page').querySelector('[data-player-medal-sets]')?.opbrMedalSetsDispose?.();
  $('#page').querySelector('[data-community-support], .cs-moderation')?.opbrSupportDispose?.();
  $('#page').innerHTML=markup;
- if(view==='minigames'){if(id==='2048')globalThis.OPBR2048?.mount($('#page'));else if(id==='treasure')globalThis.OPBRTreasure?.mount($('#page'));else globalThis.OPBRMemory?.mount($('#page'));}
+ if(view==='minigames'){if(id==='leaderboard')globalThis.OPBRArcadeLeaderboard?.mount($('#page'));else if(id==='2048')globalThis.OPBR2048?.mount($('#page'));else if(id==='treasure')globalThis.OPBRTreasure?.mount($('#page'));else if(id==='memory')globalThis.OPBRMemory?.mount($('#page'));if(['memory','2048','treasure'].includes(id))globalThis.OPBRArcadeLeaderboard?.sidebar($('#page'));}
  if(view==='achievements'&&globalThis.OPBRAchievements?.enabled)globalThis.OPBRAchievements.mount($('#page'),id);
  if(view==='gacha'&&globalThis.OPBRGacha?.enabled){const dispose=globalThis.OPBRGacha.mount($('#page'),id);if(typeof dispose==='function')$('#page').opbrGachaDispose=dispose;}
  globalThis.OPBRBackdrop?.update(view);
  if(view==='pixel-covers')globalThis.OPBRPixelCovers?.mount($('#page'),id);
  if(view==='glossary')globalThis.OPBRGlossary.mount($('#page'));
  if(view==='buffs')OPBRBuffs.mount($('#page'));
- if(view==='player')globalThis.OPBRPlayer?.mount($('#page'),[id||'',...pathParts].join('/'));
+ if(view==='player'){if(id==='friends'&&globalThis.OPBRHubCommunity?.enabled)globalThis.OPBRHubCommunity.friends($('#page'));else globalThis.OPBRPlayer?.mount($('#page'),[id||'',...pathParts].join('/'));}
  if(view==='catalog')OPBRPreview.bootCatalog(id);
  if(view==='akainu'||(view==='profile'&&id==='178')){OPBRPreview.bootProfile();OPBRPreview.mountLegacyGuide();globalThis.OPBRTokens?.mountProfile($('#page'),178);}
  if(view==='profile'&&id!=='178')OPBRPreview.mountProfile(id);
  if(view==='support')globalThis.OPBRSupportBuilder.mount($('#page'),id);
  if(view==='shop')globalThis.OPBRGemShop.mount($('#page'),id,pathParts[0],pathParts.length<2?shopItem:'');
- if(view==='home')void showLatestUpdate($('[data-home-release]'));
+ if(view==='home'){void showLatestUpdate($('[data-home-release]'));globalThis.OPBRHubHome?.mount($('#page'));}
  if(['medals','tier','news','updates'].includes(view))LiveTabs.boot(view,id);
  document.title=(view==='pixel-covers'?(globalThis.OPBRLang?.language==='en'?'Pixel covers':'Пиксельные обложки'):view==='support'?(globalThis.OPBRLang?.language==='en'?'Support Builder':'Собрать саппорт'):view==='akainu'?'Акаину · Fleet Admiral':tabs.find(x=>x[0]===active)?.[1]||(view==='player'?'Мой профиль':'Превью'))+' · OPBRBase';
 }

@@ -88,7 +88,7 @@ function read(now=Date.now()){
  let old=null;try{old=JSON.parse(localStorage.getItem(legacyKey)||'null');}catch{}
  return migrate(old,now);
 }
-const earned=()=>{if(!enabled)return 0;try{return read().earned;}catch{return 0;}};
+const earned=()=>{if(!enabled)return 0;try{const s=read();if(s.round?.status==='won'&&s.round.seasonEligible)void globalThis.OPBRArcadeLeaderboard?.recordWin('2048',s.round);return s.earned;}catch{return 0;}};
 function transition(s,action,now=Date.now(),rng=Math.random,idFactory=()=>crypto.randomUUID()){
  normalize(s,now);const r=s.round;
  let motions={},created=[],changed=false;
@@ -119,7 +119,7 @@ function transition(s,action,now=Date.now(),rng=Math.random,idFactory=()=>crypto
 async function change(action){
  if(!enabled)throw Error('Mirror only');
  if(!navigator.locks)throw Error('Web Locks unavailable');
- return navigator.locks.request(key,()=>{const s=read(),before=s.earned;const out=transition(s,action);localStorage.setItem(key,JSON.stringify(out.state));const round=out.state.round;if(round&&!round.legacy&&['won','lost'].includes(round.status))try{globalThis.OPBRAchievements?.recordGame('2048',round.status,round.id,round.mode)}catch{}if(out.state.earned!==before)window.dispatchEvent(new Event('opbr:gems-changed'));return out;});
+ return navigator.locks.request(key,async()=>{const s=read(),before=s.earned;const out=transition(s,action);const round=out.state.round;if(round?.status==="won"&&!round.legacy&&out.state.earned>before)round.seasonEligible=true;localStorage.setItem(key,JSON.stringify(out.state));if(round?.status==="won"&&round.seasonEligible)await globalThis.OPBRArcadeLeaderboard?.recordWin("2048",round);if(round&&!round.legacy&&['won','lost'].includes(round.status))try{globalThis.OPBRAchievements?.recordGame('2048',round.status,round.id,round.mode)}catch{}if(out.state.earned!==before)window.dispatchEvent(new Event('opbr:gems-changed'));return out;});
 }
 function tile(c,index,motion,created=false){
  const dx=motion?motion.from%4-index%4:0,dy=motion?Math.floor(motion.from/4)-Math.floor(index/4):0;

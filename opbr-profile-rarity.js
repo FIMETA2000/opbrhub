@@ -2,7 +2,8 @@
  'use strict';
  const names=Object.freeze({common:'Common',rare:'Rare',epic:'Epic',legendary:'Legendary',arcane:'Arcane'});
  const overrides={
-  frame:Object.freeze({'copper-glow':'rare','silver-glow':'epic','gold-glow':'legendary','obsidian-glow':'arcane'}),
+  avatar:Object.freeze({900000001:'arcane'}),
+  frame:Object.freeze({'gunko-fire':'arcane','copper-glow':'rare','silver-glow':'epic','gold-glow':'legendary','obsidian-glow':'arcane'}),
 
   cover:Object.freeze({'gem-dressrosa-tyrant':'rare','gem-soul-king':'rare','new-year-festive-castle':'epic','blackbeard-hachinosu':'rare'}),
   effect:Object.freeze({'fx-halloween-pumpkins':'rare','fx-halloween-bats':'rare','fx-new-year-garlands':'rare','fx-new-year-ornaments':'rare'}),
@@ -26,6 +27,7 @@
  const esc=v=>String(v).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
  const findItem=(kind,id)=>globalThis.OPBRTokenCosmetics?.items?.find(item=>kind==='frame'?item.kind==='avatar-frame'&&item.style===id&&item.id==='avatar-'+id:item.id===id&&item.kind===({cover:'photo',backdrop:'animated',effect:'effect'})[kind]);
  function sourceInfo(kind,id){
+  if(kind==='avatar'&&Number(id)===900000001||kind==='frame'&&id==='gunko-fire')return {name:kind==='avatar'?msg('Гунко','Gunko'):msg('Бирюзовое пламя','Turquoise flame'),text:msg('Эксклюзивная награда временной гачи Гунко. Пока недоступна для получения.','Exclusive reward from the limited Gunko gacha. Not currently obtainable.')};
   const item=findItem(kind,id),source=item?.source||item?.currency,meta=globalThis.OPBRTokenCosmetics?.sources?.[source];
   if(!knownKinds.has(kind)||!meta||!Object.hasOwn(sourceAssets,source))return null;
   const name=msg(item.ru,item.en);

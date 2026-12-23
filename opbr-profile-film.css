@@ -187,3 +187,21 @@
 .player-token-effect-group .look-options-effect{max-height:none;overflow:visible}
 
 @media(max-width:790px){.player-effect-chooser{overflow-x:hidden}}
+
+/* Gunko wind composited film */
+.profile-film[data-film=gunko-wind]{background:#111931 url(assets/profile/gunko-wind.webp) center center/cover no-repeat;filter:none;transform:none}.profile-film[data-film=gunko-wind] video{object-fit:cover;object-position:center center;transform:none;mask-image:none}
+.player-showcase .player-hero[data-profile-film=gunko-wind]{width:100%;max-width:100%;box-sizing:border-box;aspect-ratio:64/27;min-height:0;background:#111931}.player-showcase .player-hero[data-profile-film=gunko-wind]::after{background:linear-gradient(90deg,#060a1666 0%,#070c192a 35%,transparent 65%),linear-gradient(0deg,#06091860,transparent 32%);z-index:1}.player-showcase .player-hero[data-profile-film=gunko-wind] .player-hero-copy{text-shadow:0 1px 4px #050916}
+#player-tab-backdrop .profile-film-options{max-width:560px;grid-template-columns:repeat(2,minmax(0,1fr));padding:0;overflow:visible}
+#player-tab-backdrop .profile-film-option{box-sizing:border-box;width:100%;min-width:0;padding:0;margin:0;border:0;background:none;text-align:left;line-height:1.15;font:inherit}
+#player-tab-backdrop .profile-film-swatch{box-sizing:border-box;width:100%;min-width:0;min-height:0;aspect-ratio:2.1;padding:8px}
+#player-tab-backdrop .profile-look-swatch{padding:0}
+#player-tab-backdrop .profile-film-swatch[data-film-swatch=gunko]{background:#111931 url(assets/profile/gunko-wind.webp) center center/cover no-repeat}.player-compact .player-hero[data-profile-film=gunko-wind]{min-height:148px}
+@media(max-width:620px){.player-showcase .player-hero[data-profile-film=gunko-wind]{min-height:158px}.player-showcase .player-hero[data-profile-film=gunko-wind][data-motion-enabled]::after{background:linear-gradient(90deg,#080e2466,transparent 72%),linear-gradient(0deg,#08091a60,transparent 38%)}.profile-film[data-film=gunko-wind],.profile-film[data-film=gunko-wind] video{background-position:center center;object-position:center center}}
+@media(prefers-reduced-motion:reduce){.profile-film[data-film=gunko-wind] video{display:none}}
+
+#player-tab-backdrop[data-pixel-selected] input[value=off]:checked+.profile-film-swatch{outline:none}#player-tab-backdrop[data-pixel-selected] input[value=off]:checked+.profile-film-swatch::after{display:none}
+
+/* Gunko: subtle exterior aura only; artwork and its existing animation remain untouched. */
+.player-showcase .player-hero[data-profile-film=gunko-wind]{z-index:1;box-shadow:0 0 0 1px #63e9e7aa,0 0 8px 1px #31d7d665,0 0 16px 2px #15c6c52b;animation:gunko-cover-aura 3.8s ease-in-out infinite}
+@keyframes gunko-cover-aura{0%,100%{box-shadow:0 0 0 1px #63e9e773,0 0 6px 1px #31d7d64d,0 0 12px 1px #15c6c51f}50%{box-shadow:0 0 0 1px #8afcfaee,0 0 12px 2px #31e8e3a0,0 0 23px 3px #15c6c542}}
+@media(prefers-reduced-motion:reduce){.player-showcase .player-hero[data-profile-film=gunko-wind]{animation:none}}

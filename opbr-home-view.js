@@ -1,6 +1,7 @@
 (() => {
  'use strict';
  function markup(glyph=()=>'',english=false){
+  if(globalThis.OPBRHubHome?.enabled)return globalThis.OPBRHubHome.markup();
   const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
   const homeFlag='<svg class="home-hero-flag" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" aria-hidden="true" focusable="false"><path class="home-flag-mast" d="M12 85 28 12" fill="none" stroke="#70e4ff" stroke-width="9" stroke-linecap="round"/><path class="home-flag-cloth" d="M30 13c21-13 38 8 61 1l-9 38c-22 8-39-11-61 2Z" fill="#62eadf"/><path class="home-flag-trim" d="M24 58c21-10 39 9 60 1l-2 8c-21 8-39-11-60-1z" fill="#70e4ff"/><path class="home-flag-mark" d="M43 20h15c8 0 12 4 11 10 0 3-2 5-5 7 3 1 4 4 3 7-1 5-5 7-12 6l-18-3zm5 6-1 6 9 2c4 1 6-3 5-4-1-2-5-3-13-4zm-2 12-1 5 10 2c4 1 5-3 3-4-2-1-8-2-12-3z" fill="#091924"/></svg>';
  const button=(to,label)=>'<a class="btn" href="#'+to+'">'+glyph(to==='catalog'?'search':to)+label+'</a>';
@@ -20,7 +21,7 @@
  '<div class="home-release-meta"><span class="eyebrow">Последнее обновление</span><time hidden></time></div><h2 data-home-release-title>Обновления OPBRBase</h2><p data-home-release-text></p><a class="home-release-link" href="#updates">Что изменилось '+glyph('chevron')+'</a></aside></div>');
  }
 
- const allowedTags=new Set('A ARTICLE ASIDE B BUTTON CIRCLE CLIPPATH DEFS DIV ELLIPSE FOOTER G H1 H2 H3 H4 HEADER I IMG LINE MAIN NAV P PATH POLYGON POLYLINE RECT SECTION SMALL SPAN STRONG SUMMARY SVG TIME TITLE'.split(' '));
+ const allowedTags=new Set('A ARTICLE ASIDE B BUTTON CIRCLE CLIPPATH DEFS DETAILS DIV ELLIPSE FOOTER G H1 H2 H3 H4 HEADER I IMG LINE MAIN NAV P PATH POLYGON POLYLINE RECT SECTION SMALL SPAN STRONG SUMMARY SVG TIME TITLE'.split(' '));
  const allowedAttrs=new Set('alt aria-current aria-hidden aria-label aria-labelledby aria-pressed class clip-rule cx cy d datetime fill fill-rule focusable height hidden id points preserveaspectratio r rx ry role src stroke stroke-linecap stroke-linejoin stroke-width title transform viewbox width x x1 x2 xmlns y y1 y2'.split(' '));
  const publicMedia=src=>{try{const u=new URL(src,document.baseURI);return u.origin===location.origin&&/\/(?:assets|images)\//.test(u.pathname)?u.href:'';}catch{return '';}};
  function scrub(root){

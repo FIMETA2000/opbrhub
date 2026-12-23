@@ -23,9 +23,13 @@
  toolsTitle.id='opbr-mobile-tools-title';tools.setAttribute('aria-labelledby',toolsTitle.id);
  top.append(drawerTitle,close);tools.append(toolsTitle);inner.append(top,tools);drawer.append(inner);
  const sections=[
-  [['home','catalog','medals','buffs','glossary'],'База игры','Game database'],
-  [['tier','support'],'Инструменты','Tools'],
-  [['news','updates','shop','minigames','gacha'],'Сайт','Site']
+  [['home'],'Главная','Home'],
+  [['catalog','medals','buffs','glossary'],'База игры','Game database'],
+  [['tier','support'],'Конструкторы','Builders'],
+  [['news','updates'],'Новости','News'],
+  [['achievements'],'Сообщество и достижения','Community & achievements'],
+  [['minigames'],'Мини-игры','Mini-games'],
+  [['shop','gacha'],'Магазин и гача','Shop & gacha']
  ];
  const moved=new Map(), originalIndex=new WeakMap(), updateContent=new WeakMap();
  let mounted=false;

@@ -32,14 +32,14 @@ function read(){
  s.recent=Array.isArray(s.recent)?s.recent.filter(x=>typeof x==='string').slice(-180):[];
  if(s.round?.deck)for(const p of new Set(s.round.deck))if(!s.recent.includes(p))s.recent.push(p);
  s.recent=s.recent.slice(-180);
- if(s.day!==day())s={day:day(),played:0,earned:s.earned,round:null,recent:s.recent};
+ if(s.day<day())s={day:day(),played:0,earned:s.earned,round:null,recent:s.recent};
  return s;
 }
 const earned=()=>{if(!enabled)return 0;try{return read().earned;}catch{return 0;}};
 async function change(fn){
  if(!enabled)throw Error('Mirror only');
  if(!navigator.locks)throw Error('Web Locks unavailable');
- return navigator.locks.request(key,()=>{const s=read();const before=s.earned;fn(s);localStorage.setItem(key,JSON.stringify(s));if(s.round?.won)try{globalThis.OPBRAchievements?.recordGame('memory','won',s.round.id,s.round.mode)}catch{}if(s.earned!==before)window.dispatchEvent(new Event('opbr:gems-changed'));return s;});
+ return navigator.locks.request(key,async()=>{const s=read();const before=s.earned;fn(s);if(s.round?.won&&s.earned>before)s.round.seasonEligible=true;localStorage.setItem(key,JSON.stringify(s));if(s.round?.won&&s.round.seasonEligible)await globalThis.OPBRArcadeLeaderboard?.recordWin("memory",s.round);if(s.round?.won)try{globalThis.OPBRAchievements?.recordGame('memory','won',s.round.id,s.round.mode)}catch{}if(s.earned!==before)window.dispatchEvent(new Event('opbr:gems-changed'));return s;});
 }
 function template(id){
  if(!enabled||pool.length<18)return globalThis.OPBRGemShop.minigames('minigames');
@@ -106,7 +106,7 @@ function mount(root){
    });
   }
  });
- try{show(read());}catch{fail();}
+ try{const saved=read();show(saved);if(saved.round?.won&&saved.round.seasonEligible)void globalThis.OPBRArcadeLeaderboard?.recordWin("memory",saved.round);}catch{fail();}
 }
 globalThis.OPBRMemory=Object.freeze({enabled,template,mount,earned});
 })();

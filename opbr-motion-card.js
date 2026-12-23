@@ -6,10 +6,7 @@
  const effects=new Set(['snow','rain','cracks']);
  const active=new WeakMap(), scenes=new Set();
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
- function layers(value){
-  if(choice(value)!=='gunko')return '';
-  return '<span class="motion-cover-paint" data-motion-cover aria-hidden="true"><img class="motion-cover-art" src="assets/profile/gunko-close.png" width="512" height="512" alt="" loading="lazy" decoding="async" draggable="false"><img class="motion-cover-art motion-cover-echo" src="assets/profile/gunko-close.png" width="512" height="512" alt="" loading="lazy" decoding="async" draggable="false"></span>';
- }
+ function layers(){return '';}
  function fx(value){
   if(!effects.has(value))return '';
   let content;
@@ -25,15 +22,7 @@
   }
   return '<span class="cover-decoration cover-decoration-'+value+'" data-cover-effect="'+value+'" aria-hidden="true">'+content+'</span>';
  }
- function panel(value,allowed=false){
-  const rarity=globalThis.OPBRProfileRarity;
-  const checked=allowed&&choice(value)==='gunko';
-  const lockIcon="<svg width=\"13\" height=\"13\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" aria-hidden=\"true\"><rect x=\"3\" y=\"7\" width=\"10\" height=\"7\" rx=\"1.7\"/><path d=\"M5 7V5a3 3 0 0 1 6 0v2\"/></svg>";
-  const shell=allowed?'label':'button';
-  return '<section id="player-tab-motion" data-editor-panel="motion" hidden class="motion-panel" data-no-l10n><h2>2.5D</h2>'+(rarity?.toolbar('motion')||'')+'<'+shell+(rarity?.attr('motion','gunko')||'')+' class="motion-card-choice'+(allowed?'':' motion-card-locked')+'"'+(allowed?'':' type="button" data-try-style="motionCard" data-try-value="gunko" aria-pressed="false" aria-label="'+tr('Посмотреть Гунко','Preview Gunko')+'"')+'>'+
-   (allowed?'<input type="checkbox" name="motionCard" value="gunko" '+(checked?'checked ':'')+'aria-label="'+tr('Гунко: анимированная обложка','Gunko: animated cover')+'">':'')+
-   '<span class="motion-card-face"><img src="assets/profile/gunko-close.png" width="512" height="512" alt="" loading="lazy" decoding="async"><span class="motion-card-mark">'+tr('Анимация и фон','Animation & background')+'</span>'+(rarity?.badge('motion','gunko')||'')+'<strong>'+tr('Гунко','Gunko')+'</strong>'+(allowed?'<span class="motion-card-check" aria-hidden="true">✓</span>':'<span class="motion-card-lock" title="'+tr('Только просмотр','Preview only')+'" aria-hidden="true">'+lockIcon+'</span>')+'</span></'+shell+'></section>';
- }
+ function panel(){return '';}
  function paint(s){const play=s.visible&&!document.hidden&&!reduced();s.hero.classList.toggle('cover-visible',play);globalThis.OPBRProfileFilm?.setPlayback(s.video,play);}
  function clear(s){globalThis.OPBRProfileFilm?.setPlayback(s.video,false);s.io?.disconnect();s.hero.classList.remove('cover-visible');active.delete(s.hero);scenes.delete(s);}
  function sweep(){for(const s of scenes)if(!s.hero.isConnected)clear(s);else paint(s);}
@@ -45,7 +34,7 @@
    if(typeof IntersectionObserver==='function'){
     s.io=new IntersectionObserver(([entry])=>{if(!hero.isConnected){clear(s);return;}s.visible=!!entry?.isIntersecting;paint(s);});
     s.io.observe(hero);
-   }
+   }else{s.visible=true;paint(s);}
    active.set(hero,s);scenes.add(s);
   }
  }

@@ -40,7 +40,7 @@ const itemFor=id=>items().find(row=>row.id===id);
 const saleItems=currency=>items().filter(x=>x.currency===currency&&x.source!=='achievement');
 const sampleTotal=currency=>saleItems(currency).reduce((total,x)=>total+x.price,0);
 const validOwned=list=>Array.isArray(list)?[...new Set(list.filter(id=>typeof id==='string'&&itemFor(id)))]:[];
-const demoGemBalance=()=>Math.max(0,demoGemTotal+(mirror?((globalThis.OPBRMemory?.earned?.()||0)+(globalThis.OPBR2048?.earned?.()||0)):0)-demoGemSpent);
+const demoGemBalance=()=>Math.max(0,demoGemTotal+(mirror?((globalThis.OPBRMemory?.earned?.()||0)+(globalThis.OPBR2048?.earned?.()||0)+(globalThis.OPBRTreasure?.earned?.()||0)+(globalThis.OPBRArcadeLeaderboard?.earned?.()||0)):0)-demoGemSpent);
 const demoStorage='opbr.tokens.mirror.v2';
 const showcase=mirror&&['tokenDemo','tokenHiddenDemo','tokenFoundDemo'].some(k=>new URLSearchParams(location.search).get(k)==='1');
 function readSample(){
