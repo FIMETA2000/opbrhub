@@ -4,6 +4,7 @@ globalThis.OPBRIcons=(()=>{
   profile:'<circle cx="12" cy="8" r="3.2"/><path d="M5 21v-1.5a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5V21"/>',
   support:'<path d="M8 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8.5-5a2.5 2.5 0 1 1 0 5M2.5 19v-1a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4v1m2-5h2a4 4 0 0 1 4 4v1"/>',
   shop:'<path d="M3 4h2l2.4 10.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.4-1l2-6.4H6"/><circle cx="9.5" cy="19" r="1"/><circle cx="17.5" cy="19" r="1"/>',
+  achievements:'<path d="M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 13v5m-5 3h10m-8-3h6v3"/>',
   minigames:'<path d="M7.4 7h9.2a4 4 0 0 1 3.9 3.4l1 5.1a2.3 2.3 0 0 1-4 2l-2.4-2.4H8.9l-2.4 2.4a2.3 2.3 0 0 1-4-2l1-5.1A4 4 0 0 1 7.4 7Z"/><path d="M6.5 11.5h4m-2-2v4m7.4-1.9h.1m2.7 1.7h.1"/>',
   gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12m0-12C9 9 6 7 6 5c0-2 4-2 6 3Zm0 0c3 1 6-1 6-3 0-2-4-2-6 3Z"/>',
   glossary:'<path d="M12 7c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V6c-3-1-6-1-9 1Zm0 0v13"/>',
