@@ -3,14 +3,14 @@
 const KEY='opbr.gacha.mirror.v3.gunko',V2='opbr.gacha.mirror.v2',V1='opbr.gacha.mirror.v1',START=1500,LIMIT=160,PITY=100;
 const freeze=xs=>Object.freeze(xs.map(x=>Object.freeze(x)));
 const items=freeze([
- {id:'shards2',kind:'shard',rarity:'common',bp:4500,qty:2},
+ {id:'shards2',kind:'shard',rarity:'common',bp:4550,qty:2},
  {id:'shards5',kind:'shard',rarity:'common',bp:3000,qty:5},
  {id:'shards10',kind:'shard',rarity:'rare',bp:1200,qty:10},
  {id:'shards25',kind:'shard',rarity:'legendary',bp:300,qty:25},
  {id:'gem10',kind:'gem',rarity:'rare',bp:500,qty:10},
  {id:'gem20',kind:'gem',rarity:'epic',bp:200,qty:20},
  {id:'pirate-token',kind:'universal-token',rarity:'epic',bp:200,qty:1,ru:'Пиратский токен',en:'Pirate token'},
- {id:'gunko',kind:'cosmetic',rarity:'arcane',bp:100,qty:1,dupe:25,ru:'Гунко · живой фон',en:'Gunko · animated background'}
+ {id:'gunko',kind:'cosmetic',rarity:'arcane',bp:50,qty:1,dupe:25,ru:'Гунко · живой фон',en:'Gunko · animated background'}
 ]);
 const exchanges=freeze([
  {id:'gunko-avatar',kind:'cosmetic',rarity:'arcane',price:250,item:'gunko-avatar',qty:1,limit:1,ru:'Анимированный аватар Гунко',en:'Gunko animated avatar'},
