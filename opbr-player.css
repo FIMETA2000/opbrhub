@@ -369,3 +369,50 @@
 @media(prefers-reduced-motion:reduce){.player-showcase[data-frame=obsidian-glow] .player-ring::before,.opbr-chat-card-preview[data-frame=obsidian-glow] .opbr-chat-card-preview-photo::before{animation:none;opacity:.8;transform:none}}
 
 .player-demo-chat{display:grid;gap:5px;margin-top:10px;padding:9px 10px;border:1px solid var(--line,#466274);border-radius:7px;background:#101d2b55}.player-demo-chat small{opacity:.65;font-size:11px}.player-demo-chat .opbr-chat-sender{display:flex;gap:5px;align-items:center;min-height:29px}.player-demo-chat b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+
+/* Profile-only slanted favorite lineup. Original game art stays upright; only the panel silhouette is angled. */
+
+.profile-favorite-panels .player-collection{grid-template-columns:minmax(0,1fr);gap:clamp(14px,2vw,23px)}
+.profile-favorite-panels .player-favorite-group{min-width:0}
+.profile-favorite-panels .player-collection .player-lineup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0}
+.profile-favorite-panels .player-lineup .player-fav-panel{--favorite-edge:#7490ae;--favorite-shape:polygon(0 0,100% 4%,96% 91%,0 87%);--favorite-top:1%;--favorite-bottom:11%;position:relative;isolation:isolate;display:block;min-height:0;max-height:400px;aspect-ratio:.80;width:100%;height:auto;padding:0;border:0;clip-path:var(--favorite-shape);overflow:hidden;background:radial-gradient(ellipse at 52% 43%,color-mix(in srgb,var(--favorite-edge) 24%,#263041),#111a29 95%);box-shadow:none;outline:none!important;transition:filter .18s ease;cursor:default}
+.profile-favorite-panels .player-fav-panel[data-favorite-position="1"]{--favorite-shape:polygon(4% 4%,100% 8%,96% 95%,0 91%);--favorite-top:5%;--favorite-bottom:7%}
+.profile-favorite-panels .player-fav-panel[data-favorite-position="2"]{--favorite-shape:polygon(4% 8%,100% 12%,100% 99%,0 95%);--favorite-top:9%;--favorite-bottom:3%}
+.profile-favorite-panels .player-fav-panel[data-favorite-element=red]{--favorite-edge:#ff5b63}
+.profile-favorite-panels .player-fav-panel[data-favorite-element=blue]{--favorite-edge:#54acff}
+.profile-favorite-panels .player-fav-panel[data-favorite-element=green]{--favorite-edge:#59df91}
+.profile-favorite-panels .player-fav-panel[data-favorite-element=dark]{--favorite-edge:#bca3f6}
+.profile-favorite-panels .player-fav-panel[data-favorite-element=light]{--favorite-edge:#e8f3ff}
+.profile-favorite-panels .player-fav-panel .player-fav-art{position:absolute;inset:calc(var(--favorite-top) - 1%) 0 max(0%,calc(var(--favorite-bottom) - 2%));z-index:0;overflow:hidden;pointer-events:none}
+.profile-favorite-panels .player-collection .player-lineup .player-fav-panel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--favorite-x,50%) var(--favorite-y,14%);mask-image:none;transform:none!important;transition:filter .18s ease}
+.profile-favorite-panels .player-collection .player-fav-panel .player-fav-caption{position:absolute;z-index:2;left:0;right:0;bottom:var(--favorite-bottom);display:block;width:100%;text-align:left;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;padding:clamp(21px,4vw,42px) 10px 12px;font-size:clamp(.78rem,1.45vw,1.07rem);font-weight:850;line-height:1.1;letter-spacing:.01em;background:linear-gradient(0deg,#070d19ed 0%,#0813209c 46%,transparent 100%);color:#fff;text-shadow:0 1px 3px #000}
+.profile-favorite-panels .player-fav-panel .player-slot-index{left:8%;top:calc(var(--favorite-top) + 5%);z-index:3;color:var(--favorite-edge);font-size:.72rem;border:1px solid color-mix(in srgb,var(--favorite-edge) 45%,#141d29);background:#111924b8;font-weight:780}
+.profile-favorite-panels .player-fav-panel .player-fav-outline{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;overflow:visible}
+.profile-favorite-panels .player-fav-outline polygon{fill:none;stroke:var(--favorite-edge);stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.profile-favorite-panels button.player-fav-panel{cursor:pointer}
+.profile-favorite-panels button.player-fav-panel:is(:hover,:focus-visible){filter:brightness(1.13);box-shadow:none;background:radial-gradient(ellipse at 52% 43%,color-mix(in srgb,var(--favorite-edge) 30%,#263041),#111a29 95%)}
+.profile-favorite-panels button.player-fav-panel:focus-visible .player-fav-outline polygon{stroke:#fff;stroke-width:5px}
+.profile-favorite-panels .player-fav-panel.player-empty{background:radial-gradient(ellipse at 50% 45%,#293b52,#101a28 95%)}
+.profile-favorite-panels .player-fav-panel.player-empty .player-fav-outline polygon{stroke-dasharray:7 5;opacity:.6}
+.profile-favorite-panels .player-fav-panel .player-slot-placeholder{position:absolute;display:grid;place-items:center;inset:14% 8% 10%;width:auto;color:var(--muted);font-size:clamp(.75rem,1.5vw,.97rem);font-weight:650;background:none;line-height:1.1;padding:3px}
+.profile-favorite-panels .player-collection .player-medals{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1vw,12px);max-width:660px;width:100%;margin-inline:auto}
+.profile-favorite-panels .player-collection .player-medals .player-slot{min-height:90px}
+.profile-favorite-panels.player-compact .player-collection{display:grid;gap:10px;padding:9px}
+.profile-favorite-panels.player-compact .player-lineup .player-fav-panel{aspect-ratio:.89;max-height:166px;min-height:0}
+.profile-favorite-panels.player-compact .player-fav-panel .player-slot-index{font-size:.57rem;padding:1px 3px}
+.profile-favorite-panels.player-compact .player-fav-panel .player-fav-caption{font-size:.72rem;padding:17px 7px 7px}
+.profile-favorite-panels.player-compact .player-fav-panel .player-fav-outline polygon{stroke-width:2.5px}
+.profile-favorite-panels.player-compact .player-collection .player-medals .player-slot{min-height:75px}
+@media(max-width:650px){
+ .profile-favorite-panels .player-collection .player-lineup{gap:3px}
+ .profile-favorite-panels .player-lineup .player-fav-panel{aspect-ratio:.70;max-height:220px;min-height:0}
+ .profile-favorite-panels .player-fav-panel .player-fav-caption{padding:15px 5px 8px;font-size:.70rem}
+ .profile-favorite-panels .player-fav-panel .player-slot-index{font-size:.58rem;padding:1px 3px;left:8%}
+ .profile-favorite-panels .player-fav-outline polygon{stroke-width:2.5px}
+ .profile-favorite-panels.player-compact .player-lineup .player-fav-panel{aspect-ratio:.78;max-height:160px}
+ .profile-favorite-panels .player-collection .player-medals .player-slot{min-height:82px}
+}
+@media(prefers-reduced-motion:reduce){.profile-favorite-panels .player-fav-panel{transition:none!important}}
+
+/* Large profile art: taller and narrower diagonal composition; compact and mobile remain unchanged. */
+@media(min-width:651px){.profile-favorite-panels:not(.player-compact) .player-collection .player-lineup{max-width:900px;width:100%;margin-inline:auto;gap:7px}.profile-favorite-panels:not(.player-compact) .player-lineup .player-fav-panel{height:clamp(410px,36vw,475px);max-height:475px;aspect-ratio:auto}}

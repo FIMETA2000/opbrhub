@@ -63,7 +63,7 @@
  const occupied=x=>x.filter(Boolean).length;
  const clean=(p={})=>({name:String(p.name||'').trim().slice(0,30),bio:String(p.bio||'').trim().slice(0,240),telegram:/^[A-Za-z0-9_]{5,32}$/.test(p.telegram||'')?p.telegram:'',game:/^\d{1,20}$/.test(p.game||'')?p.game:'',tagline:String(p.tagline||'').trim().slice(0,36),avatarId:Math.max(0,Number.isSafeInteger(Number(p.avatarId))?Number(p.avatarId):0),cover:tokenCoverIds.has(p.cover)?p.cover:choice(covers,p.cover,'flag'),frame:choice(frames,p.frame,'steel'),background:choice(backgrounds,p.background,'portrait'),coverCharacterId:coverArtIds.has(Number(p.coverCharacterId))?Number(p.coverCharacterId):0,effect:tokenEffectIds.has(p.effect)?p.effect:choice(effects,p.effect,p.effect?'off':'shine'),characters:items(p.characters),medals:items(p.medals),motionCard:p.motionCard==='gunko'?'gunko':'off',motionBackground:film()?.choice(p.motionBackground)||'off'});
  const empty=()=>clean({});
- const people=(typeof REAL_OPBR!=='undefined'?REAL_OPBR.characters:[]).map(c=>({id:Number(c.id),name:globalThis.OPBRLocale?.name(c)||c.ru||c.name,sub:globalThis.OPBRLocale?.version?.(c.version)||c.version,img:uri(c.img),search:c.name}));
+ const people=(typeof REAL_OPBR!=='undefined'?REAL_OPBR.characters:[]).map(c=>({id:Number(c.id),name:globalThis.OPBRLocale?.name(c)||c.ru||c.name,sub:globalThis.OPBRLocale?.version?.(c.version)||c.version,img:uri(c.img),search:c.name,favoriteElement:String(c.color||'').toLowerCase()}));
  const coverArtIds=new Set(people.filter(x=>x.img).map(x=>x.id));
  const english=globalThis.OPBRLang?.english===true;
  const specialAvatar={id:specialAvatarId,name:english?'Gunko':'Гунко',sub:english?'Animated avatar':'Анимированная аватарка',img:'assets/profile/gunko-avatar.webp'};
@@ -123,17 +123,22 @@
    finally{inFlight=false;button.disabled=false;}
   });
  }
- function slots(ids,library,type,enabled){
+ const favoriteColors=new Set(['red','green','blue','dark','light']);
+ const favoriteShape=['0,0 100,4 96,91 0,87','4,4 100,8 96,95 0,91','4,8 100,12 100,99 0,95'];
+ const favoriteFocus=id=>{const crop=globalThis.OPBRAvatarCrops?.[id];const [x,y]=Array.isArray(crop)?crop:[.5,.3];const pos=n=>Math.round(Math.min(100,Math.max(0,n)));return '--favorite-x:'+pos(50+(Number(x||.5)-.5)*200)+'%;--favorite-y:'+pos(12+(Number(y||.3)-.3)*130)+'%';};
+ function favoritePortrait(x,i,enabled){const col=favoriteColors.has(x?.favoriteElement)?x.favoriteElement:'empty';const index='<small class="player-slot-index">0'+(i+1)+'</small>';const art=x?'<div class="player-fav-art" style="'+favoriteFocus(x.id)+'">'+image(x.img,'')+'</div><span class="player-fav-caption">'+esc(x.name)+'</span>':'<span class="player-slot-placeholder">'+(enabled?(english?'Choose':'Выбрать'):(english?'Empty':'Свободно'))+'</span>';const edge='<svg class="player-fav-outline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points="'+favoriteShape[i]+'"/></svg>';return {content:index+art+edge,attr:' data-favorite-position="'+i+'" data-favorite-element="'+col+'"'};}
+ function slots(ids,library,type,enabled,panelArt=false){
   return ids.map((id,i)=>{
    const x=library.find(v=>v.id===id);
    const head='<small class="player-slot-index">0'+(i+1)+'</small>';
-   const inner=head+(x?image(x.img,'')+'<span>'+esc(x.name)+'</span>':'<span class="player-slot-placeholder">'+(enabled?'Выбрать':'Свободно')+'</span>');
-   const cls='player-slot '+(x?'player-slot-filled':'player-empty');
-   return enabled?'<button class="'+cls+'" type="button" data-fav-kind="'+type+'" data-fav-slot="'+i+'" aria-label="'+esc((type==='characters'?'Персонаж':'Медаль')+' '+(i+1)+(x?': '+x.name:''))+'">'+inner+'</button>':'<div class="'+cls+'">'+inner+'</div>';
+   const panel=type==='characters'&&panelArt?favoritePortrait(x,i,enabled):null;
+   const inner=panel?panel.content:head+(x?image(x.img,'')+'<span>'+esc(x.name)+'</span>':'<span class="player-slot-placeholder">'+(enabled?'Выбрать':'Свободно')+'</span>');
+   const cls='player-slot '+(x?'player-slot-filled':'player-empty')+(panel?' player-fav-panel':'');const attr=panel?.attr||'';
+   return enabled?'<button class="'+cls+'"'+attr+' type="button" data-fav-kind="'+type+'" data-fav-slot="'+i+'" aria-label="'+esc((type==='characters'?(english?'Character':'Персонаж'):(english?'Medal':'Медаль'))+' '+(i+1)+(x?': '+x.name+(panel&&x.sub?' · '+x.sub:''):'') )+'">'+inner+'</button>':'<div class="'+cls+'"'+attr+'>'+inner+'</div>';
   }).join('');
  }
- function favoriteSection(type,p,library,clickable){
-  return '<section class="player-favorite-group"><h2>'+(type==='characters'?'Любимые персонажи':'Любимые медали')+' <span>'+occupied(p[type])+'/3</span></h2><div class="'+(type==='characters'?'player-lineup':'player-medals')+'">'+slots(p[type],library,type,clickable)+'</div></section>';
+ function favoriteSection(type,p,library,clickable,panelArt=false){
+  return '<section class="player-favorite-group"><h2>'+(type==='characters'?'Любимые персонажи':'Любимые медали')+' <span>'+occupied(p[type])+'/3</span></h2><div class="'+(type==='characters'?'player-lineup':'player-medals')+'">'+slots(p[type],library,type,clickable,panelArt)+'</div></section>';
  }
  function coverMotif(cover){
   if(cover==='amethyst-prism')return '<span class="profile-cover-detail profile-prism-lines" aria-hidden="true"><i></i></span>';
@@ -149,7 +154,7 @@
   if(!reservedCovers.has(id))return '';
   return '<span class="player-showcase profile-procedural-backdrop" data-cover="'+id+'" aria-hidden="true"><span class="player-hero">'+coverMotif(id)+'</span></span>';
  }
- function playerCard(p,medals,preview=false,guest=false,heroOnly=false,titles=null){
+ function playerCard(p,medals,preview=false,guest=false,heroOnly=false,titles=null,favoritePanels=true){
   const avatar=avatarPerson(p.avatarId||p.characters.find(Boolean));
   const liveCover=motion()?.choice(p.motionCard)==='gunko', filmKey=liveCover?'gunko-wind':p.motionBackground==='off'&&reservedCovers.has(p.cover)?p.cover:p.motionBackground;
   const animatedBackground=film()?.layer(filmKey)||materialBackdrop(filmKey);
@@ -163,7 +168,7 @@
   const contact=p.telegram?'<a class="chip" href="https://t.me/'+p.telegram+'" target="_blank" rel="noopener noreferrer">Telegram · @'+esc(p.telegram)+'</a>':'';
   const menu=preview||guest?'':'<nav class="player-community-nav" aria-label="Сообщество игрока"><a class="chip" href="#player/friends">Друзья</a></nav>';
   const titleStrip=!heroOnly&&globalThis.OPBRAchievements?.enabled?globalThis.OPBRAchievements.profileSlots(guest?(titles||[null,null,null]):undefined,!guest&&!preview):'';
-  return '<article class="player-showcase'+(preview?' player-compact':guest?' player-public-showcase':' player-own-showcase')+'" data-cover="'+p.cover+'" data-frame="'+p.frame+'" data-player-effect="'+coverEffect+'"><div class="player-hero"'+(liveCover?' data-motion-enabled':'')+(animatedBackground?' data-profile-film="'+filmKey+'"':'')+(tokenFx?' data-purchased-cover-fx="'+coverEffect+'"':'')+(tokenFx||liveCover||animatedBackground||(!animatedBackground&&['snow','rain','cracks'].includes(coverEffect))?' data-animated-cover':'')+'>'+(animatedBackground||tokenCoverArt(p.cover)||coverMotif(p.cover))+effectsBehind+decorations+'<div class="player-hero-copy"><p class="player-kicker">OPBRBase / Карточка игрока</p><div class="player-identity"><div class="player-ring">'+portrait+'</div><div class="player-name">'+(preview?'<h3>'+name+'</h3>':'<h1>'+name+'</h1>')+(p.tagline&&!globalThis.OPBRAchievements?.enabled?'<p class="player-tagline">'+esc(p.tagline)+'</p>':'')+'</div></div>'+(p.game?'<div class="player-game">ID игрока: <strong>'+esc(p.game)+'</strong></div>':'')+'</div></div>'+titleStrip+(heroOnly?'</article>':'<section class="player-collection">'+favoriteSection('characters',p,people,!guest)+favoriteSection('medals',p,medals,!guest)+'</section>'+(!guest?'<div class="player-info"><div><p class="player-bio">'+esc(p.bio||'Расскажи немного о себе.')+'</p>'+(!preview?contact:'')+'</div>'+(!preview?'<div class="player-links"><button class="btn" type="button" data-edit>Редактировать профиль</button></div>':'')+'</div>':'')+menu+'</article>');
+  return '<article class="player-showcase'+(preview?' player-compact':guest?' player-public-showcase':' player-own-showcase')+(favoritePanels&&!heroOnly?' profile-favorite-panels':'')+'" data-cover="'+p.cover+'" data-frame="'+p.frame+'" data-player-effect="'+coverEffect+'"><div class="player-hero"'+(liveCover?' data-motion-enabled':'')+(animatedBackground?' data-profile-film="'+filmKey+'"':'')+(tokenFx?' data-purchased-cover-fx="'+coverEffect+'"':'')+(tokenFx||liveCover||animatedBackground||(!animatedBackground&&['snow','rain','cracks'].includes(coverEffect))?' data-animated-cover':'')+'>'+(animatedBackground||tokenCoverArt(p.cover)||coverMotif(p.cover))+effectsBehind+decorations+'<div class="player-hero-copy"><p class="player-kicker">OPBRBase / Карточка игрока</p><div class="player-identity"><div class="player-ring">'+portrait+'</div><div class="player-name">'+(preview?'<h3>'+name+'</h3>':'<h1>'+name+'</h1>')+(p.tagline&&!globalThis.OPBRAchievements?.enabled?'<p class="player-tagline">'+esc(p.tagline)+'</p>':'')+'</div></div>'+(p.game?'<div class="player-game">ID игрока: <strong>'+esc(p.game)+'</strong></div>':'')+'</div></div>'+titleStrip+(heroOnly?'</article>':'<section class="player-collection">'+favoriteSection('characters',p,people,!guest,favoritePanels)+favoriteSection('medals',p,medals,!guest)+'</section>'+(!guest?'<div class="player-info"><div><p class="player-bio">'+esc(p.bio||'Расскажи немного о себе.')+'</p>'+(!preview?contact:'')+'</div>'+(!preview?'<div class="player-links"><button class="btn" type="button" data-edit>Редактировать профиль</button></div>':'')+'</div>':'')+menu+'</article>');
  }
  const logoutButton='<button type="button" class="chip" data-logout>Выйти из аккаунта</button>';
  function bindLogout(root){
@@ -686,7 +691,7 @@
   const medals=await foundMedals;
   if(!root.isConnected||storefrontVisits.get(root)!==visit||identity&&identity!==api.session()?.id)return false;
   motion()?.dispose(root);
-  root.innerHTML=playerCard(visible,medals,false,true);
+  root.innerHTML=playerCard(visible,medals,false,true,false,null,false);
   motion()?.bind(root);
   return true;
  }
