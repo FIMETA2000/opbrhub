@@ -65,5 +65,56 @@ function run(canvas,rarity,duration){
  function loop(ts){if(!active)return;const f=clamp((ts-now)/duration);draw(reduced?1:f);if(f<1&&!reduced)raf=requestAnimationFrame(loop)}
  draw(reduced?1:0);if(!reduced)raf=requestAnimationFrame(loop);return ()=>{active=false;cancelAnimationFrame(raf)}
 }
-globalThis.OPBRGachaFX=Object.freeze({run,unlock,soundEnabled,setSound,playCharge,playReveal});
+function runCard(canvas,rarity,{chargeMs=0,duration=1000,compact=false}={}){
+ const ctx=canvas?.getContext('2d',{alpha:true});if(!ctx||matchMedia('(prefers-reduced-motion: reduce)').matches)return ()=>{};
+ const p=rarity==='arcane'?{rgb:[243,28,52],alt:[255,106,105]}:palette[rarity]||palette.common,rank=['common','rare','epic','legendary','arcane'].indexOf(rarity),now=performance.now();let active=true,raf=0;
+ // A stable seeded texture per pulse, never a violent whole-screen flash.
+ let seed=Math.floor(Math.random()*4294967295)>>>0;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const count=(compact?[8,13,22,35,44]:[12,20,38,61,78])[Math.max(rank,0)];
+ const motes=Array.from({length:count},(_,i)=>({a:random()*TAU,s:.4+random()*1.35,v:.55+random()*.85,delay:random()*.35,spin:(random()-.5)*1.5,kind:i%5===0?'star':i%4===0?'diamond':'spark',alt:i%3===0,drift:random()-.5}));
+ const arcs=Array.from({length:rank===4?(compact?7:13):0},(_,i)=>({a:TAU*i/(compact?7:13)+(random()-.5)*.55,phase:random()*TAU,jitter:Array.from({length:12},()=>random()*2-1),branch:Array.from({length:6},()=>random()*2-1),teal:false}));
+ function stroke(points,color,width,blur=0){if(points.length<2)return;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=color;ctx.shadowColor=color;ctx.shadowBlur=blur;ctx.stroke();ctx.shadowBlur=0;}
+ function star(x,y,size,col,alpha,rotation){ctx.save();ctx.translate(x,y);ctx.rotate(rotation);ctx.globalAlpha=alpha;ctx.fillStyle=col;ctx.shadowColor=col;ctx.shadowBlur=6;ctx.beginPath();ctx.moveTo(0,-size*1.9);ctx.lineTo(size*.21,-size*.24);ctx.lineTo(size*1.55,0);ctx.lineTo(size*.21,size*.24);ctx.lineTo(0,size*1.9);ctx.lineTo(-size*.21,size*.24);ctx.lineTo(-size*1.55,0);ctx.lineTo(-size*.21,-size*.24);ctx.closePath();ctx.fill();ctx.restore();}
+ function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+ function draw(ts){
+  const rect=canvas.getBoundingClientRect(),slot=canvas.parentElement?.getBoundingClientRect();if(!rect.width||!rect.height||!slot)return;
+  const w=rect.width,h=rect.height,cw=slot.width,ch=slot.height,px=(w-cw)/2,py=(h-ch)/2,cx=w/2,cy=h/2,dpr=Math.min(1.6,devicePixelRatio||1);
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const ms=Math.max(0,ts-now),pre=chargeMs?Math.min(1,ms/chargeMs):1,post=ms<chargeMs?0:clamp((ms-chargeMs)/Math.max(1,duration-chargeMs)),q=smooth(pre),fade=1-smooth(post),impact=Math.exp(-Math.pow((post-.14)*5.6,2)),boost=ms<chargeMs?.22+.78*q:Math.max(.15,fade),pulse=.78+.22*Math.sin(ms*.018);
+  const edge=(a,extra=0)=>{const sx=Math.cos(a),sy=Math.sin(a),dist=Math.min((cw/2-2)/Math.max(.001,Math.abs(sx)),(ch/2-2)/Math.max(.001,Math.abs(sy)));return [cx+sx*(dist+extra),cy+sy*(dist+extra)]};
+  // Luminous perimeter, not a solid colored veil.
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.shadowBlur=rank>=3?15:9;ctx.shadowColor=rgba(p.rgb,.9);ctx.strokeStyle=rgba(p.rgb,(.22+.37*q+.16*impact)*fade);ctx.lineWidth=rank>=3?2.1:1.35;rounded(px+2,py+2,cw-4,ch-4,8);ctx.stroke();ctx.shadowBlur=0;
+  if(rank>=2){const g=ctx.createLinearGradient(px,py,px+cw,py+ch);g.addColorStop(0,rgba(p.rgb,.7*boost));g.addColorStop(.35,rgba(p.alt,.03));g.addColorStop(.67,rgba(p.rgb,.04));g.addColorStop(1,rgba(p.alt,.67*boost));ctx.strokeStyle=g;ctx.lineWidth=2.1;rounded(px+.5,py+.5,cw-1,ch-1,8);ctx.stroke();}
+  ctx.restore();
+  // Epic: two thin violet ribbons orbit opposite corners, then dissolve into embers.
+  if(rank===2){ctx.save();ctx.globalCompositeOperation='lighter';for(let k=0;k<4;k++){const a=ms*.003*(k%2?-1:1)+k*TAU/4,pts=[];for(let j=0;j<=24;j++){let f=j/24,ang=a+(f-.5)*1.05;const [ex,ey]=edge(ang,3+Math.sin(f*Math.PI)*6+post*9);pts.push([ex,ey]);}stroke(pts,rgba(k%2?p.alt:p.rgb,.58*boost*Math.max(.25,Math.sin(Math.PI*q))),k%2?1.1:2,7);}ctx.restore();}
+  // Legendary: elegant traveling golden specular band, white starbursts and falling gold filaments.
+  if(rank===3){ctx.save();rounded(px+2,py+2,cw-4,ch-4,8);ctx.clip();ctx.globalCompositeOperation='lighter';const x=px-cw*.7+cw*2.4*(ms<chargeMs?.15+.42*q:.57+.43*post);const grad=ctx.createLinearGradient(x-28,py+ch,x+28,py);grad.addColorStop(0,'rgba(255,214,110,0)');grad.addColorStop(.45,rgba([255,187,59],.12*boost));grad.addColorStop(.5,rgba([255,247,196],.28*boost));grad.addColorStop(.55,rgba([255,187,59],.10*boost));grad.addColorStop(1,'rgba(255,214,110,0)');ctx.fillStyle=grad;ctx.fillRect(px,py,cw,ch);ctx.restore();
+   ctx.save();ctx.globalCompositeOperation='lighter';for(let k=0;k<14;k++){const a=k*TAU/14+ms*.0011,[x,y]=edge(a,2+11*impact),sz=(2.5+(k%4)*1.0)*(q+.45+impact);star(x,y,sz,k%3?'#fff3c4':'#ffc453',(.18+.72*Math.pow(.5+.5*Math.sin(ms*.009+k*1.7),2))*fade,a*.3);if(impact>.15){const [ex,ey]=edge(a,10+impact*(10+k%4*3));stroke([[x,y],[ex,ey]],rgba([255,207,105],impact*.7*fade),1.1,6);}}ctx.restore();}
+  // Arcane: crimson-edged black Haki bolts branch over the card edge; no cyan glow.
+  if(rank===4){const strike=ms<chargeMs?(.38+.62*q)*pulse:Math.max(.08,fade)*(.6+.4*impact);
+   for(let k=0;k<arcs.length;k++){
+    const b=arcs[k],ang=b.a+.07*Math.sin(ms*.007+b.phase),[sx,sy]=edge(ang,-Math.min(cw,ch)*(.32+.10*Math.sin(b.phase))),[ex,ey]=edge(ang,15+post*21),dx=ex-sx,dy=ey-sy,len=Math.max(1,Math.hypot(dx,dy)),nx=-dy/len,ny=dx/len,pts=[];
+    for(let j=0;j<=9;j++){const f=j/9,seg=j===0||j===9?0:b.jitter[j],wobble=seg*(.63+.37*Math.sin(ms*.014+b.phase+j*.9)),off=wobble*(7+q*13)*Math.sin(f*Math.PI);pts.push([sx+dx*f+nx*off,sy+dy*f+ny*off]);}
+    const col=[253,25,45],hot=[255,104,106];
+    // A crimson halo makes the inner near-black cut unmistakable against dark cards.
+    stroke(pts,rgba(col,.34*strike),11,12);stroke(pts,rgba(col,.88*strike),5.5,6);stroke(pts,rgba([5,5,10],.96*strike),2.9,0);stroke(pts,rgba(hot,.3*strike),.7,1);
+    for(let branch=0;branch<2;branch++){const o=pts[branch?6:4],turn=(branch?-1:1)*(0.75+Math.abs(b.branch[branch])*.5),ba=ang+turn,tip=16+q*19+post*10,child=[o];for(let j=1;j<=4;j++){let f=j/4,jag=b.branch[(j+branch)%6]*(3+q*5)*Math.sin(f*Math.PI);child.push([o[0]+Math.cos(ba)*tip*f-Math.sin(ba)*jag,o[1]+Math.sin(ba)*tip*f+Math.cos(ba)*jag]);}stroke(child,rgba(col,.5*strike),2.5,5);stroke(child,rgba([8,4,10],.83*strike),1.1,0);}
+   }
+   ctx.save();ctx.globalCompositeOperation='lighter';for(let k=0;k<6;k++){const a=k*TAU/6+ms*.002,[x,y]=edge(a,3+impact*9);star(x,y,2.5+impact*1.8,k%3?'#ff655f':'#ffc1a4',(.25+.4*q)*fade,a);}ctx.restore();
+  }
+  // Local motes emerge from the perimeter, not the center of the dialog.
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let j=0;j<motes.length;j++){const m=motes[j],f=clamp((post-m.delay)*1.55),a=m.a+(ms<chargeMs?m.spin*q*.18:m.spin*post*.35),[x0,y0]=edge(a,ms<chargeMs?3+(1-q)*6:2+f*(8+13*m.v)),x=x0+m.drift*post*5,y=y0+(rank===3?post*post*9:0),alpha=(ms<chargeMs?(.12+.5*q)*(.6+.4*Math.sin(ms*.013+j)):Math.max(0,1-f)*(.5+.35*impact))*fade,col=m.alt?p.alt:p.rgb,size=m.s*(rank>=3?1.45:1);
+   if(m.kind==='star'&&rank>=2)star(x,y,size*1.7,rgba(col,1),alpha,ms*.001+j);
+   else if(m.kind==='diamond'&&rank>=2){ctx.save();ctx.translate(x,y);ctx.rotate(a+ms*.002);ctx.fillStyle=rgba(col,alpha);ctx.shadowColor=rgba(col,.8);ctx.shadowBlur=4;ctx.beginPath();ctx.moveTo(0,-size*2);ctx.lineTo(size*.65,0);ctx.lineTo(0,size*2);ctx.lineTo(-size*.65,0);ctx.closePath();ctx.fill();ctx.restore();}
+   else{ctx.lineWidth=size*.75;ctx.strokeStyle=rgba(col,alpha);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-Math.cos(a)*(2+f*6),y-Math.sin(a)*(2+f*6));ctx.stroke();}
+  }ctx.restore();
+ }
+ function loop(ts){if(!active)return;draw(ts);if(ts-now<duration)raf=requestAnimationFrame(loop);else cleanup();}
+ function cleanup(){if(!active)return;active=false;cancelAnimationFrame(raf);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.restore();}
+ draw(now);raf=requestAnimationFrame(loop);return cleanup;
+}
+globalThis.OPBRGachaFX=Object.freeze({run,runCard,unlock,soundEnabled,setSound,playCharge,playReveal});
 })();

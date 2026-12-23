@@ -3,7 +3,7 @@
 .player-workbench [data-rarity-color=rare],.player-workbench [data-rarity-item=rare]{--rarity-tone:#62f0ef}
 .player-workbench [data-rarity-color=epic],.player-workbench [data-rarity-item=epic]{--rarity-tone:#cf9aff}
 .player-workbench [data-rarity-color=legendary],.player-workbench [data-rarity-item=legendary]{--rarity-tone:#ffe16f}
-.player-workbench [data-rarity-color=arcane],.player-workbench [data-rarity-item=arcane]{--rarity-tone:#ff8691}
+.player-workbench [data-rarity-color=arcane],.player-workbench [data-rarity-item=arcane]{--rarity-tone:#ff4d4d}
 .player-workbench .profile-rarity-filter{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
 .player-workbench button.profile-rarity-button{display:inline-flex;align-items:center;gap:5px;padding:6px 8px;min-height:32px;border-radius:5px;border:1px solid #a4bad051;background:#111b29;color:var(--rarity-tone,#f5f7ff);font-size:.73rem;font-weight:760;white-space:nowrap}
 .player-workbench .profile-rarity-button[data-rarity-color]:not([data-rarity-color=all])::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
@@ -34,3 +34,4 @@
 .profile-item-source strong{display:block;line-height:1.25;overflow-wrap:anywhere}
 .profile-item-source p{margin:.24rem 0 0;font-size:.82rem;color:var(--muted,#adc3d7)}
 .profile-item-source .chip{display:inline-flex;align-items:center;min-height:2.5rem;text-decoration:none}
+
