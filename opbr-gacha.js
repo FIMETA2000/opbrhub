@@ -1,139 +1,29 @@
 (() => {
 'use strict';
-const enabled=location.origin==='https://fimeta2000.github.io'&&/^\/opbrhub\/(?:index\.html)?$/.test(location.pathname);
-const key='opbr.gacha.mirror.v2',legacyKey='opbr.gacha.mirror.v1',START=1500,PITY=80,MAX_HISTORY=160;
+const enabled=location.origin==='https://fimeta2000.github.io'&&/^\/opbrhub\/(?:index\.html)?$/.test(location.pathname),core=globalThis.OPBRGachaV3Core;
 const tr=(ru,en)=>globalThis.OPBRLang?.english?en:ru;
-const RARITIES=Object.freeze([
- {id:'common',label:'Common',odds:65,color:'#9bb6cb'},
- {id:'rare',label:'Rare',odds:20,color:'#4fcffb'},
- {id:'epic',label:'Epic',odds:10,color:'#bc92ff'},
- {id:'legendary',label:'Legendary',odds:4,color:'#f9cb63'},
- {id:'arcane',label:'Arcane',odds:1,color:'#ff8ee0'}
-]);
-const rarityMap=new Map(RARITIES.map((r,i)=>[r.id,{...r,rank:i}]));
-const TOKENS=Object.freeze([
- ['halloween','Хеллоуин','Halloween'],['pirates','Пираты','Pirates'],['roger','Роджер','Roger'],['whitebeard','Белоус','Whitebeard'],
- ['egghead','Эггхед','Egghead'],['strawhat','Мугивары','Straw Hat'],['uta','Film RED','Film RED'],['redhair','Рыжеволосые','Red Hair'],
- ['marine','Дозор','Marine'],['blackbeard','Чёрная Борода','Blackbeard'],['cooks','Коки','Cooks'],['new-year','Новый год','New Year']
-]);
-const tokenMap=new Map(TOKENS.map(t=>[t[0],t]));
-const COIN='assets/shop/gem.png';
-const LEGACY_ITEMS=Object.freeze([
- {id:'gem5',rarity:'common',kind:'gem',qty:5},{id:'gem10',rarity:'common',kind:'gem',qty:10},{id:'gem15',rarity:'common',kind:'gem',qty:15},
- {id:'token1',rarity:'common',kind:'token',qty:1},{id:'shards8',rarity:'common',kind:'shard',qty:8},{id:'night-deck',rarity:'common',kind:'cosmetic',dupe:20,ru:'Ночная палуба',en:'Night Deck',art:'night-deck'},
- {id:'gem20',rarity:'rare',kind:'gem',qty:20},{id:'gem30',rarity:'rare',kind:'gem',qty:30},{id:'gem40',rarity:'rare',kind:'gem',qty:40},
- {id:'token2',rarity:'rare',kind:'token',qty:2},{id:'token3',rarity:'rare',kind:'token',qty:3},{id:'copper-forge',rarity:'rare',kind:'cosmetic',dupe:40,ru:'Медная ковка',en:'Copper Forge',art:'copper'},
- {id:'silver-mist',rarity:'epic',kind:'cosmetic',dupe:100,ru:'Серебряный туман',en:'Silver Mist',art:'silver'},{id:'shards40',rarity:'epic',kind:'shard',qty:40},
- {id:'gold-vault',rarity:'legendary',kind:'cosmetic',dupe:200,ru:'Золотая сокровищница',en:'Gold Vault',art:'gold'},
- {id:'gunko',rarity:'arcane',kind:'cosmetic',dupe:500,ru:'Гунко · 2.5D',en:'Gunko · 2.5D',art:'gunko'}
-]);
-const ITEMS=Object.freeze([
- {id:'shards2',rarity:'common',bp:4000,kind:'shard',qty:2},
- {id:'shards4',rarity:'common',bp:1500,kind:'shard',qty:4},
- {id:'gem3',rarity:'common',bp:500,kind:'gem',qty:3},
- {id:'gem5',rarity:'common',bp:300,kind:'gem',qty:5},
- {id:'night-deck',rarity:'common',bp:200,kind:'cosmetic',dupe:10,ru:'Ночная палуба',en:'Night Deck',art:'night-deck'},
- {id:'shards8',rarity:'rare',bp:1000,kind:'shard',qty:8},
- {id:'copper-forge',rarity:'rare',bp:600,kind:'cosmetic',dupe:20,ru:'Медная ковка',en:'Copper Forge',art:'copper'},
- {id:'token1',rarity:'rare',bp:300,kind:'token',qty:1},
- {id:'gem10',rarity:'rare',bp:100,kind:'gem',qty:10},
- {id:'silver-mist',rarity:'epic',bp:600,kind:'cosmetic',dupe:50,ru:'Серебряный туман',en:'Silver Mist',art:'silver'},
- {id:'shards15',rarity:'epic',bp:400,kind:'shard',qty:15},
- {id:'gold-vault',rarity:'legendary',bp:400,kind:'cosmetic',dupe:100,ru:'Золотая сокровищница',en:'Gold Vault',art:'gold'},
- {id:'gunko',rarity:'arcane',bp:100,kind:'cosmetic',dupe:200,ru:'Гунко · 2.5D',en:'Gunko · 2.5D',art:'gunko'}
-]);
-const itemMap=new Map(ITEMS.map(i=>[i.id,i])),legacyMap=new Map(LEGACY_ITEMS.map(i=>[i.id,i]));
-const resultItem=r=>(r?.legacy?legacyMap:itemMap).get(r?.id);
-const EXCHANGES=Object.freeze([{id:'night-deck',price:50,item:'night-deck'},{id:'copper-forge',price:100,item:'copper-forge'},{id:'silver-mist',price:200,item:'silver-mist'},{id:'gold-vault',price:400,item:'gold-vault'}]);
-const exchangeMap=new Map(EXCHANGES.map(e=>[e.id,e]));
-const PREVIEWS=Object.freeze({common:'shards4',rare:'copper-forge',epic:'silver-mist',legendary:'gold-vault',arcane:'gunko'});
-const durations=Object.freeze({common:950,rare:1350,epic:1900,legendary:2400,arcane:2900});
-const int=n=>Number.isSafeInteger(n)&&n>=0;
-function secureRand(n){const x=new Uint32Array(1),bound=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(x);}while(x[0]>=bound);return x[0]%n;}
-function fresh(gems=START){return {gems,shards:0,pity:0,draws:0,gunkoWins:0,owned:[],tokens:Object.fromEntries(TOKENS.map(t=>[t[0],0])),history:[],lastBatch:[]};}
-function validResult(r){return r&&typeof r==='object'&&resultItem(r)&&int(r.no)&&r.no>0&&int(r.ts)&&r.ts<=8640000000000000&&typeof r.duplicate==='boolean'&&typeof r.guaranteed==='boolean'&&int(r.shardGain)&&(!r.token||tokenMap.has(r.token));}
-function validate(s){
- if(!s||!['gems','shards','pity','draws','gunkoWins'].every(k=>int(s[k]))||s.pity>=PITY||!Array.isArray(s.owned)||new Set(s.owned).size!==s.owned.length||!s.owned.every(x=>itemMap.get(x)?.kind==='cosmetic')||!s.tokens||!TOKENS.every(t=>int(s.tokens[t[0]]))||!Array.isArray(s.history)||s.history.length>MAX_HISTORY||!s.history.every(validResult)||!Array.isArray(s.lastBatch)||s.lastBatch.length>10||!s.lastBatch.every(validResult))throw Error('INVALID_STATE');
- return s;
-}
-function migrate(old){
- if(!old)return fresh();
- const s=structuredClone(old);
- if(!Array.isArray(s.history)||!Array.isArray(s.lastBatch))throw Error('INVALID_LEGACY');
- s.history=s.history.map(r=>({...r,legacy:true}));s.lastBatch=s.lastBatch.map(r=>({...r,legacy:true}));
- return validate(s);
-}
-function read(){
- const raw=localStorage.getItem(key);if(raw)return validate(JSON.parse(raw));
- const old=localStorage.getItem(legacyKey);return old?migrate(JSON.parse(old)):fresh();
-}
-function sample(roll){
- if(!Number.isInteger(roll)||roll<0||roll>=10000)throw Error('Invalid random draw');
- let at=0;for(const i of ITEMS){at+=i.bp;if(roll<at)return i;}throw Error('Invalid odds table');
-}
-function applyItem(s,i,rand=secureRand,guaranteed=false,now=Date.now()){
- const out={id:i.id,no:++s.draws,ts:now,duplicate:false,guaranteed,shardGain:0};
- if(i.id==='gunko'){s.pity=0;s.gunkoWins++;}else s.pity++;
- if(i.kind==='gem')s.gems+=i.qty;
- else if(i.kind==='shard'){s.shards+=i.qty;out.shardGain=i.qty;}
- else if(i.kind==='token'){const id=TOKENS[rand(TOKENS.length)]?.[0];if(!id)throw Error('Invalid token draw');s.tokens[id]+=i.qty;out.token=id;}
- else if(s.owned.includes(i.id)){s.shards+=i.dupe;out.duplicate=true;out.shardGain=i.dupe;}
- else s.owned.push(i.id);
- return out;
-}
-function pull(s,count,rand=secureRand,now=Date.now()){
- if(![1,10].includes(count))return {state:s,error:'INVALID'};
- const cost=count===1?50:450;if(s.gems<cost)return {state:s,error:'INSUFFICIENT_GEMS'};
- const draft=structuredClone(s),results=[];draft.gems-=cost;
- for(let n=0;n<count;n++){
-  const guaranteed=draft.pity===PITY-1,i=guaranteed?itemMap.get('gunko'):sample(rand(10000));
-  results.push(applyItem(draft,i,rand,guaranteed,now));
- }
- draft.lastBatch=results;draft.history=[...results.slice().reverse(),...draft.history].slice(0,MAX_HISTORY);
- return {state:draft,results,cost};
-}
-function exchange(s,id,rand=secureRand){
- const e=exchangeMap.get(id);if(!e)return {state:s,error:'INVALID'};
- if(e.item&&s.owned.includes(e.item))return {state:s,error:'OWNED'};
- if(s.shards<e.price)return {state:s,error:'INSUFFICIENT_SHARDS'};
- const draft=structuredClone(s);draft.shards-=e.price;
- let token=null;if(e.item)draft.owned.push(e.item);
- else if(e.kind==='gem')draft.gems+=e.qty;
- else{token=TOKENS[rand(TOKENS.length)]?.[0];if(!token)throw Error('Invalid token draw');draft.tokens[token]+=e.qty;}
- return {state:draft,exchange:e,token};
-}
-function refill(s){const next=structuredClone(s);next.gems+=START;return {state:next};}
-async function transact(action,arg){
- if(!enabled)throw Error('MIRROR_ONLY');
- if(!navigator.locks)throw Error('LOCKS_UNAVAILABLE');
- return navigator.locks.request(key,()=>{
-  const current=read(),out=action==='pull'?pull(current,arg):action==='exchange'?exchange(current,arg):action==='refill'?refill(current):{state:current,error:'INVALID'};
-  if(!out.error)localStorage.setItem(key,JSON.stringify(out.state));return out;
- });
-}
-const fmt=n=>n.toLocaleString(tr('ru-RU','en-US'));
-const gem=(cl='ga-icon')=>'<img class="'+cl+'" src="'+COIN+'" alt="">';
-const shard=()=>'<span class="ga-shard-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="m24 2 15 9 3 19-18 16L6 30l3-19z" fill="#b27af6" stroke="#e2c5ff" stroke-width="2"/><path d="m24 2 8 14-8 30-8-30z" fill="#f5d8ff"/><path d="m9 11 7 5-10 14m33-19-7 5 10 14" fill="none" stroke="#7646bd" stroke-width="2"/></svg></span>';
-function name(i,r){
- if(i.kind==='cosmetic')return tr(i.ru,i.en);
- if(i.kind==='gem')return tr('Гемы','Gems')+' ×'+i.qty;
- if(i.kind==='shard')return tr('Осколки','Shards')+' ×'+i.qty;
- const t=r?.token&&tokenMap.get(r.token);return (t?tr(t[1],t[2]):tr('Случайный токен','Random token'))+' ×'+i.qty;
-}
-function art(i,r={},animate=false){
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=n=>Number(n||0).toLocaleString(tr('ru-RU','en-US'));
+const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const gem=(cls='ga-icon')=>'<img class="'+cls+'" src="assets/shop/gem.png" alt="">';
+const shard=()=>'<span class="ga-shard-icon gv3-shard" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="m24 2 15 9 3 19-18 16L6 30l3-19z" fill="#6ac7c9" stroke="#d0f9f6" stroke-width="2"/><path d="m24 2 8 14-8 30-8-30z" fill="#d2ffff"/><path d="m9 11 7 5-10 14m33-19-7 5 10 14" fill="none" stroke="#287c88" stroke-width="2"/></svg></span>';
+const order=['common','rare','epic','legendary','arcane'],rarity=r=>order.includes(r)?r:'common';
+const badge=r=>'<span class="ga-rarity" data-rarity="'+rarity(r)+'">'+rarity(r)[0].toUpperCase()+rarity(r).slice(1)+'</span>';
+const tokenName=id=>{const t=core.tokenGroups.find(x=>x[0]===id);return t?tr(t[1],t[2]):tr('Пиратский токен','Pirate token')};
+const describe=i=>i?.kind==='cosmetic'?(i.id==='gunko'?tr('Анимированный фон Гунко','Gunko animated background'):tr(i.ru||i.id,i.en||i.id)):i?.kind==='gem'?tr('Гемы','Gems')+' ×'+i.qty:i?.kind==='token'?tokenName(i.token)+' ×'+i.qty:tr('Осколки Гунко','Gunko shards')+' ×'+i?.qty;
+const itemFor=r=>({...core.items.find(i=>i.id===r.id),...r});
+const picture=(path,cls='',alt='')=>'<picture class="'+cls+'"><source media="(prefers-reduced-motion: reduce)" srcset="'+path+'.png"><img src="'+path+'.webp" alt="'+esc(alt)+'" decoding="async"></picture>';
+const scene=(video=false)=>'<div class="gv3-scene"><img src="assets/profile/gunko-wind.webp" alt="'+tr('Гунко','Gunko')+'">'+(video&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'<video autoplay loop muted playsinline preload="metadata" poster="assets/profile/gunko-wind.webp" aria-hidden="true"><source src="assets/profile/gunko-wind.mp4" type="video/mp4"></video>':'')+'</div>';
+function art(i,animated=false){
+ if(i.id==='gunko')return '<div class="ga-art gv3-result-bg">'+scene(animated)+'</div>';
+ if(i.id==='gunko-avatar')return '<div class="gv3-cosmetic-art gv3-avatar">'+picture('assets/profile/gunko-avatar','gv3-circle',tr('Гунко','Gunko'))+'</div>';
+ if(i.id==='gunko-frame')return '<div class="gv3-cosmetic-art gv3-frame"><img class="gv3-frame-avatar" src="assets/profile/gunko-avatar.png" alt="">'+picture('assets/profile/gunko-fire','gv3-flame',tr('Рамка Гунко','Gunko frame'))+'</div>';
+ if(i.id==='holy-knight')return '<div class="gv3-cosmetic-art gv3-title">'+picture('assets/titles/special/holy-knight','',tr('Святой рыцарь','Holy Knight'))+'</div>';
  if(i.kind==='gem')return '<div class="ga-art ga-resource ga-gem-art">'+gem('ga-big-gem')+'<b>×'+i.qty+'</b></div>';
  if(i.kind==='shard')return '<div class="ga-art ga-resource ga-shard-art">'+shard()+'<b>×'+i.qty+'</b></div>';
- if(i.kind==='token'){const t=tokenMap.has(r.token)?r.token:'shop';return '<div class="ga-art ga-resource ga-token-art"><img src="assets/shop/tokens/'+t+'.png" alt=""><b>×'+i.qty+'</b></div>';}
- if(i.art==='gunko')return '<div class="ga-art ga-scene ga-gunko"><img class="ga-scene-poster" src="assets/profile/gunko-scene.webp" alt="">'+(animate&&!reduced?'<video class="ga-scene-video" poster="assets/profile/gunko-scene.webp" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="assets/profile/gunko-scene.webm" type="video/webm"><source src="assets/profile/gunko-scene.mp4" type="video/mp4"></video>':'')+'<img class="ga-character" src="assets/profile/gunko-close.png" alt="'+tr('Гунко','Gunko')+'"></div>';
- if(i.art==='night-deck')return '<div class="ga-art ga-scene ga-deck"><img class="ga-scene-poster" src="assets/profile/night-deck.webp" alt="">'+(animate&&!reduced?'<video class="ga-scene-video" poster="assets/profile/night-deck.webp" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="assets/profile/night-deck.webm" type="video/webm"><source src="assets/profile/night-deck.mp4" type="video/mp4"></video>':'')+'</div>';
- return '<div class="ga-art ga-material ga-material-'+i.art+'"><img src="assets/material-'+i.art+'.svg" alt=""><i></i><span class="ga-material-emblem"><img src="assets/opbr-flag.svg" alt=""></span></div>';
+ if(i.kind==='token')return '<div class="ga-art ga-resource ga-token-art"><img src="assets/shop/tokens/'+(core.tokens.includes(i.token)?i.token:'pirates')+'.png" alt=""><b>×'+i.qty+'</b></div>';
+ return '<div class="ga-art ga-resource">'+shard()+'</div>';
 }
-function badge(rarity){return '<span class="ga-rarity" data-rarity="'+rarity+'">'+rarityMap.get(rarity).label+'</span>';}
-function resultCard(r,index){
- const i=resultItem(r);
- return '<article class="ga-result-card" data-rarity="'+i.rarity+'" data-ga-result="'+r.id+'"><div class="ga-result-top">'+badge(i.rarity)+'<small>#'+(index+1)+'</small></div>'+art(i,r)+'<h3>'+name(i,r)+'</h3>'+(r.guaranteed?'<span class="ga-guaranteed">'+tr('Гарантировано (80-я)','Guaranteed (80th)')+'</span>':'')+(r.duplicate?'<span class="ga-dupe">'+tr('Дубликат','Duplicate')+' · '+shard()+' +'+r.shardGain+'</span>':i.kind==='cosmetic'?'<span class="ga-unlock">'+tr('Новый предмет','New item')+'</span>':'')+'</article>';
-}
+function resultCard(r,index){const i=itemFor(r);return '<article class="ga-result-card" data-rarity="'+rarity(i.rarity)+'"><div class="ga-result-top">'+badge(i.rarity)+'<small>#'+(index+1)+'</small></div>'+art(i)+'<h3>'+esc(describe(i))+'</h3>'+(r.duplicate?'<span class="ga-dupe">'+tr('Дубликат','Duplicate')+' · +'+r.shardGain+' '+shard()+'</span>':'')+'</article>';}
 function chest(){
  const rivets=(xs,ys)=>xs.flatMap(x=>ys.map(y=>'<circle cx="'+x+'" cy="'+y+'" r="3.1" fill="#edc579" stroke="#87521d" stroke-width="1"/><circle cx="'+(x-.7)+'" cy="'+(y-.8)+'" r="1" fill="#fff0b5"/>')).join('');
  return '<svg class="ga-chest" viewBox="0 0 560 385" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="'+tr('Сундук сокровищ','Treasure chest')+'"><defs>'
@@ -163,107 +53,37 @@ function chest(){
  +'<g fill="#f0ca78" stroke="#754b21" stroke-width="1"><circle cx="143" cy="173" r="3.2"/><circle cx="135" cy="196" r="3.2"/><circle cx="156" cy="153" r="3.2"/><circle cx="376" cy="177" r="3.2"/><circle cx="382" cy="198" r="3.2"/><circle cx="362" cy="155" r="3.2"/><circle cx="448" cy="151" r="3.2"/></g><path d="M244 208h31v21h-31Z" fill="url(#gaBrass)" stroke="#5e401c" stroke-width="2"/><path d="M251 212h17" stroke="#ffe3a0" stroke-width="2"/></g></svg>';
 }
 
-function template(){
- const featured=itemMap.get('gunko');
- return '<section class="ga" data-opbr-gacha data-no-l10n><header class="ga-top"><div><span class="ga-kicker">OPBRBASE / TREASURY</span><h1>'+tr('Гача','Gacha')+'</h1></div><div class="ga-demo"><b>TEST</b><span>'+tr('Тестовый баланс · без реальных платежей','Demo balance · no real payments')+'</span><button type="button" data-ga-refill>'+tr('+1500 тестовых','+1500 demo')+'</button></div></header>'
- +'<div class="ga-wallet"><div><small>'+tr('Тестовые гемы','Demo gems')+'</small><b data-ga-gems>'+gem()+' —</b></div><div><small>'+tr('Осколки','Shards')+'</small><b data-ga-shards>'+shard()+' —</b></div><div class="ga-wallet-pity"><small>'+tr('Гарантия Гунко','Gunko pity')+'</small><b data-ga-pity>— / 80</b><span class="ga-meter"><i data-ga-meter></i></span></div></div>'
- +'<nav class="ga-nav" aria-label="'+tr('Разделы гачи','Gacha sections')+'">'+[['draw','Призыв','Summon'],['rates','Шансы','Odds'],['exchange','Обмен','Exchange'],['inventory','Коллекция','Collection'],['history','История','History']].map(([k,ru,en])=>'<button type="button" data-ga-tab="'+k+'" aria-pressed="'+(k==='draw')+'">'+tr(ru,en)+'</button>').join('')+'</nav><p class="ga-message" data-ga-message role="status" hidden></p>'
- +'<div data-ga-tabpage="draw"><div class="ga-showcase"><div class="ga-showcase-art">'+art(featured,{},true)+'<span class="ga-art-caption">FEATURED · 01</span></div><div class="ga-showcase-copy"><div class="ga-featured">'+badge('arcane')+' <span>'+tr('Главная награда','Featured reward')+'</span></div><h2>'+tr('Гунко','Gunko')+' <span>2.5D</span></h2><p>'+tr('Живая карточка игрока. 1% шанс выпадения, гарантия после 79 неудачных попыток.','Living profile card. 1% drop rate, guaranteed after 79 unsuccessful pulls.')+'</p><div class="ga-pity-note" data-ga-pity-note></div><div class="ga-actions"><button class="ga-pull ga-pull-single" type="button" data-ga-pull="1"><span>'+tr('Открыть ×1','Pull ×1')+'</span><b>'+gem()+' 50</b></button><button class="ga-pull ga-pull-ten" type="button" data-ga-pull="10"><span>'+tr('Открыть ×10','Pull ×10')+'</span><b>'+gem()+' 450</b><small>'+tr('−50 гемов','−50 gems')+'</small></button></div><div class="ga-preview"><span>'+tr('Предпросмотр эффектов · бесплатно','Preview effects · free')+'</span><div>'+RARITIES.map(r=>'<button type="button" data-ga-preview="'+r.id+'" data-rarity="'+r.id+'">'+r.label+'</button>').join('')+'</div></div></div></div><div data-ga-results class="ga-results" hidden></div></div>'
- +'<div class="ga-panel" data-ga-tabpage="rates" data-ga-rates hidden></div><div class="ga-panel" data-ga-tabpage="exchange" data-ga-exchanges hidden></div><div class="ga-panel" data-ga-tabpage="inventory" data-ga-inventory hidden></div><div class="ga-panel" data-ga-tabpage="history" data-ga-history hidden></div>'
- +'<dialog class="ga-opening" data-ga-stage data-phase="idle" data-rarity="common" aria-label="'+tr('Открытие сокровищ','Treasure opening')+'"><div class="ga-opening-head"><div><span class="ga-kicker">OPBRBASE</span><b data-ga-opening-title>'+tr('Открытие сокровищ','Treasure opening')+'</b></div><button type="button" class="ga-skip" data-ga-skip hidden>'+tr('Пропустить','Skip')+' →</button><button type="button" class="ga-close" data-ga-close hidden aria-label="'+tr('Закрыть','Close')+'">×</button></div><div class="ga-cinematic"><div class="ga-stage-fx" aria-hidden="true"></div><div class="ga-chest-wrap">'+chest()+'</div><div class="ga-stage-content" data-ga-stage-content></div><div class="ga-opening-caption" data-ga-caption>'+tr('Сундук открывается…','Opening the chest…')+'</div></div><div class="ga-opening-results" data-ga-opening-results hidden></div><div class="ga-opening-foot" data-ga-opening-foot hidden><button type="button" data-ga-close>'+tr('Продолжить','Continue')+'</button></div></dialog></section>';
-}
 
-function rarityHeader(r){return '<div class="ga-odds-heading" data-rarity="'+r.id+'">'+badge(r.id)+'<b>'+r.odds.toFixed(0)+'%</b></div>';}
-function rates(){
- return '<div class="ga-panel-title"><h2>'+tr('Точные шансы выпадения','Exact drop rates')+'</h2><p>'+tr('Шансы обычной попытки. На 80-й попытке без Гунко она гарантирована. После любой Гунко счётчик обнуляется.','Standard pull rates. Gunko is guaranteed on pull 80 without her. Any Gunko resets pity.')+'</p></div><div class="ga-odds-summary">'+RARITIES.map(r=>rarityHeader(r)).join('')+'</div><div class="ga-odds-grid">'+RARITIES.map(r=>'<section class="ga-odds-section" data-rarity="'+r.id+'">'+rarityHeader(r)+'<div>'+ITEMS.filter(i=>i.rarity===r.id).map(i=>'<div class="ga-odds-row"><span>'+name(i)+(i.kind==='cosmetic'?' <small>· '+tr('дубликат','duplicate')+' +'+i.dupe+' '+tr('осколков','shards')+'</small>':'')+'</span><b>'+(i.bp/100).toLocaleString(tr('ru-RU','en-US'),{maximumFractionDigits:2})+'%</b></div>').join('')+'</div></section>').join('')+'</div><details class="ga-token-odds"><summary>'+tr('Точные шансы каждого вида токена','Exact odds for each token type')+'</summary><div class="ga-token-odds-row ga-token-odds-head"><span>'+tr('Тип токена','Token type')+'</span><b>×1</b></div>'+TOKENS.map(t=>'<div class="ga-token-odds-row"><span><img src="assets/shop/tokens/'+t[0]+'.png" alt="">'+tr(t[1],t[2])+'</span><b>0.25%</b></div>').join('')+'<p class="ga-note">'+tr('Каждый из 12 видов токена имеет точный шанс 0,25% (в сумме 3%).','Each of the 12 token types has an exact 0.25% chance (3% total).')+'</p></details><p class="ga-note">'+tr('Сумма вероятностей: 100%. Токен выбирается равновероятно из 12 видов. Дубликаты оформлений автоматически превращаются в осколки.','Total probability: 100%. Token type is chosen uniformly from 12 types. Duplicate cosmetics automatically convert to shards.')+'</p><p class="ga-note">'+tr('Открытия ×10 считаются как 10 отдельных попыток. Гарантия срабатывает на нужной позиции внутри серии.','A ten-pull counts as 10 individual pulls. Pity triggers at the correct position within the batch.')+'</p>';
-}
-function exchanges(s){
- return '<div class="ga-panel-title"><h2>'+tr('Обмен осколков','Shard exchange')+'</h2><p>'+tr('Осколки из гачи и дубликатов можно обменять на нужные предметы. Гунко доступна только из призыва.','Exchange shards from pulls and duplicates for selected items. Gunko is summon-only.')+'</p></div><div class="ga-exchange-grid">'+EXCHANGES.map(e=>{const i=e.item?itemMap.get(e.item):e;const owned=e.item&&s.owned.includes(e.item);return '<article class="ga-result-card" data-rarity="'+i.rarity+'">'+badge(i.rarity)+art(i)+'<h3>'+name(i)+'</h3><button type="button" data-ga-exchange="'+e.id+'" '+(owned||s.shards<e.price?'disabled':'')+'>'+ (owned?tr('Уже получено','Owned'):shard()+' '+e.price+' · '+tr('Обменять','Exchange'))+'</button></article>';}).join('')+'</div>';
-}
-function inventory(s){
- return '<div class="ga-panel-title"><h2>'+tr('Моя коллекция','My collection')+'</h2><p>'+tr('Тестовые предметы хранятся только в этом браузере.','Demo items are stored in this browser only.')+'</p></div><h3>'+tr('Оформления профиля','Profile cosmetics')+' · '+s.owned.length+' / 5</h3><div class="ga-exchange-grid">'+ITEMS.filter(i=>i.kind==='cosmetic').map(i=>'<article class="ga-result-card '+(s.owned.includes(i.id)?'is-owned':'is-locked')+'" data-rarity="'+i.rarity+'">'+badge(i.rarity)+art(i)+'<h3>'+name(i)+'</h3><span class="'+(s.owned.includes(i.id)?'ga-unlock':'ga-locked')+'">'+(s.owned.includes(i.id)?tr('Получено','Owned'):tr('Не получено','Not owned'))+'</span></article>').join('')+'</div><h3>'+tr('Токены','Tokens')+'</h3><div class="ga-token-grid">'+TOKENS.map(t=>'<article><img src="assets/shop/tokens/'+t[0]+'.png" alt=""><span>'+tr(t[1],t[2])+'</span><b>'+fmt(s.tokens[t[0]])+'</b></article>').join('')+'</div>';
-}
-function history(s){
- const dt=n=>new Date(n).toLocaleString(tr('ru-RU','en-US'),{dateStyle:'short',timeStyle:'short'});
- return '<div class="ga-panel-title"><h2>'+tr('История призыва','Pull history')+'</h2><p>'+tr('Всего попыток: ','Total pulls: ')+fmt(s.draws)+' · '+tr('Гунко получена: ','Gunko obtained: ')+fmt(s.gunkoWins)+' · '+tr('Последние 160 наград','Last 160 rewards')+'</p></div>'+(s.history.length?'<div class="ga-history-list">'+s.history.map(r=>{const i=resultItem(r);return '<article data-rarity="'+i.rarity+'">'+art(i,r)+'<div>'+badge(i.rarity)+'<b>'+name(i,r)+'</b><small>'+dt(r.ts)+(r.duplicate?' · '+tr('дубликат','duplicate')+' +'+r.shardGain:'')+(r.guaranteed?' · '+tr('гарантия','guaranteed'):'')+'</small></div><strong>#'+r.no+'</strong></article>';}).join('')+'</div>':'<p class="ga-empty">'+tr('История пока пуста.','No pulls yet.')+'</p>');
+function template(){
+ return '<section class="ga gv3" data-opbr-gacha data-no-l10n><header class="gv3-head"><div class="gv3-heading"><span>OPBRBASE / '+tr('ОГРАНИЧЕННЫЕ ВИТРИНЫ','LIMITED BANNERS')+'</span><h1>'+tr('Гача','Gacha')+'</h1></div><div class="gv3-wallet"><div><small>'+tr('Тестовые гемы','Demo gems')+'</small><strong data-gv-gems>'+gem()+' —</strong></div><div><small>'+tr('Осколки Гунко','Gunko shards')+'</small><strong data-gv-shards>'+shard()+' —</strong></div></div></header><p class="gv3-demo-note"><b>TEST</b> '+tr('Зеркало · тестовые открытия не влияют на реальные гемы и предметы.','Mirror · pulls do not affect real gems or items.')+'</p><nav class="gv3-nav"><button type="button" data-gv-tab="banner" aria-pressed="true">'+tr('Витрины','Banners')+'</button><button type="button" data-gv-tab="exchange" aria-pressed="false">'+tr('Обменник','Exchange')+'</button><button type="button" data-gv-tab="history" aria-pressed="false">'+tr('История','History')+'</button></nav><p class="ga-message" data-gv-message role="status" hidden></p><section data-gv-page="banner" class="gv3-layout"><aside class="gv3-rail"><h2>'+tr('Витрины','Banners')+'</h2><button class="gv3-banner-select" data-gv-banner="gunko" aria-pressed="true" type="button"><div class="gv3-banner-icon"><img src="assets/profile/gunko-avatar.png" alt=""></div><span><small>ARCANE</small><strong>'+tr('Гунко','Gunko')+'</strong><em>'+tr('Святой рыцарь','Holy Knight')+'</em></span></button></aside><section class="gv3-showcase" data-gv-showcase><div class="gv3-bar"><span class="gv3-live"><i></i>'+tr('ОГРАНИЧЕННАЯ ВИТРИНА','LIMITED BANNER')+'</span><button type="button" data-gv-rates class="gv3-rates-button">'+tr('Что выпадает','Drop rates')+' <span>ⓘ</span></button></div><div class="gv3-hero">'+scene(true)+'<div class="gv3-hero-label"><small>OPBRBASE • ARCANE</small><h2>'+tr('Гунко','Gunko')+'</h2><p>'+tr('Святой рыцарь','Holy Knight')+'</p></div></div><div class="gv3-banner-info"><div><span class="gv3-grand">'+badge('arcane')+' '+tr('ГЛАВНАЯ НАГРАДА','FEATURED REWARD')+'</span><h3>'+tr('Анимированный фон Гунко','Gunko animated background')+'</h3><p>'+tr('Только выпадение в этой витрине.','Available only as a drop in this banner.')+'</p></div><div class="gv3-rate-number"><b>1%</b><span>'+tr('Шанс выпадения','Drop rate')+'</span></div></div><div class="gv3-pull-row"><button type="button" data-gv-pull="1" class="gv3-pull gv3-pull-one"><span>'+tr('Открыть ×1','Pull ×1')+'</span><strong>'+gem()+' 10</strong></button><button type="button" data-gv-pull="10" class="gv3-pull gv3-pull-ten"><span>'+tr('Открыть ×10','Pull ×10')+'</span><strong>'+gem()+' 100</strong></button></div></section></section><section class="gv3-exchange" data-gv-page="exchange" hidden></section><section class="ga-panel gv3-history" data-gv-page="history" hidden></section><dialog class="gv3-rates" data-gv-rates-dialog><header><div><span>GUNKO • ARCANE</span><h2>'+tr('Что выпадает','Drop rates')+'</h2></div><button type="button" data-gv-close-rates aria-label="'+tr('Закрыть','Close')+'">×</button></header><div data-gv-rates-list></div><footer>'+tr('Шансы на каждое отдельное открытие. Всего 100%. Фон выпадает с шансом 1%, без гарантии.','Per-pull probabilities total 100%. Gunko background has a 1% chance, without a guarantee.')+'</footer></dialog><dialog class="ga-opening" data-ga-stage data-phase="idle" data-rarity="common" aria-label="'+tr('Открытие сокровищ','Treasure opening')+'"><div class="ga-opening-head"><div><span class="ga-kicker">OPBRBASE</span><b data-ga-opening-title>'+tr('Открытие сокровищ','Treasure opening')+'</b></div><button type="button" class="ga-skip" data-ga-skip hidden>'+tr('Пропустить','Skip')+' →</button><button type="button" class="ga-close" data-ga-close hidden aria-label="'+tr('Закрыть','Close')+'">×</button></div><div class="ga-cinematic"><div class="ga-stage-fx" aria-hidden="true"></div><div class="ga-chest-wrap">'+chest()+'</div><div class="ga-stage-content" data-ga-stage-content></div><div class="ga-opening-caption" data-ga-caption>'+tr('Сундук открывается…','Opening the chest…')+'</div></div><div class="ga-opening-results" data-ga-opening-results hidden></div><div class="ga-opening-foot" data-ga-opening-foot hidden><button type="button" data-ga-close>'+tr('Продолжить','Continue')+'</button></div></dialog></section>';
 }
 function mount(root){
- const area=root?.matches?.('[data-opbr-gacha]')?root:root?.querySelector?.('[data-opbr-gacha]');
- if(!area||!enabled)return;
- root.opbrGachaDispose?.();
- const ac=new AbortController(),opts={signal:ac.signal},stage=area.querySelector('[data-ga-stage]'),content=area.querySelector('[data-ga-stage-content]'),fx=area.querySelector('.ga-stage-fx'),results=area.querySelector('[data-ga-results]'),skip=area.querySelector('[data-ga-skip]'),message=area.querySelector('[data-ga-message]'),openingResults=area.querySelector('[data-ga-opening-results]'),openingFoot=area.querySelector('[data-ga-opening-foot]'),caption=area.querySelector('[data-ga-caption]');
- let s,tab='draw',busy=false,charging=false,disposed=false,timer=0,revealPlan=null,lidMotion=null;
- const heroVideo=area.querySelector('.ga-showcase-art video');
- const cleanup=()=>{if(disposed)return;disposed=true;clearTimeout(timer);lidMotion?.cancel();ac.abort();area.querySelectorAll('video').forEach(v=>v.pause());stage.close?.();if(root.opbrGachaDispose===cleanup)delete root.opbrGachaDispose;};root.opbrGachaDispose=cleanup;
- const notice=(text,bad=false)=>{message.hidden=!text;message.textContent=text;message.classList.toggle('is-error',bad);};
- function showStats(){
-  if(!s||disposed)return;
-  area.querySelector('[data-ga-gems]').innerHTML=gem()+' '+fmt(s.gems);area.querySelector('[data-ga-shards]').innerHTML=shard()+' '+fmt(s.shards);
-  area.querySelector('[data-ga-pity]').textContent=s.pity+' / '+PITY;area.querySelector('[data-ga-meter]').style.width=(s.pity/PITY*100)+'%';
-  area.querySelector('[data-ga-pity-note]').textContent=s.pity===PITY-1?tr('Следующая попытка — Гунко гарантирована','Next pull guarantees Gunko'):tr('До гарантии: ','Until guarantee: ')+(PITY-s.pity)+' '+tr('попыток','pulls');
-  area.querySelectorAll('[data-ga-pull]').forEach(b=>b.disabled=busy||charging||s.gems<(b.dataset.gaPull==='1'?50:450));
-  area.querySelectorAll('[data-ga-refill],[data-ga-preview]').forEach(b=>b.disabled=busy||charging);
-  if(tab==='exchange')area.querySelector('[data-ga-exchanges]').innerHTML=exchanges(s);
-  if(tab==='inventory')area.querySelector('[data-ga-inventory]').innerHTML=inventory(s);
-  if(tab==='history')area.querySelector('[data-ga-history]').innerHTML=history(s);
+ const area=root?.matches?.('[data-opbr-gacha]')?root:root?.querySelector?.('[data-opbr-gacha]');if(!area||!enabled||!core)return;
+ root.opbrGachaDispose?.();const ac=new AbortController(),opt={signal:ac.signal},q=s=>area.querySelector(s),qa=s=>[...area.querySelectorAll(s)],stage=q('[data-ga-stage]'),rates=q('[data-gv-rates-dialog]'),fx=q('.ga-stage-fx'),content=q('[data-ga-stage-content]'),result=q('[data-ga-opening-results]'),cape=q('[data-ga-caption]'),foot=q('[data-ga-opening-foot]'),skip=q('[data-ga-skip]'),hero=q('.gv3-hero video');
+ let state,tab='banner',busy=false,charging=false,plan=null,timer=0,lid=null,disposed=false;
+ const clean=()=>{disposed=true;clearTimeout(timer);lid?.cancel();ac.abort();hero?.pause();stage.close?.();rates.close?.();if(root.opbrGachaDispose===clean)delete root.opbrGachaDispose};root.opbrGachaDispose=clean;
+ function notice(t,bad=false){const n=q('[data-gv-message]');n.textContent=t;n.hidden=!t;n.classList.toggle('is-error',bad)}
+ function showExchange(){
+  q('[data-gv-page=exchange]').innerHTML='<div class="gv3-section-head"><div><span>GUNKO • ARCANE</span><h2>'+tr('Обменник Гунко','Gunko exchange')+'</h2><p>'+tr('Потрать осколки именно этой витрины.','Spend shards from this banner only.')+'</p></div><div class="gv3-shard-total">'+shard()+' <b>'+fmt(state.shards)+'</b></div></div><div class="gv3-exchange-grid">'+core.exchanges.map(e=>{
+   const owned=e.kind==='cosmetic'&&state.owned.includes(e.item),capped=e.kind==='gem'&&state.gemExchanges>=3;
+   return '<article class="gv3-exchange-card" data-rarity="'+e.rarity+'"><div class="gv3-exchange-top">'+badge(e.rarity)+(e.kind==='gem'?'<small>'+tr('Осталось','Remaining')+' '+Math.max(0,3-state.gemExchanges)+'/3</small>':'')+'</div>'+art(e)+'<h3>'+esc(tr(e.ru,e.en))+'</h3><p>'+ (e.kind==='gem'?tr('Не более 3 обменов за эту витрину.','At most 3 exchanges this banner.'):tr('Эксклюзивная награда витрины','Exclusive banner reward'))+'</p><button type="button" data-gv-exchange="'+e.id+'" '+(owned||capped||state.shards<e.price||busy?'disabled':'')+'>'+(owned?tr('Получено','Owned'):capped?tr('Лимит исчерпан','Limit reached'):shard()+' '+e.price+' · '+tr('Обменять','Exchange'))+'</button></article>';}).join('')+'</div>'+(state.legacyShards?'<p class="gv3-legacy">'+tr('Осколки предыдущего тестового баннера сохранены отдельно: ','Previous test-banner shards saved separately: ')+fmt(state.legacyShards)+'</p>':'');
  }
- function showBatch(list){
-  results.hidden=!list?.length;results.innerHTML=list?.length?'<details class="ga-last"><summary><b>'+tr('Последние награды','Latest rewards')+' · '+list.length+'</b><span>'+tr('Показать','Show')+'</span></summary><div class="ga-result-grid">'+list.map(resultCard).join('')+'</div></details>':'';
+ function showHistory(){
+  q('[data-gv-page=history]').innerHTML='<div class="gv3-section-head"><div><span>GUNKO • '+tr('ИСТОРИЯ','HISTORY')+'</span><h2>'+tr('История открытий','Pull history')+'</h2><p>'+tr('Всего попыток: ','Total pulls: ')+fmt(state.draws)+'</p></div></div>'+(state.history.length?'<div class="ga-history-list">'+state.history.map(r=>{const i=itemFor(r);return '<article data-rarity="'+rarity(i.rarity)+'">'+art(i)+'<div>'+badge(i.rarity)+'<b>'+esc(describe(i))+'</b><small>'+new Date(r.ts).toLocaleString(tr('ru-RU','en-US'),{dateStyle:'short',timeStyle:'short'})+'</small></div><strong>#'+r.no+'</strong></article>'}).join('')+'</div>':'<p class="ga-empty">'+tr('Пока нет открытий.','No pulls yet.')+'</p>');
  }
- function effects(rarity){
-  const count=rarity==='arcane'?28:rarity==='legendary'?26:rarity==='epic'?16:rarity==='rare'?8:4;
-  return '<div class="ga-light-fan"></div><div class="ga-pillar"></div><div class="ga-ribbons"><i></i><i></i><i></i></div>'+Array.from({length:count},(_,i)=>'<i class="ga-spark" style="--angle:'+(i*180/count+180)+'deg;--dx:'+(Math.cos(i*2.399)*220)+'px;--dy:'+(-95-(i%7)*29)+'px;--delay:'+((i%7)*.075)+'s;--size:'+(3+i%5)+'px"></i>').join('');
- }
- function reveal(){
-  if(!revealPlan||disposed)return;
-  clearTimeout(timer);lidMotion?.cancel();lidMotion=null;const plan=revealPlan;revealPlan=null;charging=false;stage.dataset.phase='revealed';skip.hidden=true;caption.hidden=true;openingFoot.hidden=false;stage.querySelector('.ga-opening-head [data-ga-close]').hidden=false;
-  const i=resultItem(plan.feature);
-  const featureText=plan.preview?tr('Предпросмотр · без награды','Preview · no reward'):plan.feature.duplicate?tr('Дубликат: ','Duplicate: ')+plan.feature.shardGain+' '+tr('осколков','shards'):i.kind==='cosmetic'?tr('Новый предмет','New cosmetic'):tr('Получено','Obtained');
-  content.innerHTML='<div class="ga-feature-card" data-rarity="'+i.rarity+'"><div class="ga-feature-top">'+badge(i.rarity)+(plan.preview?'<span class="ga-demo-tag">'+tr('ПРЕДПРОСМОТР','PREVIEW')+'</span>':plan.feature.guaranteed?'<span class="ga-guaranteed">'+tr('ГАРАНТИЯ','GUARANTEE')+'</span>':'')+'</div>'+art(i,plan.feature,true)+'<div class="ga-feature-name"><b>'+name(i,plan.feature)+'</b><span>'+featureText+'</span></div></div>';
-  if(!plan.preview){showBatch(plan.list);if(plan.list.length===10){openingResults.hidden=false;openingResults.innerHTML='<h3>'+tr('Все полученные награды','All rewards')+' · 10</h3><div class="ga-result-grid">'+plan.list.map(resultCard).join('')+'</div>';}}
-  showStats();
- }
- function close(){
-  if(charging){reveal();return;}
-  content.querySelectorAll('video').forEach(v=>v.pause());stage.close?.();stage.dataset.phase='idle';fx.innerHTML='';content.innerHTML='';openingResults.hidden=true;openingResults.innerHTML='';if(tab==='draw')heroVideo?.play().catch(()=>{});
- }
- function animate(list,preview=false){
-  const feature=list.reduce((best,r)=>rarityMap.get(resultItem(r).rarity).rank>rarityMap.get(resultItem(best).rarity).rank?r:best,list[0]),i=resultItem(feature),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  clearTimeout(timer);lidMotion?.cancel();lidMotion=null;stage.dataset.rarity=i.rarity;stage.dataset.phase='idle';stage.dataset.count=String(list.length);stage.style.setProperty('--open-time',durations[i.rarity]+'ms');charging=true;revealPlan={list,feature,preview};content.innerHTML='';fx.innerHTML='';caption.hidden=false;caption.textContent=preview?tr('Предпросмотр эффекта','Effect preview'):tr('Сундук открывается…','Opening the chest…');openingResults.hidden=true;openingResults.innerHTML='';openingFoot.hidden=true;skip.hidden=false;stage.querySelector('.ga-opening-head [data-ga-close]').hidden=true;
-  area.querySelector('[data-ga-opening-title]').textContent=preview?tr('Предпросмотр · ','Preview · ')+rarityMap.get(i.rarity).label:list.length===10?tr('Призыв ×10','Summon ×10'):tr('Призыв ×1','Summon ×1');
-  heroVideo?.pause();if(!stage.open){stage.showModal?.();if(!stage.open)stage.setAttribute('open','');}
-  // Reset the moving hinge and FX layers before each opening.
-  void stage.offsetWidth;stage.dataset.phase='charge';fx.innerHTML=effects(i.rarity);const lid=stage.querySelector('.ga-lid');if(!reduce&&typeof lid?.animate==='function'){stage.dataset.waapi='true';lidMotion=lid.animate([{transform:'rotate(0deg)',offset:0},{transform:'rotate(0deg)',offset:.24},{transform:'rotate(4deg)',offset:.39},{transform:'rotate(24deg)',offset:.72},{transform:'rotate(24deg)',offset:1}],{duration:durations[i.rarity],fill:'both',easing:'linear'});}else delete stage.dataset.waapi;showStats();skip.focus({preventScroll:true});
-  if(reduce){reveal();return;}timer=setTimeout(reveal,durations[i.rarity]);
- }
- function selectTab(k){
-  if(!['draw','rates','exchange','inventory','history'].includes(k))return;
-  tab=k;area.querySelectorAll('[data-ga-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gaTab===k)));area.querySelectorAll('[data-ga-tabpage]').forEach(p=>p.hidden=p.dataset.gaTabpage!==k);
-  if(k==='rates')area.querySelector('[data-ga-rates]').innerHTML=rates();if(k==='draw')heroVideo?.play().catch(()=>{});else heroVideo?.pause();showStats();
- }
- async function act(action,arg){
-  if(disposed||busy||charging||!s)return;
-  busy=true;showStats();notice('');
-  try{const out=await transact(action,arg);if(disposed)return;s=out.state;
-   if(out.error){notice(out.error==='INSUFFICIENT_GEMS'?tr('Недостаточно тестовых гемов.','Not enough demo gems.'):out.error==='INSUFFICIENT_SHARDS'?tr('Недостаточно осколков.','Not enough shards.'):tr('Этот предмет уже получен или недоступен.','This item is already owned or unavailable.'),true);return;}
-   if(action==='pull'){busy=false;animate(out.results);}
-   else if(action==='exchange'){const i=itemMap.get(out.exchange.item);notice(tr('Получено: ','Obtained: ')+name(i));}
-   else if(action==='refill')notice(tr('Тестовый баланс пополнен.','Demo balance topped up.'));
-  }catch{notice(tr('Не удалось сохранить тестовое состояние. Разреши хранилище сайта и обнови страницу.','Could not save demo state. Allow site storage and reload.'),true);}
-  finally{busy=false;showStats();}
- }
- area.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b||b.disabled)return;
-  if(b.dataset.gaTab){selectTab(b.dataset.gaTab);return;}
-  if(b.hasAttribute('data-ga-skip')){reveal();return;}
-  if(b.hasAttribute('data-ga-close')){close();return;}
-  if(b.dataset.gaPreview&&PREVIEWS[b.dataset.gaPreview]&&!busy&&!charging){notice('');animate([{id:PREVIEWS[b.dataset.gaPreview],duplicate:false,guaranteed:false}],true);return;}
-  if(b.dataset.gaPull)void act('pull',Number(b.dataset.gaPull));else if(b.dataset.gaExchange)void act('exchange',b.dataset.gaExchange);else if(b.hasAttribute('data-ga-refill'))void act('refill');
- },opts);
- stage.addEventListener('cancel',e=>{e.preventDefault();close();},opts);
- window.addEventListener('storage',e=>{if(e.key!==key||disposed)return;try{s=read();showStats();if(!charging)showBatch(s.lastBatch);}catch{notice(tr('Не удалось прочитать тестовое состояние.','Could not read demo state.'),true);}},opts);
- try{s=read();showStats();showBatch(s.lastBatch);}catch{notice(tr('Не удалось загрузить тестовую гачу. Проверь хранилище сайта.','Could not load demo gacha. Check site storage.'),true);area.querySelectorAll('[data-ga-pull],[data-ga-refill],[data-ga-preview]').forEach(b=>b.disabled=true);}
- return cleanup;
+ function showStats(){if(!state||disposed)return;q('[data-gv-gems]').innerHTML=gem()+' '+fmt(state.gems);q('[data-gv-shards]').innerHTML=shard()+' '+fmt(state.shards);qa('[data-gv-pull]').forEach(b=>b.disabled=busy||charging||state.gems<Number(b.dataset.gvPull)*10);if(tab==='exchange')showExchange();if(tab==='history')showHistory();}
+ function choose(k){if(!['banner','exchange','history'].includes(k))return;tab=k;qa('[data-gv-page]').forEach(p=>p.hidden=p.dataset.gvPage!==k);qa('[data-gv-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gvTab===k)));if(k==='banner')hero?.play().catch(()=>{});else hero?.pause();showStats()}
+ function openRates(){q('[data-gv-rates-list]').innerHTML='<div class="gv3-rates-grid">'+core.items.map(i=>'<article class="gv3-drop" data-rarity="'+i.rarity+'">'+art(i)+'<div>'+badge(i.rarity)+'<b>'+esc(describe(i))+'</b></div><strong>'+i.bp/100+'%</strong></article>').join('')+'</div>';rates.showModal()}
+ const durations={common:750,rare:1150,epic:1700,legendary:2250,arcane:2950};
+ function effects(r){const count=r==='arcane'?32:r==='legendary'?25:r==='epic'?16:r==='rare'?8:4;return '<div class="ga-light-fan"></div><div class="ga-pillar"></div><div class="ga-ribbons"><i></i><i></i><i></i></div>'+Array.from({length:count},(_,i)=>'<i class="ga-spark" style="--angle:'+(i*180/count+180)+'deg;--dx:'+(Math.cos(i*2.399)*245)+'px;--dy:'+(-95-(i%7)*29)+'px;--delay:'+((i%7)*.075)+'s;--size:'+(3+i%5)+'px"></i>').join('')}
+ function reveal(){if(!plan||disposed)return;clearTimeout(timer);lid?.cancel();lid=null;const {list,featured}=plan;plan=null;charging=false;stage.dataset.phase='revealed';skip.hidden=true;cape.hidden=true;foot.hidden=false;stage.querySelector('.ga-opening-head [data-ga-close]').hidden=false;const i=itemFor(featured);content.innerHTML='<div class="ga-feature-card" data-rarity="'+rarity(i.rarity)+'"><div class="ga-feature-top">'+badge(i.rarity)+'</div>'+art(i,true)+'<div class="ga-feature-name"><b>'+esc(describe(i))+'</b><span>'+(featured.duplicate?tr('Дубликат: +25 осколков','Duplicate: +25 shards'):tr('Получено','Obtained'))+'</span></div></div>';if(list.length===10){result.hidden=false;result.innerHTML='<h3>'+tr('Все полученные награды','All rewards')+' · 10</h3><div class="ga-result-grid">'+list.map(resultCard).join('')+'</div>'}showStats()}
+ function close(){if(charging){reveal();return}content.querySelectorAll('video').forEach(v=>v.pause());stage.close();stage.dataset.phase='idle';content.innerHTML='';fx.innerHTML='';result.hidden=true;result.innerHTML='';if(tab==='banner')hero?.play().catch(()=>{})}
+ function animate(list){const featured=list.reduce((a,b)=>order.indexOf(itemFor(b).rarity)>order.indexOf(itemFor(a).rarity)?b:a),r=rarity(itemFor(featured).rarity),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;charging=true;plan={list,featured};stage.dataset.rarity=r;stage.dataset.phase='idle';stage.dataset.count=String(list.length);stage.style.setProperty('--open-time',durations[r]+'ms');content.innerHTML='';fx.innerHTML='';cape.hidden=false;cape.textContent=tr('Сундук открывается…','Opening the chest…');skip.hidden=false;foot.hidden=true;result.hidden=true;result.innerHTML='';stage.querySelector('.ga-opening-head [data-ga-close]').hidden=true;q('[data-ga-opening-title]').textContent=tr('Открытие ×','Pull ×')+list.length;hero?.pause();stage.showModal();void stage.offsetWidth;stage.dataset.phase='charge';fx.innerHTML=effects(r);const l=stage.querySelector('.ga-lid');if(!reduced&&l?.animate){stage.dataset.waapi='true';lid=l.animate([{transform:'rotate(0deg)',offset:0},{transform:'rotate(0deg)',offset:.24},{transform:'rotate(4deg)',offset:.39},{transform:'rotate(24deg)',offset:.72},{transform:'rotate(24deg)',offset:1}],{duration:durations[r],fill:'both',easing:'linear'})}else delete stage.dataset.waapi;showStats();if(reduced)reveal();else timer=setTimeout(reveal,durations[r])}
+ async function transact(action,arg){if(!state||busy||charging)return;busy=true;notice('');showStats();try{const out=action==='pull'?await core.pull(arg):await core.exchange(arg);if(disposed)return;state=out.state;if(out.error){notice(tr('Недостаточно ресурсов или предмет уже получен.','Not enough resources or this item is already owned.'),true);return}if(action==='pull'){busy=false;animate(out.results)}else notice(tr('Обмен выполнен!','Exchange complete!'))}catch{notice(tr('Ошибка тестового хранилища. Обнови страницу.','Demo storage error. Refresh the page.'),true)}finally{busy=false;showStats()}}
+ area.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.gvTab)choose(b.dataset.gvTab);else if(b.dataset.gvBanner){choose('banner');const panel=q('[data-gv-showcase]');panel.classList.remove('gv3-enter');void panel.offsetWidth;panel.classList.add('gv3-enter')}else if(b.hasAttribute('data-gv-rates'))openRates();else if(b.hasAttribute('data-gv-close-rates'))rates.close();else if(b.dataset.gvPull)void transact('pull',Number(b.dataset.gvPull));else if(b.dataset.gvExchange)void transact('exchange',b.dataset.gvExchange);else if(b.hasAttribute('data-ga-skip'))reveal();else if(b.hasAttribute('data-ga-close'))close()},opt);
+ stage.addEventListener('cancel',e=>{e.preventDefault();close()},opt);window.addEventListener('storage',e=>{if(e.key===core.key&&!disposed)try{state=core.read();showStats()}catch{}},opt);
+ try{state=core.read();showStats()}catch{notice(tr('Не удалось загрузить тестовый баланс.','Could not load demo balance.'),true);qa('[data-gv-pull]').forEach(b=>b.disabled=true)}
+ return clean;
 }
-globalThis.OPBRGacha=Object.freeze({enabled,template,mount,mechanics:Object.freeze({fresh,pull,exchange,refill,sample,migrate,ITEMS,EXCHANGES,RARITIES,TOKENS})});
+globalThis.OPBRGacha=Object.freeze({enabled,template,mount});
 })();
