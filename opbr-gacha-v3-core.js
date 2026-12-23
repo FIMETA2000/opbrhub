@@ -16,6 +16,7 @@ const exchanges=freeze([
  {id:'gunko-avatar',kind:'cosmetic',rarity:'arcane',price:250,item:'gunko-avatar',qty:1,limit:1,ru:'Анимированный аватар Гунко',en:'Gunko animated avatar'},
  {id:'gunko-frame',kind:'cosmetic',rarity:'arcane',price:250,item:'gunko-frame',qty:1,limit:1,ru:'Анимированная рамка Гунко',en:'Gunko animated frame'},
  {id:'holy-knight',kind:'cosmetic',rarity:'arcane',price:250,item:'holy-knight',qty:1,limit:1,ru:'Святой рыцарь',en:'Holy Knight'},
+ {id:'demonic-eyes',kind:'cosmetic',rarity:'arcane',price:250,item:'demonic-eyes',qty:1,limit:1,ru:'Демонические глаза',en:'Demonic Eyes'},
  {id:'gem50',kind:'gem',rarity:'rare',price:10,qty:50,limit:3,ru:'50 гемов',en:'50 gems'}
 ]);
 const tokenGroups=Object.freeze([
