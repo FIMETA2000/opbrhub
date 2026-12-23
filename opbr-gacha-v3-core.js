@@ -31,7 +31,7 @@ const ownedIds=new Set([...oldCosmetics,...exchanges.filter(e=>e.item).map(e=>e.
 const oldRarity={'night-deck':'common','copper-forge':'rare','silver-mist':'epic','gold-vault':'legendary',gunko:'arcane'};
 const integer=n=>Number.isSafeInteger(n)&&n>=0, timestamp=n=>integer(n)&&n<=8640000000000000;
 const copy=x=>structuredClone(x);
-function fresh(gems=START){return {version:3,banner:'gunko',gems,shards:0,legacyShards:0,universalPirateTokens:0,draws:0,gunkoWins:0,owned:[],tokens:Object.fromEntries(allTokens.map(x=>[x,0])),history:[],lastBatch:[],gemExchanges:0};}
+function fresh(gems=START){return {version:3,banner:'gunko',gems,shards:0,legacyShards:0,universalPirateTokens:0,draws:0,gunkoWins:0,owned:[],tokens:Object.fromEntries(allTokens.map(x=>[x,0])),history:[],lastBatch:[],gemExchanges:0,reveal:null};}
 const safeAdd=(a,b)=>{const x=a+b;if(!integer(x))throw Error('BALANCE_OVERFLOW');return x;};
 function validResult(r){
  if(!r||typeof r!=='object'||typeof r.id!=='string'||!integer(r.no)||r.no<1||!timestamp(r.ts)||typeof r.duplicate!=='boolean'||!integer(r.shardGain)||!integer(r.qty)||!['gem','shard','token','universal-token','cosmetic'].includes(r.kind)||!['common','rare','epic','legendary','arcane'].includes(r.rarity))return false;
@@ -40,12 +40,15 @@ function validResult(r){
  if(r.legacy===true)return /^((gem|shards|token)\d+|night-deck|copper-forge|silver-mist|gold-vault|gunko)$/.test(r.id);
  const i=itemMap.get(r.id);return !!i&&r.qty===i.qty&&r.kind===i.kind&&r.rarity===i.rarity&&(r.token===undefined||tokens.includes(r.token))&&r.shardGain===(i.kind==='shard'?i.qty:r.duplicate&&i.id==='gunko'?i.dupe:0)&&(!r.duplicate||i.id==='gunko');
 }
+const pendingReveal=s=>!!s.reveal&&s.reveal.opened.length<s.lastBatch.length;
+function validReveal(s){const r=s.reveal;return r===null||!!r&&typeof r==='object'&&integer(r.batch)&&[1,10].includes(s.lastBatch.length)&&r.batch===s.lastBatch[0]?.no&&Array.isArray(r.opened)&&r.opened.length<=s.lastBatch.length&&new Set(r.opened).size===r.opened.length&&r.opened.every(n=>Number.isInteger(n)&&n>=0&&n<s.lastBatch.length);}
 function validate(s){
- if(!s||s.version!==3||s.banner!=='gunko'||!['gems','shards','legacyShards','universalPirateTokens','draws','gunkoWins','gemExchanges'].every(k=>integer(s[k]))||s.gemExchanges>3||s.gunkoWins>s.draws||!Array.isArray(s.owned)||new Set(s.owned).size!==s.owned.length||s.owned.some(id=>!ownedIds.has(id))||!s.tokens||!allTokens.every(t=>integer(s.tokens[t]))||Object.keys(s.tokens).some(t=>!allTokens.includes(t))||!Array.isArray(s.history)||s.history.length>LIMIT||!s.history.every(validResult)||!Array.isArray(s.lastBatch)||s.lastBatch.length>10||!s.lastBatch.every(validResult))throw Error('INVALID_STATE');
+ if(!s||s.version!==3||s.banner!=='gunko'||!['gems','shards','legacyShards','universalPirateTokens','draws','gunkoWins','gemExchanges'].every(k=>integer(s[k]))||s.gemExchanges>3||s.gunkoWins>s.draws||!Array.isArray(s.owned)||new Set(s.owned).size!==s.owned.length||s.owned.some(id=>!ownedIds.has(id))||!s.tokens||!allTokens.every(t=>integer(s.tokens[t]))||Object.keys(s.tokens).some(t=>!allTokens.includes(t))||!Array.isArray(s.history)||s.history.length>LIMIT||!s.history.every(validResult)||!Array.isArray(s.lastBatch)||s.lastBatch.length>10||!s.lastBatch.every(validResult)||!validReveal(s))throw Error('INVALID_STATE');
  return s;
 }
 function upgradeV3(s){
  if(s?.version===3&&s.universalPirateTokens===undefined){s=copy(s);s.universalPirateTokens=0;const legacy=r=>r.kind==='token'?{...r,legacy:true}:r;s.history=s.history.map(legacy);s.lastBatch=s.lastBatch.map(legacy);}
+ if(s?.version===3&&s.reveal===undefined){s=copy(s);s.reveal=null;}
  return validate(s);
 }
 function migrateRecord(r){
@@ -68,6 +71,7 @@ function secureRand(n){
 function sample(roll){if(!Number.isInteger(roll)||roll<0||roll>=10000)throw Error('INVALID_RANDOM');let n=0;for(const i of items){n+=i.bp;if(roll<n)return i;}throw Error('INVALID_ODDS');}
 function purePull(s,count,rand=secureRand,now=Date.now()){
  validate(s);if(count!==1&&count!==10)return {state:s,error:'INVALID_COUNT'};
+ if(pendingReveal(s))return {state:s,error:'REVEAL_PENDING'};
  const cost=count===1?50:450;if(s.gems<cost)return {state:s,error:'INSUFFICIENT_GEMS'};
  if(!timestamp(now))throw Error('INVALID_TIME');
  const d=copy(s),results=[];d.gems-=cost;
@@ -80,7 +84,7 @@ function purePull(s,count,rand=secureRand,now=Date.now()){
   else if(i.id==='gunko'){d.gunkoWins=safeAdd(d.gunkoWins,1);if(d.owned.includes(i.id)){r.duplicate=true;r.shardGain=i.dupe;d.shards=safeAdd(d.shards,i.dupe);}else d.owned.push(i.id);}
   results.push(r);
  }
- d.lastBatch=results;d.history=[...results.slice().reverse(),...d.history].slice(0,LIMIT);validate(d);return {state:d,results,cost};
+ d.lastBatch=results;d.reveal={batch:results[0].no,opened:[]};d.history=[...results.slice().reverse(),...d.history].slice(0,LIMIT);validate(d);return {state:d,results,cost};
 }
 function pureExchange(s,id){
  validate(s);const e=exchangeMap.get(id);if(!e)return {state:s,error:'INVALID_EXCHANGE'};
@@ -96,6 +100,11 @@ function pureTokenExchange(s,id){
  if(s.universalPirateTokens<1)return {state:s,error:'INSUFFICIENT_PIRATE_TOKENS'};
  const d=copy(s);d.universalPirateTokens--;d.tokens[id]=safeAdd(d.tokens[id],1);validate(d);return {state:d,token:id,cost:1};
 }
+function pureReveal(s,request){
+ validate(s);const {batch,index}=request||{};const r=s.reveal;if(!r||batch!==r.batch)return {state:s,error:'STALE_REVEAL'};
+ if(index!=='all'&&(!Number.isInteger(index)||index<0||index>=s.lastBatch.length))return {state:s,error:'INVALID_REVEAL'};
+ const d=copy(s),targets=index==='all'?d.lastBatch.map((_,n)=>n):[index],newlyOpened=targets.filter(n=>!d.reveal.opened.includes(n));d.reveal.opened.push(...newlyOpened);validate(d);return {state:d,newlyOpened};
+}
 function create({storage,locks,allowed,rand=secureRand,clock=Date.now}){
  const guard=()=>{if(!allowed())throw Error('MIRROR_ONLY');};
  function read(){guard();const v=storage.getItem(KEY);if(v!==null)return upgradeV3(JSON.parse(v));const old=storage.getItem(V2)??storage.getItem(V1);return old===null?fresh():migrate(JSON.parse(old));}
@@ -103,14 +112,14 @@ function create({storage,locks,allowed,rand=secureRand,clock=Date.now}){
   guard();if(!locks?.request)throw Error('LOCKS_UNAVAILABLE');
   return locks.request(KEY,()=>{
    guard();const current=read();
-   const out=action==='pull'?purePull(current,arg,rand,clock()):action==='exchange'?pureExchange(current,arg):action==='tokenExchange'?pureTokenExchange(current,arg):action==='reset'&&arg==='RESET_DEMO'?{state:fresh()}:{state:current,error:'INVALID_ACTION'};
+   const out=action==='pull'?purePull(current,arg,rand,clock()):action==='exchange'?pureExchange(current,arg):action==='tokenExchange'?pureTokenExchange(current,arg):action==='reveal'?pureReveal(current,arg):action==='reset'&&arg==='RESET_DEMO'?{state:fresh()}:{state:current,error:'INVALID_ACTION'};
    if(!out.error)storage.setItem(KEY,JSON.stringify(out.state));return out;
   });
  }
- return Object.freeze({key:KEY,items,exchanges,tokens,tokenGroups,read,get state(){return read();},pull:count=>transact('pull',count),exchange:id=>transact('exchange',id),exchangeToken:id=>transact('tokenExchange',id),reset:confirmation=>transact('reset',confirmation)});
+ return Object.freeze({key:KEY,items,exchanges,tokens,tokenGroups,read,get state(){return read();},pull:count=>transact('pull',count),exchange:id=>transact('exchange',id),exchangeToken:id=>transact('tokenExchange',id),reveal:(batch,index)=>transact('reveal',{batch,index}),reset:confirmation=>transact('reset',confirmation)});
 }
 const allowed=()=>globalThis.location?.origin==='https://fimeta2000.github.io'&&/^\/opbrhub\/(?:index\.html)?$/.test(location.pathname);
 const storage={getItem:key=>globalThis.localStorage.getItem(key),setItem:(key,value)=>globalThis.localStorage.setItem(key,value)};
 globalThis.OPBRGachaV3Core=create({storage,locks:globalThis.navigator?.locks,allowed});
-if(typeof module==='object'&&module?.exports)module.exports={items,exchanges,tokens,tokenGroups,create,purePull,pureExchange,pureTokenExchange,upgradeV3,sample,fresh,migrate,validate,secureRand,KEY,V2,V1};
+if(typeof module==='object'&&module?.exports)module.exports={items,exchanges,tokens,tokenGroups,create,purePull,pureExchange,pureTokenExchange,pureReveal,pendingReveal,upgradeV3,sample,fresh,migrate,validate,secureRand,KEY,V2,V1};
 })();
