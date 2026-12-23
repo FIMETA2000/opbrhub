@@ -65,7 +65,9 @@ function render(){
  }else if(view==='glossary'){markup=globalThis.OPBRGlossary.template();}else if(view==='buffs'){markup=OPBRBuffs.template();}else if(view==='player'){markup='';}else { location.hash='home';return; }
  window.OPBRExperience?.route(view);
  globalThis.OPBRTokens?.clearFind();
- $('#page').opbrHubDispose?.();
+ $('#page').opbrChatFrameDemoDispose?.();
+  $('#page').opbrChatFrameDemoDispose=null;
+  $('#page').opbrHubDispose?.();
   $('#page').opbrHubDispose=null;
   $('#page').opbrLeaderboardDispose?.();
   $('#page').opbrLeaderboardDispose=null;

@@ -1,0 +1,23 @@
+/* Only the locked Roger's Treasure demo component. No selectors target real chat. */
+.opbr-rcf{box-sizing:border-box;width:100%;max-width:620px;min-width:0;margin:0;color:#eef3f9;background:#151d2b;border:1px solid #394454;border-radius:12px;padding:16px;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.opbr-rcf *{box-sizing:border-box}
+.opbr-rcf [hidden]{display:none!important}
+.opbr-rcf .opbr-rcf__head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.opbr-rcf h3{margin:0 0 5px;font-size:18px;font-weight:800;color:#f9dda2;line-height:1.2}
+.opbr-rcf .opbr-rcf__rarity{display:inline-flex;border:1px solid #97743e;border-radius:4px;padding:2px 7px;color:#ffe39e;background:#30271a;font-size:12px;font-weight:700}
+.opbr-rcf .opbr-rcf__locked{flex:0 0 auto;display:inline-flex;border:1px solid #4c5460;border-radius:5px;background:#252e3a;color:#c5cfdf;padding:4px 8px;font-size:12px;font-weight:700}
+.opbr-rcf .opbr-rcf__intro{margin:12px 0;color:#b1bdce}
+.opbr-rcf .opbr-rcf__stage{min-width:0;width:100%;background:linear-gradient(160deg,#111a29,#101824);border:1px solid #293647;border-radius:9px;padding:9px 0 2px;overflow:hidden}
+.opbr-rcf .opbr-rcf__meta{display:flex;align-items:center;gap:8px;margin:0 0 0 27px;color:#99a8b9;font-size:12px}
+.opbr-rcf .opbr-rcf__name{font-weight:800;color:#ffda82}
+.opbr-rcf .opbr-rcf__canvas{display:block;max-width:100%;height:auto}
+.opbr-rcf .opbr-rcf__fallback{margin:14px 18px;padding:12px 16px;border:4px double #efc777;border-radius:10px;background:#322619;color:#f4f4f6;overflow-wrap:anywhere}
+.opbr-rcf .opbr-rcf__samples{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.opbr-rcf .opbr-rcf__samples button{appearance:none;background:#222c3b;color:#d5dfeb;border:1px solid #465367;border-radius:6px;cursor:pointer;padding:6px 10px;font:600 13px/1.2 system-ui}
+.opbr-rcf .opbr-rcf__samples button[aria-pressed="true"]{background:#3e2d18;border-color:#d4ab63;color:#ffdc9b}
+.opbr-rcf .opbr-rcf__samples button:focus-visible,.opbr-rcf textarea:focus-visible{outline:2px solid #e4bd76;outline-offset:2px}
+.opbr-rcf .opbr-rcf__label{display:block;color:#bdc8d8;font-size:12px;font-weight:700}
+.opbr-rcf textarea{display:block;width:100%;min-height:56px;margin-top:5px;resize:vertical;border:1px solid #465367;border-radius:6px;background:#101824;color:#f2f5fa;padding:8px;font:14px/1.4 system-ui}
+.opbr-rcf .opbr-rcf__hint{display:block;margin-top:8px;color:#a7b3c4;font-size:11px}
+@media(max-width:420px){.opbr-rcf{padding:12px}.opbr-rcf h3{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.opbr-rcf,.opbr-rcf *{animation:none!important;transition:none!important}}
