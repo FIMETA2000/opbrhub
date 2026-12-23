@@ -195,6 +195,7 @@
   const list=el('div','opbr-review-list');list.setAttribute('aria-label','Комментарии игроков');
   const more=btn('Показать ещё'), listNote=el('p','opbr-review-note');listNote.setAttribute('role','status');
   more.hidden=true;root.append(lead,form,note,listNote,list,more);
+  globalThis.OPBRAchievements?.mountComment(root,id);
   let records=[],next=null, mine='',owner=false, busy=false, loading=false, writing=false, epoch=0, stopped=false;
 
   let targetReview='',targetReply='';

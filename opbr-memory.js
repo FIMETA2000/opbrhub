@@ -39,7 +39,7 @@ const earned=()=>{if(!enabled)return 0;try{return read().earned;}catch{return 0;
 async function change(fn){
  if(!enabled)throw Error('Mirror only');
  if(!navigator.locks)throw Error('Web Locks unavailable');
- return navigator.locks.request(key,()=>{const s=read();const before=s.earned;fn(s);localStorage.setItem(key,JSON.stringify(s));if(s.earned!==before)window.dispatchEvent(new Event('opbr:gems-changed'));return s;});
+ return navigator.locks.request(key,()=>{const s=read();const before=s.earned;fn(s);localStorage.setItem(key,JSON.stringify(s));if(s.round?.won)try{globalThis.OPBRAchievements?.recordGame('memory','won',s.round.id,s.round.mode)}catch{}if(s.earned!==before)window.dispatchEvent(new Event('opbr:gems-changed'));return s;});
 }
 function template(id){
  if(!enabled||pool.length<18)return globalThis.OPBRGemShop.minigames('minigames');

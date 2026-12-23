@@ -72,7 +72,7 @@ function mount(root){
   if(!stored)elStatus.textContent+=' '+tr('Не удалось сохранить прогресс в браузере.','Could not save progress in this browser.');
   if(Number.isInteger(focus))board.querySelector('[data-th-cell="'+focus+'"]')?.focus({preventScroll:true});
  }
- function play(i,how,focus=false){const g=s.game;const changed=how==='flag'?mark(g,i):reveal(g,i);if(!changed)return;if(g.phase==='won')record();persist();paint(focus?i:undefined);}
+ function play(i,how,focus=false){const g=s.game;const changed=how==='flag'?mark(g,i):reveal(g,i);if(!changed)return;if(g.phase==='won')record();persist();if(stored&&['won','lost'].includes(g.phase))try{globalThis.OPBRAchievements?.recordGame('treasure',g.phase,String(g.start),g.mode)}catch{}paint(focus?i:undefined);}
  function start(mode){if(!modes[mode])return;if(s.game.phase==='active'&&!confirm(tr('Начать новую раскопку? Текущая карта будет сброшена.','Start a new expedition? Your current map will reset.')))return;s.game=newGame(mode);action='dig';persist();paint();}
  function clicked(e){const b=e.target.closest('button');if(!b||!section.contains(b))return;if(b.hasAttribute('data-th-reset'))start(s.game.mode);else if(b.dataset.thMode)start(b.dataset.thMode);else if(b.dataset.thAction){action=b.dataset.thAction;paint();}else if(b.hasAttribute('data-th-cell'))play(Number(b.dataset.thCell),action,e.detail===0);}
  function right(e){const b=e.target.closest('[data-th-cell]');if(!b)return;e.preventDefault();play(Number(b.dataset.thCell),'flag');}

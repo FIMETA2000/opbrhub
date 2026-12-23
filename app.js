@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s), glyph=k=>globalThis.OPBRIcons?.icon(k)||'';
-const tabs=[['home','Главная'],['catalog','Персонажи'],['medals','Медали'],['tier','Тир-лист'],['buffs','Баффы'],['news','Новости'],['glossary',globalThis.OPBRLang?.english?'Glossary':'Словарь'],['updates','Обновления сайта'],['support',globalThis.OPBRLang?.english?'Support':'Саппорт'],['shop',globalThis.OPBRLang?.english?'Shop':'Магазин'],['minigames',globalThis.OPBRLang?.english?'Mini-games':'Мини-игры'],['gacha',globalThis.OPBRLang?.english?'Gacha':'Гача']];
+const tabs=[['home','Главная'],['catalog','Персонажи'],['medals','Медали'],['tier','Тир-лист'],['buffs','Баффы'],['news','Новости'],['glossary',globalThis.OPBRLang?.english?'Glossary':'Словарь'],['updates','Обновления сайта'],['support',globalThis.OPBRLang?.english?'Support':'Саппорт'],['shop',globalThis.OPBRLang?.english?'Shop':'Магазин'],['minigames',globalThis.OPBRLang?.english?'Mini-games':'Мини-игры'],['gacha',globalThis.OPBRLang?.english?'Gacha':'Гача'],...(globalThis.OPBRAchievements?.enabled?[['achievements',globalThis.OPBRLang?.english?'Achievements':'Достижения']]:[])];
 const freeThemes=new Set(['ocean','violet','red','orange','green']);
 const img=(n,cls='')=>'<img class="'+cls+'" src="assets/'+n+'.webp" alt="">';
 const button=(to,label,alt=false)=>'<a class="btn'+(alt?' alt':'')+'" href="#'+to+'">'+glyph(to==='catalog'?'search':to)+label+'</a>';
@@ -33,7 +33,9 @@ function render(){
  const active=['akainu','profile','catalog'].includes(view)?'catalog':view;
  $('.shell>header nav').innerHTML=tabs.map(([route,label])=>'<a '+(route===active?'aria-current="page" ':'')+'href="#'+route+'">'+glyph(route==='buffs'?'up':route==='gacha'?'gift':route)+label+'</a>').join('');
  let markup='';
- if(view==='pixel-covers'&&globalThis.OPBRPixelCovers){
+ if(view==='achievements'&&globalThis.OPBRAchievements?.enabled){
+ markup=globalThis.OPBRAchievements.template(id);
+ }else if(view==='pixel-covers'&&globalThis.OPBRPixelCovers){
  markup=globalThis.OPBRPixelCovers.template();
  }else if(view==='shop'){
  markup=globalThis.OPBRGemShop.template();
@@ -77,6 +79,7 @@ function render(){
  $('#page').querySelector('[data-community-support], .cs-moderation')?.opbrSupportDispose?.();
  $('#page').innerHTML=markup;
  if(view==='minigames'){if(id==='2048')globalThis.OPBR2048?.mount($('#page'));else if(id==='treasure')globalThis.OPBRTreasure?.mount($('#page'));else globalThis.OPBRMemory?.mount($('#page'));}
+ if(view==='achievements'&&globalThis.OPBRAchievements?.enabled)globalThis.OPBRAchievements.mount($('#page'),id);
  if(view==='gacha'&&globalThis.OPBRGacha?.enabled){const dispose=globalThis.OPBRGacha.mount($('#page'),id);if(typeof dispose==='function')$('#page').opbrGachaDispose=dispose;}
  globalThis.OPBRBackdrop?.update(view);
  if(view==='pixel-covers')globalThis.OPBRPixelCovers?.mount($('#page'),id);
