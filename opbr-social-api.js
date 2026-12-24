@@ -212,7 +212,13 @@
  }
  async function moderation(){
   const s=await ownerSession(), fields=['nick','text','authorId','createdAt'];
-  return (await query(s,'','community_chat',fields)).map(({id,d})=>({
+  const u=new URL(cfg.tokenApiUrl);
+  if(u.protocol!=='https:'||!u.hostname.endsWith('.workers.dev'))throw fail('NOT_CONFIGURED','Чат временно недоступен.');
+  u.pathname='/chat/recent';u.search='';u.hash='';
+  const r=await fetch(u,{signal:AbortSignal.timeout(10000),cache:'no-store',credentials:'omit',redirect:'error'});
+  const j=await r.json();if(!r.ok||!Array.isArray(j?.rows)||j.rows.length>30)throw fail('REQUEST_FAILED','Чат временно недоступен.');
+  sameSession(s);
+  return j.rows.slice(0,25).map(x=>({id:x.document?.name?.split('/').at(-1),d:x.document})).filter(x=>GUID.test(x.id)).map(({id,d})=>({
    id,nick:fv(d,'nick'),text:fv(d,'text'),authorId:GUID.test(fv(d,'authorId'))?fv(d,'authorId'):'',createdAt:when(d)
   }));
  }
@@ -220,14 +226,20 @@
   if(typeof id!=='string'||!U.test(id))throw fail('MESSAGE_INVALID','Сообщение не найдено.');
   const s=await ownerSession();
   sameSession(s);
-  await http('/community_chat/'+id,{s,method:'DELETE',optional:true});
+  await deleteThroughCache(id,s);
   return true;
+ }
+ async function deleteThroughCache(id,s){
+  const u=new URL(cfg.tokenApiUrl);if(u.protocol!=='https:'||!u.hostname.endsWith('.workers.dev'))throw fail('NOT_CONFIGURED','Чат временно недоступен.');
+  u.pathname='/chat/delete-own/'+id;u.search='';u.hash='';
+  const r=await fetch(u,{method:'DELETE',headers:{Authorization:'Bearer '+s.token},signal:AbortSignal.timeout(10000),cache:'no-store',credentials:'omit',redirect:'error'});
+  sameSession(s);if(!r.ok)throw fail('REQUEST_FAILED','Не удалось удалить сообщение.');
  }
  async function removeOwnChat(id){
   if(typeof id!=='string'||!GUID.test(id))throw fail('MESSAGE_INVALID','Сообщение не найдено.');
   const s=await identity();
   sameSession(s);
-  await http('/community_chat/'+id,{s,method:'DELETE',optional:true});
+  await deleteThroughCache(id,s);
   return true;
  }
  async function mute(id){

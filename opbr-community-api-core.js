@@ -7,6 +7,17 @@
  const project=typeof cfg.projectId==='string'&&/^[a-z][a-z0-9-]{5,29}$/.test(cfg.projectId)?cfg.projectId:'';
  const db=project?'projects/'+project+'/databases/(default)/documents':'';
  const apiBase=db?'https://firestore.googleapis.com/v1/'+db:'';
+ async function publicChat(kind,signal){
+  if(project!=='opbrbase'||!['recent','identities'].includes(kind))throw fault('NOT_CONFIGURED','Чат временно недоступен.');
+  const endpoint=new URL(cfg.tokenApiUrl);
+  if(endpoint.protocol!=='https:'||!endpoint.hostname.endsWith('.workers.dev'))throw fault('NOT_CONFIGURED','Чат временно недоступен.');
+  endpoint.pathname='/chat/'+kind;endpoint.search='';endpoint.hash='';
+  const r=await fetch(endpoint,{signal,cache:'no-store',credentials:'omit',redirect:'error'});
+  if(!r.ok)throw fault(r.status===429?'RATE_LIMIT':'REQUEST_FAILED','Чат временно недоступен. Повторим автоматически.');
+  const j=await r.json();
+  if(!Array.isArray(j?.rows)||j.rows.length>30)throw fault('REQUEST_FAILED','Чат временно недоступен.');
+  return j.rows;
+ }
  const validUid=id=>typeof id==='string'&&/^[\w-]{1,128}$/.test(id);
  const validId=id=>typeof id==='string'&&/^[0-9a-f-]{36}$/.test(id);
  const validAvatar=id=>Number.isSafeInteger(id)&&id>0&&id<1000000000;
@@ -180,7 +191,8 @@
   const ids=[...new Set([...rows.map(r=>r.authorId),extraAuthor].filter(validId))].filter(id=>!(profiles.get(id)?.until>Date.now())).slice(0,32);
   if(!ids.length)return;
   const prefix=db+'/community_cards/';
-  lookup=request('batchGet',{documents:ids.map(id=>prefix+id),mask:{fieldPaths:['nick','avatarId','style.characters']}}).then(data=>{
+  const pinOnly=extraAuthor&&!rows.some(r=>r.authorId===extraAuthor)&&ids.includes(extraAuthor)?extraAuthor:'';
+  lookup=Promise.all([publicChat('identities',AbortSignal.timeout(TIMEOUT_MS)),pinOnly?request('batchGet',{documents:[prefix+pinOnly],mask:{fieldPaths:['nick','avatarId','avatarMedalId','style.characters','style.titles','style.frame']}}):[]]).then(([data,pinned])=>[...data,...pinned]).then(data=>{
    if(!Array.isArray(data))return;
    const docs=new Map(data.flatMap(x=>{
     const f=x?.found, id=f?.name?.startsWith(prefix)?f.name.slice(prefix.length):'';
@@ -256,10 +268,10 @@
  let rounds=0;
  async function poll(force=false){
   if(pending||!listeners.size||!visible())return;
-  const ctrl=new AbortController(), isInitial=!cursor, reset=force||isInitial||(++rounds%5===0);
+  const ctrl=new AbortController(), isInitial=!cursor, reset=true;
   pending=ctrl;
   try{
-   const result=await request('runQuery',queryBody(reset),null,ctrl.signal);
+   const result=await publicChat('recent',AbortSignal.any([ctrl.signal,AbortSignal.timeout(TIMEOUT_MS)]));
    if(pending!==ctrl||!listeners.size||!visible())return;
    if(!Array.isArray(result))throw fault('REQUEST_FAILED','Не удалось прочитать чат. Попробуем ещё раз.');
    const docs=result.flatMap(item=>{const value=decode(item?.document);return value?[value]:[]});
