@@ -7,7 +7,17 @@
       "category": "Награда",
       "title": "Награда Bounty Rush Quiz: 20 радужных алмазов",
       "summary": "Цель кампании Bounty Rush Quiz достигнута. Всем игрокам выдают 20 радужных алмазов в подарок; войдите в игру и заберите награду.",
-      "media": "none"
+      "media": "photo",
+      "photos": [
+        "assets/news/x-HZtLUqTawAAFxAk.webp"
+      ],
+      "photoSource": {
+        "kind": "x-referenced",
+        "url": "https://x.com/OPBR_global/status/2133427468572766250",
+        "images": [
+          "https://pbs.twimg.com/media/HZtLUqTawAAFxAk.jpg"
+        ]
+      }
     },
     {
       "id": "2135964686872965206",
@@ -19,6 +29,16 @@
       "event": {
         "label": "Получить до",
         "start": "2026-12-25T04:59:00Z"
+      },
+      "photos": [
+        "assets/news/chopper-birthday-20261224.webp"
+      ],
+      "photoSource": {
+        "kind": "official-notice",
+        "url": "https://web-bounty-rush.com/en/webview/webinfo/detail/026970OS8KLvcb.html",
+        "images": [
+          "https://web-bounty-rush.com/upload_images/en/twitter_hb_chopper_3yaf01W.png"
+        ]
       }
     },
     {
@@ -27,23 +47,38 @@
       "category": "Событие",
       "title": "8-летие: билетный баннер №3 с гарантией легендарного персонажа",
       "summary": "В игре доступен новый Event Scout с гарантированным легендарным персонажем. Билеты для него можно получить в обменнике праздничных предметов 2026 Happy Holiday.",
-      "media": "photo"
-    },
-    {
-      "id": "2135964183552241731",
-      "created_at": "2026-12-24T05:02:00Z",
-      "category": "Награда",
-      "title": "Праздничный подарок: билет на 10 гарантированных 4★",
-      "summary": "За вход в игру можно забрать бесплатный билет для призыва с десятью гарантированными персонажами 4★. Не забудьте получить подарок.",
-      "media": "none"
+      "media": "photo",
+      "photos": [
+        "assets/news/8th-event-scout-3-20261224.webp"
+      ],
+      "photoSource": {
+        "kind": "official-notice",
+        "url": "https://web-bounty-rush.com/en/webview/webinfo/detail/026412wM98My2A.html",
+        "images": [
+          "https://web-bounty-rush.com/upload_images/en/img_banner_gasha_5298_topNcQ23RNG.png"
+        ]
+      }
     },
     {
       "id": "2135963687529882079",
       "created_at": "2026-12-24T05:00:02Z",
       "category": "Событие",
-      "title": "Happy Holiday: возвращение EX Бонни",
-      "summary": "«Future Where I'm the Most Free Jewelry Bonney» снова доступна в Extreme Bounty Festival. Открыт праздничный обменник, где можно получить осколки персонажей, Event Tickets и другие награды.",
-      "media": "photo"
+      "title": "Happy Holiday: возвращение EX Бонни и праздничный билет",
+      "summary": "«Future Where I'm the Most Free Jewelry Bonney» снова доступна в Extreme Bounty Festival. Открыт праздничный обменник, где можно получить осколки персонажей, Event Tickets и другие награды. За вход в игру можно забрать праздничный подарок: билет на призыв десяти гарантированных персонажей 4★.",
+      "media": "photo",
+      "photos": [
+        "assets/news/happy-holiday-20261224.webp"
+      ],
+      "photoSource": {
+        "kind": "official-notice",
+        "url": "https://web-bounty-rush.com/en/webview/webinfo/detail/026412wM98My2A.html",
+        "images": [
+          "https://web-bounty-rush.com/upload_images/en/img_banner_notice_00005291Vry6ap2c.png"
+        ]
+      },
+      "relatedPostIds": [
+        "2135964183552241731"
+      ]
     },
     {
       "id": "2135617147078377498",
@@ -53,8 +88,15 @@
       "summary": "Серверы снова доступны. Разработчики извинились за отсутствие предварительного уведомления о техработах и объявили компенсацию в размере 5 радужных алмазов.",
       "media": "photo",
       "photos": [
-        "https://pbs.twimg.com/media/HaML-BbbIAABv1H.png"
-      ]
+        "assets/news/x-HaML-BbbIAABv1H.webp"
+      ],
+      "photoSource": {
+        "kind": "x-post",
+        "url": "https://x.com/OPBR_global/status/2135617147078377498",
+        "images": [
+          "https://pbs.twimg.com/media/HaML-BbbIAABv1H.png"
+        ]
+      }
     },
     {
       "id": "2135565130733887489",
@@ -64,12 +106,19 @@
       "summary": "Разработчики сообщили о техническом обслуживании серверов, начавшемся без предварительного уведомления. Время окончания было предварительным; уточнения публиковались в игре.",
       "media": "photo",
       "photos": [
-        "https://pbs.twimg.com/media/HaML-BbbIAABv1H.png"
+        "assets/news/x-HaML-BbbIAABv1H.webp"
       ],
       "event": {
         "label": "Плановое окно",
         "start": "2026-12-23T02:00:00Z",
         "end": "2026-12-23T06:00:00Z"
+      },
+      "photoSource": {
+        "kind": "x-post",
+        "url": "https://x.com/OPBR_global/status/2135565130733887489",
+        "images": [
+          "https://pbs.twimg.com/media/HaML-BbbIAABv1H.png"
+        ]
       }
     },
     {
@@ -80,8 +129,15 @@
       "summary": "Открылся четырёхшаговый баннер с Принцем Грусом и Коби из SWORD. На каждом шаге предусмотрены бонусы, среди них — гарантированный легендарный персонаж.",
       "media": "photo",
       "photos": [
-        "https://pbs.twimg.com/media/HZdtamlaYAEbF78.png"
-      ]
+        "assets/news/x-HZdtamlaYAEbF78.webp"
+      ],
+      "photoSource": {
+        "kind": "x-post",
+        "url": "https://x.com/OPBR_global/status/2134876522205032810",
+        "images": [
+          "https://pbs.twimg.com/media/HZdtamlaYAEbF78.png"
+        ]
+      }
     },
     {
       "id": "2133851323561120020",
@@ -99,8 +155,15 @@
       "summary": "В праздничном баннере снова доступен Роб Лучи (Unexpected Collaboration). Ивентовые мешки с сокровищами можно обменять на радужные алмазы, медали переноса и другие награды.",
       "media": "photo",
       "photos": [
-        "https://pbs.twimg.com/media/HZz2RIoawAAXeKD.png"
-      ]
+        "assets/news/x-HZz2RIoawAAXeKD.webp"
+      ],
+      "photoSource": {
+        "kind": "x-post",
+        "url": "https://x.com/OPBR_global/status/2133851103750181218",
+        "images": [
+          "https://pbs.twimg.com/media/HZz2RIoawAAXeKD.png"
+        ]
+      }
     },
     {
       "id": "2133850798128054615",
@@ -110,8 +173,15 @@
       "summary": "Серверы снова доступны. Тем, кто не мог войти сразу после техработ, разработчики советовали немного подождать и попробовать снова.",
       "media": "photo",
       "photos": [
-        "https://pbs.twimg.com/media/HZi13wKa4AAVxpo.png"
-      ]
+        "assets/news/x-HZi13wKa4AAVxpo.webp"
+      ],
+      "photoSource": {
+        "kind": "x-post",
+        "url": "https://x.com/OPBR_global/status/2133850798128054615",
+        "images": [
+          "https://pbs.twimg.com/media/HZi13wKa4AAVxpo.png"
+        ]
+      }
     },
     {
       "id": "2133427468572766250",
@@ -121,11 +191,18 @@
       "summary": "Публикуйте свой результат с хэштегом #BountyRushQuiz. Если по всему миру наберётся 1000 публикаций, разработчики раздадут 20 радужных алмазов.",
       "media": "photo",
       "photos": [
-        "https://pbs.twimg.com/media/HZtLUqTawAAFxAk.jpg"
+        "assets/news/x-HZtLUqTawAAFxAk.webp"
       ],
       "event": {
         "label": "Приём результатов до",
         "start": "2026-12-23T14:59:00Z"
+      },
+      "photoSource": {
+        "kind": "x-post",
+        "url": "https://x.com/OPBR_global/status/2133427468572766250",
+        "images": [
+          "https://pbs.twimg.com/media/HZtLUqTawAAFxAk.jpg"
+        ]
       }
     },
     {
@@ -136,8 +213,15 @@
       "summary": "В новом квизе 20 новых вопросов по Bounty Rush. Ссылка на сам тест есть в оригинальном анонсе.",
       "media": "photo",
       "photos": [
-        "https://pbs.twimg.com/media/HZtLdFWa0AAD-6f.jpg"
-      ]
+        "assets/news/x-HZtLdFWa0AAD-6f.webp"
+      ],
+      "photoSource": {
+        "kind": "x-post",
+        "url": "https://x.com/OPBR_global/status/2133427216671445408",
+        "images": [
+          "https://pbs.twimg.com/media/HZtLdFWa0AAD-6f.jpg"
+        ]
+      }
     },
     {
       "id": "2133426969727709372",
@@ -147,12 +231,19 @@
       "summary": "Разработчики запланировали обслуживание серверов. Время окончания предварительное; за статусом можно следить в новостях внутри игры.",
       "media": "photo",
       "photos": [
-        "https://pbs.twimg.com/media/HZi13wKa4AAVxpo.png"
+        "assets/news/x-HZi13wKa4AAVxpo.webp"
       ],
       "event": {
         "label": "Плановое окно",
         "start": "2026-12-18T02:00:00Z",
         "end": "2026-12-18T09:00:00Z"
+      },
+      "photoSource": {
+        "kind": "x-post",
+        "url": "https://x.com/OPBR_global/status/2133426969727709372",
+        "images": [
+          "https://pbs.twimg.com/media/HZi13wKa4AAVxpo.png"
+        ]
       }
     },
     {

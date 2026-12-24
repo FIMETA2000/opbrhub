@@ -49,7 +49,7 @@ const LiveTabs=(()=>{
   if(root)window.OPBRExperience?.tool(root);
   try{
    if(key==='news'){
-    const {mountGameNews}=await import('./opbr-news-view.js?v=7');if(root.isConnected)await mountGameNews(root);
+    const {mountGameNews}=await import('./opbr-news-view.js?v=8');if(root.isConnected)await mountGameNews(root);
    }else if(key==='updates'){
     await renderUpdates(root,selected);
    }else if(key==='medals'){
