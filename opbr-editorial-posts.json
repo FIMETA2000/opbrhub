@@ -2,6 +2,68 @@
   "account": "OPBR_global",
   "posts": [
     {
+      "id": "2136628068748079462",
+      "created_at": "2026-12-26T01:00:02Z",
+      "category": "Событие",
+      "title": "Fan Showcase 2027: бесплатный вход и подарки участникам",
+      "summary": "Bandai Namco напомнила, что регистрация на Fan Showcase в Лос-Анджелесе вновь открыта. Вход бесплатный, всех посетителей ждут эксклюзивные подарки. Мероприятие пройдёт 20 февраля 2027 года; подать заявку могут совершеннолетние легальные резиденты США.",
+      "media": "photo",
+      "event": {
+        "label": "Подать заявку до",
+        "start": "2026-12-28T07:59:00Z"
+      },
+      "photos": [
+        "assets/news/fan-showcase-la-2027-x.webp"
+      ],
+      "photoSource": {
+        "kind": "x-post",
+        "url": "https://x.com/OPBR_global/status/2136628068748079462",
+        "images": [
+          "https://pbs.twimg.com/card_img/2134983199801393152/r-Nzdo00?format=jpg&name=orig"
+        ]
+      }
+    },
+    {
+      "id": "2136265684325961809",
+      "created_at": "2026-12-25T01:00:03Z",
+      "category": "Событие",
+      "title": "Fan Showcase 2027: новый персонаж и встреча с Тана Пи",
+      "summary": "Регистрация на Fan Showcase вновь открыта. На мероприятии 20 февраля в Лос-Анджелесе представят нового персонажа, дадут ранний доступ к нему и проведут панель с продюсером Тана Пи. Регистрация доступна совершеннолетним легальным резидентам США.",
+      "media": "photo",
+      "event": {
+        "label": "Подать заявку до",
+        "start": "2026-12-28T07:59:00Z"
+      },
+      "photos": [
+        "assets/news/fan-showcase-la-2027-x.webp"
+      ],
+      "photoSource": {
+        "kind": "x-post",
+        "url": "https://x.com/OPBR_global/status/2136265684325961809",
+        "images": [
+          "https://pbs.twimg.com/card_img/2134983199801393152/r-Nzdo00?format=jpg&name=orig"
+        ]
+      }
+    },
+    {
+      "id": "2136008986503868699",
+      "created_at": "2026-12-24T08:00:02Z",
+      "category": "Новости",
+      "title": "Праздничная иллюстрация ко дню рождения Чоппера",
+      "summary": "Официальный аккаунт игры поздравил Чоппера с днём рождения и поделился праздничной иллюстрацией.",
+      "media": "photo",
+      "photos": [
+        "assets/news/chopper-birthday-art-20261224.webp"
+      ],
+      "photoSource": {
+        "kind": "x-post",
+        "url": "https://x.com/OPBR_global/status/2136008986503868699",
+        "images": [
+          "https://pbs.twimg.com/media/HaCEk6QasAAeylw.jpg"
+        ]
+      }
+    },
+    {
       "id": "2135967455583383597",
       "created_at": "2026-12-24T05:15:00Z",
       "category": "Награда",
