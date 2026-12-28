@@ -2,6 +2,27 @@
   "account": "OPBR_global",
   "posts": [
     {
+      "id": "2137413231794627008",
+      "created_at": "2026-12-28T05:00:00Z",
+      "category": "Событие",
+      "categoryEn": "Event",
+      "title": "Финал 2026: возвращение EX Роб Лучи",
+      "titleEn": "2026 Final: EX Rob Lucci returns",
+      "summary": "Роб Лучи в пробуждённой форме снова доступен в Extreme Bounty Festival. В баннере представлены EX-персонажи, получившие изменения баланса в 2026 году. Срок действия указан в игре.",
+      "summaryEn": "Awakened Form Rob Lucci returns in an Extreme Bounty Festival featuring EX characters that received balance adjustments in 2026. Check the in-game Scout screen for dates.",
+      "media": "photo",
+      "photos": [
+        "assets/news/2026-final-ex-lucci-20261228.webp"
+      ],
+      "photoSource": {
+        "kind": "official-notice",
+        "url": "https://web-bounty-rush.com/en/webview/webinfo/detail/026420gYoLxJT2.html",
+        "images": [
+          "https://web-bounty-rush.com/upload_images/en/img_banner_gasha_5300_topOXxElJLx.png"
+        ]
+      }
+    },
+    {
       "id": "2136628068748079462",
       "created_at": "2026-12-26T01:00:02Z",
       "category": "Событие",
