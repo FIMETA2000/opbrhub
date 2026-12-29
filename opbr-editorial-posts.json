@@ -2,6 +2,27 @@
   "account": "OPBR_global",
   "posts": [
     {
+      "id": "2137820917673935341",
+      "created_at": "2026-12-29T08:00:00Z",
+      "category": "Анонс",
+      "categoryEn": "Announcement",
+      "title": "Кто станет следующим персонажем Bounty Rush?",
+      "titleEn": "Who is the next Bounty Rush character?",
+      "summary": "Разработчики предложили игрокам угадать следующего персонажа. Свой вариант можно опубликовать в X с хэштегом #PredictBountyCharacter. Имя персонажа пока не раскрыто.",
+      "summaryEn": "The developers invited players to predict the next character. Share your guess on X using #PredictBountyCharacter. The character has not been revealed yet.",
+      "media": "photo",
+      "photos": [
+        "assets/news/predict-bounty-character-20261229.webp"
+      ],
+      "photoSource": {
+        "kind": "x-post",
+        "url": "https://x.com/OPBR_global/status/2137820917673935341",
+        "images": [
+          "https://pbs.twimg.com/media/HaWaCvEa0AAkycJ.png"
+        ]
+      }
+    },
+    {
       "id": "2137413231794627008",
       "created_at": "2026-12-28T05:00:00Z",
       "category": "Событие",
