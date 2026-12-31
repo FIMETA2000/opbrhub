@@ -2,6 +2,90 @@
   "account": "OPBR_global",
   "posts": [
     {
+      "id": "2138545697649742071",
+      "created_at": "2026-12-31T08:00:01Z",
+      "category": "Событие",
+      "categoryEn": "Event",
+      "title": "День рождения Гол Д. Роджера",
+      "titleEn": "Happy birthday, Gol D. Roger!",
+      "summary": "Разработчики поздравили Роджера с днём рождения и опубликовали праздничную иллюстрацию.",
+      "summaryEn": "The developers celebrated Roger’s birthday with a special illustration.",
+      "media": "photo",
+      "photos": [
+        "assets/news/newyear-20261231-roger.webp"
+      ],
+      "photoSource": {
+        "kind": "x-post",
+        "url": "https://x.com/OPBR_global/status/2138545697649742071",
+        "images": [
+          "https://pbs.twimg.com/media/HaWehPWbwAAol0G.jpg"
+        ]
+      }
+    },
+    {
+      "id": "2138501150219645216",
+      "created_at": "2026-12-31T05:03:00Z",
+      "category": "Награда",
+      "categoryEn": "Reward",
+      "title": "Новогодний логин-бонус 2027: до 100 радужных алмазов",
+      "titleEn": "2027 New Year’s login bonus: up to 100 Rainbow Diamonds",
+      "summary": "За ежедневный вход в Bounty Rush можно получить суммарно до 100 радужных алмазов. Не пропускайте дни и забирайте награды в игре.",
+      "summaryEn": "Log in to Bounty Rush every day to receive up to 100 Rainbow Diamonds in total. Remember to claim your rewards in the game.",
+      "media": "photo",
+      "photos": [
+        "assets/news/newyear-20261231-login.webp"
+      ],
+      "photoSource": {
+        "kind": "x-post",
+        "url": "https://x.com/OPBR_global/status/2138501150219645216",
+        "images": [
+          "https://pbs.twimg.com/media/HaXIhLUboAAZ0ho.png"
+        ]
+      }
+    },
+    {
+      "id": "2138500898896904406",
+      "created_at": "2026-12-31T05:02:00Z",
+      "category": "Событие",
+      "categoryEn": "Event",
+      "title": "Новогодние миссии персонажей поступили в продажу",
+      "titleEn": "2027 New Year’s Character Missions on sale",
+      "summary": "В игре доступны платные миссии для новых персонажей новогоднего Bounty Festival. За выполнение можно получить осколки персонажей и сферы усиления.",
+      "summaryEn": "Character Missions for the new New Year’s Bounty Festival characters are on sale. Completion rewards include Character Fragments and Boost Orbs.",
+      "media": "photo",
+      "photos": [
+        "assets/news/newyear-20261231-missions.webp"
+      ],
+      "photoSource": {
+        "kind": "x-post",
+        "url": "https://x.com/OPBR_global/status/2138500898896904406",
+        "images": [
+          "https://pbs.twimg.com/media/HaWd5QqbsAAg1__.png"
+        ]
+      }
+    },
+    {
+      "id": "2138500405524922591",
+      "created_at": "2026-12-31T05:00:02Z",
+      "category": "Событие",
+      "categoryEn": "Event",
+      "title": "Новогодняя кампания 2027: Луффи из Эльбафа в Bounty Festival",
+      "titleEn": "2027 New Year’s campaign: Elbaph Luffy joins Bounty Festival",
+      "summary": "Луффи из Эльбафа появился в Bounty Festival. Открыт ивентовый обменник с медалями переноса; также доступны специальные новогодние миссии.",
+      "summaryEn": "Elbaph Luffy has arrived in Bounty Festival. The Event Item Exchange offers Transfer Medals, and special New Year’s event missions are available.",
+      "media": "photo",
+      "photos": [
+        "assets/news/newyear-20261231-campaign.webp"
+      ],
+      "photoSource": {
+        "kind": "x-post",
+        "url": "https://x.com/OPBR_global/status/2138500405524922591",
+        "images": [
+          "https://pbs.twimg.com/media/HaWcOYga0AA6Z6Q.png"
+        ]
+      }
+    },
+    {
       "id": "2138183322262008179",
       "created_at": "2026-12-30T08:00:04Z",
       "category": "Анонс",
