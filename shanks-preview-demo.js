@@ -11,8 +11,7 @@ const data={
  shanks:{name:'Шанкс',headline:['ЙОНКО','ШАНКС'],avatar:base+'avatar.png',shard:base+'shard.png',card:base+'card.png',banner:base+'main-background.webp?v=original19',video:base+'main-background.mp4?v=original19',background:base+'main-background.webp?v=original19',items:[
  {id:'avatar',name:'Анимированная аватарка Шанкса',image:base+'avatar.webp',type:'avatar'},
  {id:'frame',name:'Королевское хаки',image:base+'frame.webp?v=haki-v6',type:'frame'},
- {id:'title',name:'Рыжеволосый',image:base+'title.webp?v=original13',type:'title'},
- {id:'jackpot',name:'Воля императора',image:base+'main-background.webp?v=original19',type:'bg'}]}
+ {id:'title',name:'Рыжеволосый',image:base+'title.webp?v=original13',type:'title'}]}
 };
 const state={banner:'shanks',tab:'banner',gems:5000,pirate:3,tokens:Object.fromEntries(groups.map(x=>[x[0],0])),banners:{gunko:{shards:1000,pity:0,owned:new Set(),gemCount:0,history:[]},shanks:{shards:1000,pity:0,owned:new Set(),gemCount:0,history:[]}},sound:true,end:Date.now()+30*864e5};
 const current=()=>data[state.banner], bs=()=>state.banners[state.banner],nf=n=>Number(n).toLocaleString('ru-RU'),im=(url,cls='')=>'<img class="'+cls+'" src="'+url+'" alt="">',ranks={common:'Common',rare:'Rare',epic:'Epic',legendary:'Legendary',arcane:'Arcane'},badge=r=>'<span class="rarity '+r+'">'+ranks[r]+'</span>';
