@@ -2,6 +2,90 @@
   "account": "OPBR_global",
   "posts": [
     {
+      "id": "2138908333813662121",
+      "created_at": "2027-01-01T08:01:00Z",
+      "category": "Событие",
+      "categoryEn": "Event",
+      "title": "С Новым 2027 годом!",
+      "titleEn": "Happy New Year 2027!",
+      "summary": "Разработчики поздравили игроков с Новым годом, поблагодарили за поддержку ONE PIECE Bounty Rush и опубликовали праздничную иллюстрацию.",
+      "summaryEn": "The developers wished players a happy New Year, thanked the ONE PIECE Bounty Rush community for its support, and shared a celebratory illustration.",
+      "media": "photo",
+      "photos": [
+        "assets/news/20270101-newyear-greeting.webp"
+      ],
+      "photoSource": {
+        "kind": "x-post",
+        "url": "https://x.com/OPBR_global/status/2138908333813662121",
+        "images": [
+          "https://pbs.twimg.com/media/Hal4xfgbAAAWF_C.jpg"
+        ]
+      }
+    },
+    {
+      "id": "2138908094063091919",
+      "created_at": "2027-01-01T08:00:03Z",
+      "category": "Событие",
+      "categoryEn": "Event",
+      "title": "День рождения Портгаса Д. Эйса",
+      "titleEn": "Happy birthday, Portgas D. Ace!",
+      "summary": "В честь дня рождения Эйса официальный аккаунт игры опубликовал праздничную иллюстрацию.",
+      "summaryEn": "The official game account celebrated Ace's birthday with a special illustration.",
+      "media": "photo",
+      "photos": [
+        "assets/news/20270101-ace-birthday.webp"
+      ],
+      "photoSource": {
+        "kind": "x-post",
+        "url": "https://x.com/OPBR_global/status/2138908094063091919",
+        "images": [
+          "https://pbs.twimg.com/media/Hal2lfYbsAA12Tu.jpg"
+        ]
+      }
+    },
+    {
+      "id": "2138863035687063625",
+      "created_at": "2027-01-01T05:01:00Z",
+      "category": "Событие",
+      "categoryEn": "Event",
+      "title": "Новый сезон: новые Bounty Colors",
+      "titleEn": "New season: new Bounty Colors",
+      "summary": "В обменнике сезонных очков появились новые расцветки Bounty Colors. Их можно найти в разделе Season Point Exchange.",
+      "summaryEn": "New Bounty Colors are available in the Season Point Exchange as the new season begins.",
+      "media": "photo",
+      "photos": [
+        "assets/news/20270101-bounty-colors.webp"
+      ],
+      "photoSource": {
+        "kind": "x-post",
+        "url": "https://x.com/OPBR_global/status/2138863035687063625",
+        "images": [
+          "https://pbs.twimg.com/media/Hal1gRTbQAAkUQP.png"
+        ]
+      }
+    },
+    {
+      "id": "2138862787329929507",
+      "created_at": "2027-01-01T05:00:01Z",
+      "category": "Событие",
+      "categoryEn": "Event",
+      "title": "Кампания в честь открытия нового сезона",
+      "titleEn": "New Season Opening Celebration Campaign",
+      "summary": "За выполнение ивентовых заданий новой кампании можно получить радужные алмазы и другие награды.",
+      "summaryEn": "Complete the new campaign's Event Missions to earn Rainbow Diamonds and other rewards.",
+      "media": "photo",
+      "photos": [
+        "assets/news/20270101-season-opening.webp"
+      ],
+      "photoSource": {
+        "kind": "x-post",
+        "url": "https://x.com/OPBR_global/status/2138862787329929507",
+        "images": [
+          "https://pbs.twimg.com/media/Hal0cxqbgAAoT6P.png"
+        ]
+      }
+    },
+    {
       "id": "2138545697649742071",
       "created_at": "2026-12-31T08:00:01Z",
       "category": "Событие",
